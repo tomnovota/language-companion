@@ -14,7 +14,25 @@
 
 # 陳俞安(Yu-An Chen)
 
-1. **Task Management.** If you have homework, a final project, or attending a conference, you may need to manage your task into several pieces to finish. The app can help decomposing the task into doable peices, planning the schedule, automatically updating the information, and creating a to-do list.
+1. **Task Management.** If you have homework, a final project, or attending a conference, you may need to manage your task into several pieces to finish. The app can help
+   - decomposing the task into doable peices
+   - planning the schedule
+   - automatically updating the information
+   - creating a to-do list
 
-2. 
+2. **Finding a Restaurant.** Consider you are new to NTU and you don'y know where to eat. The app can now select the restaurants around NTU based on
+   - price (0-100, 100-200, ... NTD)
+   - food types (italian, japanese, ...)
+   - meal/dessert/cafe/drink stores
+   - time (what are open now)
+   - crowdedness
+   - approximated waiting time
+You can even spin the wheel if you have difficulty making choice.
+
+3. **Cultivating a Hobby.** The app is aim to make people cultivate multiple new hobbies and broaden friend zones, especially who don't know how to do or are afraid of trying new things. Specifically, the app can
+   - select a hobby randomly based on your interested types
+   - manage a plan or course, notify the coaches or related offices based on your available timeslots and location
+   - pair up people who select the same hobby automatically based on the number of people you preferred (1, 3-5, 10+, ...)
+   - provide details of the selected hobby. For example, if you are randomly assigned to try swimming, the app will list what should you bring, what can be borrowed there, what should not do there, and so on
+   - create a temporal chat group for those who are willing to join the ongoing activity  
 
