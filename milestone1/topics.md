@@ -14,3 +14,7 @@
 
 # 陳俞安(Yu-An Chen)
 
+1. **Task Management.** If you have homework, a final project, or attending a conference, you may need to manage your task into several pieces to finish. The app can help decomposing the task into doable peices, planning the schedule, automatically updating the information, and creating a to-do list.
+
+2. 
+
