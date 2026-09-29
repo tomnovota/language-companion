@@ -10,6 +10,22 @@
 
 # Pavel
 
+1. Personalized Language Tutor from Your Own Day (Duolingo, but built around your life)
+- Learning material comes from things you really see in your day
+- Everything you take a photo of or translate is saved and turned into learning material
+- If you often translate things about one activity, the app will give you more practice for that, so you learn words you really use
+- Different ways to practice, and you can save words you know to your own word list
+
+2. "What Should I Do With This?" Camera
+- Bigger version of Tomáš's idea 2
+- It does not just translate text, it helps you do the task
+- For example: washing machine in the dorm, ticket machine, food menu...
+
+3. Travel Ticket Planner (Taiwan Edition)
+- You describe the trip you want to take (where and when you need to be) along with additional constraints, e.g., "as cheap as possible", "at most one transfer", "I have a large suitcase".
+- The AI checks current ticket availability and recommends the best combination of transport options (HSR, TRA, intercity bus, ...), explaining the trade-offs in English
+- It also gathers and explains relevant up-to-date information in English in one place: service disruptions, reservation rules, public holidays, etc.
+
 #  陳毅安(Chen Yi-An) 
 
 # 陳俞安(Yu-An Chen)
