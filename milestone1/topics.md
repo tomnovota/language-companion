@@ -8,10 +8,26 @@
 
 ## Similar products survey:
 [Healthify](https://www.healthifyme.com/in/)
+- Takes photos of meals and identifies food.
+- Estimates calories.
+- Records meals and tracks daily nutrition.
+- Analyzes eating habits.
+- AI asstant suggests personalized meal.
 
 [BitePal](https://bitepal.app/)
+- Takes photos of meals and identifies food.
+- Estimates calories.
+- Records meals and tracks daily nutrition.
+- Gives feedback after meals.
+- AI asstant suggests personalized meal.
 
 [Foodfvisor](https://www.foodvisor.io/en/)
+- Takes photos of meals and identifies food.
+- Estimates calories.
+- Records meals and tracks daily nutrition.
+- Analyzes eating habits.
+- AI asstant suggests personalized meal.
+
 
 ### Foodvisor
 - Same core flow: snap a photo -> auto-detects plate contents -> calculates macros/calories
@@ -46,10 +62,22 @@
 
 ## Similar products survey:
 [Snaplang](https://truelive.app/snaplang)
+- Takes photos of real-life objects or scenes.
+- Generates vocabulary, phrases, and example sentences related to the photo.
+- Provides translations and audio pronunciation.
+- Allows users to practice speaking the generated sentences.
+- Provides AI feedback on pronunciation and fluency.
 
 [LingoCam](https://www.lingocam.app/)
+- Takes photos of real-life objects or scenes.
+- Generates vocabulary, phrases, and example sentences related to the photo.
+- Provides translations and audio pronunciation.
+- Includes quizzes and exercises.
 
 [LinguaSnap](https://linguasnap.app/)
+- Takes photos of real-life objects or scenes.
+- Generates vocabulary, phrases, and example sentences related to the photo.
+- Provides translations and audio pronunciation.
 
 ### Language learning
 
@@ -101,10 +129,22 @@ ChatGPT / Gemini
 
 ## Similar products survey:
 [Motion](https://www.usemotion.com/)
+- Creates and manages tasks with AI.
+- Automatically schedules tasks into the calendar.
+- Considers deadlines, priorities, task duration, and available time.
+- Automatically reschedules tasks based on current information.
+- Generates project workflows and breaks larger projects into smaller tasks.
 
 [Reclaim](https://reclaim.ai/?utm_campaign=partnerstack&utm_term=ps_92350ee4be83&pscd=go.reclaim.ai&ps_partner_key=OTIzNTBlZTRiZTgz&gspk=OTIzNTBlZTRiZTgzv&gad_source=1)
+- Automatucally schedules tasks.
+- Allows users to specify preferred time windows.
+- Automatically reschedules tasks based on current information.
 
 [TrevorAI](https://www.trevorai.com/)
+- Automatically schedules tasks into the calendar.
+- Uses AI to estimate task duration and suggest scheduling times.
+- Suggests rescheduling when plans change.
+- AI can generate small steps for larger tasks.
 
 ### Toki
 Toki is built specifically as a conversational scheduling assistant across multiple formats.
