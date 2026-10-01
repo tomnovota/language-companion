@@ -13,6 +13,27 @@
 
 [Foodfvisor](https://www.foodvisor.io/en/)
 
+### Foodvisor
+- Same core flow: snap a photo -> auto-detects plate contents -> calculates macros/calories
+- Covers the verification step: pops up an itemized list with portion estimates so you can tweak items before saving.
+- Covers recommendations: grades meals (NutriScore) and explicitly suggests lower-calorie or healthier food swaps.
+
+### SnapCalorie
+- Same core flow: point camera -> algorithm estimates meal volume/depth -> logs calories and macros .
+- Strongest on verification: built around an interactive slider interface specifically to confirm portion sizes and ingredients .
+- Covers recommendations: tracks over 100 micro/macronutrients and flags issues like excess sugar or low protein through an in-app AI coach .
+- Weakness vs concept: suggestions are mostly reactive via chat rather than proactive timing alerts like "don't eat this late" .
+
+### Cal AI
+- Same core flow: fast photo-to-macro logging with minimal manual typing .
+- Covers the verification step: prompts a checklist of detected foods where you tap to add, delete, or adjust items before logging .
+- Weakness vs concept: lacks proactive diet coaching; it calculates macro deficits, but won't actively tell you to swap foods or critique meal timing .
+
+### SnapEat AI / SnapNutrition
+- Same core flow: meal photo directly triggers nutritional analysis and automated logging .
+- Covers recommendations: acts directly as an automated coach, providing post-meal feedback on nutrient quality and suggesting healthier swaps .
+- Covers behavioral feedback: analyzes meal timing trends and sends actionable habit prompts .
+- Weakness vs concept: automated volume estimation struggles with mixed or layered foods, requiring more manual corrections during verification.
 
 ---------------------------------------------------------
 
@@ -29,6 +50,39 @@
 [LingoCam](https://www.lingocam.app/)
 
 [LinguaSnap](https://linguasnap.app/)
+
+### Language learning
+
+Voxia
+Speak
+
+- Track user proficiency, travel purpose, and specific scenarios (e.g., dining, checking in).
+- Generate customized vocabulary drills and speaking exercises based on target travel scenarios.
+
+- **they are primarily structured course or speaking tools rather than real-time point-and-shoot camera companions for navigating foreign streets or menus**
+
+### Translators
+
+Google Translate
+Naver Papago
+DeepL
+
+- **do not provide context-aware translation or follow-up conversational guidance**
+- **lack learning features**
+
+### Context-aware translation and guidance with follow-up conversations
+
+Ask Lucy
+WanderVox
+
+- designed around point-and-snap camera translation for menus, street signs, and transit
+- interprets the deeper context behind items rather than producing literal text. For example, scanning a menu explains dish composition, highlights regional specialties, and flags allergens
+- allows natural conversational follow-ups (e.g., asking how to order or clarifying ingredient details)
+
+- **lack a dedicated language pedagogy engine**
+
+ChatGPT / Gemini
+- **lack camera overlay and implicit language learning features**
 
 
 ---------------------------------------------------------
@@ -51,6 +105,42 @@
 [Reclaim](https://reclaim.ai/?utm_campaign=partnerstack&utm_term=ps_92350ee4be83&pscd=go.reclaim.ai&ps_partner_key=OTIzNTBlZTRiZTgz&gspk=OTIzNTBlZTRiZTgzv&gad_source=1)
 
 [TrevorAI](https://www.trevorai.com/)
+
+### Toki
+Toki is built specifically as a conversational scheduling assistant across multiple formats.
+
+Similarities: Accepts natural text, voice notes, and images or screenshots (flyers, invitations, tickets) to automatically parse dates, recurring rules, locations, and details onto your calendar. It engages in natural language chat to clarify timing and handle conflicts.
+
+What it lacks: It does not offer automated travel-time mapping or live traffic buffers between consecutive physical events, treating locations primarily as text fields.
+
+### Smart Calendars AI
+Smart Calendars AI is an agentic scheduler designed to process mixed media into synced calendars (Apple, Google, Outlook).
+
+Similarities: Supports text, natural voice dictation, and photo or document scanning (rosters, PDFs, invitations). It features interactive conflict detection where you can ask the assistant to surface collisions and suggest resolution options before updating.
+
+What it lacks: While it extracts locations, it relies on system-level calendar alerts rather than autonomous Google Maps or transit-based route feasibility calculations between meetings.
+
+
+### Morgen (with Morgen Assist)
+Morgen is a desktop and mobile calendar platform focused on time defense and realistic daily planning.
+
+Similarities: Excels at transit feasibility by integrating directly with Google Maps to calculate commute time, time-of-day traffic, and preferred transit modes, automatically blocking realistic travel buffers. It actively detects collisions and reprioritizes clashing commitments.
+
+What it lacks: Morgen does not provide native OCR photo parsing for schedules or paper invitations, focusing instead on text and conversational planning.
+
+### ALMO (Assistant Life Manager)
+ALMO is a mobile AI life manager that combines quick media capture with location alerts.
+
+Similarities: Features native 3-way input (voice, photo capture of documents/posters, and text). It automatically detects event addresses, detects schedule conflicts, and calculates distance-based leave-on-time reminders.
+
+What it lacks: It offers basic travel buffers rather than full conversational negotiation across complex multi-stop transit routes.
+
+### Google Gemini (paired with Google Calendar & Maps)
+When connected through Google Workspace extensions, Gemini acts as a cross-tool personal scheduler.
+
+Similarities: Accepts multimodal prompts (camera snapshots of paper schedules, spoken requests, and typed instructions) to create events. It integrates with Google Maps to calculate real-world transit times between event addresses and checks existing entries for overlapping slots.
+
+What it lacks: It requires interactive user prompting to verify the gap between events rather than autonomously blocking dynamic transit buffers onto the calendar.
 
 
 ---------------------------------------------------------
