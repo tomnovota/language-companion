@@ -220,6 +220,35 @@ Similarities: Accepts multimodal prompts (camera snapshots of paper schedules, s
 
 What it lacks: It requires interactive user prompting to verify the gap between events rather than autonomously blocking dynamic transit buffers onto the calendar.
 
+Pavel:
 
+1. Toki (https://apps.apple.com/us/app/toki-the-ai-calendar/id6557056348)
+- Accepts voice, text, screenshots, photos and emails as input
+- Automatically finds conflicts in your schedule and suggests a better time
+- Suggests what to do in free gaps between events
+- Automatically changes your plans when something changes
+- Can add details and extra reminders to events
+- Watches flights, traffic and weather and updates plans based on them
+- Reminders through iOS alarms or a phone call
+- Has subtasks, but they are not created by AI
+**Missing:** no check if you can actually get from one event to the next in time, no alarm based on your schedule, no AI breakdown of study tasks, no replanning based on task progress
+
+2. Motion (https://www.usemotion.com/)
+- An algorithm puts tasks into your calendar based on deadline, priority and length
+- Input is text only (no photo or voice input found)
+- Automatically reorganizes the schedule when there is a conflict and warns you early about deadline problems
+- Can split big projects into smaller tasks
+- Plans automatically around your working hours, priorities and buffers
+- Replans in real time when something changes
+**Missing:** does not look up extra information about events, does not check if travel between events is possible, no alarm
+
+3. Morgen (https://www.morgen.so/)
+- A calendar that combines many calendars and task apps in one place
+- Its AI Planner turns your to-do list into a daily plan
+- Warns you about conflicts and can reorganize the plan
+- Automatically blocks time for travel to and from events, using location, type of transport and time of day
+- Made more for professionals than for students
+**Missing:** no alarm, cannot break tasks into smaller steps, no photo or voice input
+  
 ---------------------------------------------------------
 
