@@ -14,12 +14,16 @@
 - Analyzes eating habits.
 - AI asstant suggests personalized meal.
 
+*Lacks.* Not estimates the size.
+
 [BitePal](https://bitepal.app/)
 - Takes photos of meals and identifies food.
 - Estimates calories.
 - Records meals and tracks daily nutrition.
 - Gives feedback after meals.
 - AI asstant suggests personalized meal.
+
+*Lacks.* No costumized meal decision.
 
 [Foodfvisor](https://www.foodvisor.io/en/)
 - Takes photos of meals and identifies food.
@@ -28,6 +32,7 @@
 - Analyzes eating habits.
 - AI asstant suggests personalized meal.
 
+*Lacks.* No costumized meal decision.
 
 ### Foodvisor
 - Same core flow: snap a photo -> auto-detects plate contents -> calculates macros/calories
@@ -68,16 +73,22 @@
 - Allows users to practice speaking the generated sentences.
 - Provides AI feedback on pronunciation and fluency.
 
+*Lacks.* Only based on learning and repeating, but not on interactive scenario.
+
 [LingoCam](https://www.lingocam.app/)
 - Takes photos of real-life objects or scenes.
 - Generates vocabulary, phrases, and example sentences related to the photo.
 - Provides translations and audio pronunciation.
 - Includes quizzes and exercises.
 
+*Lacks.* No pronunciation scoring system or conversational practices.
+
 [LinguaSnap](https://linguasnap.app/)
 - Takes photos of real-life objects or scenes.
 - Generates vocabulary, phrases, and example sentences related to the photo.
 - Provides translations and audio pronunciation.
+
+*Lacks.* No long-term adaptive practices based on what the learner repeatedly gets wrong.
 
 ### Language learning
 
@@ -135,16 +146,22 @@ ChatGPT / Gemini
 - Automatically reschedules tasks based on current information.
 - Generates project workflows and breaks larger projects into smaller tasks.
 
+*Lacks.* Only based on duration, deadline and priority. There is no AI analyzing the reason to make a decision or reschedulre, e.g., "one hour for lunch", "30 min nap", "prefer coding at night", ...
+
 [Reclaim](https://reclaim.ai/?utm_campaign=partnerstack&utm_term=ps_92350ee4be83&pscd=go.reclaim.ai&ps_partner_key=OTIzNTBlZTRiZTgz&gspk=OTIzNTBlZTRiZTgzv&gad_source=1)
 - Automatucally schedules tasks.
 - Allows users to specify preferred time windows.
 - Automatically reschedules tasks based on current information.
+
+*Lacks.* No decomposing a task into subtasks, and no workflow.
 
 [TrevorAI](https://www.trevorai.com/)
 - Automatically schedules tasks into the calendar.
 - Uses AI to estimate task duration and suggest scheduling times.
 - Suggests rescheduling when plans change.
 - AI can generate small steps for larger tasks.
+
+*Lacks.* It focuses more on "your" approvement, and hence less autonomous.
 
 ### Toki
 Toki is built specifically as a conversational scheduling assistant across multiple formats.
