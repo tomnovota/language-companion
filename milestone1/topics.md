@@ -7,6 +7,11 @@
   - you can replace this meal with a healthier option
 
 ## Similar products survey:
+[Healthify](https://www.healthifyme.com/in/)
+
+[BitePal](https://bitepal.app/)
+
+[Foodfvisor](https://www.foodvisor.io/en/)
 
 
 ---------------------------------------------------------
@@ -19,6 +24,11 @@
 - based on previously translated information, the app can provide you with more personalized vocabulary practice for the words you really need
 
 ## Similar products survey:
+[Snaplang](https://truelive.app/snaplang)
+
+[LingoCam](https://www.lingocam.app/)
+
+[LinguaSnap](https://linguasnap.app/)
 
 
 ---------------------------------------------------------
@@ -36,6 +46,11 @@
   - automatically updating the plan after changes in calendar or task progress
 
 ## Similar products survey:
+[Motion](https://www.usemotion.com/)
+
+[Reclaim](https://reclaim.ai/?utm_campaign=partnerstack&utm_term=ps_92350ee4be83&pscd=go.reclaim.ai&ps_partner_key=OTIzNTBlZTRiZTgz&gspk=OTIzNTBlZTRiZTgzv&gad_source=1)
+
+[TrevorAI](https://www.trevorai.com/)
 
 
 ---------------------------------------------------------
