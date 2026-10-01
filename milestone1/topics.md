@@ -123,6 +123,27 @@ WanderVox
 ChatGPT / Gemini
 - **lack camera overlay and implicit language learning features**
 
+Pavel:
+
+1. CapWords: AI Language Tutor (https://apps.apple.com/us/app/capwords-ai-photo-vocabulary/id6738896465)
+- You take a photo of an object and the app creates a bilingual "sticker" that is saved to your word list
+- AI automatically recognizes the word in the photo (also text from signs and menus)
+- It creates flashcards from your own photos and uses spaced repetition for practice
+- It can make practice "conversations" based on photos from your day
+**Missing:** does not help you finish a task, does not know your personal profile or your location
+
+2. Snaplang (https://truelive.app/) 
+- Turns your photos into natural bilingual sentences
+- Creates whole sentences about the photo, not just single words
+- You can practice these sentences (also speaking) and save them to a personal library
+**Missing:** does not help you finish a task, knows nothing about the user or their location
+
+3. Naver Papago (https://apps.apple.com/us/app/naver-papago-ai-translator/id1147874819)
+- Translation with many input options: text, voice, conversation, image, handwriting
+- Connects photos with places nearby (uses your location)
+- "AI Briefing" explains the product it recognizes in the photo
+- You can save words manually to a word book, and the Edu mode makes study notes from photos
+**Missing:** no user profile, no full help with tasks, no automatic learning list made from your whole translation history
 
 ---------------------------------------------------------
 
