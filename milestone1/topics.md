@@ -130,20 +130,20 @@ Pavel:
 - AI automatically recognizes the word in the photo (also text from signs and menus)
 - It creates flashcards from your own photos and uses spaced repetition for practice
 - It can make practice "conversations" based on photos from your day
-**Missing:** does not help you finish a task, does not know your personal profile or your location
+- Missing: does not help you finish a task, does not know your personal profile or your location
 
 2. Snaplang (https://truelive.app/) 
 - Turns your photos into natural bilingual sentences
 - Creates whole sentences about the photo, not just single words
 - You can practice these sentences (also speaking) and save them to a personal library
-**Missing:** does not help you finish a task, knows nothing about the user or their location
+- Missing: does not help you finish a task, knows nothing about the user or their location
 
 3. Naver Papago (https://apps.apple.com/us/app/naver-papago-ai-translator/id1147874819)
 - Translation with many input options: text, voice, conversation, image, handwriting
 - Connects photos with places nearby (uses your location)
 - "AI Briefing" explains the product it recognizes in the photo
 - You can save words manually to a word book, and the Edu mode makes study notes from photos
-**Missing:** no user profile, no full help with tasks, no automatic learning list made from your whole translation history
+- Missing: no user profile, no full help with tasks, no automatic learning list made from your whole translation history
 
 ---------------------------------------------------------
 
@@ -231,7 +231,7 @@ Pavel:
 - Watches flights, traffic and weather and updates plans based on them
 - Reminders through iOS alarms or a phone call
 - Has subtasks, but they are not created by AI
-**Missing:** no check if you can actually get from one event to the next in time, no alarm based on your schedule, no AI breakdown of study tasks, no replanning based on task progress
+- Missing: no check if you can actually get from one event to the next in time, no alarm based on your schedule, no AI breakdown of study tasks, no replanning based on task progress
 
 2. Motion (https://www.usemotion.com/)
 - An algorithm puts tasks into your calendar based on deadline, priority and length
@@ -240,7 +240,7 @@ Pavel:
 - Can split big projects into smaller tasks
 - Plans automatically around your working hours, priorities and buffers
 - Replans in real time when something changes
-**Missing:** does not look up extra information about events, does not check if travel between events is possible, no alarm
+- Missing: does not look up extra information about events, does not check if travel between events is possible, no alarm
 
 3. Morgen (https://www.morgen.so/)
 - A calendar that combines many calendars and task apps in one place
@@ -248,7 +248,7 @@ Pavel:
 - Warns you about conflicts and can reorganize the plan
 - Automatically blocks time for travel to and from events, using location, type of transport and time of day
 - Made more for professionals than for students
-**Missing:** no alarm, cannot break tasks into smaller steps, no photo or voice input
+- Missing: no alarm, cannot break tasks into smaller steps, no photo or voice input
   
 ---------------------------------------------------------
 
