@@ -1,14 +1,26 @@
-# Topic: Daily Activity Management
+# Topic: Language Companion
 
 ## Motivation
 
+Language apps are often teaching general vocabulary and grammar. However, if the user prepares for a specific situation, they may need to learn specific words and phrases rather than general ones. People that just started living in a new country often need help translating restaurant menus, signs, navigating public transportation, or intructions from employer.
+The specific vocabulary for language learning and practise may be derived from this behavior, mainly from the vocabulary and context of user's previous translations.
+
 ### Problem statement
+
+Personalize language learning using information from the user's previous behavior, such as translations, to provide relevant vocabulary and phrases for specific user needs. Further, make the translation process more convenient by providing context-aware translations and other information needed for the specific situation surrounding it.
 
 ### Target users
 
+Internation students and expatriates who just moved to a new country and need to start living in a foreign environment and learn the local language quickly.
+
 ### Situation description
 
+International students moves to foreign country and has problem understanding the menu in a restaurant. They need to translate the menu and understand how to order, what types of food are provided, and how to ask for specific things. Context-aware translation and further explanation are required for user to understand it and be able to order. Later, washing machine instructions are also needed to be translated and explained to the user. User also needs help from locals with finding a bust stop. For that scenario, speech transation is needed to help the user communicate with locals. The user also provided the system with basic information like native language, age, time in the country, reason for the move, and other relevant information to help the system provide more personalized translations and explanations. Language learning feature of the app is supplied by the context of user, making the vocabulary and phrases learned more relevant to the user.
+
 ### Worth discussion
+
+Avoiding unnecessary vocabulary and phrases during the language learning process.
+Faster and more convenient translation process for specific situations.
 
 ## User Research
 
