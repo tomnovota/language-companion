@@ -113,10 +113,46 @@ Existing tools are split into three disconnected silos:
 The system acts as a situational co-pilot. It ingests multimodal input (photos of menus/appliances, captured audio of street directions), classifies or accepts preset situational intents, provides instant culturally and contextually enriched translations, maintains an ongoing contextual clarification thread, and auto-curates high-utility survival vocabulary into an accessible personal knowledge base.
 
 ### What will the user do?
-* Select a quick preset scenario (or use auto-detect) and capture an image or audio snippet.
-* Consume the direct translation and contextual explanation in a single consolidated view.
-* Ask follow-up questions via text or voice when clarification is needed.
-* Bookmark or review auto-generated personal vocabulary sets when they choose to practice.
+
+**1. Capture the input and choose how the AI should help.** The app opens directly on the camera (Figure 1), so the user can take a photo of a menu, sign or instructions right away. They can also switch to Text, Voice or Talk (live conversation) input, or pick a photo from the gallery. In the top-left menu (Figure 2) the user selects a quick preset scenario such as *Just translate*, *What should I do?*, *Recommend for me* or *Help me say it*, or writes a custom prompt. By default, *Auto* lets the AI detect the situation itself.
+
+<p align="center">
+  <img src="fig/Home%20%E2%80%93%20camera%20first.png" width="240" alt="Home screen with camera">
+  &nbsp;&nbsp;
+  <img src="fig/Home%20%E2%80%93%20help%20mode%20menu%20open.png" width="240" alt="Help mode menu">
+</p>
+<p align="center"><em>Figure 1: Home screen (camera first). Figure 2: Menu for choosing how the AI should help.</em></p>
+
+**2. Read the translation and explanation.** The user gets the direct translation and a contextual explanation in a single view (Figure 3). The AI gives the result a title and context tags (place type, location, personal constraints such as *Vegetarian*). Original names are kept next to the translation, together with pinyin and a short explanation of each item. The user can copy the result, listen to it, or retry.
+
+**3. Ask follow-up questions.** Below the translation there is a separate follow-up section (Figure 4). The user asks questions via text or voice, or taps a suggested question. The translation can be collapsed so that there is more space for the answers, and opened again at any time.
+
+<p align="center">
+  <img src="fig/Result%20%E2%80%93%20translation.png" width="240" alt="Translation result">
+  &nbsp;&nbsp;
+  <img src="fig/Result%20%E2%80%93%20follow-up%20questions.png" width="240" alt="Follow-up questions">
+</p>
+<p align="center"><em>Figure 3: Translation result. Figure 4: Follow-up questions with the translation collapsed.</em></p>
+
+**4. Save the result for later.** With one tap the user saves the whole generated output (Figure 5). The AI suggests a name and a collection, and the user can change them, add a tag, and choose whether the new words should be added to Learn.
+
+**5. Tell the AI about themselves.** In the profile (Figure 6) the user fills in basic information (nationality, age, native language, target language) and a free-text note about themselves. They decide which context the AI may use (location, time of day), and they can see and delete what the AI has remembered about them.
+
+<p align="center">
+  <img src="fig/Result%20%E2%80%93%20save%20to%20collection.png" width="240" alt="Save to collection">
+  &nbsp;&nbsp;
+  <img src="fig/Profile%20%E2%80%93%20personalization.png" width="240" alt="Profile and personalization">
+</p>
+<p align="center"><em>Figure 5: Saving the result to a collection. Figure 6: Profile used for personalization.</em></p>
+
+**6. Practice when they want to.** On the Learn screen (Figure 7) the user only chooses how long to practice and, optionally, a focus taken from their saved items (e.g. *Laundry room*). Difficulty is adjusted automatically by the system. The practice session (Figure 8) shows simple flashcards with the word, pinyin, audio, the translation and where the word came from. The user answers *Again* or *Got it*.
+
+<p align="center">
+  <img src="fig/Learn%20%E2%80%93%20start%20practice.png" width="240" alt="Learn screen">
+  &nbsp;&nbsp;
+  <img src="fig/Learn%20%E2%80%93%20practice%20session.png" width="240" alt="Practice session">
+</p>
+<p align="center"><em>Figure 7: Learn screen for starting a practice. Figure 8: Practice session with words from the user's own translations.</em></p>
 
 ### What will the AI do?
 * **Vision-Language Analysis:** Parse complex visual layouts (e.g., multi-column menus, machine control panels) and provide semantic, culturally grounded translations rather than literal word substitutions.
@@ -134,7 +170,3 @@ The system acts as a situational co-pilot. It ingests multimodal input (photos o
 * **Automatic Speech Recognition (ASR) & Speech-to-Text (STT):** For real-time, low-latency audio capture during face-to-face transit or street encounters.
 * **Text-to-Speech (TTS):** To vocalize local pronunciation and generate native phrasing for user playback.
 * **Embeddings & Vector Retrieval (RAG):** To index and retrieve previous user scans, past explanations, and localized vocabulary for contextual memory and spaced review.
-
-## Visual representation
-![alt text](fig/image.png)
-![alt text](fig/image-1.png)
