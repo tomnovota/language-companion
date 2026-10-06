@@ -49,7 +49,7 @@ The backgrounds of our three interviewers are listed as follows.
      
 2. **How do you perform the activity now?**
    
-   - ***P1: He currently seeks language assistance in daily life.
+   - ***P1:*** He currently seeks language assistance in daily life.
    For everyday situations, such as understanding bus-stop information, washing-machine instructions, or banking procedures, he consults Gemini or ChatGPT for translation and explanation.
    For social activities, he finds opportunities through departmental events, such as tea gatherings, university webpages, and university emails.
    He decides whether to attend based on his interest.
