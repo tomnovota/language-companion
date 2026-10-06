@@ -152,17 +152,17 @@ The backgrounds of our three interviewers are listed as follows.
 
 ### 2.2 Summary of Findngs
 
-1. **Existing AI assistants already meet many of immediate practical needs, while some do not.**
+1. ***Existing AI assistants already meet many of immediate practical needs, while some do not.***
 
    Gemini and ChatGPT can handle everyday questions and translations, and they are convenient and efficient [U1].
    But for Google Translation or language-practicing apps, everything becomes messy [U2], especially for menu translation [U3].
    
-2. **Social participation can require more than knowing the translated words.**
+2. ***Social participation can require more than knowing the translated words.***
 
    Aside from translation, the most significant difficulty part is the unfamiliar conversation topics, differences in interests, and uncertainty about how to participate.
    Literal translation or learning alone may not address all of these concerns. [U1]
    
-3. **Remembering information and learning language are different goals.**
+3. ***Remembering information and learning language are different goals.***
 
    A translation request may be a one-time practical need.
    Automatically treating every request as a vocabulary-learning task could be inappropriate.
