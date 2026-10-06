@@ -102,7 +102,7 @@ The backgrounds of our three interviewers are listed as follows.
     
 6. **What are the most difficult, frustrating, or time-consuming parts?**
 
-   - P1: The combination of language barriers, unfamiliar topics, and differences in interests that make conversations harder to enter or maintain.
+   - ***P1:*** The combination of language barriers, unfamiliar topics, and differences in interests that make conversations harder to enter or maintain.
    These difficulties reduce his willingness to speak and make interaction feel intimidating.
    This also happens in his lab.
    It will take lots of time to deliver an idea to others.
@@ -172,16 +172,16 @@ The backgrounds of our three interviewers are listed as follows.
 
 ### 2.3 Design Implications
 
-- **Assistance does not Equate Study.**
+- ***Assistance does not Equate Study.***
   
   P1 wants control, P2 wants selective survival vocabulary, and P3 wants understanding without another learning tool. P
   The app should provide independent routes for one-time help, reference storage, and optional practice. [U1–U3]
 
-- **Convenience is not Uniform.**
+- ***Convenience is not Uniform.***
   
   P1 finds Gemini is quick, and P2 finds repeated prompting is annoying. So we should preserve original text beside translations and make frequently used content easy to retrieve. [U1–U2]
 
-- **Context can be Social.**
+- ***Context can be Social.***
   
   P1 needs local background and knowledge for participation. 
   This may be the main point, since most existing apps only provide language practices, rather than the local knowledge. [U1]
