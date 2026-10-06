@@ -230,6 +230,22 @@ Our opportunity is to test an workflow that preserves flexibility, efficiency an
 Furthermore, it will be more distinguishable if it include vocabulary, sentences, and knowledge based on local customs, cultures, and history.
 
 
+# 4. Visual Representation (Workflow)
+
+```mermaid
+flowchart TD
+ J[User: choose mode] -->|Translation Mode| A[User: provide photo / text / voice ]
+ J -->|Practice Mode| K[User: Practice stored and generated words or sentences]
+ A --> B[AI: translation + context ]
+ B --> C[User: recieved the translated display]
+ C --> D{Choose what happens next}
+ D -->|Use once| E[No saved item or practice input]
+ D -->|Save reference| F[Searchable reference and is excluded from practice]
+ D -->|Practice later| G[Data be stored into the practice dataset]
+ G --> K
+ K --> I[User feedback, correction, or removal]
+ I --> K
+```
 
 ### Sources
 
