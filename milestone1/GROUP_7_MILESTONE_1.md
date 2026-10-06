@@ -110,7 +110,7 @@ Existing tools are split into three disconnected silos:
 ## Initial Human-AI Interaction Concept
 
 ### What will your system do?
-The system acts as an ambient situational co-pilot. It ingests multimodal input (photos of menus/appliances, captured audio of street directions), classifies or accepts preset situational intents, provides instant culturally and contextually enriched translations, maintains an ongoing contextual clarification thread, and auto-curates high-utility survival vocabulary into an accessible personal knowledge base.
+The system acts as a situational co-pilot. It ingests multimodal input (photos of menus/appliances, captured audio of street directions), classifies or accepts preset situational intents, provides instant culturally and contextually enriched translations, maintains an ongoing contextual clarification thread, and auto-curates high-utility survival vocabulary into an accessible personal knowledge base.
 
 ### What will the user do?
 * Select a quick preset scenario (or use auto-detect) and capture an image or audio snippet.
@@ -134,3 +134,7 @@ The system acts as an ambient situational co-pilot. It ingests multimodal input 
 * **Automatic Speech Recognition (ASR) & Speech-to-Text (STT):** For real-time, low-latency audio capture during face-to-face transit or street encounters.
 * **Text-to-Speech (TTS):** To vocalize local pronunciation and generate native phrasing for user playback.
 * **Embeddings & Vector Retrieval (RAG):** To index and retrieve previous user scans, past explanations, and localized vocabulary for contextual memory and spaced review.
+
+## Visual representation
+![alt text](fig/image.png)
+![alt text](fig/image-1.png)
