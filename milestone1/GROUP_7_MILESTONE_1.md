@@ -2,151 +2,173 @@
 
 ## Motivation
 
-Language apps are often teaching general vocabulary and grammar. However, each person has unique language needs for their life and for that, they need to learn specific words and phrases rather than general ones. People that just started living in a new country need to learn language fast, most importantly the part of language that is relevant to their daily life. They often need help translating restaurant menus, signs, navigating public transportation, or understanding washing machine manuals. Users often use translation apps and chatbots to get help, effectively separating the translation and learning process.The specific vocabulary for language learning and practise may be derived from the situations that the person encounters.
+Language apps often teach general vocabulary and grammar. However, each person has unique language needs, and for that reason, they need to learn specific words and phrases rather than general ones. People who have just started living in a new country need to learn the language quickly, especially the parts that are relevant to their daily lives. They often need help translating restaurant menus and signs, navigating public transportation, or understanding washing machine manuals. Users often use translation apps and chatbots to get help, effectively separating the translation and learning processes. The specific vocabulary needed for language learning and practice may be derived from the situations that people encounter.
 
-### Problem statement
+### Aim of the project
 
-Personalize language learning and make it more effective using information from the user's previous translations and other contextual information. Aim is to provide relevant vocabulary and phrases for specific user's lifestyle. Further goal is to improve translation process by providing more insight for the translated input by making the translation iself context-aware and enabling conversation window for the user to get further clarification and space for asking additional questions. To make the translation process more convenient, frequent scenarios such as restaurant menu are pre-defined, so that user doesn't need to ask manually for translation of these scenarios. On top of that, the system will enable the user to save the translation and further explanation for future use.
+The aim is to personalize language learning and make it more effective by using information from the user's previous translations and other contextual information. The aim is to provide relevant vocabulary and phrases for each user's lifestyle. A further goal is to improve the translation process by providing more insight into the translated input, making the translation itself context-aware, and enabling a conversation window where the user can request further clarification and ask additional questions. To make the translation process more convenient, frequent scenarios, such as restaurant menus, are predefined so that the user does not need to request translations for these scenarios manually. In addition, the system will enable users to save translations and further explanations for future use.
 
 ### Target users
 
-International students and expatriates who just moved to a new country and need to start living in a foreign environment and and need to learn the local language effectively.
+International students and expatriates who have recently moved to a new country, need to start living in a foreign environment, and need to learn the local language effectively.
 
 ### Situation description
 
-International student moves to foreign country and have a problem understanding the menu in a restaurant. He needs to translate the menu and understand how to order, what types of food are provided, and how to fill the order form. Context-aware translation and further explanation are required for him to understand it and be able to order. Later, washing machine instructions are also needed to be translated and further explained. Student also needs help from locals with finding a bust stop. For that scenario, speech transation is needed to help him communicate with locals.
+An international student moves to a foreign country and has difficulty understanding a restaurant menu. The student needs to translate the menu and understand how to order, what types of food are available, and how to fill out the order form. Context-aware translation and further explanation are required to help the student understand the menu and place an order. Later, the student also needs washing machine instructions to be translated and explained. The student needs help from local people to find a bus stop. In this scenario, speech translation is needed to help the student communicate with locals.
 
-When he start learning the language on a mobile app to be able to manage these situations on his own, he needs to learn the vocabulary and phrases that are relevant to his daily life. Mainstream language learning apps are not providing this kind of personalized learning experience and it takes a huge amount of time until the relevant vocabulary and phrases are learned.
+When the student starts learning the language through a mobile app in order to manage these situations independently, they need to learn vocabulary and phrases that are relevant to their daily lives. Mainstream language-learning apps do not provide this kind of personalized learning experience, and it takes a considerable amount of time to learn the relevant vocabulary and phrases.
 
-### Worth discussion
+### Worth discussing
 
-1. Avoiding unnecessary vocabulary and phrases during the language learning process.
-2. Faster and direct language learning.
-3. Faster and more convenient translation process for specific situations.
+1. Avoiding unnecessary vocabulary and phrases during the language-learning process.
+2. Faster and more direct language learning.
+3. A faster and more convenient translation process for specific situations.
 
 ## User Research
 
 **Currently used tools:**
 
-Duolingo, ChatGPT, Gemini
+[Duolingo](https://www.duolingo.com/), [ChatGPT](https://chatgpt.com/), [Gemini](https://gemini.google.com/)
 
-**How is the problem addressed now?:**
+**How is the problem addressed now?**
 
-The people in our study are not generally interested in learning the language well. Rather, they are interested in getting the translation done and understanding the situations they encounter. To achieve this, they are using mostly chatbots, mainly ChatGPT and Gemini. They write a prompt asking for translation and further explanation. They tried language learning apps in the past, but they are not attractive for them due to small focus on the relevant vocabulary and phrases for their daily life. Translation apps do not provide context-aware translation, resulting in a poor quality of the translation. The translation also lack possibility of asking additional questions about the translated input.
+The people in our study are not generally interested in learning the language well. Rather, they are interested in getting translations and understanding the situations they encounter. To achieve this, they mostly use chatbots, mainly ChatGPT and Gemini. They write prompts asking for translations and further explanations. They have tried language-learning apps in the past, but they did not find them attractive because they place little emphasis on the vocabulary and phrases relevant to their daily lives. Translation apps do not provide context-aware translations, resulting in poor translation quality. They also lack the possibility of asking additional questions about the translated input.
 
-**What they like and do not like about current approach:**
+**What do they like and dislike about the current approach?**
 
-Regarding the translation process and helping understand the situations they encounter, users generally praise the speed and convenience of immediate assistance from chatbots.
+Regarding the translation process and help with understanding the situations they encounter, users generally praise the speed and convenience of receiving immediate assistance from chatbots.
 
-What they dislike is writing similar prompts each time for situations they encounter regularly. This leads to simplifed prompts and poorer quality translations.
+What they dislike is having to write similar prompts each time they encounter situations that occur regularly. This leads to simplified prompts and lower-quality translations.
 
-They also dislike that they cannot ask additional questions about the translated input in the mainstream translation apps.
+They also dislike the fact that they cannot ask additional questions about the translated input in mainstream translation apps.
 
-Big issue is accessing previously translated input and further explanation for future use. Mainstream translation apps do not provide this feature. On the other hand, chatbots serve for other purposes so finding the previous translations is time-consuming.
+A major issue is accessing previously translated input and its further explanation for future use. Mainstream translation apps do not provide this feature. On the other hand, chatbots serve other purposes, so finding previous translations is time-consuming.
 
-Regarding language learning, they do not even use language learning apps because they are not providing only the basic relevant vocabulary and phrases for their daily life.
+Regarding language learning, they do not use language-learning apps because these apps do not provide only the basic vocabulary and phrases relevant to their daily lives.
 
-**Opinion about the solution proposed:**
+**Opinion about the proposed solution:**
 
-Based on the survey, the proposed solution addresses problems that users face in their daily life. If the app is simple and fast enough, users would be interested in using it as alternative to mainstream chatbots and translation apps. The language learning part of the app is not a priority for them, but they would be interested in trying it if it is simple and fast enough.
+Based on the survey, the proposed solution addresses problems that users face in their daily lives. If the app is simple and fast enough, users would be interested in using it as an alternative to mainstream chatbots and translation apps. The language-learning part of the app is not a priority for them, but they would be interested in trying it if it were simple and fast enough.
 
 ## Competitive Analysis
 
 ### Similar products
 
-#### 1. LL Vocabulary
+#### 1. [LL Vocabulary](https://apps.apple.com/rw/app/ll-vocabulary-learn-words/id6765633641)
 
-* **What does it do?:** Allows users to scan everyday printed texts (signs, menus, documents) using their camera, translate unfamiliar words, and automatically build customizable flashcard decks for spaced-repetition practice.
-* **Who are the target users?:** Independent learners, students, and travelers who want to build personalized vocabulary lists directly from physical print media.
-* **How does it address our problem?:** It bridges immediate real-world text encounters with personalized vocabulary building, avoiding generic static word lists.
-* **What are limitations for our target users?:** It operates strictly as an OCR dictionary and flashcard maker. It does not provide contextual explanations (e.g., explaining cultural food items or appliance settings), does not offer an interactive chat for follow-up questions, and lacks real-time multi-turn voice interaction for navigating daily scenarios.
+* **What does it do?** Allows users to scan everyday printed texts, such as signs, menus, and documents, using their camera, translate unfamiliar words, and automatically build customizable flashcard decks for spaced-repetition practice.
+* **Who are the target users?** Independent learners, students, and travelers who want to build personalized vocabulary lists directly from physical print media.
+* **How does it address our problem?** It bridges immediate real-world text encounters with personalized vocabulary building, avoiding generic, static word lists.
+* **What are its limitations for our target users?** It operates strictly as an OCR dictionary and flashcard maker. It does not provide contextual explanations, such as explanations of cultural food items or appliance settings; it does not offer an interactive chat for follow-up questions; and it lacks real-time, multi-turn voice interaction for navigating daily scenarios.
 
-#### 2. LingoCapture
+#### 2. [LingoCapture](https://www.lingocapture.com/)
 
-* **What does it do?:** An AR/AI-based language acquisition app that identifies real-world objects and text via camera capture, generates contextual micro-lessons, and feeds saved captures into conversational AI roleplay scenarios.
-* **Who are the target users?:** Gamified self-directed learners who prefer visual, environmental immersion over traditional curriculum drills.
-* **How does it address our problem?:** It grounds vocabulary acquisition in physical objects and situational encounters (e.g., café ordering, transit).
-* **What are limitations for our target users?:** It is heavily oriented toward language acquisition drills and roleplay games rather than functional, high-utility translation. When a user is in a rush trying to decipher an appliance interface or an intricate dining bill, LingoCapture's multi-step learning loops introduce unnecessary friction compared to immediate situational resolution.
+* **What does it do?** An AR/AI-based language-acquisition app that identifies real-world objects and text through camera capture, generates contextual micro-lessons, and feeds saved captures into conversational AI role-play scenarios.
+* **Who are the target users?** Gamified, self-directed learners who prefer visual and environmental immersion over traditional curriculum-based drills.
+* **How does it address our problem?** It grounds vocabulary acquisition in physical objects and situational encounters, such as café ordering and public transportation.
+* **What are its limitations for our target users?** It is heavily oriented toward language-acquisition drills and role-play games rather than functional, high-utility translation. When a user is in a hurry and trying to decipher an appliance interface or an intricate dining bill, LingoCapture's multi-step learning loops introduce unnecessary friction compared with immediate situational resolution.
 
-#### 3. CapWords
+#### 3. [CapWords](https://capwords.app/)
 
-* **What does it do?:** Uses camera capture to turn everyday objects and texts into visual "stickers" and flashcards with AI definitions, integrating photo memory anchors with spaced-repetition algorithms and open-ended conversational practice.
-* **Who are the target users?:** Visual learners and expats who want to anchor new vocabulary directly to memories of their daily life and surroundings.
-* **How does it address our problem?:** Connects vocabulary retention directly to the user’s personal environment and photos rather than abstract textbook examples.
-* **What are limitations for our target users?:** It functions primarily as a flashcard/tutor tool rather than a context-aware utility assistant. It lacks domain-specific presets (such as automated menu order-form guides or appliance control breakdowns) and does not emphasize rapid situational problem-solving in the moment.
+* **What does it do?** Uses camera capture to turn everyday objects and texts into visual “stickers” and flashcards with AI definitions, integrating photo-memory anchors with spaced-repetition algorithms and open-ended conversational practice.
+* **Who are the target users?** Visual learners and expatriates who want to anchor new vocabulary directly to memories of their daily lives and surroundings.
+* **How does it address our problem?** It connects vocabulary retention directly to the user's personal environment and photos rather than to abstract textbook examples.
+* **What are its limitations for our target users?** It functions primarily as a flashcard and tutoring tool rather than as a context-aware utility assistant. It lacks domain-specific presets, such as automated menu order-form guides or appliance-control explanations, and does not emphasize real-time situational problem-solving.
 
-#### 4. Naver Papago
+#### 4. [Naver Papago](https://papago.naver.com/)
 
-* **What does it do?:** A dedicated neural machine translation app featuring image translation, voice-to-voice bidirectional conversation mode, and website translation, optimized heavily for East Asian languages.
-* **Who are the target users?:** International travelers, business tourists, and foreign residents who need immediate, accurate translation across East Asian language pairs.
-* **How does it address our problem?:** Delivers high-speed image OCR translation, offline capabilities, and instant bilingual voice translation for on-the-spot transit or shopping hurdles.
-* **What are limitations for our target users?:** Translation is strictly literal and isolated. It cannot explain *what* a specific dish actually is, cannot answer clarification questions regarding a translated item, does not provide contextual guidance on local procedures, and offers no integrated pipeline to convert encountered translations into bite-sized learning.
+* **What does it do?** A dedicated neural machine-translation app featuring image translation, voice-to-voice bidirectional conversation mode, and website translation, optimized primarily for East Asian languages.
+* **Who are the target users?** International travelers, business tourists, and foreign residents who need immediate, accurate translation across East Asian language pairs.
+* **How does it address our problem?** It delivers high-speed image OCR translation, offline capabilities, and instant bilingual voice translation for on-the-spot transportation or shopping needs.
+* **What are its limitations for our target users?** Translation is strictly literal and isolated. It cannot explain what a specific dish actually is, answer clarification questions about a translated item, provide contextual guidance on local procedures, or offer an integrated pipeline for converting encountered translations into bite-sized learning material.
 
-#### 5. Duolingo
+#### 5. [Duolingo](https://www.duolingo.com/)
 
-* **What does it do?:** A gamified, curriculum-driven language learning platform that teaches vocabulary, grammar, and pronunciation through sequential skill trees, bite-sized drills, and streak mechanics.
-* **Who are the target users?:** Casual and beginner language learners looking for an engaging, structured daily habit.
-* **How does it address our problem?:** Low barrier to entry; builds foundational grammar structures and high-frequency syntax.
-* **What are limitations for our target users?:** Extremely rigid, one-size-fits-all curriculum. It forces users through irrelevant phrases and artificial scenarios rather than addressing urgent survival needs (e.g., interpreting an apartment contract, laundry cycle symbols, or local hawker menus). It offers zero utility for instant translation or real-time situational problem-solving.
+* **What does it do?** A gamified, curriculum-driven language-learning platform that teaches vocabulary, grammar, and pronunciation through sequential skill trees, bite-sized drills, and streak mechanics.
+* **Who are the target users?** Casual and beginner language learners looking for an engaging, structured daily habit.
+* **How does it address our problem?** It has a low barrier to entry and builds foundational grammar structures and high-frequency syntax.
+* **What are its limitations for our target users?** It has an extremely rigid, one-size-fits-all curriculum. It forces users through irrelevant phrases and artificial scenarios rather than addressing urgent survival needs, such as interpreting an apartment contract, laundry-cycle symbols, or local hawker menus. It offers no utility for instant translation or real-time situational problem-solving.
 
 ### Summary
 
-* **What is missing from existing solutions, and how will your idea be different?:**
-Existing tools are split into three disconnected silos:
-1. **Utility-only translation tools (Papago, Google Translate):** Provide fast, isolated translations but offer zero situational context, no interactive clarification window, and no retention or learning support.
-2. **Dedicated language-learning apps (Duolingo, CapWords, LingoCapture):** Focus heavily on long-term acquisition, gamification, or flashcards, requiring high active effort and failing to solve pressing situational hurdles on the spot.
-3. **General conversational LLMs (ChatGPT, Gemini) :** Can provide context and explanation, but suffer from prompt fatigue, slow input friction, lack of specialized visual presets, and poorly organized history retrieval.
+* **What is missing from existing solutions, and how will your idea be different?**
 
+Existing tools are split into three disconnected silos:
+
+1. **Utility-only translation tools ([Papago](https://papago.naver.com/), [Google Translate](https://translate.google.com/)):** Provide fast, isolated translations but offer no situational context, no interactive clarification window, and no retention or learning support.
+2. **Dedicated language-learning apps ([Duolingo](https://www.duolingo.com/), [CapWords](https://capwords.app/), [LingoCapture](https://www.lingocapture.com/)):** Focus heavily on long-term acquisition, gamification, or flashcards, requiring significant active effort and failing to solve pressing situational hurdles on the spot.
+3. **General conversational LLMs ([ChatGPT](https://chatgpt.com/), [Gemini](https://gemini.google.com/)):** Can provide context and explanations but suffer from prompt fatigue, input friction, a lack of specialized visual presets, and poorly organized history retrieval.
 
 **Our Key Differentiators:**
-* **Zero-Prompt Preset Modes:** Pre-configured multimodal pipelines tailored for frequent expat situations (e.g., Restaurant Menu Breakdown, Appliance Instructions, Street Transit Dialogue) that bypass repetitive prompt engineering.
-* **Dual-Layer Delivery (Action First, Clarification Second):** Delivers instantaneous visual comprehension upfront, paired with an embedded follow-up dialogue thread to interrogate nuance ("Is this spicy?", "Which button is the spin cycle?").
-* **Passive-to-Active Micro-Learning Bridge:** Automatically indexes real-world queries into a contextual archive, converting urgent daily encounters into targeted, high-retention survival phrases without forcing users into lengthy textbook curriculums.
+
+* **Zero-Prompt Preset Modes:** Preconfigured multimodal pipelines tailored for frequent expatriate situations, such as Restaurant Menu Breakdown, Appliance Instructions, and Street Transit Dialogue, that bypass repetitive prompt engineering.
+* **Dual-Layer Delivery (Action First, Clarification Second):** Delivers instantaneous visual comprehension upfront, paired with an embedded follow-up dialogue thread for exploring nuances, such as “Is this spicy?” or “Which button is the spin cycle?”
+* **Passive-to-Active Micro-Learning Bridge:** Automatically indexes real-world queries into a contextual archive, converting urgent daily encounters into targeted, high-retention survival phrases without forcing users into lengthy textbook curricula.
 
 ## Initial Human-AI Interaction Concept
 
 ### What will your system do?
-The system acts as a situational co-pilot. It ingests multimodal input (photos of menus/appliances, captured audio of street directions), classifies or accepts preset situational intents, provides instant culturally and contextually enriched translations, maintains an ongoing contextual clarification thread, and auto-curates high-utility survival vocabulary into an accessible personal knowledge base.
+
+The system acts as a situational co-pilot. It ingests multimodal input, such as photos of menus and appliances or captured audio of street directions; classifies or accepts preset situational intents; provides instant, culturally and contextually enriched translations; maintains an ongoing contextual clarification thread; and automatically curates high-utility survival vocabulary into an accessible personal knowledge base.
 
 ### What will the user do?
 
-**1. Capture the input and choose how the AI should help.** The app opens directly on the camera (Figure 1), so the user can take a photo of a menu, sign or instructions right away. They can also switch to Text, Voice or Talk (live conversation) input, or pick a photo from the gallery. In the top-left menu (Figure 2) the user selects a quick preset scenario such as *Just translate*, *What should I do?*, *Recommend for me* or *Help me say it*, or writes a custom prompt. By default, *Auto* lets the AI detect the situation itself.
+**1. Capture the input and choose how the AI should help.** The app opens directly on the camera (Figure 1), so the user can take a photo of a menu, sign, or set of instructions right away. The user can also switch to Text, Voice, or Talk (live conversation) input, or select a photo from the gallery. In the top-left menu (Figure 2), the user selects a quick preset scenario such as *Just translate*, *What should I do?*, *Recommend for me*, or *Help me say it*, or writes a custom prompt. By default, *Auto* lets the AI detect the situation itself.
 
 ![Home screen with camera](milestone1/fig/home-camera-first.png){width=200px}
 ![Help mode menu](milestone1/fig/home-help-mode-menu-open.png){width=200px}
 
-**2. Read the translation and explanation.** The user gets the direct translation and a contextual explanation in a single view (Figure 3). The AI gives the result a title and context tags (place type, location, personal constraints such as *Vegetarian*). Original names are kept next to the translation, together with pinyin and a short explanation of each item. The user can copy the result, listen to it, or retry.
+**2. Read the translation and explanation.** The user receives the direct translation and a contextual explanation in a single view (Figure 3). The AI gives the result a title and context tags, such as place type, location, and personal constraints such as *Vegetarian*. Original names are kept next to the translation, together with pinyin and a short explanation of each item. The user can copy the result, listen to it, or retry.
 
-**3. Ask follow-up questions.** Below the translation there is a separate follow-up section (Figure 4). The user asks questions via text or voice, or taps a suggested question. The translation can be collapsed so that there is more space for the answers, and opened again at any time.
+**3. Ask follow-up questions.** Below the translation, there is a separate follow-up section (Figure 4). The user asks questions via text or voice or taps a suggested question. The translation can be collapsed to provide more space for the answers and opened again at any time.
 
 ![Translation result](milestone1/fig/result-translation.png){width=200px}
 ![Follow-up questions](milestone1/fig/result-follow-up-questions.png){width=200px}
 
-**4. Save the result for later.** With one tap the user saves the whole generated output (Figure 5). The AI suggests a name and a collection, and the user can change them, add a tag, and choose whether the new words should be added to Learn.
+**4. Save the result for later.** With one tap, the user saves the entire generated output (Figure 5). The AI suggests a name and a collection, and the user can change them, add a tag, and choose whether the new words should be added to Learn.
 
-**5. Tell the AI about themselves.** In the profile (Figure 6) the user fills in basic information (nationality, age, native language, target language) and a free-text note about themselves. They decide which context the AI may use (location, time of day), and they can see and delete what the AI has remembered about them.
+**5. Tell the AI about themselves.** In the profile (Figure 6), the user fills in basic information, such as nationality, age, native language, and target language, as well as a free-text note about themselves. The user decides which contextual information the AI may use, such as location and time of day, and can see and delete what the AI has remembered about them.
 
 ![Save to collection](milestone1/fig/result-save-to-collection.png){width=200px}
 ![Profile and personalization](milestone1/fig/profile-personalization.png){width=200px}
 
-**6. Practice when they want to.** On the Learn screen (Figure 7) the user only chooses how long to practice and, optionally, a focus taken from their saved items (e.g. *Laundry room*). Difficulty is adjusted automatically by the system. The practice session (Figure 8) shows simple flashcards with the word, pinyin, audio, the translation and where the word came from. The user answers *Again* or *Got it*.
+**6. Practice when they want to.** On the Learn screen (Figure 7), the user only chooses how long to practice and, optionally, a focus based on their saved items, such as *Laundry room*. The system adjusts the difficulty automatically. The practice session (Figure 8) shows simple flashcards with the word, pinyin, audio, the translation, and where the word came from. The user answers *Again* or *Got it*.
 
 ![Learn screen](milestone1/fig/learn-start-practice.png){width=200px}
 ![Practice session](milestone1/fig/learn-practice-session.png){width=200px}
 
 ### What will the AI do?
-* **Vision-Language Analysis:** Parse complex visual layouts (e.g., multi-column menus, machine control panels) and provide semantic, culturally grounded translations rather than literal word substitutions.
-* **Contextual Co-Pilot:** Retain the interaction context (e.g., the current menu and user preferences) to answer follow-up queries accurately without requiring re-prompting.
+
+* **Vision-Language Analysis:** Parse complex visual layouts, such as multi-column menus and machine control panels, and provide semantic, culturally grounded translations rather than literal word substitutions.
+* **Contextual Co-Pilot:** Retain the interaction context, such as the current menu and user preferences, to answer follow-up questions accurately without requiring the user to repeat the prompt.
 * **Adaptive Distillation:** Identify core recurring keywords from user interactions and synthesize them into bite-sized, spaced-repetition micro-exercises.
 
 ### How will the user and AI interact or collaborate?
-* **Initiation:** The user initiates an interaction with minimal effort (single photo click under a preset scenario like "Restaurant Order Form").
-* **Proactive Grounding:** The AI renders an annotated visual overlay highlighting key elements (e.g., distinguishing dish categories, identifying temperature knobs) alongside a plain-language briefing.
-* **Collaborative Inquiry:** The user drills down into specific uncertainties through a persistent bottom-sheet chat drawer.
-* **Implicit Personalization:** The AI updates the user's localized profile based on translated encounters, ensuring future translations prioritize the user's learned proficiency and personal constraints.
+
+* **Initiation:** The user initiates an interaction with minimal effort, such as a single photo click under a preset scenario like “Restaurant Order Form.”
+* **Proactive Grounding:** The AI renders an annotated visual overlay highlighting key elements, such as distinguishing dish categories and identifying temperature knobs, alongside a plain-language briefing.
+* **Collaborative Inquiry:** The user investigates specific uncertainties through a persistent bottom-sheet chat drawer.
+* **Implicit Personalization:** The AI updates the user's localized profile based on translated encounters, ensuring that future translations prioritize the user's learned proficiency and personal constraints.
 
 ### What AI capabilities do you currently expect to use?
-* **Vision-Language Models (VLMs / Multimodal LLMs):** For combined high-accuracy visual parsing, scene text comprehension, and culturally aware contextual explanations.
-* **Automatic Speech Recognition (ASR) & Speech-to-Text (STT):** For real-time, low-latency audio capture during face-to-face transit or street encounters.
+
+* **Vision-Language Models (VLMs / Multimodal LLMs):** For combined high-accuracy visual parsing, scene-text comprehension, and culturally aware contextual explanations.
+* **Automatic Speech Recognition (ASR) & Speech-to-Text (STT):** For real-time, low-latency audio capture during face-to-face transportation or street encounters.
 * **Text-to-Speech (TTS):** To vocalize local pronunciation and generate native phrasing for user playback.
 * **Embeddings & Vector Retrieval (RAG):** To index and retrieve previous user scans, past explanations, and localized vocabulary for contextual memory and spaced review.
+
+## Workflow chart
+
+```mermaid
+flowchart TD
+ J[User: choose mode] -->|Translation Mode| A[User: provide photo / text / voice ]
+ J -->|Practice Mode| K[User: Practice stored and generated words or sentences]
+ A --> B[AI: translation + context ]
+ B --> C[User: received the translated display]
+ C --> D{Choose what happens next}
+ D -->|Use once| E[No saved item or practice input]
+ D -->|Save reference| F[Searchable reference and is excluded from practice]
+ D -->|Practice later| G[Data is stored in the practice dataset]
+ G --> K
+ K --> I[User feedback, correction, or removal]
+ I --> K
