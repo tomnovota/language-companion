@@ -161,14 +161,18 @@ The system acts as a situational co-pilot. It ingests multimodal input, such as 
 
 ```mermaid
 flowchart TD
- J[User: choose mode] -->|Translation Mode| A[User: provide photo / text / voice ]
- J -->|Practice Mode| K[User: Practice stored and generated words or sentences]
- A --> B[AI: translation + context ]
- B --> C[User: received the translated display]
+ J[User: choose mode] -->|Translation Mode| A[User: take a photo]
+ J -->|Practice Mode| K[User: Practice]
+ J -->|Setting| M[User: Personalization]
+ A --> H[User: Choose just translate / what should do / help / ...]
+ H --> B[AI: Translation]
+ B --> C[User: Read]
+ C -->|Ask Follow-up Questions| L[AI: Generate answers]
+ L -->|Display| C
  C --> D{Choose what happens next}
- D -->|Use once| E[No saved item or practice input]
- D -->|Save reference| F[Searchable reference and is excluded from practice]
- D -->|Practice later| G[Data is stored in the practice dataset]
+ D -->|Use once| E[AI: Not save]
+ D -->|Practice later| G[AI: Create practice dataset]
+ M -->|Modify Dataset| G
  G --> K
  K --> I[User feedback, correction, or removal]
  I --> K
