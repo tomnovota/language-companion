@@ -89,6 +89,14 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .mode-option-icon { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--cream); color: var(--green); font-size: 15px; }
 .mode-option-title { flex: 1; font-size: 13px; }
 .mode-option-check { color: var(--green); font-weight: 700; }
+.mode-menu-divider { height: 1px; margin: 6px 10px; background: var(--line); }
+.custom-icon { border: 1px dashed var(--muted); background: transparent; color: var(--muted); }
+.mode-option-title small { display: block; overflow: hidden; color: var(--muted); font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.mode-option-title strong { font-size: 13px; }
+.mode-option-title { min-width: 0; }
+.custom-editor { display: grid; gap: 10px; padding: 14px; }
+.custom-editor textarea { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--cream); font-size: 13px; resize: none; }
+.custom-editor-actions { display: flex; align-items: center; justify-content: space-between; }
 /* The app header ("✦ Lingo") is hidden on the camera home to give the camera more room. */
 .phone-frame:has(.camera-home) .topbar { display: none; }
 /* Fills the whole screen, down behind the bottom navigation; the negative margins cancel the

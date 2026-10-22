@@ -26,31 +26,47 @@ const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string }> = {
   "Just translate": { icon: "文", whenToUse: "Fast, accurate translation with the original text kept." },
   "What should I do?": { icon: "?", whenToUse: "Explains the situation and what to do, step by step." },
   "Recommend for me": { icon: "☆", whenToUse: "Suggestions that fit your profile, like diet, allergies or budget." },
-  "Help me say it": { icon: "❝", whenToUse: "Prepares a phrase you can say or show to staff." }
+  "Help me say it": { icon: "❝", whenToUse: "Prepares a phrase you can say or show to staff." },
+  "Custom prompt": { icon: "✎", whenToUse: "Tell the AI in your own words what you need." }
 };
 
-// Scenarios in the order they appear in the menu (taken from scenarioDetails above).
-const scenarioOptions = Object.keys(scenarioDetails) as Scenario[];
+// Preset modes in the order they appear in the menu (taken from scenarioDetails above).
+// "Custom prompt" is shown separately at the bottom of the menu, because it opens a text field.
+const scenarioOptions = (Object.keys(scenarioDetails) as Scenario[]).filter((item) => item !== "Custom prompt");
+
+// Longest custom instruction (same limit as on the server).
+const maxCustomPromptLength = 300;
 
 // Top row of the camera-first Translate home: help mode menu, language pair, profile.
-function TranslateTopBar({ scenario, setScenario, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; profile: Profile; onOpenProfile: () => void }) {
+function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; profile: Profile; onOpenProfile: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [editingCustom, setEditingCustom] = useState(false); // the menu shows the custom prompt editor
+  const [customDraft, setCustomDraft] = useState("");
 
   function closeMenu() {
     setMenuOpen(false);
     setInfoOpen(false);
+    setEditingCustom(false);
   }
   function chooseScenario(item: Scenario) {
     setScenario(item);
     closeMenu();
   }
+  function openCustomEditor() {
+    setCustomDraft(customPrompt);
+    setEditingCustom(true);
+  }
+  function useCustomPrompt() {
+    setCustomPrompt(customDraft.trim());
+    chooseScenario("Custom prompt");
+  }
 
   return (
     <div className="camera-topbar">
       <button className="mode-button" type="button" aria-label="How should AI help?" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-        <span className="mode-icon">✦</span>
-        {scenario}
+        <span className="mode-icon">{scenario === "Custom prompt" ? "✎" : "✦"}</span>
+        {scenario === "Custom prompt" ? "Custom" : scenario}
         <span className="mode-chevron">{menuOpen ? "▴" : "▾"}</span>
       </button>
       <span className="lang-chip">
@@ -66,26 +82,46 @@ function TranslateTopBar({ scenario, setScenario, profile, onOpenProfile }: { sc
         <>
           {/* Invisible layer behind the menu: clicking outside the menu closes it. */}
           <div className="mode-menu-backdrop" onClick={closeMenu} />
-          <div className="mode-menu" role="menu">
-            <div className="mode-menu-header">
-              <span className="mode-menu-title">HOW SHOULD AI HELP?</span>
-              <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label="What do the modes do?" aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
+          {editingCustom ? (
+            <div className="mode-menu custom-editor">
+              <label className="mode-menu-title" htmlFor="custom-prompt">WHAT SHOULD THE AI DO?</label>
+              <textarea id="custom-prompt" value={customDraft} onChange={(event) => setCustomDraft(event.target.value)} maxLength={maxCustomPromptLength} rows={3} placeholder="e.g. Which items are the cheapest?" autoFocus />
+              <div className="custom-editor-actions">
+                <button className="secondary-button" type="button" onClick={() => setEditingCustom(false)}>Back</button>
+                <button className="primary-button compact" type="button" onClick={useCustomPrompt} disabled={!customDraft.trim()}>Use</button>
+              </div>
             </div>
-            {scenarioOptions.map((item) => (
-              <button key={item} className={`mode-option ${item === scenario ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={item === scenario} onClick={() => chooseScenario(item)}>
-                <span className="mode-option-icon">{scenarioDetails[item].icon}</span>
-                <strong className="mode-option-title">{item}</strong>
-                {item === scenario && <span className="mode-option-check">✓</span>}
+          ) : (
+            <div className="mode-menu" role="menu">
+              <div className="mode-menu-header">
+                <span className="mode-menu-title">HOW SHOULD AI HELP?</span>
+                <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label="What do the modes do?" aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
+              </div>
+              {scenarioOptions.map((item) => (
+                <button key={item} className={`mode-option ${item === scenario ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={item === scenario} onClick={() => chooseScenario(item)}>
+                  <span className="mode-option-icon">{scenarioDetails[item].icon}</span>
+                  <strong className="mode-option-title">{item}</strong>
+                  {item === scenario && <span className="mode-option-check">✓</span>}
+                </button>
+              ))}
+              <div className="mode-menu-divider" />
+              <button className={`mode-option ${scenario === "Custom prompt" ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={scenario === "Custom prompt"} onClick={openCustomEditor}>
+                <span className="mode-option-icon custom-icon">＋</span>
+                <span className="mode-option-title">
+                  <strong>Custom prompt</strong>
+                  {scenario === "Custom prompt" && <small className="custom-prompt-preview">{customPrompt}</small>}
+                </span>
+                {scenario === "Custom prompt" && <span className="mode-option-check">✓</span>}
               </button>
-            ))}
-          </div>
+            </div>
+          )}
           {infoOpen && (
             // Popup in the middle of the screen; clicking the dimmed area or "Got it" closes it.
             <div className="info-overlay" onClick={() => setInfoOpen(false)}>
               <div className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="mode-info-title" onClick={(event) => event.stopPropagation()}>
                 <h2 id="mode-info-title">How should AI help?</h2>
                 <ul>
-                  {scenarioOptions.map((item) => <li key={item}><strong>{item}</strong> {scenarioDetails[item].whenToUse}</li>)}
+                  {(Object.keys(scenarioDetails) as Scenario[]).map((item) => <li key={item}><strong>{item}</strong> {scenarioDetails[item].whenToUse}</li>)}
                 </ul>
                 <button className="primary-button info-close" type="button" onClick={() => setInfoOpen(false)}>Got it</button>
               </div>
@@ -181,7 +217,7 @@ function useCamera(active: boolean) {
 // Camera-first Translate home. In photo mode the camera view fills the whole screen and the
 // top bar and controls float over it. The input mode switch never moves; only the action row
 // under it (shutter + gallery / Translate + retake / Translate + microphone) changes.
-export function TranslateHome({ input, setInput, scenario, setScenario, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void }) {
   const [inputMode, setInputMode] = useState<InputMode>("photo");
   const [photo, setPhoto] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -240,7 +276,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, loading,
         )}
       </div>
 
-      <TranslateTopBar scenario={scenario} setScenario={setScenario} profile={profile} onOpenProfile={onOpenProfile} />
+      <TranslateTopBar scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} profile={profile} onOpenProfile={onOpenProfile} />
       {shownError && <div className="error-banner">{shownError}</div>}
 
       {/* Hidden file pickers, opened by the gallery button and by the shutter fallback. */}

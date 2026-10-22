@@ -5,7 +5,7 @@ import { InsightSection } from "./components/InsightSection";
 import { TranslateHome } from "./components/TranslateHome";
 
 type Screen = "translate" | "history" | "learn" | "profile";
-export type Scenario = "Auto" | "Just translate" | "What should I do?" | "Recommend for me" | "Help me say it";
+export type Scenario = "Auto" | "Just translate" | "What should I do?" | "Recommend for me" | "Help me say it" | "Custom prompt";
 type Message = { role: "user" | "ai"; text: string };
 type Encounter = {
   id: string;
@@ -83,6 +83,7 @@ export default function Page() {
   const [encounters, setEncounters] = useState<Encounter[]>([seedEncounter]);
   const [active, setActive] = useState<Encounter | null>(null);
   const [scenario, setScenario] = useState<Scenario>("Auto");
+  const [customPrompt, setCustomPrompt] = useState(""); // the learner's own instruction for the "Custom prompt" mode
   const [input, setInput] = useState("");
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
@@ -126,7 +127,7 @@ export default function Page() {
     if (!photo && !input.trim()) return;
     setLoading(true);
     setError("");
-    requestAI<{ originalText: string; title: string; scenario: string; translation: string; insight: Insight; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, profile })
+    requestAI<{ originalText: string; title: string; scenario: string; translation: string; insight: Insight; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, ...(scenario === "Custom prompt" ? { customPrompt } : {}), profile })
       .then(({ originalText, ...result }) => {
         const created: Encounter = {
           ...result,
@@ -170,7 +171,7 @@ export default function Page() {
         </header>
 
         <div className="content">
-          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} profile={profile} onOpenProfile={() => setScreen("profile")} />}
+          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} profile={profile} onOpenProfile={() => setScreen("profile")} />}
           {screen === "history" && <History encounters={encounters} onOpen={openEncounter} />}
           {screen === "learn" && <Learn phrase={currentPhrase} revealed={revealed} setRevealed={setRevealed} onNext={() => { setLearnIndex((value) => value + 1); setRevealed(false); }} onDone={() => showToast("Nice work — phrase marked as learned")} />}
           {screen === "profile" && <Profile profile={profile} setProfile={setProfile} onSave={() => { showToast("Profile saved"); startNewTranslation(); }} />}
@@ -191,8 +192,8 @@ export default function Page() {
 function NavButton({ icon, label, active, onClick }: { icon: string; label: string; active: boolean; onClick: () => void }) {
   return <button className={`nav-button ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
-  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} />;
+function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} />;
   return <section><div className="result-toolbar"><button className="back-button" onClick={onBack}>← All encounters</button><button className="new-button" onClick={onNew}>＋ New translation</button></div><div className="result-heading"><div><div className="eyebrow">{active.scenario.toUpperCase()}</div><h1 className="page-title">{active.title}</h1></div><span className="confidence">AI · live</span></div>{error && <div className="error-banner">{error}</div>}<div className="source-card"><div className="source-label">ORIGINAL</div><p>{active.source}</p></div><div className="result-card"><div className="result-label">IN PLAIN ENGLISH <span>✦ AI</span></div><p className="translation">{active.translation}</p>{!active.insight && <div className="advice-block"><strong>What to do next</strong>{active.advice.map((item) => <p key={item}><span>✓</span>{item}</p>)}</div>}</div>{active.insight && <InsightSection insight={active.insight} phrases={active.phrases} />}<div className="chat-block"><div className="section-heading"><h2>Ask a follow-up</h2><span className="sparkle">✦</span></div>{active.messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.text}-${index}`}>{message.text}</div>)}<div className="chat-input"><input value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && onAsk()} placeholder="e.g. How do I ask for less spicy?" /><button onClick={onAsk}>↑</button></div></div></section>;
 }
 function History({ encounters, onOpen }: { encounters: Encounter[]; onOpen: (item: Encounter) => void }) {

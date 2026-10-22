@@ -70,6 +70,10 @@ function getClient() {
 // to about 0.3-1 MB, so this only stops unexpectedly large uploads.
 const maxImageLength = 8_000_000;
 
+// Longest custom instruction for the "Custom prompt" help mode. It is sent to the AI as data
+// in the user message, not added to the system prompt, so it cannot replace the rules there.
+const maxCustomPromptLength = 300;
+
 // Help modes with a fixed insight style; Auto (and any unknown mode) lets the AI choose.
 const scenarioStyles: Record<string, string> = {
   "Just translate": "tips",
@@ -104,6 +108,7 @@ const scenarioInstructions: Record<string, string> = {
   "Just translate": "Focus on an accurate, complete translation that keeps the original order. Use the tips style with at most one short practical tip, or none.",
   "What should I do?": "Use the steps style: clear steps the learner can follow right now, for example how to order, pay or use the machine. The item title is the action in one or two words, the detail says how.",
   "Recommend for me": "Use the recommendations style: one item per option, judged against the learner's profile and personal note (for example diet, allergies, budget or language level). Tag options that fit as good, options that might not fit as caution, options that do not fit as avoid, and say why in the detail.",
+  "Custom prompt": "Answer the learner's own instruction in customInstruction directly, as far as it fits the rules above. Choose the insight style from what it asks for: phrases when the learner wants to say or ask something, steps when they want to know how to do something, recommendations when they want to choose between options, tips otherwise.",
   "Help me say it": "Use the phrases style with empty items: put polite, simple phrases that are ready to say or show to staff into phrases, and use the summary to say when to use them."
 };
 
@@ -140,6 +145,7 @@ export async function POST(request: Request) {
       action?: "translate" | "followUp";
       source?: string;
       image?: string;
+      customPrompt?: string;
       scenario?: string;
       profile?: { native: string; learning: string; country: string; reason: string; level: string; nationality: string; age: string; occupation: string; note: string; feedback: string };
       encounter?: { source: string; translation: string; advice: string[]; phrases: unknown[]; messages: { role: string; text: string }[] };
@@ -153,6 +159,12 @@ export async function POST(request: Request) {
       if (body.image && !body.image.startsWith("data:image/")) {
         return NextResponse.json({ error: "The photo must be sent as an image data URL." }, { status: 400 });
       }
+      if (body.scenario === "Custom prompt" && !body.customPrompt?.trim()) {
+        return NextResponse.json({ error: "Please write what the AI should do for the custom prompt." }, { status: 400 });
+      }
+      if (body.customPrompt && body.customPrompt.length > maxCustomPromptLength) {
+        return NextResponse.json({ error: "The custom prompt is too long." }, { status: 400 });
+      }
       if (body.image && body.image.length > maxImageLength) {
         return NextResponse.json({ error: "The photo is too large. Please try a smaller one." }, { status: 413 });
       }
@@ -163,7 +175,7 @@ export async function POST(request: Request) {
         encounterSchemaFor(body.scenario),
         "You are Lingo, a careful real-world language companion. Return practical, concise help for a traveler. Distinguish what the text literally says (translation) from the help about it (insight). In insight, items are short: the title has a few words (for a dish or product, the original name and its English name), the detail is one sentence; tag items only in the recommendations style (good = fits the learner, caution = might not fit or you are not sure, avoid = clearly does not fit, for example meat for a vegetarian), otherwise leave the tag empty. With diets and allergies, be careful: if an item might contain something the learner avoids, tag it caution, not good. Never invent prices, ingredients, rules, or safety facts that are not supported by the input; clearly say when something is uncertain. Generate phrases in the learner's target language, with pronunciation appropriate to the learner's native language and level. Use the learner's travel reason and optional personal context when relevant, but do not expose or repeat sensitive personal details unnecessarily. The input is either typed text (source) or a photo of a menu, sign, label or instructions. For a photo, first read all visible text and return it in originalText exactly as written, one item per line, then base the translation and advice only on what is visible; if the photo has no readable text, return an empty originalText and say so in the translation. For typed text, return the source unchanged in originalText. In scenario, name the situation in a few words (for example 'Breakfast shop menu'), never the help mode. " +
           `Help mode "${body.scenario}": ${scenarioInstructions[body.scenario] ?? scenarioInstructions.Auto}`,
-        { inputType: body.image ? "photo" : "text", source: body.source, helpMode: body.scenario, learner: body.profile },
+        { inputType: body.image ? "photo" : "text", source: body.source, helpMode: body.scenario, customInstruction: body.scenario === "Custom prompt" ? body.customPrompt : undefined, learner: body.profile },
         body.image
       );
       return NextResponse.json(result);
