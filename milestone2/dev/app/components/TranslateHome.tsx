@@ -1,0 +1,301 @@
+"use client";
+
+// Camera-first home of the Translate screen: help mode menu, language pair, profile shortcut,
+// live camera with photo preview, and text input.
+
+import { useEffect, useRef, useState } from "react";
+import type { Profile, Scenario } from "../page";
+
+// Short labels for the language pair chip; unknown languages fall back to their full name.
+const languageShortNames: Record<string, string> = {
+  "Chinese (Traditional)": "繁中",
+  "Chinese (Simplified)": "简中",
+  Japanese: "日本語",
+  English: "EN",
+  Czech: "CS",
+  German: "DE"
+};
+
+function shortLanguageName(language: string) {
+  return languageShortNames[language] ?? language;
+}
+
+// Icon of each scenario in the "How should AI help?" menu and the explanation shown under (i).
+const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string }> = {
+  Auto: { icon: "✦", whenToUse: "Not sure? AI detects the situation and picks the best help." },
+  "Menu & ordering": { icon: "🍜", whenToUse: "At a restaurant or food stall. Explains dishes and helps you order." },
+  "Step-by-step": { icon: "①", whenToUse: "Machines, forms or instructions. Walks you through each step." },
+  Shopping: { icon: "🛍", whenToUse: "In a shop. Explains labels, prices and products." }
+};
+
+// Scenarios in the order they appear in the menu (taken from scenarioDetails above).
+const scenarioOptions = Object.keys(scenarioDetails) as Scenario[];
+
+// Top row of the camera-first Translate home: help mode menu, language pair, profile.
+function TranslateTopBar({ scenario, setScenario, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; profile: Profile; onOpenProfile: () => void }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+
+  function closeMenu() {
+    setMenuOpen(false);
+    setInfoOpen(false);
+  }
+  function chooseScenario(item: Scenario) {
+    setScenario(item);
+    closeMenu();
+  }
+
+  return (
+    <div className="camera-topbar">
+      <button className="mode-button" type="button" aria-label="How should AI help?" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+        <span className="mode-icon">✦</span>
+        {scenario}
+        <span className="mode-chevron">{menuOpen ? "▴" : "▾"}</span>
+      </button>
+      <span className="lang-chip">
+        {shortLanguageName(profile.learning)} <span className="lang-swap">⇄</span> {shortLanguageName(profile.native)}
+      </span>
+      <button className="profile-button" type="button" aria-label="Open profile" onClick={onOpenProfile}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+        </svg>
+      </button>
+      {menuOpen && (
+        <>
+          {/* Invisible layer behind the menu: clicking outside the menu closes it. */}
+          <div className="mode-menu-backdrop" onClick={closeMenu} />
+          <div className="mode-menu" role="menu">
+            <div className="mode-menu-header">
+              <span className="mode-menu-title">HOW SHOULD AI HELP?</span>
+              <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label="What do the modes do?" aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
+            </div>
+            {scenarioOptions.map((item) => (
+              <button key={item} className={`mode-option ${item === scenario ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={item === scenario} onClick={() => chooseScenario(item)}>
+                <span className="mode-option-icon">{scenarioDetails[item].icon}</span>
+                <strong className="mode-option-title">{item}</strong>
+                {item === scenario && <span className="mode-option-check">✓</span>}
+              </button>
+            ))}
+          </div>
+          {infoOpen && (
+            // Popup in the middle of the screen; clicking the dimmed area or "Got it" closes it.
+            <div className="info-overlay" onClick={() => setInfoOpen(false)}>
+              <div className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="mode-info-title" onClick={(event) => event.stopPropagation()}>
+                <h2 id="mode-info-title">How should AI help?</h2>
+                <ul>
+                  {scenarioOptions.map((item) => <li key={item}><strong>{item}</strong> {scenarioDetails[item].whenToUse}</li>)}
+                </ul>
+                <button className="primary-button info-close" type="button" onClick={() => setInfoOpen(false)}>Got it</button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+type InputMode = "text" | "photo";
+const inputModes: { mode: InputMode; label: string }[] = [
+  { mode: "text", label: "Text" },
+  { mode: "photo", label: "Photo" }
+];
+
+// Longer side of a photo in pixels. Phone photos are scaled down to this before use,
+// which keeps them small and cheap to send to the AI while the text stays readable.
+const maxPhotoSize = 1600;
+
+// Draws an image or a video frame onto a canvas, scaled down to maxPhotoSize,
+// and returns it as a JPEG data URL ("data:image/jpeg;base64,...").
+function toResizedJpeg(source: CanvasImageSource, width: number, height: number) {
+  const scale = Math.min(1, maxPhotoSize / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  canvas.getContext("2d")?.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+// Opens a photo file chosen by the user (gallery or the phone's camera app) as a resized JPEG.
+function readPhotoFile(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      resolve(toResizedJpeg(image, image.naturalWidth, image.naturalHeight));
+      URL.revokeObjectURL(url);
+    };
+    image.onerror = () => {
+      reject(new Error("This file could not be opened as a photo."));
+      URL.revokeObjectURL(url);
+    };
+    image.src = url;
+  });
+}
+
+type CameraStatus = "starting" | "live" | "unavailable";
+
+// Live back-camera stream for the viewfinder. Runs only while `active` is true and always
+// stops the camera when it is no longer needed (mode switch, photo taken, screen left).
+function useCamera(active: boolean) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [status, setStatus] = useState<CameraStatus>("starting");
+
+  useEffect(() => {
+    if (!active) return;
+    // The browser offers the camera only on secure pages (https:// or localhost).
+    if (!navigator.mediaDevices?.getUserMedia) {
+      console.warn("Camera not available: this page is not served over HTTPS or localhost.");
+      setStatus("unavailable");
+      return;
+    }
+    let stream: MediaStream | null = null;
+    let cancelled = false;
+    setStatus("starting");
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .then((result) => {
+        // The user may have left the camera before it finished starting.
+        if (cancelled) {
+          result.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        stream = result;
+        if (videoRef.current) videoRef.current.srcObject = result;
+        setStatus("live");
+      })
+      .catch((reason: unknown) => {
+        console.warn("Camera not available:", reason);
+        if (!cancelled) setStatus("unavailable");
+      });
+    return () => {
+      cancelled = true;
+      stream?.getTracks().forEach((track) => track.stop());
+    };
+  }, [active]);
+
+  return { videoRef, status };
+}
+
+// Camera-first Translate home. In photo mode the camera view fills the whole screen and the
+// top bar and controls float over it. The input mode switch never moves; only the action row
+// under it (shutter + gallery / Translate + retake / Translate + microphone) changes.
+export function TranslateHome({ input, setInput, scenario, setScenario, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+  const [inputMode, setInputMode] = useState<InputMode>("photo");
+  const [photo, setPhoto] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const cameraAppInputRef = useRef<HTMLInputElement>(null);
+  const camera = useCamera(inputMode === "photo" && !photo);
+  const shownError = photoError || error;
+
+  function takePhoto() {
+    const video = camera.videoRef.current;
+    if (camera.status === "live" && video?.videoWidth) {
+      setPhoto(toResizedJpeg(video, video.videoWidth, video.videoHeight));
+      setPhotoError("");
+    } else {
+      // Fallback when the live camera is not available: open the phone's own camera app.
+      cameraAppInputRef.current?.click();
+    }
+  }
+  async function handlePhotoFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // lets the user pick the same file again
+    if (!file) return;
+    try {
+      setPhoto(await readPhotoFile(file));
+      setPhotoError("");
+    } catch (reason: unknown) {
+      setPhotoError(reason instanceof Error ? reason.message : "The photo could not be opened.");
+    }
+  }
+
+  return (
+    <section className={`camera-home ${inputMode === "photo" ? "camera-mode" : ""}`}>
+      {/* First in the HTML so the camera view is painted behind the top bar and controls;
+          in text mode the CSS "order" property places it between them. */}
+      <div className="capture-area">
+        {inputMode === "photo" && (
+          <div className="camera-view">
+            {photo ? (
+              <img className="photo-preview" src={photo} alt="Photo to translate" />
+            ) : (
+              <>
+                <video ref={camera.videoRef} className="camera-video" autoPlay playsInline muted />
+                {camera.status === "unavailable" && <p className="camera-message">Camera preview is not available. Tap the shutter to take a photo or choose one from your gallery.</p>}
+              </>
+            )}
+          </div>
+        )}
+        {inputMode === "text" && (
+          <div className="input-panel text-panel">
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." />
+            <button className="secondary-button" type="button" onClick={() => setInput("ラーメン 900円\nおすすめは何ですか？")}>＋ Use sample menu</button>
+          </div>
+        )}
+      </div>
+
+      <TranslateTopBar scenario={scenario} setScenario={setScenario} profile={profile} onOpenProfile={onOpenProfile} />
+      {shownError && <div className="error-banner">{shownError}</div>}
+
+      {/* Hidden file pickers, opened by the gallery button and by the shutter fallback. */}
+      <input ref={galleryInputRef} type="file" accept="image/*" hidden onChange={handlePhotoFile} />
+      <input ref={cameraAppInputRef} type="file" accept="image/*" capture="environment" hidden onChange={handlePhotoFile} />
+
+      <div className="camera-controls">
+        <div className="input-mode-switch" role="tablist" aria-label="Input type">
+          {inputModes.map((item) => (
+            <button key={item.mode} className={`input-mode-button ${item.mode === inputMode ? "active" : ""}`} type="button" role="tab" aria-selected={item.mode === inputMode} onClick={() => setInputMode(item.mode)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* The key re-creates this row whenever its content changes, so its slide-in animation replays. */}
+        <div className="primary-action" key={inputMode === "photo" && photo ? "preview" : inputMode}>
+          {inputMode === "photo" && !photo && (
+            <>
+              <button className="shutter-button" type="button" aria-label="Take photo" onClick={takePhoto} />
+              <button className="side-action-button" type="button" aria-label="Choose from gallery" onClick={() => galleryInputRef.current?.click()}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+              </button>
+            </>
+          )}
+          {inputMode === "photo" && photo && (
+            <>
+              {/* Sending the photo to the AI comes in a later step (needs an API change). */}
+              <button className="primary-button translate-button" type="button" disabled title="Photo translation comes in the next step">
+                Translate →
+              </button>
+              <button className="side-action-button" type="button" aria-label="Retake photo" onClick={() => setPhoto("")}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </button>
+            </>
+          )}
+          {inputMode === "text" && (
+            <>
+              <button className="primary-button translate-button" type="button" onClick={onCreate} disabled={loading || !input.trim()}>
+                {loading ? "Thinking..." : "Translate →"}
+              </button>
+              {/* Dictation into the text field comes in a later step. */}
+              <button className="side-action-button" type="button" aria-label="Dictate text (coming soon)" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
