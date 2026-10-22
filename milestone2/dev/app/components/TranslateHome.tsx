@@ -298,7 +298,7 @@ function useCamera(active: boolean) {
 
 // Camera-first Translate home. In photo mode the camera view fills the whole screen and the
 // top bar and controls float over it. The input mode switch never moves; only the action row
-// under it (shutter + gallery / Translate + retake / Translate + microphone) changes.
+// above it (shutter + gallery / Translate + retake / Translate + microphone) changes.
 export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void }) {
   const [inputMode, setInputMode] = useState<InputMode>("photo");
   const [photo, setPhoto] = useState("");
@@ -366,8 +366,6 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
       <input ref={cameraAppInputRef} type="file" accept="image/*" capture="environment" hidden onChange={handlePhotoFile} />
 
       <div className="camera-controls">
-        <InputModeSwitch inputMode={inputMode} setInputMode={setInputMode} />
-
         {/* The key re-creates this row whenever its content changes, so its slide-in animation replays. */}
         <div className="primary-action" key={inputMode === "photo" && photo ? "preview" : inputMode}>
           {inputMode === "photo" && !photo && (
@@ -410,6 +408,8 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
             </>
           )}
         </div>
+
+        <InputModeSwitch inputMode={inputMode} setInputMode={setInputMode} />
       </div>
     </section>
   );
