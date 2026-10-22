@@ -199,3 +199,20 @@ button.card-toggle { cursor: pointer; }
 .collapsible-text.collapsed { -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
 .show-all-button { display: block; margin: 4px 0 2px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 600; }
 .result-card .show-all-button { margin: -10px 0 18px; }
+
+/* Translate result: follow-up questions as cards and a question field pinned above the bottom navigation (61px). */
+.followup-section { margin-top: 28px; }
+.qa-card { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); animation: fade-in .25s ease-out; }
+.qa-card strong { display: block; color: var(--ink); font-size: 13px; }
+.qa-card p { margin: 6px 0 0; color: #69746d; font-size: 13px; line-height: 1.5; white-space: pre-line; }
+.qa-card .qa-thinking { color: var(--green); animation: pulse 1.2s ease-in-out infinite; }
+.followup-error { margin: 12px 0 0; }
+.ask-bar { position: sticky; bottom: 73px; z-index: 2; display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 5px 5px 5px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fffffff2; backdrop-filter: blur(10px); box-shadow: 0 6px 20px #25312d1f; }
+/* 16px text: smaller text makes Safari on iPhone zoom in when the field is tapped. */
+.ask-bar input { flex: 1; font-size: 16px; }
+.ask-bar button { flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--green); color: #fff; font-size: 16px; }
+.ask-bar button:disabled { opacity: .4; cursor: not-allowed; }
+/* Larger screens: the phone frame cuts its corners with overflow: hidden, which stops the question
+   field from staying pinned. overflow: clip cuts them the same way but keeps pinning working.
+   The bottom navigation is not fixed here, so the field stays at the bottom of the window. */
+@media (min-width: 600px) { .phone-frame:has(.ask-bar) { overflow: clip; } .ask-bar { bottom: 16px; } }

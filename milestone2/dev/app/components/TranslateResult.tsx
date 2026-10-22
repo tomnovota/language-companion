@@ -1,11 +1,22 @@
 // Result screen of Translate: original text, translation, AI insight and follow-up questions.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InsightSection } from "./InsightSection";
 import type { Encounter } from "../page";
 
 // Texts longer than this many lines (e.g. a whole menu) start collapsed, showing only their first lines.
 const collapseAfterLines = 6;
+
+// Turns the chat messages into question → answer pairs. AI messages before the first question
+// (the automatic intro message of every new encounter) are not shown.
+function toQuestionAnswerPairs(messages: Encounter["messages"]) {
+  const pairs: { question: string; answer: string }[] = [];
+  messages.forEach((message, index) => {
+    const next = messages[index + 1];
+    if (message.role === "user") pairs.push({ question: message.text, answer: next?.role === "ai" ? next.text : "" });
+  });
+  return pairs;
+}
 
 // A card with a header and a text. A long text starts collapsed to its first three lines;
 // tapping the header or "Show all" opens it, tapping the header again closes it.
@@ -54,7 +65,26 @@ function CollapsibleCard({ className, labelClassName, label, badge, text, textCl
   );
 }
 
-export function TranslateResult({ active, question, setQuestion, onAsk, onBack, onNew, error }: { active: Encounter; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string }) {
+export function TranslateResult({ active, question, setQuestion, onAsk, onBack, onNew, error }: { active: Encounter; question: string; setQuestion: (value: string) => void; onAsk: () => Promise<void>; onBack: () => void; onNew: () => void; error: string }) {
+  const [pendingQuestion, setPendingQuestion] = useState(""); // asked, waiting for the AI answer
+  const questionsEndRef = useRef<HTMLDivElement>(null);
+  const shownMessageCount = useRef(active.messages.length);
+  const pairs = toQuestionAnswerPairs(active.messages);
+
+  function ask() {
+    if (!question.trim() || pendingQuestion) return;
+    setPendingQuestion(question.trim());
+    onAsk().finally(() => setPendingQuestion(""));
+  }
+
+  // Scroll to the newest question when one is asked or answered (not when an encounter is opened).
+  useEffect(() => {
+    if (pendingQuestion || active.messages.length > shownMessageCount.current) {
+      questionsEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+    shownMessageCount.current = active.messages.length;
+  }, [pendingQuestion, active.messages.length]);
+
   return (
     <section>
       {/* Toolbar: back to History, start a new translation */}
@@ -71,7 +101,6 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
         </div>
         <span className="confidence">AI · live</span>
       </div>
-      {error && <div className="error-banner">{error}</div>}
 
       {/* Original text (typed, or read from the photo). The key resets the open/closed state for another encounter. */}
       <CollapsibleCard key={`${active.id}-source`} className="source-card" labelClassName="source-label" label="ORIGINAL" text={active.source} previewHeight="4.8em" />
@@ -89,18 +118,32 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
       {/* AI insight: steps, recommendations, tips or phrase cards */}
       {active.insight && <InsightSection insight={active.insight} phrases={active.phrases} />}
 
-      {/* Follow-up questions about this encounter */}
-      <div className="chat-block">
-        <div className="section-heading">
-          <h2>Ask a follow-up</h2>
-          <span className="sparkle">✦</span>
+      {/* Follow-up questions shown as question → answer cards, not as a chat */}
+      {(pairs.length > 0 || pendingQuestion) && (
+        <div className="followup-section">
+          <div className="eyebrow">YOUR QUESTIONS</div>
+          {pairs.map((pair, index) => (
+            <div className="qa-card" key={`${pair.question}-${index}`}>
+              <strong>{pair.question}</strong>
+              <p>{pair.answer}</p>
+            </div>
+          ))}
+          {pendingQuestion && (
+            <div className="qa-card">
+              <strong>{pendingQuestion}</strong>
+              <p className="qa-thinking">Thinking…</p>
+            </div>
+          )}
         </div>
-        {active.messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.text}-${index}`}>{message.text}</div>)}
-        <div className="chat-input">
-          <input value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && onAsk()} placeholder="e.g. How do I ask for less spicy?" />
-          <button onClick={onAsk}>↑</button>
-        </div>
-      </div>
+      )}
+      {error && <div className="error-banner followup-error">{error}</div>}
+      <div ref={questionsEndRef} />
+
+      {/* Question field pinned above the bottom navigation, so it is always at hand */}
+      <form className="ask-bar" onSubmit={(event) => { event.preventDefault(); ask(); }}>
+        <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask anything about this…" aria-label="Ask a follow-up question" />
+        <button type="submit" aria-label="Ask" disabled={!question.trim() || Boolean(pendingQuestion)}>↑</button>
+      </form>
     </section>
   );
 }
