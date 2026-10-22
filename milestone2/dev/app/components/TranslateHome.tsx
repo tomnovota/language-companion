@@ -196,6 +196,63 @@ function readPhotoFile(file: File) {
   });
 }
 
+// TEXT / PHOTO switch: a glass pill with a green thumb that slides to the chosen mode.
+// Tap an option, or drag the thumb left or right; on release it snaps to the nearer option.
+function InputModeSwitch({ inputMode, setInputMode }: { inputMode: InputMode; setInputMode: (value: InputMode) => void }) {
+  const switchRef = useRef<HTMLDivElement>(null);
+  const dragStartX = useRef<number | null>(null);
+  const [dragOffset, setDragOffset] = useState<number | null>(null); // px the thumb is dragged; null = not dragging
+  const activeIndex = inputModes.findIndex((item) => item.mode === inputMode);
+
+  function optionWidth() {
+    return (switchRef.current?.clientWidth ?? 0) / inputModes.length;
+  }
+  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    dragStartX.current = event.clientX;
+  }
+  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (dragStartX.current === null) return;
+    const moved = event.clientX - dragStartX.current;
+    // Small movements are still a tap, so the option buttons get their normal click.
+    if (dragOffset === null && Math.abs(moved) < 6) return;
+    if (dragOffset === null) switchRef.current?.setPointerCapture(event.pointerId);
+    const width = optionWidth();
+    setDragOffset(Math.max(-activeIndex * width, Math.min((inputModes.length - 1 - activeIndex) * width, moved)));
+  }
+  function handlePointerUp() {
+    if (dragOffset !== null) {
+      const index = Math.round(activeIndex + dragOffset / optionWidth());
+      setInputMode(inputModes[Math.max(0, Math.min(inputModes.length - 1, index))].mode);
+    }
+    dragStartX.current = null;
+    setDragOffset(null);
+  }
+
+  return (
+    <div
+      ref={switchRef}
+      className="input-mode-switch"
+      role="tablist"
+      aria-label="Input type"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+    >
+      <span
+        className={`input-mode-thumb ${dragOffset !== null ? "dragging" : ""}`}
+        style={{ transform: `translateX(calc(${activeIndex * 100}% + ${dragOffset ?? 0}px))` }}
+        aria-hidden="true"
+      />
+      {inputModes.map((item) => (
+        <button key={item.mode} className={`input-mode-button ${item.mode === inputMode ? "active" : ""}`} type="button" role="tab" aria-selected={item.mode === inputMode} onClick={() => setInputMode(item.mode)}>
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 type CameraStatus = "starting" | "live" | "unavailable";
 
 // Live back-camera stream for the viewfinder. Runs only while `active` is true and always
@@ -309,13 +366,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
       <input ref={cameraAppInputRef} type="file" accept="image/*" capture="environment" hidden onChange={handlePhotoFile} />
 
       <div className="camera-controls">
-        <div className="input-mode-switch" role="tablist" aria-label="Input type">
-          {inputModes.map((item) => (
-            <button key={item.mode} className={`input-mode-button ${item.mode === inputMode ? "active" : ""}`} type="button" role="tab" aria-selected={item.mode === inputMode} onClick={() => setInputMode(item.mode)}>
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <InputModeSwitch inputMode={inputMode} setInputMode={setInputMode} />
 
         {/* The key re-creates this row whenever its content changes, so its slide-in animation replays. */}
         <div className="primary-action" key={inputMode === "photo" && photo ? "preview" : inputMode}>
