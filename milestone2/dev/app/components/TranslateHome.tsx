@@ -23,9 +23,10 @@ function shortLanguageName(language: string) {
 // Icon of each scenario in the "How should AI help?" menu and the explanation shown under (i).
 const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string }> = {
   Auto: { icon: "✦", whenToUse: "Not sure? AI detects the situation and picks the best help." },
-  "Menu & ordering": { icon: "🍜", whenToUse: "At a restaurant or food stall. Explains dishes and helps you order." },
-  "Step-by-step": { icon: "①", whenToUse: "Machines, forms or instructions. Walks you through each step." },
-  Shopping: { icon: "🛍", whenToUse: "In a shop. Explains labels, prices and products." }
+  "Just translate": { icon: "文", whenToUse: "Fast, accurate translation with the original text kept." },
+  "What should I do?": { icon: "?", whenToUse: "Explains the situation and what to do, step by step." },
+  "Recommend for me": { icon: "☆", whenToUse: "Suggestions that fit your profile, like diet, allergies or budget." },
+  "Help me say it": { icon: "❝", whenToUse: "Prepares a phrase you can say or show to staff." }
 };
 
 // Scenarios in the order they appear in the menu (taken from scenarioDetails above).

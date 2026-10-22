@@ -9,7 +9,7 @@ const encounterSchema = {
     title: { type: "string" },
     scenario: { type: "string" },
     translation: { type: "string" },
-    advice: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 4 },
+    advice: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 4 },
     phrases: {
       type: "array",
       minItems: 3,
@@ -47,6 +47,16 @@ function getClient() {
 // Largest photo accepted, as the length of its data URL. Photos are resized in the browser
 // to about 0.3-1 MB, so this only stops unexpectedly large uploads.
 const maxImageLength = 8_000_000;
+
+// Extra instructions for each help mode chosen in the "How should AI help?" menu.
+// The keys must match the Scenario type in app/page.tsx; unknown modes fall back to Auto.
+const scenarioInstructions: Record<string, string> = {
+  Auto: "Detect what the learner is looking at and choose the most helpful mix of translation, explanation and advice.",
+  "Just translate": "Focus on an accurate, complete translation that keeps the original order. Keep the advice to one short practical tip and the phrases to the most useful ones.",
+  "What should I do?": "Explain the situation and write the advice as clear steps the learner can follow right now, for example how to order, pay or use the machine.",
+  "Recommend for me": "Recommend specific options that fit the learner's profile and personal note (for example diet, allergies, budget or language level) and briefly say why. Clearly warn about options that do not fit.",
+  "Help me say it": "Focus on what the learner needs to say or show. Make the phrases polite, simple and ready to say or show to staff, and use the advice to explain when to use each one."
+};
 
 async function createStructuredResponse(
   client: OpenAI,
@@ -102,8 +112,9 @@ export async function POST(request: Request) {
         client,
         "encounter",
         encounterSchema,
-        "You are Lingo, a careful real-world language companion. Return practical, concise help for a traveler. Distinguish what the text literally says from advice about what to do. Never invent prices, ingredients, rules, or safety facts that are not supported by the input; clearly say when something is uncertain. Generate phrases in the learner's target language, with pronunciation appropriate to the learner's native language and level. Use the learner's travel reason and optional personal context when relevant, but do not expose or repeat sensitive personal details unnecessarily. The input is either typed text (source) or a photo of a menu, sign, label or instructions. For a photo, first read all visible text and return it in originalText exactly as written, one item per line, then base the translation and advice only on what is visible; if the photo has no readable text, return an empty originalText and say so in the translation. For typed text, return the source unchanged in originalText.",
-        { inputType: body.image ? "photo" : "text", source: body.source, requestedScenario: body.scenario, learner: body.profile },
+        "You are Lingo, a careful real-world language companion. Return practical, concise help for a traveler. Distinguish what the text literally says from advice about what to do. Never invent prices, ingredients, rules, or safety facts that are not supported by the input; clearly say when something is uncertain. Generate phrases in the learner's target language, with pronunciation appropriate to the learner's native language and level. Use the learner's travel reason and optional personal context when relevant, but do not expose or repeat sensitive personal details unnecessarily. The input is either typed text (source) or a photo of a menu, sign, label or instructions. For a photo, first read all visible text and return it in originalText exactly as written, one item per line, then base the translation and advice only on what is visible; if the photo has no readable text, return an empty originalText and say so in the translation. For typed text, return the source unchanged in originalText. In scenario, name the situation in a few words (for example 'Breakfast shop menu'), never the help mode. " +
+          `Help mode "${body.scenario}": ${scenarioInstructions[body.scenario] ?? scenarioInstructions.Auto}`,
+        { inputType: body.image ? "photo" : "text", source: body.source, helpMode: body.scenario, learner: body.profile },
         body.image
       );
       return NextResponse.json(result);

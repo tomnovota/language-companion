@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TranslateHome } from "./components/TranslateHome";
 
 type Screen = "translate" | "history" | "learn" | "profile";
-export type Scenario = "Auto" | "Menu & ordering" | "Step-by-step" | "Shopping";
+export type Scenario = "Auto" | "Just translate" | "What should I do?" | "Recommend for me" | "Help me say it";
 type Message = { role: "user" | "ai"; text: string };
 type Encounter = {
   id: string;
@@ -59,8 +59,6 @@ const seedEncounter: Encounter = {
   phrases: samplePhrases,
   messages: [{ role: "ai", text: "I spotted a ramen menu. The staff will understand simple, polite phrases — you’ve got this!" }]
 };
-
-const scenarios: Scenario[] = ["Auto", "Menu & ordering", "Step-by-step", "Shopping"];
 
 async function requestAI<T>(body: Record<string, unknown>): Promise<T> {
   const response = await fetch("/api/companion", {
