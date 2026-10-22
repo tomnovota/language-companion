@@ -171,3 +171,20 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 @keyframes dialog-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 /* On larger screens the phone frame has a 30px margin, so the sheet ends at the bottom of the frame. */
 @media (min-width: 600px) { .sheet-overlay { padding-bottom: 30px; } .bottom-sheet { border-radius: 18px; } }
+
+/* Dictation (text mode): the action row turns into a green "listening" pill; the text field glows. */
+.text-panel.listening { border-color: var(--green); animation: listening-glow 1.6s ease-in-out infinite; }
+@keyframes listening-glow { 50% { box-shadow: 0 0 0 4px #3b755b26; } }
+.primary-action > .listening-pill { grid-column: 1 / -1; justify-self: center; }
+.listening-pill { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 8px 0 20px; border-radius: 999px; background: var(--green); color: #fff; box-shadow: 0 8px 18px #3b755b40; transform-origin: right center; animation: pill-grow .3s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pill-grow { from { opacity: 0; transform: scaleX(.4); } to { opacity: 1; transform: none; } }
+.voice-bars { display: flex; align-items: center; gap: 3px; height: 20px; }
+.voice-bars span { width: 3px; height: 100%; border-radius: 3px; background: #fff; animation: voice-bar 1s ease-in-out infinite; }
+.voice-bars span:nth-child(2) { animation-delay: -.8s; }
+.voice-bars span:nth-child(3) { animation-delay: -.4s; }
+.voice-bars span:nth-child(4) { animation-delay: -.6s; }
+.voice-bars span:nth-child(5) { animation-delay: -.2s; }
+@keyframes voice-bar { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.listening-language { padding: 6px 12px; border: 0; border-radius: 999px; background: #ffffff26; color: #ffffffa6; font-size: 13px; }
+.listening-language .active { color: #fff; font-weight: 700; }
+.stop-button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: var(--green); font-size: 12px; }

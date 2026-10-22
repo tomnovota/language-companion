@@ -253,6 +253,110 @@ function InputModeSwitch({ inputMode, setInputMode }: { inputMode: InputMode; se
   );
 }
 
+// Minimal types for the browser's speech recognition (Web Speech API), which TypeScript does not ship.
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  onresult: ((event: { results: ArrayLike<{ 0: { transcript: string } }> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+// Chrome and Safari offer it under the "webkit" name; Firefox does not offer it at all.
+function getSpeechRecognition() {
+  const speechWindow = window as unknown as { SpeechRecognition?: SpeechRecognitionConstructor; webkitSpeechRecognition?: SpeechRecognitionConstructor };
+  return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+}
+
+// Profile languages mapped to the language codes the speech recognition understands.
+const speechLanguageCodes: Record<string, string> = {
+  English: "en-US",
+  Czech: "cs-CZ",
+  German: "de-DE",
+  Japanese: "ja-JP",
+  "Chinese (Simplified)": "zh-CN",
+  "Chinese (Traditional)": "zh-TW"
+};
+
+// Messages for the speech recognition error codes the user can do something about.
+const dictationErrorMessages: Record<string, string> = {
+  "not-allowed": "Microphone access is blocked. Allow it in the browser settings.",
+  "service-not-allowed": "Voice input is turned off in this browser. On iPhone, turn on Dictation in Settings > General > Keyboard.",
+  "audio-capture": "No microphone was found.",
+  network: "Voice input could not reach the speech service. It needs an internet connection and works in Chrome and Safari, not in every browser.",
+  "language-not-supported": "Voice input does not support this language in this browser."
+};
+
+// Dictation into the text field. The browser does not detect the language by itself, so start()
+// gets one of the profile languages. Spoken text is added after the text already in the field.
+// Runs only while `active` is true (text mode) and always stops the microphone when it is not.
+function useDictation(active: boolean, input: string, setInput: (value: string) => void) {
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const inputRef = useRef(input);
+  const [listeningLanguage, setListeningLanguage] = useState<string | null>(null); // null = not listening
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    inputRef.current = input;
+  }, [input]);
+
+  function start(language: string) {
+    const Recognition = getSpeechRecognition();
+    if (!Recognition) {
+      setError("Voice input is not supported in this browser. Try Chrome or Safari.");
+      return;
+    }
+    recognitionRef.current?.abort(); // switching the language restarts the recognition
+    const recognition = new Recognition();
+    recognition.lang = speechLanguageCodes[language] ?? "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = true; // show words while the user is still speaking
+    const textBefore = inputRef.current.trim() ? `${inputRef.current.trimEnd()} ` : "";
+    recognition.onresult = (event) => {
+      let spoken = "";
+      for (let index = 0; index < event.results.length; index++) spoken += event.results[index][0].transcript;
+      setInput(textBefore + spoken);
+    };
+    recognition.onerror = (event) => {
+      console.warn("Voice input error:", event.error);
+      if (recognitionRef.current === recognition) finish();
+      if (event.error === "no-speech" || event.error === "aborted") return;
+      setError(dictationErrorMessages[event.error] ?? `Voice input stopped because of an error (${event.error}). Please try again.`);
+    };
+    recognition.onend = () => {
+      // Ignore the end of an old recognition that was replaced or already stopped.
+      if (recognitionRef.current === recognition) finish();
+    };
+    recognitionRef.current = recognition;
+    setError("");
+    setListeningLanguage(language);
+    recognition.start();
+  }
+  // Resets the UI right away. Some browsers (Safari on iPhone) do not always report the end
+  // of the recognition, so the app does not wait for it.
+  function finish() {
+    recognitionRef.current = null;
+    setListeningLanguage(null);
+  }
+  function stop() {
+    const recognition = recognitionRef.current;
+    finish();
+    recognition?.stop(); // words still being recognized are added to the field when they arrive
+  }
+
+  useEffect(() => {
+    if (!active) recognitionRef.current?.abort();
+  }, [active]);
+  useEffect(() => () => recognitionRef.current?.abort(), []);
+
+  return { listeningLanguage, error, start, stop };
+}
+
 type CameraStatus = "starting" | "live" | "unavailable";
 
 // Live back-camera stream for the viewfinder. Runs only while `active` is true and always
@@ -306,7 +410,16 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const cameraAppInputRef = useRef<HTMLInputElement>(null);
   const camera = useCamera(inputMode === "photo" && !photo);
-  const shownError = photoError || error;
+  const dictation = useDictation(inputMode === "text", input, setInput);
+  const shownError = photoError || dictation.error || error;
+
+  function startDictation() {
+    // "Help me say it" is about what the learner wants to say, so it starts in their own language.
+    dictation.start(scenario === "Help me say it" ? profile.native : profile.learning);
+  }
+  function switchDictationLanguage() {
+    if (dictation.listeningLanguage) dictation.start(dictation.listeningLanguage === profile.learning ? profile.native : profile.learning);
+  }
 
   function takePhoto() {
     const video = camera.videoRef.current;
@@ -351,7 +464,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
           </div>
         )}
         {inputMode === "text" && (
-          <div className="input-panel text-panel">
+          <div className={`input-panel text-panel ${dictation.listeningLanguage ? "listening" : ""}`}>
             <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." />
             <button className="secondary-button" type="button" onClick={() => setInput("ラーメン 900円\nおすすめは何ですか？")}>＋ Use sample menu</button>
           </div>
@@ -367,7 +480,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
 
       <div className="camera-controls">
         {/* The key re-creates this row whenever its content changes, so its slide-in animation replays. */}
-        <div className="primary-action" key={inputMode === "photo" && photo ? "preview" : inputMode}>
+        <div className="primary-action" key={inputMode === "photo" && photo ? "preview" : dictation.listeningLanguage ? "listening" : inputMode}>
           {inputMode === "photo" && !photo && (
             <>
               <button className="shutter-button" type="button" aria-label="Take photo" onClick={takePhoto} />
@@ -393,13 +506,24 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
               </button>
             </>
           )}
-          {inputMode === "text" && (
+          {inputMode === "text" && dictation.listeningLanguage && (
+            // While listening, the row turns into one pill: voice bars, language switch, stop.
+            <div className="listening-pill" role="status" aria-label="Listening">
+              <span className="voice-bars" aria-hidden="true"><span /><span /><span /><span /><span /></span>
+              <button className="listening-language" type="button" aria-label="Switch dictation language" onClick={switchDictationLanguage}>
+                <span className={dictation.listeningLanguage === profile.learning ? "active" : ""}>{shortLanguageName(profile.learning)}</span>
+                {" ⇄ "}
+                <span className={dictation.listeningLanguage === profile.native ? "active" : ""}>{shortLanguageName(profile.native)}</span>
+              </button>
+              <button className="stop-button" type="button" aria-label="Stop dictation" onClick={dictation.stop}>■</button>
+            </div>
+          )}
+          {inputMode === "text" && !dictation.listeningLanguage && (
             <>
               <button className="primary-button translate-button" type="button" onClick={() => onCreate()} disabled={loading || !input.trim()}>
                 {loading ? "Thinking..." : "Translate →"}
               </button>
-              {/* Dictation into the text field comes in a later step. */}
-              <button className="side-action-button" type="button" aria-label="Dictate text (coming soon)" disabled>
+              <button className="side-action-button" type="button" aria-label="Dictate text" onClick={startDictation}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="9" y="3" width="6" height="11" rx="3" />
                   <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
