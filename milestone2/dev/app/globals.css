@@ -91,21 +91,21 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .mode-option-check { color: var(--green); font-weight: 700; }
 /* The app header ("✦ Lingo") is hidden on the camera home to give the camera more room. */
 .phone-frame:has(.camera-home) .topbar { display: none; }
-/* Fills everything above the bottom navigation (78px); negative margins cancel the content padding. */
-.camera-home { position: relative; display: flex; flex-direction: column; height: calc(100vh - 78px); height: calc(100dvh - 78px); min-height: 480px; margin: -36px -24px -20px; }
+/* Fills the whole screen, down behind the bottom navigation; the negative margins cancel the
+   content padding (36px top, 24px sides, 20px bottom) and the 78px space the phone frame keeps for the navigation. */
+.camera-home { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 540px; margin: -36px -24px -98px; }
 .camera-home .camera-topbar { margin: 0; padding: 14px 16px; }
 .camera-home .error-banner { position: relative; margin: 0 16px 10px; }
 .capture-area { order: 1; display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 0 16px; }
-/* position: relative keeps the controls painted above the absolutely positioned camera view. */
-.camera-controls { position: relative; order: 2; }
+/* position: relative keeps the controls painted above the absolutely positioned camera view;
+   the bottom padding keeps them just above the bottom navigation, which is 61px tall. */
+.camera-controls { position: relative; order: 2; padding-bottom: 61px; }
 /* Photo mode: the camera view covers the whole area, the controls get a frosted bar like the bottom navigation. */
 .camera-mode .capture-area { position: absolute; inset: 0; padding: 0; }
 .camera-mode .camera-controls { margin-top: auto; background: #f8f8f3cc; backdrop-filter: blur(10px); }
 .camera-view { position: relative; flex: 1; overflow: hidden; background: #e4e9e3; animation: fade-in .25s ease-out; }
-.camera-video, .photo-preview { position: absolute; inset: 0; width: 100%; height: 100%; }
-.camera-video { object-fit: cover; }
-/* The preview shows the whole photo (no cropping) so the user can check that all the text is in it. */
-.photo-preview { object-fit: contain; }
+/* The photo preview uses the same framing as the live camera, so taking a photo does not make the picture jump. */
+.camera-video, .photo-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .camera-message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 48px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
 .text-panel { display: flex; flex: 1; flex-direction: column; gap: 10px; animation: fade-in .25s ease-out; }
 .text-panel textarea { flex: 1; resize: none; }
@@ -121,4 +121,4 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .side-action-button { justify-self: start; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 24px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
 .side-action-button:disabled { opacity: .5; cursor: not-allowed; }
 .translate-button { width: auto; gap: 10px; }
-@media (min-width: 600px) { .camera-home { height: calc(100vh - 138px); } }
+@media (min-width: 600px) { .camera-home { height: calc(100vh - 60px); } }
