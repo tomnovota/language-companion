@@ -41,25 +41,31 @@ const maxCustomPromptLength = 300;
 function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; profile: Profile; onOpenProfile: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
-  const [editingCustom, setEditingCustom] = useState(false); // the menu shows the custom prompt editor
+  const [customSheetOpen, setCustomSheetOpen] = useState(false);
+  const [customSheetClosing, setCustomSheetClosing] = useState(false); // plays the slide-down animation before the sheet is removed
   const [customDraft, setCustomDraft] = useState("");
+  const swipeStartY = useRef(0);
 
   function closeMenu() {
     setMenuOpen(false);
     setInfoOpen(false);
-    setEditingCustom(false);
   }
   function chooseScenario(item: Scenario) {
     setScenario(item);
     closeMenu();
   }
-  function openCustomEditor() {
+  function openCustomSheet() {
     setCustomDraft(customPrompt);
-    setEditingCustom(true);
+    closeMenu();
+    setCustomSheetOpen(true);
   }
-  function useCustomPrompt() {
+  function closeCustomSheet() {
+    setCustomSheetClosing(true);
+  }
+  function applyCustomPrompt() {
     setCustomPrompt(customDraft.trim());
-    chooseScenario("Custom prompt");
+    setScenario("Custom prompt");
+    closeCustomSheet();
   }
 
   return (
@@ -82,39 +88,28 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
         <>
           {/* Invisible layer behind the menu: clicking outside the menu closes it. */}
           <div className="mode-menu-backdrop" onClick={closeMenu} />
-          {editingCustom ? (
-            <div className="mode-menu custom-editor">
-              <label className="mode-menu-title" htmlFor="custom-prompt">WHAT SHOULD THE AI DO?</label>
-              <textarea id="custom-prompt" value={customDraft} onChange={(event) => setCustomDraft(event.target.value)} maxLength={maxCustomPromptLength} rows={3} placeholder="e.g. Which items are the cheapest?" autoFocus />
-              <div className="custom-editor-actions">
-                <button className="secondary-button" type="button" onClick={() => setEditingCustom(false)}>Back</button>
-                <button className="primary-button compact" type="button" onClick={useCustomPrompt} disabled={!customDraft.trim()}>Use</button>
-              </div>
+          <div className="mode-menu" role="menu">
+            <div className="mode-menu-header">
+              <span className="mode-menu-title">HOW SHOULD AI HELP?</span>
+              <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label="What do the modes do?" aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
             </div>
-          ) : (
-            <div className="mode-menu" role="menu">
-              <div className="mode-menu-header">
-                <span className="mode-menu-title">HOW SHOULD AI HELP?</span>
-                <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label="What do the modes do?" aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
-              </div>
-              {scenarioOptions.map((item) => (
-                <button key={item} className={`mode-option ${item === scenario ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={item === scenario} onClick={() => chooseScenario(item)}>
-                  <span className="mode-option-icon">{scenarioDetails[item].icon}</span>
-                  <strong className="mode-option-title">{item}</strong>
-                  {item === scenario && <span className="mode-option-check">✓</span>}
-                </button>
-              ))}
-              <div className="mode-menu-divider" />
-              <button className={`mode-option ${scenario === "Custom prompt" ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={scenario === "Custom prompt"} onClick={openCustomEditor}>
-                <span className="mode-option-icon custom-icon">＋</span>
-                <span className="mode-option-title">
-                  <strong>Custom prompt</strong>
-                  {scenario === "Custom prompt" && <small className="custom-prompt-preview">{customPrompt}</small>}
-                </span>
-                {scenario === "Custom prompt" && <span className="mode-option-check">✓</span>}
+            {scenarioOptions.map((item) => (
+              <button key={item} className={`mode-option ${item === scenario ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={item === scenario} onClick={() => chooseScenario(item)}>
+                <span className="mode-option-icon">{scenarioDetails[item].icon}</span>
+                <strong className="mode-option-title">{item}</strong>
+                {item === scenario && <span className="mode-option-check">✓</span>}
               </button>
-            </div>
-          )}
+            ))}
+            <div className="mode-menu-divider" />
+            <button className={`mode-option ${scenario === "Custom prompt" ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={scenario === "Custom prompt"} onClick={openCustomSheet}>
+              <span className="mode-option-icon custom-icon">＋</span>
+              <span className="mode-option-title">
+                <strong>Custom prompt</strong>
+                {scenario === "Custom prompt" && <small>{customPrompt}</small>}
+              </span>
+              {scenario === "Custom prompt" && <span className="mode-option-check">✓</span>}
+            </button>
+          </div>
           {infoOpen && (
             // Popup in the middle of the screen; clicking the dimmed area or "Got it" closes it.
             <div className="info-overlay" onClick={() => setInfoOpen(false)}>
@@ -128,6 +123,36 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
             </div>
           )}
         </>
+      )}
+      {customSheetOpen && (
+        // Bottom sheet for the custom prompt. It closes by tapping the dimmed area, swiping the
+        // top part down or Escape; the sheet is removed when its closing animation ends.
+        <div className={`sheet-overlay ${customSheetClosing ? "closing" : ""}`} onClick={closeCustomSheet}>
+          <div
+            className="bottom-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="custom-prompt-title"
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.key === "Escape" && closeCustomSheet()}
+            onAnimationEnd={(event) => {
+              if (event.target !== event.currentTarget || !customSheetClosing) return;
+              setCustomSheetOpen(false);
+              setCustomSheetClosing(false);
+            }}
+          >
+            <div
+              className="sheet-header"
+              onTouchStart={(event) => { swipeStartY.current = event.touches[0].clientY; }}
+              onTouchEnd={(event) => { if (event.changedTouches[0].clientY - swipeStartY.current > 60) closeCustomSheet(); }}
+            >
+              <span className="sheet-handle" aria-hidden="true" />
+              <h2 id="custom-prompt-title">What should the AI do?</h2>
+            </div>
+            <textarea value={customDraft} onChange={(event) => setCustomDraft(event.target.value)} maxLength={maxCustomPromptLength} rows={3} placeholder="e.g. Which items are the cheapest?" autoFocus />
+            <button className="primary-button sheet-use" type="button" onClick={applyCustomPrompt} disabled={!customDraft.trim()}>Use this prompt</button>
+          </div>
+        </div>
       )}
     </div>
   );

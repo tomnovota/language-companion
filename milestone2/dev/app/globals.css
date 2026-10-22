@@ -79,8 +79,8 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .mode-menu-title { color: var(--muted); font: 500 10px "DM Mono", monospace; letter-spacing: 1.4px; }
 .info-button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--muted); border-radius: 50%; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; }
 .info-button.active { border-color: var(--green); color: var(--green); }
-.info-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: #25312d66; }
-.info-dialog { width: min(340px, 100%); padding: 22px 20px 18px; border-radius: 12px; background: var(--paper); box-shadow: 0 16px 40px #25312d33; }
+.info-overlay { animation: fade-in .2s ease-out; position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: #25312d66; }
+.info-dialog { animation: dialog-in .2s ease-out; width: min(340px, 100%); padding: 22px 20px 18px; border-radius: 12px; background: var(--paper); box-shadow: 0 16px 40px #25312d33; }
 .info-dialog ul { display: grid; gap: 10px; margin: 14px 0 20px; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .info-dialog strong { display: block; color: var(--ink); font-size: 13px; }
 .info-close { justify-content: center; }
@@ -94,9 +94,6 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .mode-option-title small { display: block; overflow: hidden; color: var(--muted); font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .mode-option-title strong { font-size: 13px; }
 .mode-option-title { min-width: 0; }
-.custom-editor { display: grid; gap: 10px; padding: 14px; }
-.custom-editor textarea { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--cream); font-size: 13px; resize: none; }
-.custom-editor-actions { display: flex; align-items: center; justify-content: space-between; }
 /* The app header ("✦ Lingo") is hidden on the camera home to give the camera more room. */
 .phone-frame:has(.camera-home) .topbar { display: none; }
 /* Fills the whole screen, down behind the bottom navigation; the negative margins cancel the
@@ -151,3 +148,20 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .phrase-card { display: grid; gap: 4px; padding: 14px; border-radius: 8px; background: var(--mint); color: #69746d; font-size: 12px; }
 .phrase-card strong { color: var(--ink); font: 500 22px "Playfair Display", serif; }
 .phrase-card .pronunciation { color: var(--green); }
+
+/* Custom prompt bottom sheet: slides up from the bottom edge over a dimmed screen. */
+.sheet-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: #25312d66; animation: fade-in .25s ease-out; }
+.sheet-overlay.closing { animation: fade-out .2s ease-in forwards; }
+.bottom-sheet { display: grid; gap: 14px; width: 100%; max-width: 480px; padding: 0 20px 24px; border-radius: 18px 18px 0 0; background: var(--paper); box-shadow: 0 -10px 30px #25312d26; animation: sheet-up .3s cubic-bezier(.2, .8, .2, 1); }
+.sheet-overlay.closing .bottom-sheet { animation: sheet-down .2s ease-in forwards; }
+.sheet-header { display: grid; justify-items: center; gap: 12px; padding-top: 10px; }
+.sheet-handle { width: 40px; height: 4px; border-radius: 4px; background: var(--line); }
+.sheet-header h2 { justify-self: start; }
+.bottom-sheet textarea { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); font-size: 14px; line-height: 1.5; resize: none; }
+.sheet-use { justify-content: center; }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+/* On larger screens the phone frame has a 30px margin, so the sheet ends at the bottom of the frame. */
+@media (min-width: 600px) { .sheet-overlay { padding-bottom: 30px; } .bottom-sheet { border-radius: 18px; } }
