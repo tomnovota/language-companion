@@ -183,7 +183,7 @@ function NavButton({ icon, label, active, onClick }: { icon: string; label: stri
   return <button className={`nav-button ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
 }
 function Translate({ active, input, setInput, scenario, setScenario, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: () => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
-  if (!active) return <section><TranslateTopBar scenario={scenario} setScenario={setScenario} profile={profile} onOpenProfile={onOpenProfile} /><button className="back-button" onClick={onBack}>← History</button><div className="eyebrow">NEW ENCOUNTER</div><h1 className="page-title">What are you<br /><em>looking at?</em></h1><p className="lede">Type a phrase, paste a menu, or describe what you need help with.</p>{error && <div className="error-banner">{error}</div>}<div className="input-panel"><textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." rows={5} /><div className="input-actions"><button className="secondary-button" onClick={() => setInput("ラーメン 900円\nおすすめは何ですか？")}>＋ Use sample menu</button><button className="primary-button compact" onClick={onCreate} disabled={loading || !input.trim()}>{loading ? "Thinking..." : "Understand →"}</button></div></div><div className="photo-card"><span className="photo-symbol">▧</span><strong>Photo translation</strong><small>Camera upload is ready for the next iteration</small></div></section>;
+  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} />;
   return <section><div className="result-toolbar"><button className="back-button" onClick={onBack}>← All encounters</button><button className="new-button" onClick={onNew}>＋ New translation</button></div><div className="result-heading"><div><div className="eyebrow">{active.scenario.toUpperCase()}</div><h1 className="page-title">{active.title}</h1></div><span className="confidence">AI · live</span></div>{error && <div className="error-banner">{error}</div>}<div className="source-card"><div className="source-label">ORIGINAL</div><p>{active.source}</p></div><div className="result-card"><div className="result-label">IN PLAIN ENGLISH <span>✦ AI</span></div><p className="translation">{active.translation}</p><div className="advice-block"><strong>What to do next</strong>{active.advice.map((item) => <p key={item}><span>✓</span>{item}</p>)}</div></div><div className="chat-block"><div className="section-heading"><h2>Ask a follow-up</h2><span className="sparkle">✦</span></div>{active.messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.text}-${index}`}>{message.text}</div>)}<div className="chat-input"><input value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && onAsk()} placeholder="e.g. How do I ask for less spicy?" /><button onClick={onAsk}>↑</button></div></div></section>;
 }
 function History({ encounters, onOpen }: { encounters: Encounter[]; onOpen: (item: Encounter) => void }) {
@@ -283,5 +283,77 @@ function TranslateTopBar({ scenario, setScenario, profile, onOpenProfile }: { sc
         </>
       )}
     </div>
+  );
+}
+
+type InputMode = "text" | "photo";
+const inputModes: { mode: InputMode; label: string }[] = [
+  { mode: "text", label: "Text" },
+  { mode: "photo", label: "Photo" }
+];
+
+// Camera-first Translate home. In photo mode the camera view fills the whole screen and the
+// top bar and controls float over it. The input mode switch never moves; only the action row
+// under it (shutter + gallery / Translate + microphone) changes with the mode.
+function TranslateHome({ input, setInput, scenario, setScenario, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+  const [inputMode, setInputMode] = useState<InputMode>("photo");
+
+  return (
+    <section className={`camera-home ${inputMode === "photo" ? "camera-mode" : ""}`}>
+      {/* First in the HTML so the camera view is painted behind the top bar and controls;
+          in text mode the CSS "order" property places it between them. */}
+      <div className="capture-area">
+        {inputMode === "photo" && <div className="camera-view" aria-label="Camera preview" />}
+        {inputMode === "text" && (
+          <div className="input-panel text-panel">
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." />
+            <button className="secondary-button" type="button" onClick={() => setInput("ラーメン 900円\nおすすめは何ですか？")}>＋ Use sample menu</button>
+          </div>
+        )}
+      </div>
+
+      <TranslateTopBar scenario={scenario} setScenario={setScenario} profile={profile} onOpenProfile={onOpenProfile} />
+      {error && <div className="error-banner">{error}</div>}
+
+      <div className="camera-controls">
+        <div className="input-mode-switch" role="tablist" aria-label="Input type">
+          {inputModes.map((item) => (
+            <button key={item.mode} className={`input-mode-button ${item.mode === inputMode ? "active" : ""}`} type="button" role="tab" aria-selected={item.mode === inputMode} onClick={() => setInputMode(item.mode)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* key={inputMode} re-creates this row on every switch, so its slide-in animation replays. */}
+        <div className="primary-action" key={inputMode}>
+          {inputMode === "photo" && (
+            <>
+              <button className="shutter-button" type="button" aria-label="Take photo" />
+              <button className="side-action-button" type="button" aria-label="Choose from gallery">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="M21 15l-5-5L5 21" />
+                </svg>
+              </button>
+            </>
+          )}
+          {inputMode === "text" && (
+            <>
+              <button className="primary-button translate-button" type="button" onClick={onCreate} disabled={loading || !input.trim()}>
+                {loading ? "Thinking..." : "Translate →"}
+              </button>
+              {/* Dictation into the text field comes in a later step. */}
+              <button className="side-action-button" type="button" aria-label="Dictate text (coming soon)" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
