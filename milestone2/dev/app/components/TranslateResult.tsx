@@ -106,7 +106,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
       <CollapsibleCard key={`${active.id}-source`} className="source-card" labelClassName="source-label" label="ORIGINAL" text={active.source} previewHeight="4.8em" />
 
       {/* Translation; encounters saved before the insight field existed show their advice here */}
-      <CollapsibleCard key={`${active.id}-translation`} className="result-card" labelClassName="result-label" label="IN PLAIN ENGLISH" badge="✦ AI" text={active.translation} textClassName="translation" previewHeight="4.35em">
+      <CollapsibleCard key={`${active.id}-translation`} className="result-card" labelClassName="result-label" label="TRANSLATION" badge="✦ AI" text={active.translation} textClassName="translation" previewHeight="4.35em">
         {!active.insight && (
           <div className="advice-block">
             <strong>What to do next</strong>

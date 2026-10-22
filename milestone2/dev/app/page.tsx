@@ -153,7 +153,7 @@ export default function Page() {
     setQuestion("");
     setError("");
     try {
-      const result = await requestAI<{ answer: string }>({ action: "followUp", question: asked, encounter: active });
+      const result = await requestAI<{ answer: string }>({ action: "followUp", question: asked, encounter: active, profile });
       const updated = { ...active, messages: [...active.messages, { role: "user" as const, text: asked }, { role: "ai" as const, text: result.answer }] };
       setActive(updated);
       setEncounters((items) => items.map((item) => item.id === updated.id ? updated : item));
