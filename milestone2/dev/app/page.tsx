@@ -117,17 +117,19 @@ export default function Page() {
     setError("");
     setScreen("translate");
   }
-  function createTranslation() {
-    if (!input.trim()) return;
+  // Translates the typed text, or the photo when one is given (a JPEG data URL from the camera or gallery).
+  function createTranslation(photo = "") {
+    if (!photo && !input.trim()) return;
     setLoading(true);
     setError("");
-    requestAI<{ title: string; scenario: string; translation: string; advice: string[]; phrases: Phrase[] }>({ action: "translate", source: input.trim(), scenario, profile })
-      .then((result) => {
+    requestAI<{ originalText: string; title: string; scenario: string; translation: string; advice: string[]; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, profile })
+      .then(({ originalText, ...result }) => {
         const created: Encounter = {
           ...result,
           id: `${Date.now()}`,
           date: "Just now",
-          source: input.trim(),
+          // For a photo, the original text is what the AI read from it.
+          source: photo ? originalText || "No readable text was found in the photo." : input.trim(),
           messages: [{ role: "ai", text: "I turned this into practical language help. Ask me anything about the situation." }]
         };
         setEncounters((items) => [created, ...items]);
@@ -183,7 +185,7 @@ export default function Page() {
 function NavButton({ icon, label, active, onClick }: { icon: string; label: string; active: boolean; onClick: () => void }) {
   return <button className={`nav-button ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: () => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+function Translate({ active, input, setInput, scenario, setScenario, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
   if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} />;
   return <section><div className="result-toolbar"><button className="back-button" onClick={onBack}>← All encounters</button><button className="new-button" onClick={onNew}>＋ New translation</button></div><div className="result-heading"><div><div className="eyebrow">{active.scenario.toUpperCase()}</div><h1 className="page-title">{active.title}</h1></div><span className="confidence">AI · live</span></div>{error && <div className="error-banner">{error}</div>}<div className="source-card"><div className="source-label">ORIGINAL</div><p>{active.source}</p></div><div className="result-card"><div className="result-label">IN PLAIN ENGLISH <span>✦ AI</span></div><p className="translation">{active.translation}</p><div className="advice-block"><strong>What to do next</strong>{active.advice.map((item) => <p key={item}><span>✓</span>{item}</p>)}</div></div><div className="chat-block"><div className="section-heading"><h2>Ask a follow-up</h2><span className="sparkle">✦</span></div>{active.messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.text}-${index}`}>{message.text}</div>)}<div className="chat-input"><input value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && onAsk()} placeholder="e.g. How do I ask for less spicy?" /><button onClick={onAsk}>↑</button></div></div></section>;
 }

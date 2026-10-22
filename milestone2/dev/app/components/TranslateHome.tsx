@@ -180,7 +180,7 @@ function useCamera(active: boolean) {
 // Camera-first Translate home. In photo mode the camera view fills the whole screen and the
 // top bar and controls float over it. The input mode switch never moves; only the action row
 // under it (shutter + gallery / Translate + retake / Translate + microphone) changes.
-export function TranslateHome({ input, setInput, scenario, setScenario, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+export function TranslateHome({ input, setInput, scenario, setScenario, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void }) {
   const [inputMode, setInputMode] = useState<InputMode>("photo");
   const [photo, setPhoto] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -219,7 +219,10 @@ export function TranslateHome({ input, setInput, scenario, setScenario, loading,
         {inputMode === "photo" && (
           <div className="camera-view">
             {photo ? (
-              <img className="photo-preview" src={photo} alt="Photo to translate" />
+              <>
+                <img className="photo-preview" src={photo} alt="Photo to translate" />
+                {loading && <p className="photo-reading">Reading the photo…</p>}
+              </>
             ) : (
               <>
                 <video ref={camera.videoRef} className="camera-video" autoPlay playsInline muted />
@@ -268,11 +271,10 @@ export function TranslateHome({ input, setInput, scenario, setScenario, loading,
           )}
           {inputMode === "photo" && photo && (
             <>
-              {/* Sending the photo to the AI comes in a later step (needs an API change). */}
-              <button className="primary-button translate-button" type="button" disabled title="Photo translation comes in the next step">
-                Translate →
+              <button className="primary-button translate-button" type="button" onClick={() => onCreate(photo)} disabled={loading}>
+                {loading ? "Thinking..." : "Translate →"}
               </button>
-              <button className="side-action-button" type="button" aria-label="Retake photo" onClick={() => setPhoto("")}>
+              <button className="side-action-button" type="button" aria-label="Retake photo" onClick={() => setPhoto("")} disabled={loading}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                   <path d="M3 3v5h5" />
@@ -282,7 +284,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, loading,
           )}
           {inputMode === "text" && (
             <>
-              <button className="primary-button translate-button" type="button" onClick={onCreate} disabled={loading || !input.trim()}>
+              <button className="primary-button translate-button" type="button" onClick={() => onCreate()} disabled={loading || !input.trim()}>
                 {loading ? "Thinking..." : "Translate →"}
               </button>
               {/* Dictation into the text field comes in a later step. */}
