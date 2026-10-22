@@ -63,3 +63,29 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .optional-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--green); font-size: 13px; font-weight: 600; text-align: left; }.optional-toggle-icon { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid var(--green); border-radius: 50%; font-size: 17px; font-weight: 400; line-height: 1; }.optional-settings { margin-top: 10px; }
 .bottom-nav { position: fixed; z-index: 3; bottom: 0; width: 100%; max-width: 480px; display: flex; justify-content: space-around; padding: 10px 12px 14px; border-top: 1px solid var(--line); background: #fffdf9f2; backdrop-filter: blur(10px); }.nav-button { display: grid; gap: 3px; justify-items: center; border: 0; background: transparent; color: #a0aaa3; font-size: 10px; }.nav-button span { font-size: 21px; line-height: 20px; }.nav-button.active { color: var(--green); font-weight: 600; }.toast { position: fixed; z-index: 4; bottom: 83px; left: 50%; transform: translateX(-50%); border-radius: 20px; background: var(--ink); color: #fff; padding: 11px 16px; font-size: 12px; white-space: nowrap; }
 @media (min-width: 600px) { .app-shell { padding: 30px 0; }.phone-frame { min-height: calc(100vh - 60px); border-radius: 24px; overflow: hidden; }.bottom-nav { position: absolute; bottom: 0; }.toast { position: absolute; } }
+
+/* Translate: camera-first home */
+.camera-topbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
+.mode-button, .lang-chip, .profile-button { display: flex; align-items: center; gap: 6px; height: 38px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 13px; }
+.mode-button { padding: 0 14px; font-weight: 600; }
+.mode-icon { color: var(--green); }
+.mode-chevron { color: var(--muted); font-size: 11px; }
+.lang-chip { padding: 0 14px; font-weight: 500; }
+.lang-swap { color: var(--muted); }
+.profile-button { justify-content: center; width: 38px; padding: 0; color: var(--green); }
+.mode-menu-backdrop { position: fixed; inset: 0; z-index: 10; }
+.mode-menu { position: absolute; top: 46px; left: 0; z-index: 11; width: min(320px, 100%); padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 12px 30px #25312d1f; }
+.mode-menu-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px; }
+.mode-menu-title { color: var(--muted); font: 500 10px "DM Mono", monospace; letter-spacing: 1.4px; }
+.info-button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid var(--muted); border-radius: 50%; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; }
+.info-button.active { border-color: var(--green); color: var(--green); }
+.info-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: #25312d66; }
+.info-dialog { width: min(340px, 100%); padding: 22px 20px 18px; border-radius: 12px; background: var(--paper); box-shadow: 0 16px 40px #25312d33; }
+.info-dialog ul { display: grid; gap: 10px; margin: 14px 0 20px; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.info-dialog strong { display: block; color: var(--ink); font-size: 13px; }
+.info-close { justify-content: center; }
+.mode-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); text-align: left; }
+.mode-option.selected { background: var(--mint); }
+.mode-option-icon { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--cream); color: var(--green); font-size: 15px; }
+.mode-option-title { flex: 1; font-size: 13px; }
+.mode-option-check { color: var(--green); font-weight: 700; }

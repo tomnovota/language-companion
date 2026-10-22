@@ -161,7 +161,7 @@ export default function Page() {
         </header>
 
         <div className="content">
-          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} />}
+          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} profile={profile} onOpenProfile={() => setScreen("profile")} />}
           {screen === "history" && <History encounters={encounters} onOpen={openEncounter} />}
           {screen === "learn" && <Learn phrase={currentPhrase} revealed={revealed} setRevealed={setRevealed} onNext={() => { setLearnIndex((value) => value + 1); setRevealed(false); }} onDone={() => showToast("Nice work — phrase marked as learned")} />}
           {screen === "profile" && <Profile profile={profile} setProfile={setProfile} onSave={() => { showToast("Profile saved"); startNewTranslation(); }} />}
@@ -182,8 +182,8 @@ export default function Page() {
 function NavButton({ icon, label, active, onClick }: { icon: string; label: string; active: boolean; onClick: () => void }) {
   return <button className={`nav-button ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: () => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string }) {
-  if (!active) return <section><button className="back-button" onClick={onBack}>← History</button><div className="eyebrow">NEW ENCOUNTER</div><h1 className="page-title">What are you<br /><em>looking at?</em></h1><p className="lede">Type a phrase, paste a menu, or describe what you need help with.</p>{error && <div className="error-banner">{error}</div>}<div className="input-panel"><textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." rows={5} /><div className="input-actions"><button className="secondary-button" onClick={() => setInput("ラーメン 900円\nおすすめは何ですか？")}>＋ Use sample menu</button><button className="primary-button compact" onClick={onCreate} disabled={loading || !input.trim()}>{loading ? "Thinking..." : "Understand →"}</button></div></div><label className="field-label">Help me with <select value={scenario} onChange={(event) => setScenario(event.target.value as Scenario)}>{scenarios.map((item) => <option key={item}>{item}</option>)}</select></label><div className="photo-card"><span className="photo-symbol">▧</span><strong>Photo translation</strong><small>Camera upload is ready for the next iteration</small></div></section>;
+function Translate({ active, input, setInput, scenario, setScenario, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: () => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+  if (!active) return <section><TranslateTopBar scenario={scenario} setScenario={setScenario} profile={profile} onOpenProfile={onOpenProfile} /><button className="back-button" onClick={onBack}>← History</button><div className="eyebrow">NEW ENCOUNTER</div><h1 className="page-title">What are you<br /><em>looking at?</em></h1><p className="lede">Type a phrase, paste a menu, or describe what you need help with.</p>{error && <div className="error-banner">{error}</div>}<div className="input-panel"><textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." rows={5} /><div className="input-actions"><button className="secondary-button" onClick={() => setInput("ラーメン 900円\nおすすめは何ですか？")}>＋ Use sample menu</button><button className="primary-button compact" onClick={onCreate} disabled={loading || !input.trim()}>{loading ? "Thinking..." : "Understand →"}</button></div></div><div className="photo-card"><span className="photo-symbol">▧</span><strong>Photo translation</strong><small>Camera upload is ready for the next iteration</small></div></section>;
   return <section><div className="result-toolbar"><button className="back-button" onClick={onBack}>← All encounters</button><button className="new-button" onClick={onNew}>＋ New translation</button></div><div className="result-heading"><div><div className="eyebrow">{active.scenario.toUpperCase()}</div><h1 className="page-title">{active.title}</h1></div><span className="confidence">AI · live</span></div>{error && <div className="error-banner">{error}</div>}<div className="source-card"><div className="source-label">ORIGINAL</div><p>{active.source}</p></div><div className="result-card"><div className="result-label">IN PLAIN ENGLISH <span>✦ AI</span></div><p className="translation">{active.translation}</p><div className="advice-block"><strong>What to do next</strong>{active.advice.map((item) => <p key={item}><span>✓</span>{item}</p>)}</div></div><div className="chat-block"><div className="section-heading"><h2>Ask a follow-up</h2><span className="sparkle">✦</span></div>{active.messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.text}-${index}`}>{message.text}</div>)}<div className="chat-input"><input value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && onAsk()} placeholder="e.g. How do I ask for less spicy?" /><button onClick={onAsk}>↑</button></div></div></section>;
 }
 function History({ encounters, onOpen }: { encounters: Encounter[]; onOpen: (item: Encounter) => void }) {
@@ -197,4 +197,91 @@ function Profile({ profile, setProfile, onSave }: { profile: Profile; setProfile
   const languages = ["Czech", "German", "English", "Japanese", "Chinese (Simplified)", "Chinese (Traditional)"];
   const [showOptional, setShowOptional] = useState(false);
   return <section><div className="eyebrow">YOUR CONTEXT</div><h1 className="page-title">Make Lingo<br /><em>yours.</em></h1><p className="lede">Your context helps the AI give advice that fits your actual life.</p><div className="form-card"><label>Native language<select value={profile.native} onChange={(event) => update("native", event.target.value)}>{languages.map((language) => <option key={language}>{language}</option>)}</select></label><label>Language I&apos;m learning<select value={profile.learning} onChange={(event) => update("learning", event.target.value)}>{languages.map((language) => <option key={language}>{language}</option>)}</select></label><label>Destination country<input value={profile.country} onChange={(event) => update("country", event.target.value)} placeholder="e.g. Japan" /></label><label>Reason for travel <span className="optional-label">optional</span><input value={profile.reason} onChange={(event) => update("reason", event.target.value)} placeholder="e.g. university exchange" /></label><label>Language level<select value={profile.level} onChange={(event) => update("level", event.target.value)}><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label></div><button className="optional-toggle" type="button" aria-expanded={showOptional} onClick={() => setShowOptional((value) => !value)}><span>Optional settings</span><span className="optional-toggle-icon">{showOptional ? "−" : "+"}</span></button>{showOptional && <div className="form-card optional-settings"><label>Nationality <span className="optional-label">optional</span><input value={profile.nationality} onChange={(event) => update("nationality", event.target.value)} /></label><label>Age <span className="optional-label">optional</span><input value={profile.age} onChange={(event) => update("age", event.target.value)} inputMode="numeric" /></label><label>Occupation <span className="optional-label">optional</span><input value={profile.occupation} onChange={(event) => update("occupation", event.target.value)} /></label><label>Personal note <span className="optional-label">optional</span><textarea value={profile.note} onChange={(event) => update("note", event.target.value)} placeholder="Allergies, university, accessibility needs..." rows={3} /></label><label>Feedback to improve Lingo <span className="optional-label">optional</span><textarea value={profile.feedback} onChange={(event) => update("feedback", event.target.value)} placeholder="What should Lingo do better?" rows={3} /></label></div>}<button className="primary-button full-button" onClick={onSave}>Save context <span>→</span></button></section>;
+}
+
+// Short labels for the language pair chip; unknown languages fall back to their full name.
+const languageShortNames: Record<string, string> = {
+  "Chinese (Traditional)": "繁中",
+  "Chinese (Simplified)": "简中",
+  Japanese: "日本語",
+  English: "EN",
+  Czech: "CS",
+  German: "DE"
+};
+
+function shortLanguageName(language: string) {
+  return languageShortNames[language] ?? language;
+}
+
+// Icon of each scenario in the "How should AI help?" menu and the explanation shown under (i).
+const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string }> = {
+  Auto: { icon: "✦", whenToUse: "Not sure? AI detects the situation and picks the best help." },
+  "Menu & ordering": { icon: "🍜", whenToUse: "At a restaurant or food stall. Explains dishes and helps you order." },
+  "Step-by-step": { icon: "①", whenToUse: "Machines, forms or instructions. Walks you through each step." },
+  Shopping: { icon: "🛍", whenToUse: "In a shop. Explains labels, prices and products." }
+};
+
+// Top row of the camera-first Translate home: help mode menu, language pair, profile.
+function TranslateTopBar({ scenario, setScenario, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; profile: Profile; onOpenProfile: () => void }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+
+  function closeMenu() {
+    setMenuOpen(false);
+    setInfoOpen(false);
+  }
+  function chooseScenario(item: Scenario) {
+    setScenario(item);
+    closeMenu();
+  }
+
+  return (
+    <div className="camera-topbar">
+      <button className="mode-button" type="button" aria-label="How should AI help?" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+        <span className="mode-icon">✦</span>
+        {scenario}
+        <span className="mode-chevron">{menuOpen ? "▴" : "▾"}</span>
+      </button>
+      <span className="lang-chip">
+        {shortLanguageName(profile.learning)} <span className="lang-swap">⇄</span> {shortLanguageName(profile.native)}
+      </span>
+      <button className="profile-button" type="button" aria-label="Open profile" onClick={onOpenProfile}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+        </svg>
+      </button>
+      {menuOpen && (
+        <>
+          {/* Invisible layer behind the menu: clicking outside the menu closes it. */}
+          <div className="mode-menu-backdrop" onClick={closeMenu} />
+          <div className="mode-menu" role="menu">
+            <div className="mode-menu-header">
+              <span className="mode-menu-title">HOW SHOULD AI HELP?</span>
+              <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label="What do the modes do?" aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
+            </div>
+            {scenarios.map((item) => (
+              <button key={item} className={`mode-option ${item === scenario ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={item === scenario} onClick={() => chooseScenario(item)}>
+                <span className="mode-option-icon">{scenarioDetails[item].icon}</span>
+                <strong className="mode-option-title">{item}</strong>
+                {item === scenario && <span className="mode-option-check">✓</span>}
+              </button>
+            ))}
+          </div>
+          {infoOpen && (
+            // Popup in the middle of the screen; clicking the dimmed area or "Got it" closes it.
+            <div className="info-overlay" onClick={() => setInfoOpen(false)}>
+              <div className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="mode-info-title" onClick={(event) => event.stopPropagation()}>
+                <h2 id="mode-info-title">How should AI help?</h2>
+                <ul>
+                  {scenarios.map((item) => <li key={item}><strong>{item}</strong> {scenarioDetails[item].whenToUse}</li>)}
+                </ul>
+                <button className="primary-button info-close" type="button" onClick={() => setInfoOpen(false)}>Got it</button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
 }
