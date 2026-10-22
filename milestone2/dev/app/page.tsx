@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { InsightSection } from "./components/InsightSection";
 import { TranslateHome } from "./components/TranslateHome";
 
 type Screen = "translate" | "history" | "learn" | "profile";
@@ -16,8 +17,13 @@ type Encounter = {
   advice: string[];
   phrases: Phrase[];
   messages: Message[];
+  insight?: Insight; // optional: encounters saved before this field existed only have advice
 };
-type Phrase = { target: string; meaning: string; pronunciation: string; context: string };
+export type Phrase = { target: string; meaning: string; pronunciation: string; context: string };
+// The AI part under the translation. The style says how to show it; the tag of an item
+// says which marker it gets (good ✓, caution !, avoid ✕, "" = no judgement).
+export type InsightItem = { title: string; detail: string; tag: "good" | "caution" | "avoid" | "" };
+export type Insight = { style: "steps" | "recommendations" | "tips" | "phrases"; summary: string; items: InsightItem[] };
 export type Profile = {
   native: string;
   learning: string;
@@ -120,7 +126,7 @@ export default function Page() {
     if (!photo && !input.trim()) return;
     setLoading(true);
     setError("");
-    requestAI<{ originalText: string; title: string; scenario: string; translation: string; advice: string[]; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, profile })
+    requestAI<{ originalText: string; title: string; scenario: string; translation: string; insight: Insight; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, profile })
       .then(({ originalText, ...result }) => {
         const created: Encounter = {
           ...result,
@@ -128,6 +134,8 @@ export default function Page() {
           date: "Just now",
           // For a photo, the original text is what the AI read from it.
           source: photo ? originalText || "No readable text was found in the photo." : input.trim(),
+          // advice is still filled, so everything that reads it keeps working.
+          advice: result.insight.items.map((item) => `${item.title}: ${item.detail}`),
           messages: [{ role: "ai", text: "I turned this into practical language help. Ask me anything about the situation." }]
         };
         setEncounters((items) => [created, ...items]);
@@ -185,7 +193,7 @@ function NavButton({ icon, label, active, onClick }: { icon: string; label: stri
 }
 function Translate({ active, input, setInput, scenario, setScenario, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => void; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
   if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} />;
-  return <section><div className="result-toolbar"><button className="back-button" onClick={onBack}>← All encounters</button><button className="new-button" onClick={onNew}>＋ New translation</button></div><div className="result-heading"><div><div className="eyebrow">{active.scenario.toUpperCase()}</div><h1 className="page-title">{active.title}</h1></div><span className="confidence">AI · live</span></div>{error && <div className="error-banner">{error}</div>}<div className="source-card"><div className="source-label">ORIGINAL</div><p>{active.source}</p></div><div className="result-card"><div className="result-label">IN PLAIN ENGLISH <span>✦ AI</span></div><p className="translation">{active.translation}</p><div className="advice-block"><strong>What to do next</strong>{active.advice.map((item) => <p key={item}><span>✓</span>{item}</p>)}</div></div><div className="chat-block"><div className="section-heading"><h2>Ask a follow-up</h2><span className="sparkle">✦</span></div>{active.messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.text}-${index}`}>{message.text}</div>)}<div className="chat-input"><input value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && onAsk()} placeholder="e.g. How do I ask for less spicy?" /><button onClick={onAsk}>↑</button></div></div></section>;
+  return <section><div className="result-toolbar"><button className="back-button" onClick={onBack}>← All encounters</button><button className="new-button" onClick={onNew}>＋ New translation</button></div><div className="result-heading"><div><div className="eyebrow">{active.scenario.toUpperCase()}</div><h1 className="page-title">{active.title}</h1></div><span className="confidence">AI · live</span></div>{error && <div className="error-banner">{error}</div>}<div className="source-card"><div className="source-label">ORIGINAL</div><p>{active.source}</p></div><div className="result-card"><div className="result-label">IN PLAIN ENGLISH <span>✦ AI</span></div><p className="translation">{active.translation}</p>{!active.insight && <div className="advice-block"><strong>What to do next</strong>{active.advice.map((item) => <p key={item}><span>✓</span>{item}</p>)}</div>}</div>{active.insight && <InsightSection insight={active.insight} phrases={active.phrases} />}<div className="chat-block"><div className="section-heading"><h2>Ask a follow-up</h2><span className="sparkle">✦</span></div>{active.messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.text}-${index}`}>{message.text}</div>)}<div className="chat-input"><input value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && onAsk()} placeholder="e.g. How do I ask for less spicy?" /><button onClick={onAsk}>↑</button></div></div></section>;
 }
 function History({ encounters, onOpen }: { encounters: Encounter[]; onOpen: (item: Encounter) => void }) {
   return <section><div className="eyebrow">YOUR JOURNEY</div><h1 className="page-title">Encounter<br /><em>history</em></h1><p className="lede">Every confusing moment becomes something you can use next time.</p><div className="timeline">{encounters.map((item, index) => <button className="history-row" key={item.id} onClick={() => onOpen(item)}><span className="timeline-dot">{index === 0 ? "✦" : "•"}</span><span><small>{item.date} · {item.scenario}</small><strong>{item.title}</strong><em>{item.translation.split("\n")[0]}</em></span><b>›</b></button>)}</div></section>;

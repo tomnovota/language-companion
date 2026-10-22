@@ -124,3 +124,22 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .side-action-button:disabled { opacity: .5; cursor: not-allowed; }
 .translate-button { width: auto; gap: 10px; }
 @media (min-width: 600px) { .camera-home { height: calc(100vh - 60px); } }
+
+/* Translate result: AI insight under the translation (components/InsightSection.tsx) */
+.insight-card { margin-top: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+.insight-summary { margin: 12px 0 0; color: var(--ink); font-size: 13px; line-height: 1.5; }
+.insight-items { display: grid; gap: 0; margin: 10px 0 0; padding: 0; list-style: none; }
+.insight-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.insight-item:first-child { border-top: 0; }
+.insight-marker { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--cream); color: var(--muted); font-size: 12px; font-weight: 700; }
+.insight-steps .insight-marker { background: var(--green); color: #fff; }
+.tag-good .insight-marker { background: var(--mint); color: var(--green); }
+.tag-caution .insight-marker { background: #fff3df; color: #b7791f; }
+.tag-avoid .insight-marker { background: #fff1ee; color: #9b4136; }
+.tag-avoid .insight-text strong { color: #9b4136; }
+.insight-text { display: grid; gap: 3px; font-size: 12px; line-height: 1.45; color: #69746d; }
+.insight-text strong { color: var(--ink); font-size: 13px; }
+.phrase-cards { display: grid; gap: 8px; margin-top: 12px; }
+.phrase-card { display: grid; gap: 4px; padding: 14px; border-radius: 8px; background: var(--mint); color: #69746d; font-size: 12px; }
+.phrase-card strong { color: var(--ink); font: 500 22px "Playfair Display", serif; }
+.phrase-card .pronunciation { color: var(--green); }
