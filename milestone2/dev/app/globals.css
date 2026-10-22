@@ -188,3 +188,14 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .listening-language { padding: 6px 12px; border: 0; border-radius: 999px; background: #ffffff26; color: #ffffffa6; font-size: 13px; }
 .listening-language .active { color: #fff; font-weight: 700; }
 .stop-button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: var(--green); font-size: 12px; }
+
+/* Translate result: collapsible original and translation cards (components/TranslateResult.tsx) */
+.card-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
+button.card-toggle { cursor: pointer; }
+.card-header-end { display: flex; align-items: center; gap: 10px; }
+.card-chevron, .result-label .card-chevron { color: var(--muted); font-size: 11px; }
+.collapsible-text { overflow: hidden; transition: max-height .35s ease; }
+/* The last preview line fades out, so it is clear there is more text. */
+.collapsible-text.collapsed { -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
+.show-all-button { display: block; margin: 4px 0 2px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 600; }
+.result-card .show-all-button { margin: -10px 0 18px; }
