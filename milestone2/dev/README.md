@@ -231,3 +231,43 @@ npm run lint    # run Next.js linting
 - Persisted browser data has no runtime schema validation.
 
 The next technical step is to add image input for menu OCR, then evaluate structured responses against real travel situations and add validated persistence.
+
+## YiAn: Learn AI and local key files
+
+Learn is isolated in `app/components/Learn.tsx`. Its **Generate a new card** button sends the profile and up to five recent encounters to `POST /api/learn`. Generated cards are session-only; the existing saved cards remain available without an AI key. This is an initial phrase-generation flow, not a complete assessment or progress-tracking system.
+
+The `/api/companion` translation/follow-up API now shares the same provider, model, and key loader as `/api/learn`. `LEARN_AI_PROVIDER`, `LEARN_AI_MODEL`, `AI_KEY_MODE`, and `AI_KEYS_FILE` apply to both APIs. With no overrides, both default to OpenAI using `OPENAI_API_KEY` from the environment.
+
+Learn defaults to `LEARN_AI_PROVIDER=openai` and `AI_KEY_MODE=env`, using the existing `OPENAI_API_KEY`. To use OpenRouter and a key file outside this repository, put only settings in `dev/.env.local`:
+
+```env
+LEARN_AI_PROVIDER=openrouter
+LEARN_AI_MODEL=openai/gpt-4.1-mini
+AI_KEY_MODE=local_computer
+AI_KEYS_FILE=/absolute/path/to/private/keys.json
+```
+
+Create that JSON file outside the repository (replace the placeholder locally):
+
+```json
+{
+  "OPENROUTER_API_KEY": "replace-with-your-key"
+}
+```
+
+It may also contain `OPENAI_API_KEY` to use Learn with the OpenAI provider. On macOS/Linux, restrict file permissions with `chmod 600 /absolute/path/to/private/keys.json`. The server rejects repository-local files, invalid JSON, and files readable by other users. `local_computer` never falls back to environment keys. Paths are absolute, without `~`. The file is read on the server only and raw upstream errors are not returned to the browser.
+
+Alternatively, use `AI_KEY_MODE=env` and set the chosen provider's key in `.env.local`. Never commit real keys. Restart the server after changing environment settings. Run from `milestone2/dev`:
+
+```bash
+npm ci
+npm run dev -- --hostname 127.0.0.1
+```
+
+Open http://localhost:3000 and select Learn. Interface and saved sample cards work without credentials; generation requires a valid key and network access. Choose a model supporting JSON Schema structured output. OpenRouter documentation: https://openrouter.ai/docs/guides/features/structured-outputs
+
+Local key files also support a literal CommonJS object, for example `module.exports = { OPENROUTER_API_KEY: "replace-with-your-key" };` in `keys.js`. This is parsed as data; JavaScript expressions, imports, and function calls are not executed. The same outside-repository and file permission requirements apply.
+
+Learn generates exactly one card per request, replacing the previous generated card. There is no batch progress indicator. The native-language answer starts hidden; Again hides it for another attempt at the same card.
+
+Learn offers Useful phrase and Situational conversation practice types. Conversation mode generates one card containing a fictional 4–6 turn dialogue with A/B speaker labels and a matching native-language translation. Answers start hidden, and changing types clears the previous generated card.

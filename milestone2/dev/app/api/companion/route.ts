@@ -1,5 +1,7 @@
-import OpenAI from "openai";
 import { NextResponse } from "next/server";
+import { getLearnAI, LearnConfigurationError } from "../../server/learn-ai";
+
+export const runtime = "nodejs";
 
 const encounterSchema = {
   type: "object",
@@ -36,22 +38,15 @@ const answerSchema = {
   required: ["answer"]
 } as const;
 
-function getClient() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error("OPENAI_API_KEY is not configured. Add it to milestone2/dev/.env.local.");
-  }
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-}
-
 async function createStructuredResponse(
-  client: OpenAI,
   name: string,
   schema: typeof encounterSchema | typeof answerSchema,
   system: string,
   user: unknown
 ) {
+  const { client, model } = await getLearnAI();
   const response = await client.chat.completions.create({
-    model: "gpt-4.1-mini",
+    model,
     messages: [
       { role: "system", content: system },
       { role: "user", content: JSON.stringify(user) }
@@ -81,9 +76,7 @@ export async function POST(request: Request) {
       if (!body.source?.trim() || !body.profile || !body.scenario) {
         return NextResponse.json({ error: "Source text, scenario, and profile are required." }, { status: 400 });
       }
-      const client = getClient();
       const result = await createStructuredResponse(
-        client,
         "encounter",
         encounterSchema,
         "You are Lingo, a careful real-world language companion. Return practical, concise help for a traveler. Distinguish what the text literally says from advice about what to do. Never invent prices, ingredients, rules, or safety facts that are not supported by the input; clearly say when something is uncertain. Generate phrases in the learner's target language, with pronunciation appropriate to the learner's native language and level. Use the learner's travel reason and optional personal context when relevant, but do not expose or repeat sensitive personal details unnecessarily.",
@@ -96,9 +89,7 @@ export async function POST(request: Request) {
       if (!body.question?.trim() || !body.encounter) {
         return NextResponse.json({ error: "Question and encounter context are required." }, { status: 400 });
       }
-      const client = getClient();
       const result = await createStructuredResponse(
-        client,
         "follow_up",
         answerSchema,
         "You are a supportive language companion. Answer the learner's follow-up using only the encounter context. Give a concise, actionable answer, include a target-language phrase when useful, and mention uncertainty instead of guessing.",
@@ -109,8 +100,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "The AI request failed.";
-    console.error("Companion AI request failed:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (error instanceof LearnConfigurationError) return NextResponse.json({ error: error.message }, { status: 503 });
+    return NextResponse.json({ error: "The AI request failed. Check the provider settings and try again." }, { status: 502 });
   }
 }
