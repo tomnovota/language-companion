@@ -80,6 +80,15 @@ function nativeLanguageOf(profile?: { native?: string }) {
   return profile?.native?.trim() || "English";
 }
 
+// Which language to translate from and into (chosen on the Translate screen, by default the profile's
+// learning → native language). Explanations always stay in the learner's native language.
+function languageInstructions(languages: { from?: string; to?: string } | undefined, profile?: { native?: string; learning?: string }) {
+  const from = languages?.from?.trim() || profile?.learning || "Detect";
+  const to = languages?.to?.trim() || nativeLanguageOf(profile);
+  const source = from === "Detect" ? "Find out which language the text is in" : `The text is in ${from} (if it clearly is not, say so in the insight)`;
+  return `${source}. Write the translation in ${to}. Write the insight (summary, titles and details) and every explanation in ${nativeLanguageOf(profile)}, the learner's native language, even when the translation is in another language.`;
+}
+
 // Help modes with a fixed insight style; Auto (and any unknown mode) lets the AI choose.
 const scenarioStyles: Record<string, string> = {
   "Just translate": "tips",
@@ -152,6 +161,7 @@ export async function POST(request: Request) {
       source?: string;
       image?: string;
       customPrompt?: string;
+      languages?: { from?: string; to?: string };
       scenario?: string;
       profile?: { native: string; learning: string; country: string; reason: string; level: string; nationality: string; age: string; occupation: string; note: string; feedback: string };
       encounter?: { source: string; translation: string; advice: string[]; phrases: unknown[]; messages: { role: string; text: string }[] };
@@ -171,6 +181,9 @@ export async function POST(request: Request) {
       if (body.customPrompt && body.customPrompt.length > maxCustomPromptLength) {
         return NextResponse.json({ error: "The custom prompt is too long." }, { status: 400 });
       }
+      if ((body.languages?.from?.length ?? 0) > 40 || (body.languages?.to?.length ?? 0) > 40) {
+        return NextResponse.json({ error: "Unknown language." }, { status: 400 });
+      }
       if (body.image && body.image.length > maxImageLength) {
         return NextResponse.json({ error: "The photo is too large. Please try a smaller one." }, { status: 413 });
       }
@@ -179,9 +192,9 @@ export async function POST(request: Request) {
         client,
         "encounter",
         encounterSchemaFor(body.scenario),
-        `You are Lingo, a careful real-world language companion. Return practical, concise help for a traveler. Distinguish what the text literally says (translation) from the help about it (insight). The translation is a pure translation of the whole original, line by line: the same lines in the same order, with every item, price and note (like '(起司+10)'). Never summarize, group, shorten or skip items in the translation, even when the text is long; summaries and advice belong in the insight only. Translate dishes and products by what they are, not character by character (for example 肉鬆 is dried shredded meat floss); if a name has no good translation, keep the original name and add a short explanation in brackets. In insight, items are short: the title has a few words (for a dish or product, the original name and its name in the learner's native language), the detail is one sentence; tag items only in the recommendations style (good = fits the learner, caution = might not fit or you are not sure, avoid = clearly does not fit, for example meat for a vegetarian), otherwise leave the tag empty. With diets and allergies, be careful: if an item might contain something the learner avoids, tag it caution, not good. Never invent prices, ingredients, rules, or safety facts that are not supported by the input; clearly say when something is uncertain. Write the translation, the insight (summary, titles and details) and every explanation in ${nativeLanguageOf(body.profile)}, the learner's native language, never in the target language. Generate phrases in the learner's target language (learner.learning), with pronunciation appropriate to the learner's native language and level, and give their meaning in the native language. Use the learner's travel reason and optional personal context when relevant, but do not expose or repeat sensitive personal details unnecessarily. The input is either typed text (source) or a photo of a menu, sign, label or instructions. For a photo, first read all visible text and return it in originalText exactly as written, one item per line, then base the translation and advice only on what is visible; if the photo has no readable text, return an empty originalText and say so in the translation. For typed text, return the source unchanged in originalText. In scenario, name the situation in a few words (for example 'Breakfast shop menu'), never the help mode. ` +
+        `You are Lingo, a careful real-world language companion. Return practical, concise help for a traveler. Distinguish what the text literally says (translation) from the help about it (insight). The translation is a pure translation of the whole original, line by line: the same lines in the same order, with every item, price and note (like '(起司+10)'). Never summarize, group, shorten or skip items in the translation, even when the text is long; summaries and advice belong in the insight only. Translate dishes and products by what they are, not character by character (for example 肉鬆 is dried shredded meat floss); if a name has no good translation, keep the original name and add a short explanation in brackets. In insight, items are short: the title has a few words (for a dish or product, the original name and its name in the learner's native language), the detail is one sentence; tag items only in the recommendations style (good = fits the learner, caution = might not fit or you are not sure, avoid = clearly does not fit, for example meat for a vegetarian), otherwise leave the tag empty. With diets and allergies, be careful: if an item might contain something the learner avoids, tag it caution, not good. Never invent prices, ingredients, rules, or safety facts that are not supported by the input; clearly say when something is uncertain. ${languageInstructions(body.languages, body.profile)} Generate phrases in the learner's target language (learner.learning), with pronunciation appropriate to the learner's native language and level, and give their meaning in the native language. Use the learner's travel reason and optional personal context when relevant, but do not expose or repeat sensitive personal details unnecessarily. The input is either typed text (source) or a photo of a menu, sign, label or instructions. For a photo, first read all visible text and return it in originalText exactly as written, one item per line, then base the translation and advice only on what is visible; if the photo has no readable text, return an empty originalText and say so in the translation. For typed text, return the source unchanged in originalText. In scenario, name the situation in a few words (for example 'Breakfast shop menu'), never the help mode. ` +
           `Help mode "${body.scenario}": ${scenarioInstructions[body.scenario] ?? scenarioInstructions.Auto}`,
-        { inputType: body.image ? "photo" : "text", source: body.source, helpMode: body.scenario, customInstruction: body.scenario === "Custom prompt" ? body.customPrompt : undefined, learner: body.profile },
+        { inputType: body.image ? "photo" : "text", source: body.source, helpMode: body.scenario, languages: body.languages, customInstruction: body.scenario === "Custom prompt" ? body.customPrompt : undefined, learner: body.profile },
         body.image
       );
       return NextResponse.json(result);

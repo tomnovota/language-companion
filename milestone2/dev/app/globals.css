@@ -242,3 +242,29 @@ button.card-toggle { cursor: pointer; }
 .phone-frame:has(.camera-home) > .bottom-nav { display: none; }
 .bottom-nav.camera-nav { position: relative; bottom: auto; }
 .camera-controls > .listening-pill { width: fit-content; height: 44px; margin: 2px auto 50px; padding: 0 6px 0 18px; }
+
+/* Language pair chip: two halves (from / to), each opens the language picker for its side.
+   A green border shows that the pair differs from the profile. */
+.lang-chip { gap: 0; min-width: 132px; justify-content: center; padding: 0 4px; }
+.lang-chip.changed { border-color: var(--green); }
+.lang-part { height: 100%; min-width: 52px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; transition: background .2s; }
+.lang-part.open { background: var(--mint); color: var(--green); }
+/* Language picker: a bubble under the chip, with a small tail pointing at the chosen half. */
+.language-picker { position: absolute; top: 56px; left: 50%; z-index: 11; display: grid; gap: 12px; width: min(380px, calc(100vw - 24px)); padding: 18px 16px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 12px 30px #25312d1f; transform: translateX(-50%); animation: picker-in .2s ease-out; }
+.language-picker::before { content: ""; position: absolute; top: -8px; width: 14px; height: 14px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); transform: rotate(45deg); }
+.language-picker.side-from::before { left: calc(50% - 44px); }
+.language-picker.side-to::before { left: calc(50% + 30px); }
+@keyframes picker-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
+.language-picker-title { padding: 0 4px; color: var(--muted); font: 500 12px "DM Mono", monospace; letter-spacing: 1.4px; }
+.language-search { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); color: var(--muted); }
+/* 16px text: smaller text makes Safari on iPhone zoom in when the field is tapped. */
+.language-search input { font-size: 16px; }
+.language-list { display: grid; gap: 2px; max-height: min(56vh, 460px); overflow-y: auto; }
+.language-section { padding: 12px 8px 6px; color: var(--muted); font: 500 12px "DM Mono", monospace; letter-spacing: 1.4px; }
+.language-row { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font-size: 16px; text-align: left; }
+.language-row.selected { background: var(--mint); }
+.language-short { display: grid; place-items: center; min-width: 56px; height: 34px; padding: 0 10px; border-radius: 999px; background: var(--cream); color: var(--green); font-size: 14px; font-weight: 700; }
+.language-row.selected .language-short { background: var(--paper); }
+.language-name { flex: 1; }
+.language-empty { margin: 12px 10px; color: var(--muted); font-size: 15px; }
+.language-reset { justify-self: start; padding: 6px 6px 2px; border: 0; background: transparent; color: var(--green); font-size: 15px; font-weight: 600; }

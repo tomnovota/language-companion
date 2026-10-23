@@ -4,21 +4,67 @@
 // live camera with photo preview, and text input.
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowIcon, BookmarkIcon, CardsIcon, GalleryIcon, MicIcon, ProfileIcon, RetakeIcon } from "./Icons";
-import type { Profile, Scenario } from "../page";
+import { ArrowIcon, BookmarkIcon, CardsIcon, GalleryIcon, MicIcon, ProfileIcon, RetakeIcon, SearchIcon } from "./Icons";
+import type { LanguagePair, Profile, Scenario } from "../page";
 
-// Short labels for the language pair chip; unknown languages fall back to their full name.
+// Languages offered in the language picker, with the short label shown in the chip.
+// The six profile languages must stay in the list; the AI can translate all of them.
 const languageShortNames: Record<string, string> = {
-  "Chinese (Traditional)": "繁中",
+  Arabic: "AR",
   "Chinese (Simplified)": "简中",
-  Japanese: "日本語",
-  English: "EN",
+  "Chinese (Traditional)": "繁中",
   Czech: "CS",
-  German: "DE"
+  Dutch: "NL",
+  English: "EN",
+  Filipino: "FIL",
+  French: "FR",
+  German: "DE",
+  Greek: "EL",
+  Hebrew: "HE",
+  Hindi: "HI",
+  Indonesian: "ID",
+  Italian: "IT",
+  Japanese: "日本語",
+  Korean: "한국어",
+  Malay: "MS",
+  Polish: "PL",
+  Portuguese: "PT",
+  Russian: "RU",
+  Spanish: "ES",
+  Swedish: "SV",
+  Thai: "ไทย",
+  Turkish: "TR",
+  Ukrainian: "UK",
+  Vietnamese: "VI"
 };
+const pickerLanguages = Object.keys(languageShortNames);
 
+// "Translate from" value that lets the AI find out which language the text is in.
+const detectLanguage = "Detect";
+
+// Short label for the chip; unknown languages fall back to their full name.
 function shortLanguageName(language: string) {
+  if (language === detectLanguage) return "Auto";
   return languageShortNames[language] ?? language;
+}
+
+// Languages the learner picked recently, remembered in this browser for the "Recent" list.
+// Browser storage can be blocked (private mode), so it is only a convenience.
+const recentLanguagesKey = "lingo-recent-languages";
+function readRecentLanguages(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(recentLanguagesKey) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function rememberRecentLanguage(language: string) {
+  try {
+    localStorage.setItem(recentLanguagesKey, JSON.stringify([language, ...readRecentLanguages().filter((item) => item !== language)].slice(0, 6)));
+  } catch {
+    // ignore: the list is only a convenience
+  }
 }
 
 // Icon of each scenario in the "How should AI help?" menu and the explanation shown under (i).
@@ -38,9 +84,54 @@ const scenarioOptions = (Object.keys(scenarioDetails) as Scenario[]).filter((ite
 // Longest custom instruction (same limit as on the server).
 const maxCustomPromptLength = 300;
 
+// Bubble under the language chip for choosing one side of the pair: search, recent languages,
+// then all languages. "Detect automatically" is offered only for the "from" side.
+function LanguagePicker({ side, selected, query, setQuery, recent, onChoose, onReset, resetLabel, onClose }: { side: "from" | "to"; selected: string; query: string; setQuery: (value: string) => void; recent: string[]; onChoose: (language: string) => void; onReset?: () => void; resetLabel: string; onClose: () => void }) {
+  const search = query.trim().toLowerCase();
+  const matches = (language: string) => language.toLowerCase().includes(search) || shortLanguageName(language).toLowerCase().includes(search);
+  const recentLanguages = Array.from(new Set(recent)).filter((language) => language !== detectLanguage).slice(0, 4);
+  const allLanguages = [...(side === "from" ? [detectLanguage] : []), ...pickerLanguages].filter((language) => !search || matches(language));
+
+  const row = (language: string) => (
+    <button key={language} className={`language-row ${language === selected ? "selected" : ""}`} type="button" onClick={() => onChoose(language)}>
+      <span className="language-short">{language === detectLanguage ? "✦" : shortLanguageName(language)}</span>
+      <span className="language-name">{language === detectLanguage ? "Detect automatically" : language}</span>
+      {language === selected && <span className="mode-option-check">✓</span>}
+    </button>
+  );
+
+  return (
+    <>
+      {/* Invisible layer behind the bubble: clicking outside closes it. */}
+      <div className="mode-menu-backdrop" onClick={onClose} />
+      <div className={`language-picker side-${side}`} role="dialog" aria-label={side === "from" ? "Translate from" : "Translate into"}>
+        <div className="language-picker-title">{side === "from" ? "TRANSLATE FROM" : "TRANSLATE INTO"}</div>
+        <label className="language-search">
+          <SearchIcon />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search language…" aria-label="Search language" />
+        </label>
+        <div className="language-list">
+          {!search && (
+            <>
+              <div className="language-section">RECENT</div>
+              {recentLanguages.map(row)}
+              <div className="language-section">ALL LANGUAGES</div>
+            </>
+          )}
+          {allLanguages.map(row)}
+          {allLanguages.length === 0 && <p className="language-empty">No language found.</p>}
+        </div>
+        {onReset && <button className="language-reset" type="button" onClick={onReset}>↺ Back to my profile ({resetLabel})</button>}
+      </div>
+    </>
+  );
+}
+
 // Top row of the camera-first Translate home: help mode menu, language pair, profile.
-function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; profile: Profile; onOpenProfile: () => void }) {
+function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; profile: Profile; onOpenProfile: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [languagePicker, setLanguagePicker] = useState<"from" | "to" | null>(null); // which side of the pair is being chosen
+  const [languageQuery, setLanguageQuery] = useState("");
   const [infoOpen, setInfoOpen] = useState(false);
   const [customSheetOpen, setCustomSheetOpen] = useState(false);
   const [customSheetClosing, setCustomSheetClosing] = useState(false); // plays the slide-down animation before the sheet is removed
@@ -63,6 +154,26 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
   function closeCustomSheet() {
     setCustomSheetClosing(true);
   }
+  const pairChanged = languagePair.from !== profile.learning || languagePair.to !== profile.native;
+
+  function openLanguagePicker(side: "from" | "to") {
+    closeMenu();
+    setLanguageQuery("");
+    setLanguagePicker((open) => (open === side ? null : side));
+  }
+  // Saves a new pair; the same pair as in the profile is stored as null ("follow the profile").
+  function changePair(pair: LanguagePair) {
+    setLanguagePair(pair.from === profile.learning && pair.to === profile.native ? null : pair);
+  }
+  // Choosing the language that is already on the other side swaps the pair, as in Google Translate.
+  function chooseLanguage(side: "from" | "to", language: string) {
+    const other = side === "from" ? languagePair.to : languagePair.from;
+    if (language === other) changePair({ from: languagePair.to, to: languagePair.from });
+    else changePair(side === "from" ? { from: language, to: languagePair.to } : { from: languagePair.from, to: language });
+    if (language !== detectLanguage) rememberRecentLanguage(language);
+    setLanguagePicker(null);
+  }
+
   function applyCustomPrompt() {
     setCustomPrompt(customDraft.trim());
     setScenario("Custom prompt");
@@ -71,14 +182,30 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
 
   return (
     <div className="camera-topbar">
-      <button className="mode-button" type="button" aria-label="How should AI help?" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+      <button className="mode-button" type="button" aria-label="How should AI help?" aria-expanded={menuOpen} onClick={() => { setLanguagePicker(null); setMenuOpen((open) => !open); }}>
         <span className="mode-icon">{scenario === "Custom prompt" ? "✎" : "✦"}</span>
         {scenario === "Custom prompt" ? "Custom" : scenario}
         <span className="mode-chevron">{menuOpen ? "▴" : "▾"}</span>
       </button>
-      <span className="lang-chip">
-        {shortLanguageName(profile.learning)} <span className="lang-swap">⇄</span> {shortLanguageName(profile.native)}
-      </span>
+      {/* Language pair: tap the left or the right language to choose another one. */}
+      <div className={`lang-chip ${pairChanged ? "changed" : ""}`}>
+        <button className={`lang-part ${languagePicker === "from" ? "open" : ""}`} type="button" aria-label={`Translate from ${languagePair.from}`} aria-expanded={languagePicker === "from"} onClick={() => openLanguagePicker("from")}>{shortLanguageName(languagePair.from)}</button>
+        <span className="lang-swap" aria-hidden="true">⇄</span>
+        <button className={`lang-part ${languagePicker === "to" ? "open" : ""}`} type="button" aria-label={`Translate into ${languagePair.to}`} aria-expanded={languagePicker === "to"} onClick={() => openLanguagePicker("to")}>{shortLanguageName(languagePair.to)}</button>
+      </div>
+      {languagePicker && (
+        <LanguagePicker
+          side={languagePicker}
+          selected={languagePair[languagePicker]}
+          query={languageQuery}
+          setQuery={setLanguageQuery}
+          recent={[profile.learning, profile.native, ...readRecentLanguages()]}
+          onChoose={(language) => chooseLanguage(languagePicker, language)}
+          onReset={pairChanged ? () => { setLanguagePair(null); setLanguagePicker(null); } : undefined}
+          resetLabel={`${shortLanguageName(profile.learning)} ⇄ ${shortLanguageName(profile.native)}`}
+          onClose={() => setLanguagePicker(null)}
+        />
+      )}
       <button className="profile-button" type="button" aria-label="Open profile" onClick={onOpenProfile}>
         <ProfileIcon size={20} />
       </button>
@@ -401,7 +528,7 @@ function useCamera(active: boolean) {
 // Camera-first Translate home. In photo mode the camera view fills the whole screen and the
 // top bar and controls float over it. The bottom bar is the app navigation, but its middle
 // button is the shutter (photo) or the send button (text), with gallery / retake / microphone next to it.
-export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, error, profile, onOpenProfile, onOpenSaved, onOpenLearn }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenSaved: () => void; onOpenLearn: () => void }) {
+export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, error, profile, onOpenProfile, onOpenSaved, onOpenLearn }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenSaved: () => void; onOpenLearn: () => void }) {
   const [inputMode, setInputMode] = useState<InputMode>("photo");
   const [photo, setPhoto] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -487,7 +614,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
         )}
       </div>
 
-      <TranslateTopBar scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} profile={profile} onOpenProfile={onOpenProfile} />
+      <TranslateTopBar scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setLanguagePair} profile={profile} onOpenProfile={onOpenProfile} />
       {shownError && <div className="error-banner">{shownError}</div>}
 
       {/* Hidden file pickers, opened by the gallery button and by the shutter fallback. */}

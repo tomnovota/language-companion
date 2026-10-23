@@ -25,6 +25,8 @@ export type Phrase = { target: string; meaning: string; pronunciation: string; c
 // says which marker it gets (good ✓, caution !, avoid ✕, "" = no judgement).
 export type InsightItem = { title: string; detail: string; tag: "good" | "caution" | "avoid" | "" };
 export type Insight = { style: "steps" | "recommendations" | "tips" | "phrases"; summary: string; items: InsightItem[] };
+// The pair of languages for translating: "from" can also be "Detect" (the AI finds out the language).
+export type LanguagePair = { from: string; to: string };
 export type Profile = {
   native: string;
   learning: string;
@@ -85,7 +87,10 @@ export default function Page() {
   const [encounters, setEncounters] = useState<Encounter[]>([seedEncounter]);
   const [active, setActive] = useState<Encounter | null>(null);
   const [scenario, setScenario] = useState<Scenario>("Auto");
-  const [customPrompt, setCustomPrompt] = useState(""); // the learner's own instruction for the "Custom prompt" mode
+  const [customPrompt, setCustomPrompt] = useState("");
+  // Language pair chosen on the Translate screen; null = the profile's pair (learning → native).
+  const [chosenLanguagePair, setChosenLanguagePair] = useState<LanguagePair | null>(null);
+  const languagePair = chosenLanguagePair ?? { from: profile.learning, to: profile.native }; // the learner's own instruction for the "Custom prompt" mode
   const [input, setInput] = useState("");
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
@@ -134,7 +139,7 @@ export default function Page() {
     if (!photo && !input.trim()) return;
     setLoading(true);
     setError("");
-    requestAI<{ originalText: string; title: string; scenario: string; translation: string; insight: Insight; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, ...(scenario === "Custom prompt" ? { customPrompt } : {}), profile })
+    requestAI<{ originalText: string; title: string; scenario: string; translation: string; insight: Insight; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, ...(scenario === "Custom prompt" ? { customPrompt } : {}), languages: languagePair, profile })
       .then(({ originalText, ...result }) => {
         const created: Encounter = {
           ...result,
@@ -181,7 +186,7 @@ export default function Page() {
         </header>
 
         <div className="content">
-          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} />}
+          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setChosenLanguagePair} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} />}
           {screen === "history" && <History encounters={encounters} onOpen={openEncounter} />}
           {screen === "learn" && <Learn phrase={currentPhrase} revealed={revealed} setRevealed={setRevealed} onNext={() => { setLearnIndex((value) => value + 1); setRevealed(false); }} onDone={() => showToast("Nice work — phrase marked as learned")} />}
           {screen === "profile" && <Profile profile={profile} setProfile={setProfile} onSave={() => { showToast("Profile saved"); startNewTranslation(); }} />}
@@ -205,8 +210,8 @@ export default function Page() {
 function NavButton({ className, icon, label, active, onClick }: { className: string; icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
   return <button className={`nav-button ${className} ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile, onOpenLearn }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => Promise<void>; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void }) {
-  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} />;
+function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile, onOpenLearn }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => Promise<void>; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void }) {
+  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setLanguagePair} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} />;
   return <TranslateResult active={active} question={question} setQuestion={setQuestion} onAsk={onAsk} onBack={onBack} onNew={onNew} error={error} />;
 }
 function History({ encounters, onOpen }: { encounters: Encounter[]; onOpen: (item: Encounter) => void }) {
