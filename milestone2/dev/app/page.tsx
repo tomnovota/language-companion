@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
 import { TranslateHome } from "./components/TranslateHome";
 import { TranslateResult } from "./components/TranslateResult";
 
@@ -79,6 +80,7 @@ async function requestAI<T>(body: Record<string, unknown>): Promise<T> {
 
 export default function Page() {
   const [screen, setScreen] = useState<Screen>("translate");
+  const [profileReturnScreen, setProfileReturnScreen] = useState<Screen>("translate"); // where the ✕ on the profile goes back to
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [encounters, setEncounters] = useState<Encounter[]>([seedEncounter]);
   const [active, setActive] = useState<Encounter | null>(null);
@@ -110,6 +112,11 @@ export default function Page() {
   function showToast(message: string) {
     setToast(message);
     window.setTimeout(() => setToast(""), 2400);
+  }
+  // The profile is opened from the header (or the Translate top bar) and closed with ✕ back to that screen.
+  function openProfile() {
+    if (screen !== "profile") setProfileReturnScreen(screen);
+    setScreen("profile");
   }
   function openEncounter(item: Encounter) {
     setActive(item);
@@ -168,20 +175,26 @@ export default function Page() {
       <div className="phone-frame">
         <header className="topbar">
           <button className="brand" onClick={startNewTranslation} aria-label="Start a new translation"><span className="brand-mark">✦</span><span>Lingo</span></button>
+          {screen === "profile"
+            ? <button className="profile-button" type="button" aria-label="Close profile" onClick={() => setScreen(profileReturnScreen)}><CloseIcon /></button>
+            : <button className="profile-button" type="button" aria-label="Open profile" onClick={openProfile}><ProfileIcon /></button>}
         </header>
 
         <div className="content">
-          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} profile={profile} onOpenProfile={() => setScreen("profile")} />}
+          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onNew={startNewTranslation} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} />}
           {screen === "history" && <History encounters={encounters} onOpen={openEncounter} />}
           {screen === "learn" && <Learn phrase={currentPhrase} revealed={revealed} setRevealed={setRevealed} onNext={() => { setLearnIndex((value) => value + 1); setRevealed(false); }} onDone={() => showToast("Nice work — phrase marked as learned")} />}
           {screen === "profile" && <Profile profile={profile} setProfile={setProfile} onSave={() => { showToast("Profile saved"); startNewTranslation(); }} />}
         </div>
 
         <nav className="bottom-nav" aria-label="Main navigation">
-          <NavButton icon="◎" label="Profile" active={screen === "profile"} onClick={() => setScreen("profile")} />
-          <NavButton icon="⌕" label="Translate" active={screen === "translate"} onClick={startNewTranslation} />
-          <NavButton icon="▣" label="History" active={screen === "history"} onClick={() => setScreen("history")} />
-          <NavButton icon="◇" label="Learn" active={screen === "learn"} onClick={() => setScreen("learn")} />
+          {/* On the camera screen this bar is hidden; TranslateHome shows its own copy with the shutter in the middle. */}
+          <NavButton className="nav-saved" icon={<BookmarkIcon size={24} />} label="Saved" active={screen === "history"} onClick={() => setScreen("history")} />
+          <button className={`nav-center ${screen === "translate" ? "active" : ""}`} type="button" onClick={startNewTranslation}>
+            <span className="nav-center-circle"><CameraIcon /></span>
+            <span className="nav-center-label">Translate</span>
+          </button>
+          <NavButton className="nav-learn" icon={<CardsIcon size={24} />} label="Learn" active={screen === "learn"} onClick={() => setScreen("learn")} />
         </nav>
         {toast && <div className="toast">{toast}</div>}
       </div>
@@ -189,11 +202,11 @@ export default function Page() {
   );
 }
 
-function NavButton({ icon, label, active, onClick }: { icon: string; label: string; active: boolean; onClick: () => void }) {
-  return <button className={`nav-button ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
+function NavButton({ className, icon, label, active, onClick }: { className: string; icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
+  return <button className={`nav-button ${className} ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => Promise<void>; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void }) {
-  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} />;
+function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, question, setQuestion, onAsk, onBack, onNew, error, profile, onOpenProfile, onOpenLearn }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; question: string; setQuestion: (value: string) => void; onAsk: () => Promise<void>; onBack: () => void; onNew: () => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void }) {
+  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} />;
   return <TranslateResult active={active} question={question} setQuestion={setQuestion} onAsk={onAsk} onBack={onBack} onNew={onNew} error={error} />;
 }
 function History({ encounters, onOpen }: { encounters: Encounter[]; onOpen: (item: Encounter) => void }) {

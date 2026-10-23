@@ -4,6 +4,7 @@
 // live camera with photo preview, and text input.
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowIcon, BookmarkIcon, CardsIcon, GalleryIcon, MicIcon, ProfileIcon, RetakeIcon } from "./Icons";
 import type { Profile, Scenario } from "../page";
 
 // Short labels for the language pair chip; unknown languages fall back to their full name.
@@ -79,10 +80,7 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
         {shortLanguageName(profile.learning)} <span className="lang-swap">⇄</span> {shortLanguageName(profile.native)}
       </span>
       <button className="profile-button" type="button" aria-label="Open profile" onClick={onOpenProfile}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
-        </svg>
+        <ProfileIcon />
       </button>
       {menuOpen && (
         <>
@@ -401,9 +399,9 @@ function useCamera(active: boolean) {
 }
 
 // Camera-first Translate home. In photo mode the camera view fills the whole screen and the
-// top bar and controls float over it. The input mode switch never moves; only the action row
-// above it (shutter + gallery / Translate + retake / Translate + microphone) changes.
-export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, error, profile, onOpenProfile }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void }) {
+// top bar and controls float over it. The bottom bar is the app navigation, but its middle
+// button is the shutter (photo) or the send button (text), with gallery / retake / microphone next to it.
+export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, loading, onCreate, error, profile, onOpenProfile, onOpenSaved, onOpenLearn }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; loading: boolean; onCreate: (photo?: string) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenSaved: () => void; onOpenLearn: () => void }) {
   const [inputMode, setInputMode] = useState<InputMode>("photo");
   const [photo, setPhoto] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -443,6 +441,24 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
     }
   }
 
+  // What the middle button of the bar and the small button next to it do right now.
+  const listening = inputMode === "text" && Boolean(dictation.listeningLanguage);
+  let center: { kind: "shutter" | "send" | "busy" | "stop"; label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean };
+  let side: { label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean } | null;
+  if (inputMode === "photo" && !photo) {
+    center = { kind: "shutter", label: "Take photo", icon: null, onClick: takePhoto };
+    side = { label: "Choose from gallery", icon: <GalleryIcon />, onClick: () => galleryInputRef.current?.click() };
+  } else if (inputMode === "photo") {
+    center = { kind: loading ? "busy" : "send", label: "Translate photo", icon: <ArrowIcon />, onClick: () => onCreate(photo), disabled: loading };
+    side = { label: "Retake photo", icon: <RetakeIcon />, onClick: () => setPhoto(""), disabled: loading };
+  } else if (listening) {
+    center = { kind: "stop", label: "Stop dictation", icon: <span className="stop-square" />, onClick: dictation.stop };
+    side = null;
+  } else {
+    center = { kind: loading ? "busy" : "send", label: "Translate text", icon: <ArrowIcon />, onClick: () => onCreate(), disabled: loading || !input.trim() };
+    side = { label: "Dictate text", icon: <MicIcon />, onClick: startDictation };
+  }
+
   return (
     <section className={`camera-home ${inputMode === "photo" ? "camera-mode" : ""}`}>
       {/* First in the HTML so the camera view is painted behind the top bar and controls;
@@ -479,61 +495,36 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
       <input ref={cameraAppInputRef} type="file" accept="image/*" capture="environment" hidden onChange={handlePhotoFile} />
 
       <div className="camera-controls">
-        {/* The key re-creates this row whenever its content changes, so its slide-in animation replays. */}
-        <div className="primary-action" key={inputMode === "photo" && photo ? "preview" : dictation.listeningLanguage ? "listening" : inputMode}>
-          {inputMode === "photo" && !photo && (
-            <>
-              <button className="shutter-button" type="button" aria-label="Take photo" onClick={takePhoto} />
-              <button className="side-action-button" type="button" aria-label="Choose from gallery" onClick={() => galleryInputRef.current?.click()}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="3" />
-                  <circle cx="9" cy="9" r="2" />
-                  <path d="M21 15l-5-5L5 21" />
-                </svg>
-              </button>
-            </>
-          )}
-          {inputMode === "photo" && photo && (
-            <>
-              <button className="primary-button translate-button" type="button" onClick={() => onCreate(photo)} disabled={loading}>
-                {loading ? "Thinking..." : "Translate →"}
-              </button>
-              <button className="side-action-button" type="button" aria-label="Retake photo" onClick={() => setPhoto("")} disabled={loading}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
-              </button>
-            </>
-          )}
-          {inputMode === "text" && dictation.listeningLanguage && (
-            // While listening, the row turns into one pill: voice bars, language switch, stop.
-            <div className="listening-pill" role="status" aria-label="Listening">
-              <span className="voice-bars" aria-hidden="true"><span /><span /><span /><span /><span /></span>
-              <button className="listening-language" type="button" aria-label="Switch dictation language" onClick={switchDictationLanguage}>
-                <span className={dictation.listeningLanguage === profile.learning ? "active" : ""}>{shortLanguageName(profile.learning)}</span>
-                {" ⇄ "}
-                <span className={dictation.listeningLanguage === profile.native ? "active" : ""}>{shortLanguageName(profile.native)}</span>
-              </button>
-              <button className="stop-button" type="button" aria-label="Stop dictation" onClick={dictation.stop}>■</button>
-            </div>
-          )}
-          {inputMode === "text" && !dictation.listeningLanguage && (
-            <>
-              <button className="primary-button translate-button" type="button" onClick={() => onCreate()} disabled={loading || !input.trim()}>
-                {loading ? "Thinking..." : "Translate →"}
-              </button>
-              <button className="side-action-button" type="button" aria-label="Dictate text" onClick={startDictation}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-                </svg>
-              </button>
-            </>
-          )}
-        </div>
+        {listening ? (
+          // While listening, the pill above the bar shows voice bars and the language switch.
+          <div className="listening-pill" role="status" aria-label="Listening">
+            <span className="voice-bars" aria-hidden="true"><span /><span /><span /><span /><span /></span>
+            <button className="listening-language" type="button" aria-label="Switch dictation language" onClick={switchDictationLanguage}>
+              <span className={dictation.listeningLanguage === profile.learning ? "active" : ""}>{shortLanguageName(profile.learning)}</span>
+              {" ⇄ "}
+              <span className={dictation.listeningLanguage === profile.native ? "active" : ""}>{shortLanguageName(profile.native)}</span>
+            </button>
+          </div>
+        ) : (
+          <InputModeSwitch inputMode={inputMode} setInputMode={setInputMode} />
+        )}
 
-        <InputModeSwitch inputMode={inputMode} setInputMode={setInputMode} />
+        {/* This screen's own copy of the bottom navigation (the app's one is hidden here): the middle
+            button is the shutter or the send button, the small button next to it changes with the mode.
+            The keys re-create the buttons when their job changes, so their animation replays. */}
+        <nav className="bottom-nav camera-nav" aria-label="Main navigation">
+          <button className="nav-button nav-saved" type="button" onClick={onOpenSaved}><span><BookmarkIcon size={24} /></span>Saved</button>
+          <button className={`nav-center active ${center.kind}`} key={center.kind} type="button" aria-label={center.label} onClick={center.onClick} disabled={center.disabled}>
+            <span className="nav-center-circle">{center.icon}</span>
+            <span className="nav-center-label" aria-hidden="true">Translate</span>
+          </button>
+          {side && (
+            <button className="nav-side" key={side.label} type="button" aria-label={side.label} onClick={side.onClick} disabled={side.disabled}>
+              {side.icon}
+            </button>
+          )}
+          <button className="nav-button nav-learn" type="button" onClick={onOpenLearn}><span><CardsIcon size={24} /></span>Learn</button>
+        </nav>
       </div>
     </section>
   );
