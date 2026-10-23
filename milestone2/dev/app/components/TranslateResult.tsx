@@ -1,7 +1,7 @@
-// Result screen of Translate: original text, translation, AI insight and follow-up questions.
+// Result screen of Translate: ORIGINAL, TRANSLATION and WHAT TO DO (Markdown texts from the AI) and follow-up questions.
+// The Markdown is shown as plain text for now; rendering it is the next step.
 
 import { useEffect, useRef, useState } from "react";
-import { InsightSection } from "./InsightSection";
 import type { Encounter } from "../page";
 
 // Texts longer than this many lines (e.g. a whole menu) start collapsed, showing only their first lines.
@@ -96,27 +96,21 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
       {/* Heading: situation and title from the AI */}
       <div className="result-heading">
         <div>
-          <div className="eyebrow">{active.scenario.toUpperCase()}</div>
+          <div className="eyebrow">{active.situation.toUpperCase()}</div>
           <h1 className="page-title">{active.title}</h1>
         </div>
         <span className="confidence">AI · live</span>
       </div>
 
       {/* Original text (typed, or read from the photo). The key resets the open/closed state for another encounter. */}
-      <CollapsibleCard key={`${active.id}-source`} className="source-card" labelClassName="source-label" label="ORIGINAL" text={active.source} previewHeight="4.8em" />
+      <CollapsibleCard key={`${active.id}-original`} className="source-card" labelClassName="source-label" label="ORIGINAL" text={active.original} previewHeight="4.8em" />
 
-      {/* Translation; encounters saved before the insight field existed show their advice here */}
-      <CollapsibleCard key={`${active.id}-translation`} className="result-card" labelClassName="result-label" label="TRANSLATION" badge="✦ AI" text={active.translation} textClassName="translation" previewHeight="4.35em">
-        {!active.insight && (
-          <div className="advice-block">
-            <strong>What to do next</strong>
-            {active.advice.map((item) => <p key={item}><span>✓</span>{item}</p>)}
-          </div>
-        )}
-      </CollapsibleCard>
+      <CollapsibleCard key={`${active.id}-translation`} className="result-card" labelClassName="result-label" label="TRANSLATION" badge="✦ AI" text={active.translation} textClassName="translation" previewHeight="4.35em" />
 
-      {/* AI insight: steps, recommendations, tips or phrase cards */}
-      {active.insight && <InsightSection insight={active.insight} phrases={active.phrases} />}
+      {/* Help for the chosen mode (steps, recommendations, phrases…); empty in "Just translate" when there is no tip. */}
+      {active.whatToDo.trim() && (
+        <CollapsibleCard key={`${active.id}-what-to-do`} className="result-card what-to-do-card" labelClassName="result-label" label="WHAT TO DO" badge="✦ AI" text={active.whatToDo} textClassName="what-to-do-text" previewHeight="4.65em" />
+      )}
 
       {/* Follow-up questions shown as question → answer cards, not as a chat */}
       {(pairs.length > 0 || pendingQuestion) && (

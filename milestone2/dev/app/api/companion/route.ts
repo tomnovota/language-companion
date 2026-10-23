@@ -1,57 +1,21 @@
 import OpenAI from "openai";
 import { NextResponse } from "next/server";
 
+// AI OUTPUT (translate)
 const encounterSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    originalText: { type: "string" },
     title: { type: "string" },
-    scenario: { type: "string" },
+    situation: { type: "string" },
+    original: { type: "string" },
     translation: { type: "string" },
-    insight: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        style: { type: "string", enum: ["steps", "recommendations", "tips", "phrases"] },
-        summary: { type: "string" },
-        items: {
-          type: "array",
-          maxItems: 6,
-          items: {
-            type: "object",
-            additionalProperties: false,
-            properties: {
-              title: { type: "string" },
-              detail: { type: "string" },
-              tag: { type: "string", enum: ["good", "caution", "avoid", ""] }
-            },
-            required: ["title", "detail", "tag"]
-          }
-        }
-      },
-      required: ["style", "summary", "items"]
-    },
-    phrases: {
-      type: "array",
-      minItems: 3,
-      maxItems: 5,
-      items: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          target: { type: "string" },
-          meaning: { type: "string" },
-          pronunciation: { type: "string" },
-          context: { type: "string" }
-        },
-        required: ["target", "meaning", "pronunciation", "context"]
-      }
-    }
+    whatToDo: { type: "string" }
   },
-  required: ["originalText", "title", "scenario", "translation", "insight", "phrases"]
+  required: ["title", "situation", "original", "translation", "whatToDo"]
 } as const;
 
+// AI OUTPUT (followUp)
 const answerSchema = {
   type: "object",
   additionalProperties: false,
@@ -66,66 +30,64 @@ function getClient() {
   return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 }
 
-// Largest photo accepted, as the length of its data URL. Photos are resized in the browser
-// to about 0.3-1 MB, so this only stops unexpectedly large uploads.
+// Max photo size (data URL length).
 const maxImageLength = 8_000_000;
 
-// Longest custom instruction for the "Custom prompt" help mode. It is sent to the AI as data
-// in the user message, not added to the system prompt, so it cannot replace the rules there.
+// Max length of the custom prompt.
 const maxCustomPromptLength = 300;
 
-// The learner's native language: translation, explanations and answers are written in it.
-// The name is put straight into the instructions, which the AI follows more reliably.
-function nativeLanguageOf(profile?: { native?: string }) {
+type LearnerProfile = { native?: string; learning?: string; country?: string; reason?: string; level?: string; nationality?: string; age?: string; occupation?: string; note?: string; feedback?: string };
+
+// Native language from the profile.
+function nativeLanguageOf(profile?: LearnerProfile) {
   return profile?.native?.trim() || "English";
 }
 
-// Which language to translate from and into (chosen on the Translate screen, by default the profile's
-// learning → native language). Explanations always stay in the learner's native language.
-function languageInstructions(languages: { from?: string; to?: string } | undefined, profile?: { native?: string; learning?: string }) {
+// Profile for the AI, without "feedback".
+function learnerFor(profile?: LearnerProfile) {
+  if (!profile) return undefined;
+  const { native, learning, country, reason, level, nationality, age, occupation, note } = profile;
+  return { native, learning, country, reason, level, nationality, age, occupation, note };
+}
+
+// Language rules: from → to, explanations in the native language.
+function languageInstructions(languages: { from?: string; to?: string } | undefined, profile?: LearnerProfile) {
   const from = languages?.from?.trim() || profile?.learning || "Detect";
   const to = languages?.to?.trim() || nativeLanguageOf(profile);
-  const source = from === "Detect" ? "Find out which language the text is in" : `The text is in ${from} (if it clearly is not, say so in the insight)`;
-  return `${source}. Write the translation in ${to}. Write the insight (summary, titles and details) and every explanation in ${nativeLanguageOf(profile)}, the learner's native language, even when the translation is in another language.`;
+  const source = from === "Detect" ? "Find out which language the text is in" : `The text is in ${from} (if it clearly is not, say so in whatToDo)`;
+  return `${source}. Write the translation in ${to}. Write whatToDo in ${nativeLanguageOf(profile)}, the learner's native language, even when the translation is in another language.`;
 }
 
-// Help modes with a fixed insight style; Auto (and any unknown mode) lets the AI choose.
-const scenarioStyles: Record<string, string> = {
-  "Just translate": "tips",
-  "What should I do?": "steps",
-  "Recommend for me": "recommendations",
-  "Help me say it": "phrases"
-};
-
-// Most insight items allowed per style (just one tip; phrase cards show the phrases, not items).
-const styleMaxItems: Record<string, number> = { tips: 1, phrases: 0 };
-
-// Encounter schema for one request. When the help mode has a fixed style, the schema allows
-// only that style (and its number of items), so the AI cannot answer in a different way.
-function encounterSchemaFor(scenario: string) {
-  const style = scenarioStyles[scenario];
-  if (!style) return encounterSchema;
-  const insight = encounterSchema.properties.insight;
-  const items = { ...insight.properties.items, maxItems: styleMaxItems[style] ?? insight.properties.items.maxItems };
-  return {
-    ...encounterSchema,
-    properties: {
-      ...encounterSchema.properties,
-      insight: { ...insight, properties: { ...insight.properties, style: { type: "string", enum: [style] }, items } }
-    }
-  } as unknown as typeof encounterSchema;
-}
-
-// Extra instructions for each help mode chosen in the "How should AI help?" menu.
-// The keys must match the Scenario type in app/page.tsx; unknown modes fall back to Auto.
+// whatToDo format per help mode (keys = Scenario in page.tsx).
 const scenarioInstructions: Record<string, string> = {
-  Auto: "Detect what the learner is looking at and choose the insight style that helps most: recommendations for menus and products, steps for machines, forms and procedures, tips for signs and notices.",
-  "Just translate": "Focus on an accurate, complete translation that keeps the original order. Use the tips style with at most one short practical tip, or none.",
-  "What should I do?": "Use the steps style: clear steps the learner can follow right now, for example how to order, pay or use the machine. The item title is the action in one or two words, the detail says how.",
-  "Recommend for me": "Use the recommendations style: one item per option, judged against the learner's profile and personal note (for example diet, allergies, budget or language level). Tag options that fit as good, options that might not fit as caution, options that do not fit as avoid, and say why in the detail.",
-  "Custom prompt": "Answer the learner's own instruction in customInstruction directly, as far as it fits the rules above. Choose the insight style from what it asks for: phrases when the learner wants to say or ask something, steps when they want to know how to do something, recommendations when they want to choose between options, tips otherwise.",
-  "Help me say it": "Use the phrases style with empty items: put polite, simple phrases that are ready to say or show to staff into phrases, and use the summary to say when to use them."
+  Auto: "Choose the most helpful form: for menus and products, recommendations as a list marked ✅ fits the learner, ⚠️ might not fit or not sure, ❌ does not fit; for machines, forms and procedures, numbered steps; for signs and notices, a few short tips.",
+  "Just translate": "The learner only wants the translation: keep whatToDo to one short practical tip, or leave it empty.",
+  "What should I do?": "Write whatToDo as numbered steps the learner can follow right now, for example how to order, pay or use the machine.",
+  "Recommend for me": "Write whatToDo as a list of options judged against the learner's profile and personal note (diet, allergies, budget, language level): ✅ fits, ⚠️ might not fit or not sure, ❌ does not fit, each with a short reason.",
+  "Help me say it": "Write whatToDo as 2 to 4 polite, simple phrases the learner can say or show to staff: each phrase in bold in the target language, then its pronunciation and meaning, and when to use it.",
+  "Custom prompt": "Answer the learner's own instruction in customInstruction directly, as far as it fits the rules above, in the Markdown form that suits it best (steps, a list, phrases or short text)."
 };
+
+// AI INPUT (translate): system prompt.
+function translationInstructions(helpMode: string, languages: { from?: string; to?: string } | undefined, profile?: LearnerProfile) {
+  return [
+    "You are Lingo, a careful real-world language companion for travelers and newcomers.",
+    "Return three Markdown texts: original, translation and whatToDo.",
+    "original: the original text. For a photo, read all visible text (menu, sign, label, instructions); for typed text, use the learner's text. Keep every word exactly as written. If the photo has no readable text, say so in one short sentence.",
+    "Always add Markdown structure to original and translation in the same way: every section or category name becomes a heading (## Name) and every item, price or line under it becomes a list item (- …); a plain sentence or paragraph stays plain text.",
+    "translation: a pure and complete translation of the original with exactly the same structure: the same headings, items, prices and notes (like '(起司+10)') in the same order.",
+    "Never summarize, group, shorten or skip anything in the translation, even when the text is long; summaries and advice belong in whatToDo only.",
+    "Translate dishes and products by what they are, not character by character (for example 肉鬆 is dried shredded meat floss); if a name has no good translation, keep it and add a short explanation in brackets.",
+    `whatToDo: practical help about the text in the form given by the help mode below, as Markdown (lists with - or 1., bold for important words). Keep it short. Write a phrase the learner can say in bold in ${profile?.learning || "the target language"} (use exactly this language and script), with its pronunciation and meaning.`,
+    languageInstructions(languages, profile),
+    "Never invent prices, ingredients, rules or safety facts that are not in the input; say clearly when something is uncertain. With diets and allergies be careful: if an item might contain something the learner avoids, say so.",
+    "Use the learner profile and the context (local time) when they help, but do not repeat sensitive personal details.",
+    `title: a short title for this encounter; situation: the situation in a few words (for example 'Taiwanese breakfast shop menu'), never the help mode. Write both in ${nativeLanguageOf(profile)}.`,
+    `Help mode "${helpMode}": ${scenarioInstructions[helpMode] ?? scenarioInstructions.Auto}`,
+    // Key rules repeated at the end (followed more reliably).
+    `Most important: the translation is complete and in ${languages?.to?.trim() || nativeLanguageOf(profile)}; original and translation use ## headings for sections and - list items for items; whatToDo is in ${nativeLanguageOf(profile)}.`
+  ].join(" ");
+}
 
 async function createStructuredResponse(
   client: OpenAI,
@@ -139,7 +101,7 @@ async function createStructuredResponse(
     model: "gpt-4.1-mini",
     messages: [
       { role: "system", content: system },
-      // With a photo, the model gets the JSON data and the image in one message.
+      // With a photo: data + image in one message.
       image
         ? { role: "user", content: [{ type: "text", text: JSON.stringify(user) }, { type: "image_url", image_url: { url: image } }] }
         : { role: "user", content: JSON.stringify(user) }
@@ -162,9 +124,10 @@ export async function POST(request: Request) {
       image?: string;
       customPrompt?: string;
       languages?: { from?: string; to?: string };
+      context?: { localTime?: string };
       scenario?: string;
-      profile?: { native: string; learning: string; country: string; reason: string; level: string; nationality: string; age: string; occupation: string; note: string; feedback: string };
-      encounter?: { source: string; translation: string; advice: string[]; phrases: unknown[]; messages: { role: string; text: string }[] };
+      profile?: LearnerProfile;
+      encounter?: { original: string; translation: string; whatToDo: string; messages: { role: string; text: string }[] };
       question?: string;
     };
 
@@ -181,8 +144,8 @@ export async function POST(request: Request) {
       if (body.customPrompt && body.customPrompt.length > maxCustomPromptLength) {
         return NextResponse.json({ error: "The custom prompt is too long." }, { status: 400 });
       }
-      if ((body.languages?.from?.length ?? 0) > 40 || (body.languages?.to?.length ?? 0) > 40) {
-        return NextResponse.json({ error: "Unknown language." }, { status: 400 });
+      if ((body.languages?.from?.length ?? 0) > 40 || (body.languages?.to?.length ?? 0) > 40 || (body.context?.localTime?.length ?? 0) > 80) {
+        return NextResponse.json({ error: "Unknown language or context." }, { status: 400 });
       }
       if (body.image && body.image.length > maxImageLength) {
         return NextResponse.json({ error: "The photo is too large. Please try a smaller one." }, { status: 413 });
@@ -191,10 +154,18 @@ export async function POST(request: Request) {
       const result = await createStructuredResponse(
         client,
         "encounter",
-        encounterSchemaFor(body.scenario),
-        `You are Lingo, a careful real-world language companion. Return practical, concise help for a traveler. Distinguish what the text literally says (translation) from the help about it (insight). The translation is a pure translation of the whole original, line by line: the same lines in the same order, with every item, price and note (like '(起司+10)'). Never summarize, group, shorten or skip items in the translation, even when the text is long; summaries and advice belong in the insight only. Translate dishes and products by what they are, not character by character (for example 肉鬆 is dried shredded meat floss); if a name has no good translation, keep the original name and add a short explanation in brackets. In insight, items are short: the title has a few words (for a dish or product, the original name and its name in the learner's native language), the detail is one sentence; tag items only in the recommendations style (good = fits the learner, caution = might not fit or you are not sure, avoid = clearly does not fit, for example meat for a vegetarian), otherwise leave the tag empty. With diets and allergies, be careful: if an item might contain something the learner avoids, tag it caution, not good. Never invent prices, ingredients, rules, or safety facts that are not supported by the input; clearly say when something is uncertain. ${languageInstructions(body.languages, body.profile)} Generate phrases in the learner's target language (learner.learning), with pronunciation appropriate to the learner's native language and level, and give their meaning in the native language. Use the learner's travel reason and optional personal context when relevant, but do not expose or repeat sensitive personal details unnecessarily. The input is either typed text (source) or a photo of a menu, sign, label or instructions. For a photo, first read all visible text and return it in originalText exactly as written, one item per line, then base the translation and advice only on what is visible; if the photo has no readable text, return an empty originalText and say so in the translation. For typed text, return the source unchanged in originalText. In scenario, name the situation in a few words (for example 'Breakfast shop menu'), never the help mode. ` +
-          `Help mode "${body.scenario}": ${scenarioInstructions[body.scenario] ?? scenarioInstructions.Auto}`,
-        { inputType: body.image ? "photo" : "text", source: body.source, helpMode: body.scenario, languages: body.languages, customInstruction: body.scenario === "Custom prompt" ? body.customPrompt : undefined, learner: body.profile },
+        encounterSchema, 
+        translationInstructions(body.scenario, body.languages, body.profile),
+        // AI INPUT (translate)
+        {
+          inputType: body.image ? "photo" : "text",
+          text: body.source,
+          helpMode: body.scenario,
+          customInstruction: body.scenario === "Custom prompt" ? body.customPrompt : undefined,
+          languages: body.languages,
+          learner: learnerFor(body.profile),
+          context: body.context
+        },
         body.image
       );
       return NextResponse.json(result);
@@ -205,12 +176,14 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Question and encounter context are required." }, { status: 400 });
       }
       const client = getClient();
+      const { original, translation, whatToDo, messages } = body.encounter;
       const result = await createStructuredResponse(
         client,
         "follow_up",
         answerSchema,
-        `You are a supportive language companion. Answer the learner's follow-up using only the encounter context. Always answer in ${nativeLanguageOf(body.profile)}, the learner's native language, even when the question is written without accents or mixes languages. Give a concise, actionable answer, include a target-language phrase when useful, and mention uncertainty instead of guessing.`,
-        { encounter: body.encounter, question: body.question, learner: body.profile }
+        // AI INPUT (followUp)
+        `You are a supportive language companion. Answer the learner's follow-up using only the encounter context. Always answer in ${nativeLanguageOf(body.profile)}, the learner's native language, even when the question is written without accents or mixes languages. Give a concise, actionable answer in Markdown, include a target-language phrase when useful, and mention uncertainty instead of guessing.`,
+        { encounter: { original, translation, whatToDo, previousQuestions: messages }, question: body.question, learner: learnerFor(body.profile) }
       );
       return NextResponse.json(result);
     }

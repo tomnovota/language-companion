@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
 import { TranslateHome } from "./components/TranslateHome";
 import { TranslateResult } from "./components/TranslateResult";
@@ -8,24 +8,22 @@ import { TranslateResult } from "./components/TranslateResult";
 type Screen = "translate" | "history" | "learn" | "profile";
 export type Scenario = "Auto" | "Just translate" | "What should I do?" | "Recommend for me" | "Help me say it" | "Custom prompt";
 type Message = { role: "user" | "ai"; text: string };
+// Original, translation and whatToDo are Markdown texts from the AI.
 export type Encounter = {
   id: string;
-  title: string;
-  scenario: string;
   date: string;
-  source: string;
-  translation: string;
-  advice: string[];
-  phrases: Phrase[];
-  messages: Message[];
-  insight?: Insight; // optional: encounters saved before this field existed only have advice
+  title: string;
+  situation: string;        // what the AI thinks the situation is
+  helpMode: Scenario;       // the "How should AI help?" mode the learner chose
+  languages: LanguagePair;  // translated from → into
+  original: string;         // Markdown: typed text, or the text read from the photo
+  translation: string;      // Markdown: full translation with the same structure as original
+  whatToDo: string;         // Markdown: the help for the chosen mode (steps, recommendations, phrases…)
+  messages: Message[];      // follow-up questions and answers
 };
+// Phrases for the Learn screen
 export type Phrase = { target: string; meaning: string; pronunciation: string; context: string };
-// The AI part under the translation. The style says how to show it; the tag of an item
-// says which marker it gets (good ✓, caution !, avoid ✕, "" = no judgement).
-export type InsightItem = { title: string; detail: string; tag: "good" | "caution" | "avoid" | "" };
-export type Insight = { style: "steps" | "recommendations" | "tips" | "phrases"; summary: string; items: InsightItem[] };
-// The pair of languages for translating: "from" can also be "Detect" (the AI finds out the language).
+// The pair of languages for translating
 export type LanguagePair = { from: string; to: string };
 export type Profile = {
   native: string;
@@ -59,15 +57,34 @@ const samplePhrases: Phrase[] = [
 ];
 const seedEncounter: Encounter = {
   id: "ramen",
-  title: "Ordering at a ramen shop",
-  scenario: "Menu & ordering",
   date: "Today",
-  source: "ラーメン 900円\nおすすめは何ですか？",
+  title: "Ordering at a ramen shop",
+  situation: "Ramen shop menu",
+  helpMode: "Auto",
+  languages: { from: "Japanese", to: "English" },
+  original: "ラーメン 900円\nおすすめは何ですか？",
   translation: "Ramen — ¥900\nWhat do you recommend?",
-  advice: ["Point to the item you want and say “これを一つお願いします” (one of these, please).", "Most ramen shops expect payment at the counter or at a ticket machine before eating.", "You can ask for less spicy with “辛くないものはありますか？”"],
-  phrases: samplePhrases,
+  whatToDo: "- Point to the item you want and say **これを一つお願いします** (kore o hitotsu onegai shimasu, one of these, please).\n- Most ramen shops expect payment at the counter or at a ticket machine before eating.\n- You can ask for less spicy with **辛くないものはありますか？** (karakunai mono wa arimasu ka?).",
   messages: [{ role: "ai", text: "I spotted a ramen menu. The staff will understand simple, polite phrases — you’ve got this!" }]
 };
+
+// Encounters saved by an older version of the app (source, scenario, advice, insight, phrases)
+// are converted to the current shape, so a history saved in the browser keeps working.
+type SavedEncounter = Partial<Encounter> & { source?: string; scenario?: string; advice?: string[] };
+function upgradeEncounter(saved: SavedEncounter): Encounter {
+  return {
+    id: saved.id ?? `${Date.now()}-${Math.random()}`,
+    date: saved.date ?? "",
+    title: saved.title ?? "Saved translation",
+    situation: saved.situation ?? saved.scenario ?? "",
+    helpMode: saved.helpMode ?? "Auto",
+    languages: saved.languages ?? { from: "Detect", to: "English" },
+    original: saved.original ?? saved.source ?? "",
+    translation: saved.translation ?? "",
+    whatToDo: saved.whatToDo ?? (saved.advice ?? []).map((item) => `- ${item}`).join("\n"),
+    messages: saved.messages ?? []
+  };
+}
 
 async function requestAI<T>(body: Record<string, unknown>): Promise<T> {
   const response = await fetch("/api/companion", {
@@ -102,16 +119,17 @@ export default function Page() {
   useEffect(() => {
     const saved = localStorage.getItem("lingo-state");
     if (saved) {
-      const parsed = JSON.parse(saved) as { profile?: Profile; encounters?: Encounter[] };
+      const parsed = JSON.parse(saved) as { profile?: Profile; encounters?: SavedEncounter[] };
       if (parsed.profile) setProfile({ ...initialProfile, ...parsed.profile });
-      if (parsed.encounters?.length) setEncounters(parsed.encounters);
+      if (parsed.encounters?.length) setEncounters(parsed.encounters.map(upgradeEncounter));
     }
   }, []);
   useEffect(() => {
     localStorage.setItem("lingo-state", JSON.stringify({ profile, encounters }));
   }, [profile, encounters]);
 
-  const phrases = useMemo(() => encounters.flatMap((item) => item.phrases), [encounters]);
+  // Translations no longer contain phrases; the Learn screen will generate its own. Until then it shows samples.
+  const phrases = samplePhrases;
   const currentPhrase = phrases[learnIndex % Math.max(phrases.length, 1)] ?? samplePhrases[0];
 
   function showToast(message: string) {
@@ -139,16 +157,24 @@ export default function Page() {
     if (!photo && !input.trim()) return;
     setLoading(true);
     setError("");
-    requestAI<{ originalText: string; title: string; scenario: string; translation: string; insight: Insight; phrases: Phrase[] }>({ action: "translate", ...(photo ? { image: photo } : { source: input.trim() }), scenario, ...(scenario === "Custom prompt" ? { customPrompt } : {}), languages: languagePair, profile })
-      .then(({ originalText, ...result }) => {
+    requestAI<{ title: string; situation: string; original: string; translation: string; whatToDo: string }>({
+      action: "translate",
+      ...(photo ? { image: photo } : { source: input.trim() }),
+      scenario,
+      ...(scenario === "Custom prompt" ? { customPrompt } : {}),
+      languages: languagePair,
+      profile,
+      // Local date and time, so the AI can take the time of day into account (e.g. breakfast, closing time).
+      context: { localTime: new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) }
+    })
+      .then((result) => {
         const created: Encounter = {
           ...result,
           id: `${Date.now()}`,
           date: "Just now",
-          // For a photo, the original text is what the AI read from it.
-          source: photo ? originalText || "No readable text was found in the photo." : input.trim(),
-          // advice is still filled, so everything that reads it keeps working.
-          advice: result.insight.items.map((item) => `${item.title}: ${item.detail}`),
+          helpMode: scenario,
+          languages: languagePair,
+          original: result.original || (photo ? "No readable text was found in the photo." : input.trim()),
           messages: [{ role: "ai", text: "I turned this into practical language help. Ask me anything about the situation." }]
         };
         setEncounters((items) => [created, ...items]);
@@ -215,7 +241,7 @@ function Translate({ active, input, setInput, scenario, setScenario, customPromp
   return <TranslateResult active={active} question={question} setQuestion={setQuestion} onAsk={onAsk} onBack={onBack} onNew={onNew} error={error} />;
 }
 function History({ encounters, onOpen }: { encounters: Encounter[]; onOpen: (item: Encounter) => void }) {
-  return <section><div className="eyebrow">YOUR JOURNEY</div><h1 className="page-title">Encounter<br /><em>history</em></h1><p className="lede">Every confusing moment becomes something you can use next time.</p><div className="timeline">{encounters.map((item, index) => <button className="history-row" key={item.id} onClick={() => onOpen(item)}><span className="timeline-dot">{index === 0 ? "✦" : "•"}</span><span><small>{item.date} · {item.scenario}</small><strong>{item.title}</strong><em>{item.translation.split("\n")[0]}</em></span><b>›</b></button>)}</div></section>;
+  return <section><div className="eyebrow">YOUR JOURNEY</div><h1 className="page-title">Encounter<br /><em>history</em></h1><p className="lede">Every confusing moment becomes something you can use next time.</p><div className="timeline">{encounters.map((item, index) => <button className="history-row" key={item.id} onClick={() => onOpen(item)}><span className="timeline-dot">{index === 0 ? "✦" : "•"}</span><span><small>{item.date} · {item.situation}</small><strong>{item.title}</strong><em>{item.translation.split("\n")[0]}</em></span><b>›</b></button>)}</div></section>;
 }
 function Learn({ phrase, revealed, setRevealed, onNext, onDone }: { phrase: Phrase; revealed: boolean; setRevealed: (value: boolean) => void; onNext: () => void; onDone: () => void }) {
   return <section><div className="eyebrow">PERSONAL PRACTICE</div><h1 className="page-title">Small steps,<br /><em>big progress.</em></h1><div className="learn-progress"><span /><span /><span /><span className="muted" /></div><p className="practice-count">PHRASE 1 OF 4</p><button className={`flash-card ${revealed ? "revealed" : ""}`} onClick={() => setRevealed(!revealed)}><span className="card-context">FROM YOUR RAMEN ENCOUNTER</span><strong>{phrase.target}</strong>{revealed ? <><span className="card-meaning">{phrase.meaning}</span><span className="pronunciation">{phrase.pronunciation}</span><small>{phrase.context}</small></> : <span className="tap-hint">Tap to reveal meaning</span>}</button><div className="practice-actions"><button className="again-button" onClick={onNext}>↻<span>Again</span></button><button className="learned-button" onClick={onDone}>✓<span>Got it</span></button></div><p className="learn-note">These phrases are chosen from your real encounters and tailored to your {revealed ? "learning" : "beginner"} level.</p></section>;
