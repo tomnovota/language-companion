@@ -176,8 +176,8 @@ export default function Page() {
         <header className="topbar">
           <button className="brand" onClick={startNewTranslation} aria-label="Start a new translation"><span className="brand-mark">✦</span><span>Lingo</span></button>
           {screen === "profile"
-            ? <button className="profile-button" type="button" aria-label="Close profile" onClick={() => setScreen(profileReturnScreen)}><CloseIcon /></button>
-            : <button className="profile-button" type="button" aria-label="Open profile" onClick={openProfile}><ProfileIcon /></button>}
+            ? <button className="profile-button" type="button" aria-label="Close profile" onClick={() => setScreen(profileReturnScreen)}><CloseIcon size={20} /></button>
+            : <button className="profile-button" type="button" aria-label="Open profile" onClick={openProfile}><ProfileIcon size={20} /></button>}
         </header>
 
         <div className="content">
@@ -189,12 +189,12 @@ export default function Page() {
 
         <nav className="bottom-nav" aria-label="Main navigation">
           {/* On the camera screen this bar is hidden; TranslateHome shows its own copy with the shutter in the middle. */}
-          <NavButton className="nav-saved" icon={<BookmarkIcon size={24} />} label="Saved" active={screen === "history"} onClick={() => setScreen("history")} />
+          <NavButton className="nav-saved" icon={<BookmarkIcon size={26} />} label="Saved" active={screen === "history"} onClick={() => setScreen("history")} />
           <button className={`nav-center ${screen === "translate" ? "active" : ""}`} type="button" onClick={startNewTranslation}>
-            <span className="nav-center-circle"><CameraIcon /></span>
+            <span className="nav-center-circle"><CameraIcon size={28} /></span>
             <span className="nav-center-label">Translate</span>
           </button>
-          <NavButton className="nav-learn" icon={<CardsIcon size={24} />} label="Learn" active={screen === "learn"} onClick={() => setScreen("learn")} />
+          <NavButton className="nav-learn" icon={<CardsIcon size={26} />} label="Learn" active={screen === "learn"} onClick={() => setScreen("learn")} />
         </nav>
         {toast && <div className="toast">{toast}</div>}
       </div>

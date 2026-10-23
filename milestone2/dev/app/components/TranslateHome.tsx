@@ -80,7 +80,7 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
         {shortLanguageName(profile.learning)} <span className="lang-swap">⇄</span> {shortLanguageName(profile.native)}
       </span>
       <button className="profile-button" type="button" aria-label="Open profile" onClick={onOpenProfile}>
-        <ProfileIcon />
+        <ProfileIcon size={20} />
       </button>
       {menuOpen && (
         <>
@@ -447,16 +447,16 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
   let side: { label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean } | null;
   if (inputMode === "photo" && !photo) {
     center = { kind: "shutter", label: "Take photo", icon: null, onClick: takePhoto };
-    side = { label: "Choose from gallery", icon: <GalleryIcon />, onClick: () => galleryInputRef.current?.click() };
+    side = { label: "Choose from gallery", icon: <GalleryIcon size={22} />, onClick: () => galleryInputRef.current?.click() };
   } else if (inputMode === "photo") {
-    center = { kind: loading ? "busy" : "send", label: "Translate photo", icon: <ArrowIcon />, onClick: () => onCreate(photo), disabled: loading };
-    side = { label: "Retake photo", icon: <RetakeIcon />, onClick: () => setPhoto(""), disabled: loading };
+    center = { kind: loading ? "busy" : "send", label: "Translate photo", icon: <ArrowIcon size={28} />, onClick: () => onCreate(photo), disabled: loading };
+    side = { label: "Retake photo", icon: <RetakeIcon size={22} />, onClick: () => setPhoto(""), disabled: loading };
   } else if (listening) {
     center = { kind: "stop", label: "Stop dictation", icon: <span className="stop-square" />, onClick: dictation.stop };
     side = null;
   } else {
-    center = { kind: loading ? "busy" : "send", label: "Translate text", icon: <ArrowIcon />, onClick: () => onCreate(), disabled: loading || !input.trim() };
-    side = { label: "Dictate text", icon: <MicIcon />, onClick: startDictation };
+    center = { kind: loading ? "busy" : "send", label: "Translate text", icon: <ArrowIcon size={28} />, onClick: () => onCreate(), disabled: loading || !input.trim() };
+    side = { label: "Dictate text", icon: <MicIcon size={22} />, onClick: startDictation };
   }
 
   return (
@@ -513,7 +513,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
             button is the shutter or the send button, the small button next to it changes with the mode.
             The keys re-create the buttons when their job changes, so their animation replays. */}
         <nav className="bottom-nav camera-nav" aria-label="Main navigation">
-          <button className="nav-button nav-saved" type="button" onClick={onOpenSaved}><span><BookmarkIcon size={24} /></span>Saved</button>
+          <button className="nav-button nav-saved" type="button" onClick={onOpenSaved}><span><BookmarkIcon size={26} /></span>Saved</button>
           <button className={`nav-center active ${center.kind}`} key={center.kind} type="button" aria-label={center.label} onClick={center.onClick} disabled={center.disabled}>
             <span className="nav-center-circle">{center.icon}</span>
             <span className="nav-center-label" aria-hidden="true">Translate</span>
@@ -523,7 +523,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
               {side.icon}
             </button>
           )}
-          <button className="nav-button nav-learn" type="button" onClick={onOpenLearn}><span><CardsIcon size={24} /></span>Learn</button>
+          <button className="nav-button nav-learn" type="button" onClick={onOpenLearn}><span><CardsIcon size={26} /></span>Learn</button>
         </nav>
       </div>
     </section>
