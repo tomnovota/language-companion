@@ -271,3 +271,10 @@ Local key files also support a literal CommonJS object, for example `module.expo
 Learn generates exactly one card per request, replacing the previous generated card. There is no batch progress indicator. The native-language answer starts hidden; Again hides it for another attempt at the same card.
 
 Learn offers Useful phrase and Situational conversation practice types. Conversation mode generates one card containing a fictional 4–6 turn dialogue with A/B speaker labels and a matching native-language translation. Answers start hidden, and changing types clears the previous generated card.
+
+
+### Situational conversation workflow
+
+Choose **Situational conversation** and click **Generate a new card**. The app randomly samples one encounter from the full saved history on every request; AI infers a useful practice goal, with no manual selection or text input. Each request generates one fictional dialogue with 4–6 alternating turns. The backend sends the learner's native/target languages, level, destination, travel reason and note, plus only the selected encounter's original text, translation and last five user questions. It does not combine unrelated encounters.
+
+The response uses a dedicated structured schema: `situation`, `roles` (`learner` and `partner`), and `turns` (`speaker`, `target`, `meaning`). The server validates the number of turns, speaker alternation and nonempty translations. Both languages display matching role labels; native-language answers remain hidden until Show answer. Switching practice types clears the previous card. Each successful generation replaces the current card; random sampling may choose the same encounter again. Generated cards remain session-only, and Got it still only shows a notification; this is reading practice, not interactive role-play or scored assessment.
