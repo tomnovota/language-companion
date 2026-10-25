@@ -23,6 +23,29 @@ const answerSchema = {
   required: ["answer"]
 } as const;
 
+// AI OUTPUT (learn)
+const cardsSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    cards: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          target: { type: "string" },
+          meaning: { type: "string" },
+          pronunciation: { type: "string" },
+          context: { type: "string" }
+        },
+        required: ["target", "meaning", "pronunciation", "context"]
+      }
+    }
+  },
+  required: ["cards"]
+} as const;
+
 function getClient() {
   if (!process.env.OPENAI_API_KEY) {
     throw new Error("OPENAI_API_KEY is not configured. Add it to milestone2/dev/.env.local.");
@@ -43,11 +66,11 @@ function nativeLanguageOf(profile?: LearnerProfile) {
   return profile?.native?.trim() || "English";
 }
 
-// Profile for the AI, without "feedback".
+// Profile for the AI. The personalisation request is passed on so it can shape answers and cards.
 function learnerFor(profile?: LearnerProfile) {
   if (!profile) return undefined;
-  const { native, learning, country, reason, level, nationality, age, occupation, note } = profile;
-  return { native, learning, country, reason, level, nationality, age, occupation, note };
+  const { native, learning, country, reason, level, nationality, age, occupation, note, feedback } = profile;
+  return { native, learning, country, reason, level, nationality, age, occupation, note, personalization: feedback?.trim() || undefined };
 }
 
 // Language rules: from → to, explanations in the native language.
@@ -71,14 +94,14 @@ const scenarioInstructions: Record<string, string> = {
 // AI INPUT (translate): system prompt.
 function translationInstructions(helpMode: string, languages: { from?: string; to?: string } | undefined, profile?: LearnerProfile) {
   return [
-    "You are Lingo, a careful real-world language companion for travelers and newcomers.",
+    "You are a careful real-world language companion for travelers and newcomers.",
     "Return three Markdown texts: original, translation and whatToDo.",
     "original: the original text. For a photo, read all visible text (menu, sign, label, instructions); for typed text, use the learner's text. Keep every word exactly as written. If the photo has no readable text, say so in one short sentence.",
     "Always add Markdown structure to original and translation in the same way: every section or category name becomes a heading (## Name) and every item, price or line under it becomes a list item (- …); a plain sentence or paragraph stays plain text.",
     "translation: a pure and complete translation of the original with exactly the same structure: the same headings, items, prices and notes (like '(起司+10)') in the same order.",
     "Never summarize, group, shorten or skip anything in the translation, even when the text is long; summaries and advice belong in whatToDo only.",
     "Translate dishes and products by what they are, not character by character (for example 肉鬆 is dried shredded meat floss); if a name has no good translation, keep it and add a short explanation in brackets.",
-    `whatToDo: practical help about the text in the form given by the help mode below, as Markdown (lists with - or 1., bold for important words). Keep it short. Write a phrase the learner can say in bold in ${profile?.learning || "the target language"} (use exactly this language and script), with its pronunciation and meaning.`,
+    `whatToDo: practical help about the text in the form given by the help mode below, as Markdown (lists with - or 1., bold for important words). Give at most 3 tips in total (3 bullets, 3 numbered steps or 3 phrases) and keep only the most useful ones. Write a phrase the learner can say in bold in ${profile?.learning || "the target language"} (use exactly this language and script), with its pronunciation and meaning.`,
     languageInstructions(languages, profile),
     "Never invent prices, ingredients, rules or safety facts that are not in the input; say clearly when something is uncertain. With diets and allergies be careful: if an item might contain something the learner avoids, say so.",
     "Use the learner profile and the context (local time) when they help, but do not repeat sensitive personal details.",
@@ -89,10 +112,31 @@ function translationInstructions(helpMode: string, languages: { from?: string; t
   ].join(" ");
 }
 
+// AI INPUT (learn): system prompt for Anki-style cards built from the profile and the encounters.
+function learnInstructions(profile: LearnerProfile, count?: number, known?: string[]) {
+  const native = nativeLanguageOf(profile);
+  const learning = profile.learning?.trim() || "the target language";
+  const total = Math.min(Math.max(count ?? 6, 1), 30);
+  const setting = [profile.country && `staying in ${profile.country}`, profile.reason && `there for ${profile.reason}`, profile.note && `personal notes: ${profile.note}`].filter(Boolean).join(", ");
+  return [
+    `You prepare Anki-style flashcards for a ${profile.level || "beginner"} learner. The learner's native language is ${native} and the language being learned is ${learning}${setting ? `, ${setting}` : ""}.`,
+    `Return exactly ${total} cards with single words or short phrases the learner can reuse in daily life (ordering, paying, asking for help, reading signs, small talk).`,
+    known?.length ? `The learner already has these cards, so do not repeat them or make near-duplicates: ${known.slice(0, 60).join(", ")}.` : "",
+    profile.feedback?.trim() ? `The learner asked to personalise the app like this: ${profile.feedback}. Follow it whenever it applies to the cards.` : "",
+    "Base the selection on the saved encounters and the learner's questions when they are given: prefer words and phrases that appear there or would have helped in those situations, and skip duplicates.",
+    "If there are no encounters, choose the most useful everyday phrases for the learner's destination and reason for staying.",
+    `target: only the word or short phrase in ${learning}, in the script of that language, without translation or brackets.`,
+    `meaning: a short, natural translation into ${native}.`,
+    `pronunciation: how a ${native} speaker can say it. Give the standard romanisation for non-Latin scripts and add a simple phonetic respelling, for example "wǒ yào (wor yow)". Mark tones or stress where the language needs them.`,
+    `context: one short sentence in ${native} describing the situation from the encounters where the card is useful, for example "For ordering breakfast at a small shop."`,
+    "Never invent personal facts and do not repeat sensitive details from the profile."
+  ].join(" ");
+}
+
 async function createStructuredResponse(
   client: OpenAI,
   name: string,
-  schema: typeof encounterSchema | typeof answerSchema,
+  schema: typeof encounterSchema | typeof answerSchema | typeof cardsSchema,
   system: string,
   user: unknown,
   image?: string
@@ -119,7 +163,7 @@ async function createStructuredResponse(
 export async function POST(request: Request) {
   try {
     const body = await request.json() as {
-      action?: "translate" | "followUp";
+      action?: "translate" | "followUp" | "learn";
       source?: string;
       image?: string;
       customPrompt?: string;
@@ -129,6 +173,9 @@ export async function POST(request: Request) {
       profile?: LearnerProfile;
       encounter?: { original: string; translation: string; whatToDo: string; messages: { role: string; text: string }[] };
       question?: string;
+      count?: number;
+      known?: string[];
+      encounters?: { title?: string; situation?: string; translation?: string; whatToDo?: string; questions?: string[] }[];
     };
 
     if (body.action === "translate") {
@@ -184,6 +231,25 @@ export async function POST(request: Request) {
         // AI INPUT (followUp)
         `You are a supportive language companion. Answer the learner's follow-up using only the encounter context. Always answer in ${nativeLanguageOf(body.profile)}, the learner's native language, even when the question is written without accents or mixes languages. Give a concise, actionable answer in Markdown, include a target-language phrase when useful, and mention uncertainty instead of guessing.`,
         { encounter: { original, translation, whatToDo, previousQuestions: messages }, question: body.question, learner: learnerFor(body.profile) }
+      );
+      return NextResponse.json(result);
+    }
+
+    if (body.action === "learn") {
+      if (!body.profile) {
+        return NextResponse.json({ error: "A profile is required to create cards." }, { status: 400 });
+      }
+      if (body.encounters && !Array.isArray(body.encounters)) {
+        return NextResponse.json({ error: "Unknown encounter list." }, { status: 400 });
+      }
+      const client = getClient();
+      const result = await createStructuredResponse(
+        client,
+        "flashcards",
+        cardsSchema,
+        learnInstructions(body.profile, body.count, body.known),
+        // AI INPUT (learn)
+        { learner: learnerFor(body.profile), count: body.count ?? 6, known: body.known ?? [], encounters: body.encounters ?? [] }
       );
       return NextResponse.json(result);
     }

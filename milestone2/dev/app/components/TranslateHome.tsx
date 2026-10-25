@@ -68,7 +68,7 @@ function rememberRecentLanguage(language: string) {
 }
 
 // Icon of each scenario in the "How should AI help?" menu and the explanation shown under (i).
-const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string }> = {
+export const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string }> = {
   Auto: { icon: "✦", whenToUse: "Not sure? AI detects the situation and picks the best help." },
   "Just translate": { icon: "文", whenToUse: "Fast, accurate translation with the original text kept." },
   "What should I do?": { icon: "?", whenToUse: "Explains the situation and what to do, step by step." },
@@ -609,7 +609,6 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
         {inputMode === "text" && (
           <div className={`input-panel text-panel ${dictation.listeningLanguage ? "listening" : ""}`}>
             <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." />
-            <button className="secondary-button" type="button" onClick={() => setInput("ラーメン 900円\nおすすめは何ですか？")}>＋ Use sample menu</button>
           </div>
         )}
       </div>

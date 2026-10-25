@@ -1,17 +1,17 @@
-# Lingo POC
+# Language Companion POC
 
-Lingo is a minimalistic, mobile-first web POC for the Language Companion concept. It demonstrates how a learner can turn a confusing real-world situation into immediate help and a reusable learning activity.
+Language Companion is a minimalistic, mobile-first web POC for the Language Companion concept. It demonstrates how a learner can turn a confusing real-world situation into immediate help and a reusable learning activity.
 
-The POC uses Next.js 14, the App Router, React, and TypeScript. Translation and follow-up responses use OpenAI's Chat Completions API with structured JSON output through a server-side Next.js route. A seeded ramen encounter is available in History for exploring the interface before making a request.
+The POC uses Next.js 14, the App Router, React, and TypeScript. Translation, follow-up and flashcard requests use OpenAI's Chat Completions API with structured JSON output through a server-side Next.js route. The model answers in Markdown, which the result screen renders with `react-markdown` and `remark-gfm`, so headings, lists and menu tables keep their structure. The default profile describes an English-speaking exchange student in Taiwan, and a seeded Taiwanese breakfast encounter is available in History for exploring the interface before making a request.
 
 ## Demonstrated workflow
 
 1. Set learner profile and context.
-2. Enter text or use the sample ramen menu.
+2. Take a photo or paste text.
 3. Receive a translation and practical next steps.
 4. Ask an AI follow-up question.
 5. Reopen the encounter from History.
-6. Practice phrases extracted from saved encounters.
+6. Generate personalized flashcards from your profile and encounters, and practise them with Again and Got it.
 
 ```text
 real-world situation
@@ -22,19 +22,19 @@ follow-up clarification
         ↓
 saved encounter
         ↓
-personalized phrase practice
+personalized card practice
 ```
 
 ## Interface
 
-The UI is presented inside a centered phone frame on larger screens and expands to a full-width mobile layout on smaller screens. Translate is the landing screen. The bottom navigation contains:
+The UI is presented inside a centered phone frame on larger screens and expands to a full-width mobile layout on smaller screens. Translate is the landing screen. The app has four screens; the bottom navigation opens Saved, Translate and Learn, while Profile opens from the header:
 
-- **Profile** — essential language, destination, travel reason, and level settings. Optional nationality, age, occupation, personal note, and AI feedback fields can be expanded or hidden.
-- **Translate** — enter text, select a scenario, request AI help, and ask follow-up questions.
-- **History** — chronological encounters that can be reopened.
-- **Learn** — flashcards generated from saved encounters.
+- **Profile** — no page headline: **Main settings** holds native language, learning language, destination, travel reason, level and the cards-to-practise-per-day goal; **Additional** expands fields for nationality, age, occupation, a personal note and **Personalize Language Companion**, a free-text request that shapes the AI's answers and cards.
+- **Translate** — the camera-first input screen for taking a photo or picking one from the gallery, for typing or dictating text, for selecting a help mode, and for choosing the language pair. Its result screen shows a back arrow to History, the original text and the translation as rendered Markdown, a **What to do** panel, and a conversation about the situation.
+- **History** — the saved encounters without any page headline: each row shows the icon of the help mode it came from, its title and the date and time it was saved (`yyyy/mm/dd hh:mm`), and a trash button deletes it from history and from the material the Learn screen uses. The toast offers **Undo**.
+- **Learn** — no page headline. A daily bar shows how many cards were practised today out of the goal from the profile's **Main settings** (10 by default). Above an Anki-style card sits the situation where the word or phrase is useful; tapping the card reveals the meaning and a pronunciation written for the learner's native language. **Again** and **Got it** mark the card, and the two tabs below list the cards marked with each of them, most recently marked first and stamped with the date they were marked (`yyyy/mm/dd`), with a delete button and a card view that can move a card to the other tab. Practice never stops: as soon as every card has a mark, a new batch the size of the daily goal is requested automatically, and the cards already practised stay in the lists.
 
-Clicking Translate, the Lingo logo, or **New translation** clears the active encounter and starts a new conversation. Opening an item from History intentionally restores that saved conversation.
+Clicking Translate or the app name clears the active encounter and starts a new conversation. Opening an item from History intentionally restores that saved conversation.
 
 ## Code structure
 
@@ -44,7 +44,14 @@ dev/
 │   ├── api/
 │   │   └── companion/
 │   │       └── route.ts  # server-side OpenAI integration
+│   ├── components/
+│   │   ├── Icons.tsx           # line icons
+│   │   ├── Learn.tsx           # Anki card, daily bar, Got it / Again lists
+│   │   ├── Markdown.tsx        # rendered Markdown (headings, lists, tables)
+│   │   ├── TranslateHome.tsx   # camera-first input screen
+│   │   └── TranslateResult.tsx # result screen: cards, tips, conversation
 │   ├── globals.css       # responsive mobile-first styling
+│   ├── format.ts         # date stamps (yyyy/mm/dd and yyyy/mm/dd hh:mm)
 │   ├── layout.tsx        # metadata and root layout
 │   └── page.tsx          # screens, state, and browser interactions
 ├── .env.example          # environment-variable template
@@ -62,8 +69,13 @@ dev/
 ### Application files
 
 - [`app/page.tsx`](./app/page.tsx) is the main client component. It defines the domain types, screen state, forms, history, flashcards, chat, navigation, and `localStorage` persistence.
+- [`app/components/TranslateHome.tsx`](./app/components/TranslateHome.tsx) is the camera-first input screen: live camera and photo preview, gallery picker, text field with browser dictation, the help-mode menu, the language pair picker and the profile shortcut.
+- [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) is the result screen: the back button, the ORIGINAL and TRANSLATION cards with collapsible Markdown, the "What to do" tips panel (at most three tips, enforced in `capTips`), and the conversation with the question field.
+- [`app/components/Learn.tsx`](./app/components/Learn.tsx) is the Learn screen: the daily practice bar, the Anki card with its situation line, the Again and Got it buttons, the two review lists, and the card view that moves a card between them.
+- [`app/components/Markdown.tsx`](./app/components/Markdown.tsx) renders the Markdown texts (headings, lists, GitHub-flavored tables) for those cards. Wide menu tables scroll sideways inside the card, and raw HTML stays disabled.
 - [`app/api/companion/route.ts`](./app/api/companion/route.ts) is the server-only POST endpoint at `/api/companion`. It validates actions, calls OpenAI, parses structured JSON, and returns errors.
-- [`app/globals.css`](./app/globals.css) contains the visual system, phone frame, navigation, cards, chat, profile form, optional-settings toggle, and responsive layout.
+- [`app/globals.css`](./app/globals.css) contains the visual system, phone frame, navigation, cards, chat, profile form, Additional-settings toggle, and responsive layout.
+- [`app/format.ts`](./app/format.ts) formats the timestamps shown in the app: `formatDateTime` for encounters and `formatDate` for practised cards.
 - [`app/layout.tsx`](./app/layout.tsx) defines global metadata and loads the stylesheet.
 - [`package.json`](./package.json) defines dependencies and scripts.
 - [`next.config.mjs`](./next.config.mjs) enables React strict mode.
@@ -73,9 +85,10 @@ dev/
 
 These types are defined at the top of [`app/page.tsx`](./app/page.tsx):
 
-- `Profile` stores native language, learning language, destination, travel reason, level, and optional personal context.
-- `Encounter` stores source text, AI translation, advice, phrases, and chat messages.
-- `Phrase` stores target-language text, meaning, pronunciation, and encounter context.
+- `Profile` stores native language, learning language, destination, travel reason, level, optional personal context, and the daily card goal.
+- `Encounter` stores when it was saved, the title, situation, help mode, language pair, the original and translated Markdown, the tips, and the chat messages.
+- `Phrase` is one Anki-style card: an id, the target-language word or phrase, its meaning, a pronunciation written for the learner, and the situation where it is useful.
+- `CardStatus` is `"got-it"` or `"again"`, the mark of a practised card.
 - `Message` stores an AI or user chat message.
 
 ### Where features are implemented
@@ -85,14 +98,22 @@ These types are defined at the top of [`app/page.tsx`](./app/page.tsx):
 | Translate landing screen | `Page` state and `Translate` component in [`app/page.tsx`](./app/page.tsx) |
 | Start a fresh translation | `startNewTranslation` in [`app/page.tsx`](./app/page.tsx) |
 | Scenario and text input | `Translate` in [`app/page.tsx`](./app/page.tsx) |
+| Result screen | `TranslateResult` in [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) |
+| Markdown rendering (headings, lists, tables) | `Markdown` in [`app/components/Markdown.tsx`](./app/components/Markdown.tsx) |
+| "What to do" tips | `tipsOpen` state, the `tips` block and `capTips` (at most three tips) in [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) |
+| Conversation about the encounter | `conversationOf` and the `chat` block in [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) |
 | AI translation | `createTranslation` and the `translate` action in [`route.ts`](./app/api/companion/route.ts) |
 | AI follow-up | `askFollowUp` and the `followUp` action in [`route.ts`](./app/api/companion/route.ts) |
-| Structured AI output | `encounterSchema`, `answerSchema`, and `createStructuredResponse` in [`route.ts`](./app/api/companion/route.ts) |
+| Structured AI output | `encounterSchema`, `answerSchema`, `cardsSchema`, and `createStructuredResponse` in [`route.ts`](./app/api/companion/route.ts) |
 | Essential profile fields | `Profile` component in [`app/page.tsx`](./app/page.tsx) |
-| Optional settings hide/show | `showOptional` state and `optional-toggle` in [`app/page.tsx`](./app/page.tsx) |
+| Additional settings hide/show | `showOptional` state and `optional-toggle` in [`app/page.tsx`](./app/page.tsx) |
 | History | `encounters` state and `History` component in [`app/page.tsx`](./app/page.tsx) |
-| Phrase practice | `phrases`, `currentPhrase`, and `Learn` in [`app/page.tsx`](./app/page.tsx) |
-| Browser persistence | The two `localStorage` effects in `Page` |
+| Delete an encounter | `deleteEncounter`, the undo toast and `history-delete` in [`app/page.tsx`](./app/page.tsx) |
+| Flashcard practice | `Learn` in [`app/components/Learn.tsx`](./app/components/Learn.tsx) |
+| Flashcard generation | `generateCards` in [`app/page.tsx`](./app/page.tsx) and the `learn` action in [`route.ts`](./app/api/companion/route.ts) |
+| Daily practice bar | `dailyGoal`, `reviewed` and `markCard` in [`app/page.tsx`](./app/page.tsx) |
+| Browser persistence | The two `localStorage` effects in `Page`, which also store the cards, their marks and today's count |
+| Date stamps | `formatDateTime` and `formatDate` in [`app/format.ts`](./app/format.ts) |
 | Navigation | `NavButton` and the `<nav>` block in [`app/page.tsx`](./app/page.tsx) |
 
 ## AI implementation
@@ -104,12 +125,13 @@ The browser calls [`app/api/companion/route.ts`](./app/api/companion/route.ts). 
 The `translate` action sends source text, selected scenario, and the complete profile to `gpt-4.1-mini`. The system instruction asks the model to:
 
 - separate literal meaning from practical advice;
+- keep `whatToDo` to at most three tips and translate the original completely;
 - avoid inventing unsupported prices, ingredients, rules, or safety facts;
 - adapt the response to language level, destination, and travel reason;
 - use optional context when relevant without unnecessarily repeating sensitive details;
-- return useful target-language phrases with pronunciation and context.
+- return a useful target-language phrase with its pronunciation and meaning.
 
-The strict `encounter` schema returns a title, scenario, translation, advice list, and phrase objects. The client adds the source text, timestamp, and initial AI message before saving the encounter.
+The strict `encounter` schema returns a title, the situation, the original text, the complete translation, and the practical tips, all as Markdown. The client adds the timestamp, the help mode and the language pair before saving the encounter.
 
 ### Follow-up
 
@@ -117,11 +139,22 @@ The `followUp` action receives the current encounter and learner question. The m
 
 The client displays API errors in the Translate screen rather than silently presenting a fake successful response.
 
+### Flashcards
+
+The `learn` action receives the profile, a compact summary of the saved encounters (title, situation, translation, tips and the learner's questions) and the cards the learner already has. The model is asked for single reusable words or short phrases from those situations, matched to the learner's level, in the number of the daily goal, and told not to repeat existing cards. The **Personalize Language Companion** text from the profile is passed along as an instruction, for example to build cards only from restaurant situations. Each card returns:
+
+- `target` — only the word or phrase, in the script of the target language;
+- `meaning` — a short translation into the native language;
+- `pronunciation` — romanisation plus a simple phonetic respelling for a native speaker, for example `wǒ yào (wor yow)`;
+- `context` — one sentence in the native language describing the situation where the card is useful.
+
+The strict `flashcards` schema returns `{ cards: [...] }`. The client adds an id to each card and appends it to the deck, so cards are only removed when the learner deletes one.
+
 ## Persistence
 
-Profile and encounter data are saved under the `lingo-state` key in browser `localStorage`. This supports leaving the screen and reopening a previous encounter. There is no authentication, database, synchronization, or multi-device persistence.
+Profile, encounters (with the time they were saved), cards, card marks (with the date they were marked) and today's practice count are saved under the `lingo-state` key in browser `localStorage`. The daily count stores its date, so a new day starts again from zero. This supports leaving the screen and reopening a previous encounter or card. There is no authentication, database, synchronization, or multi-device persistence.
 
-The app starts with a default profile and seeded ramen encounter. Existing saved profiles are merged with the default profile so newly added fields do not become `undefined`. The current implementation does not catch malformed JSON or `localStorage` access errors; clear the site's browser storage to restore defaults. A production implementation should add schema validation, authenticated storage, and an explicit storage error state.
+The app starts with a default profile (English speaker learning Chinese (Traditional), staying in Taiwan for a university exchange semester) and a seeded Taiwanese breakfast encounter. Existing saved profiles are merged with the default profile so newly added fields do not become `undefined`. The current implementation does not catch malformed JSON or `localStorage` access errors; clear the site's browser storage to restore defaults. A production implementation should add schema validation, authenticated storage, and an explicit storage error state.
 
 ## Development setup
 
@@ -129,7 +162,7 @@ The app starts with a default profile and seeded ramen encounter. Existing saved
 
 - Node.js 18.17 or newer; Node.js 20 LTS is recommended.
 - npm, installed with Node.js.
-- An OpenAI API key for live translation and follow-up responses.
+- An OpenAI API key for live translation, follow-up answers and flashcard generation.
 - A terminal. WSL Ubuntu on Windows 11 is supported.
 
 Check the tools:
@@ -211,7 +244,7 @@ Then open [http://localhost:3000](http://localhost:3000). `npm run build` is the
 npm run dev     # start the development server
 npm run build   # create a production build
 npm start       # serve the production build
-npm run lint    # run Next.js linting
+npm run lint    # run Next.js linting (asks to create an ESLint config the first time)
 ```
 
 ## Troubleshooting
@@ -224,10 +257,10 @@ npm run lint    # run Next.js linting
 
 ## Current limitations and next steps
 
-- Photo upload and OCR are represented by a placeholder card; camera input is not wired yet.
-- Translation quality, uncertainty, and safety guidance need evaluation with real menus and travel situations.
+- Camera capture, gallery upload and dictation rely on browser APIs (getUserMedia, file input, Web Speech); recognition quality on real menus and signs still needs evaluation.
+- Translation and flashcard quality need evaluation with real travel situations, and the first flashcard batch can take a while because the model writes several cards at once.
 - History is local to one browser and has no account or cloud synchronization.
-- Phrase review cycles through cards without spaced-repetition scheduling.
+- Phrase review does not schedule spaced repetition beyond the Got it / Again marks.
 - Persisted browser data has no runtime schema validation.
 
-The next technical step is to add image input for menu OCR, then evaluate structured responses against real travel situations and add validated persistence.
+The next technical step is evaluating translation and flashcard quality against real travel situations, then adding validated persistence and user accounts.

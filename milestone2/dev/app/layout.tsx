@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lingo — Your everyday language companion",
+  title: "Language Companion",
   description: "A learning companion for navigating real-world conversations."
 };
 

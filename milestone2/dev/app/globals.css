@@ -8,13 +8,15 @@ button { cursor: pointer; }
 .app-shell { min-height: 100vh; display: flex; justify-content: center; padding: 0; }
 .phone-frame { width: 100%; max-width: 480px; min-height: 100vh; background: var(--cream); position: relative; padding-bottom: 78px; box-shadow: 0 0 50px #52635622; }
 .topbar { height: 72px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background: var(--cream); }
-.brand { display: flex; align-items: center; gap: 8px; border: 0; color: var(--ink); background: transparent; font-size: 21px; font-weight: 700; letter-spacing: -.5px; }
-.brand-mark { color: var(--green); font-size: 25px; }
+.brand { display: flex; align-items: center; gap: 8px; border: 0; color: var(--ink); background: transparent; font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
 .content { padding: 36px 24px 20px; }
-.eyebrow, .source-label, .result-label, .practice-count { color: var(--green); font: 500 10px "DM Mono", monospace; letter-spacing: 1.4px; }
+/* The result screen starts right under the header: the back arrow already marks the top edge. */
+.content:has(.result-toolbar) { padding-top: 6px; }
+/* History has no headline either: the encounter list starts close to the header. */
+.content:has(.timeline) { padding-top: 12px; }
+.eyebrow, .source-label, .result-label { color: var(--green); font: 500 10px "DM Mono", monospace; letter-spacing: 1.4px; }
 h1 { font-size: 44px; line-height: 1.08; letter-spacing: -2px; margin: 16px 0; }
 h1 em, .page-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
-.lede { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 350px; margin: 0 0 28px; }
 .error-banner { padding: 11px 13px; margin: 0 0 14px; border: 1px solid #e8b3a9; border-radius: 7px; color: #9b4136; background: #fff1ee; font-size: 12px; line-height: 1.45; }
 .primary-button { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 8px; padding: 16px 18px; color: #fff; background: var(--green); font-weight: 600; box-shadow: 0 8px 18px #3b755b25; }
 .primary-button:disabled { opacity: .5; cursor: not-allowed; }
@@ -22,22 +24,23 @@ h1 em, .page-title em { color: var(--green); font-family: "Playfair Display", se
 .camera-icon { font-size: 23px; transform: rotate(-30deg); }
 .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 h2 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
-.text-button, .back-button { color: var(--green); border: 0; background: transparent; font-size: 12px; }
+.text-button { color: var(--green); border: 0; background: transparent; font-size: 12px; }
 .encounter-list { display: grid; gap: 9px; }
 .encounter-card, .history-row { display: flex; align-items: center; text-align: left; gap: 13px; width: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
 .encounter-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 7px; background: #fff3df; font-size: 19px; }
-.encounter-copy, .history-row > span:nth-child(2) { display: grid; gap: 3px; flex: 1; }
-.encounter-copy strong, .history-row strong { font-size: 13px; }
-.encounter-copy small, .profile-strip small, .history-row small { color: var(--muted); font-size: 11px; }
+.encounter-copy { display: grid; gap: 3px; flex: 1; }
+.encounter-copy strong { font-size: 13px; }
+.encounter-copy small, .profile-strip small { color: var(--muted); font-size: 11px; }
 .arrow, .history-row b { color: #aab4ad; font-size: 20px; font-weight: 400; }
 .profile-strip { display: flex; align-items: center; gap: 11px; margin-top: 34px; padding-top: 19px; border-top: 1px solid var(--line); }
 .profile-strip > span:nth-child(2) { display: grid; gap: 3px; flex: 1; font-size: 12px; }
 .flag { font-size: 21px; }
 .status-dot { width: 8px; height: 8px; background: #6cbd84; border-radius: 50%; }
 .page-title { font-size: 38px; }
-.back-button { padding: 0 0 19px; margin-left: -5px; }
-.result-toolbar { display: flex; align-items: start; justify-content: space-between; }
-.new-button { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; color: var(--green); background: var(--paper); font-size: 11px; }
+/* Result screen: round back button in the upper left corner (back to History). */
+.result-toolbar { display: flex; align-items: center; margin-bottom: 6px; }
+.back-icon-button { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -8px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
+.back-icon-button:active { background: var(--mint); }
 .input-panel, .source-card, .result-card, .photo-card, .form-card { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
 .input-panel { padding: 14px; }
 textarea, input, select { border: 0; outline: none; color: var(--ink); background: transparent; width: 100%; }
@@ -49,19 +52,86 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .field-label select { padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
 .photo-card { padding: 22px; display: grid; text-align: center; gap: 5px; color: var(--muted); }
 .photo-card strong { color: var(--ink); font-size: 14px; }.photo-symbol { font-size: 30px; color: var(--green); }.photo-card small { font-size: 11px; }
-.result-heading { display: flex; justify-content: space-between; gap: 10px; align-items: end; }.result-heading h1 { margin-bottom: 4px; }.confidence { color: var(--green); font: 10px "DM Mono", monospace; padding-bottom: 10px; }
-.source-card { padding: 15px 17px; margin: 18px 0 10px; background: #f2f3ed; }.source-card p { white-space: pre-line; font: 13px/1.6 "DM Mono", monospace; margin: 9px 0 0; color: #6c746f; }
-.result-card { padding: 18px; }.result-label { display: flex; justify-content: space-between; }.result-label span { color: var(--orange); }.translation { white-space: pre-line; font: 500 20px/1.45 "Playfair Display", serif; margin: 13px 0 21px; }
+.result-heading { margin: 2px 0 14px; }.result-heading .page-title { margin: 0; font-size: 20px; line-height: 1.3; letter-spacing: -.4px; }
+.source-card { padding: 15px 17px; margin: 14px 0 10px; background: #f2f3ed; }
+.result-card { padding: 18px; }.result-label { display: flex; justify-content: space-between; }
 .advice-block { border-top: 1px solid var(--line); padding-top: 16px; }.advice-block strong { font-size: 13px; }.advice-block p { display: flex; gap: 8px; color: #69746d; font-size: 12px; line-height: 1.45; margin: 11px 0 0; }.advice-block p span { color: var(--green); font-weight: 700; }
-.chat-block { margin-top: 28px; }.sparkle { color: var(--orange); }.message { width: fit-content; max-width: 92%; border-radius: 12px; padding: 11px 13px; font-size: 12px; line-height: 1.5; margin: 9px 0; }.message.ai { background: var(--mint); }.message.user { color: #fff; background: var(--green); margin-left: auto; }.chat-input { display: flex; gap: 8px; margin-top: 13px; padding: 5px 5px 5px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }.chat-input input { font-size: 12px; }.chat-input button { border: 0; border-radius: 5px; background: var(--green); color: #fff; width: 30px; }
-.timeline { display: grid; gap: 0; }.history-row { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 17px 2px; }.history-row:first-child { border-top: 1px solid var(--line); }.timeline-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--green); background: var(--mint); font-size: 14px; }.history-row em { color: var(--green); font: 12px "DM Mono", monospace; margin-top: 6px; }.history-row b { font-size: 22px; }
-.learn-progress { display: flex; gap: 6px; margin: 29px 0 12px; }.learn-progress span { height: 4px; flex: 1; border-radius: 4px; background: var(--green); }.learn-progress .muted { background: #d7ddd8; }.practice-count { color: var(--muted); font-size: 9px; }
-.flash-card { display: grid; place-items: center; text-align: center; width: 100%; min-height: 300px; border: 0; border-radius: 12px; background: var(--green); color: #fff; padding: 30px; margin: 17px 0 20px; box-shadow: 0 12px 25px #3b755b30; }.flash-card .card-context { color: #b8d9c3; font: 10px "DM Mono", monospace; letter-spacing: 1px; }.flash-card strong { font: 500 34px "Playfair Display", serif; }.tap-hint, .flash-card small { color: #c8e0ce; font-size: 11px; }.flash-card.revealed { background: #2f624b; }.card-meaning { font-size: 18px; }.pronunciation { color: #c8e0ce; font: 12px "DM Mono", monospace; }.flash-card small { line-height: 1.5; max-width: 230px; }
-.practice-actions { display: flex; justify-content: center; gap: 40px; }.practice-actions button { display: grid; justify-items: center; gap: 5px; border: 0; background: transparent; font-size: 24px; }.practice-actions span { font-size: 11px; }.again-button { color: var(--muted); }.learned-button { color: var(--green); }.learn-note { color: var(--muted); text-align: center; font-size: 11px; line-height: 1.5; margin: 30px 20px; }
+.chat-block { margin-top: 28px; }.sparkle { color: var(--orange); }.chat-input { display: flex; gap: 8px; margin-top: 13px; padding: 5px 5px 5px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }.chat-input input { font-size: 12px; }.chat-input button { border: 0; border-radius: 5px; background: var(--green); color: #fff; width: 30px; }
+.timeline { display: grid; gap: 0; }
+/* History: only the encounters, each with the icon of its help mode and a delete button. */
+.history-row { display: flex; align-items: center; gap: 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 0 2px; }
+.history-row:first-child { border-top: 1px solid var(--line); }
+.history-open { display: flex; align-items: center; flex: 1; min-width: 0; gap: 13px; padding: 15px 2px; border: 0; background: transparent; color: var(--ink); text-align: left; }
+.history-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.history-copy strong { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.history-date { color: var(--muted); font: 12px "DM Mono", monospace; }
+.history-open b { color: #aab4ad; font-size: 22px; font-weight: 400; }
+.history-delete { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: #a4ada7; }
+.history-delete:active { background: #fbeceb; color: #9b4136; }
+.timeline-dot { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; color: var(--green); background: var(--mint); font-size: 14px; }
+/* Learn: daily practice bar, Anki card and review lists (components/Learn.tsx). No page headline. */
+.content:has(.learn-screen) { padding-top: 12px; }
+.learn-screen { display: grid; gap: 16px; }
+
+/* One bar per card of the daily goal, filled as the learner practises. */
+.daily-goal { display: grid; gap: 7px; }
+.daily-goal-bar { display: flex; gap: 4px; }
+.daily-goal-bar span { flex: 1; height: 7px; border-radius: 999px; background: #d7ddd8; transition: background .25s; }
+.daily-goal-bar span.filled { background: var(--green); }
+.daily-goal small { color: var(--muted); font-size: 13px; }
+
+/* The situation in which the current card is useful. */
+.card-situation { margin: 0; color: #5f6a63; font-size: 15px; line-height: 1.55; }
+
+.flash-card { display: grid; place-items: center; gap: 12px; text-align: center; width: 100%; min-height: 260px; border: 0; border-radius: 12px; background: var(--green); color: #fff; padding: 26px; margin: 0; box-shadow: 0 12px 25px #3b755b30; }
+.flash-card strong { font: 500 38px/1.25 "Playfair Display", serif; }
+.tap-hint { color: #c8e0ce; font-size: 13px; }
+.flash-card.revealed { background: #2f624b; }
+.card-meaning { font-size: 21px; }
+.pronunciation { color: #c8e0ce; font: 14px/1.6 "DM Mono", monospace; }
+
+.practice-actions { display: flex; justify-content: center; gap: 40px; }
+.practice-actions button { display: grid; justify-items: center; gap: 5px; border: 0; background: transparent; font-size: 26px; }
+.practice-actions span { font-size: 13px; }
+.again-button { color: var(--muted); }
+.learned-button { color: var(--green); }
+
+.learn-empty { display: grid; justify-items: center; gap: 12px; padding: 30px 10px; text-align: center; }
+.learn-empty p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.learn-empty small { color: var(--muted); font-size: 13px; }
+
+/* The two buttons that show what was marked Got it and Again. */
+.review { display: grid; gap: 10px; }
+.review-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+.review-tab { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 15px; font-weight: 600; }
+.review-tab.active { background: var(--mint); color: var(--green); }
+.review-tab b { font-size: 13px; }
+.review-list { display: grid; }
+.review-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+.review-row:first-child { border-top: 1px solid var(--line); }
+.review-open { display: grid; gap: 3px; flex: 1; min-width: 0; padding: 13px 2px; border: 0; background: transparent; color: var(--ink); text-align: left; }
+.review-open strong { overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.review-open small { overflow: hidden; color: var(--muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.review-date { flex-shrink: 0; color: var(--muted); font: 12px "DM Mono", monospace; }
+.review-delete { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: #a4ada7; }
+.review-delete:active { background: #fbeceb; color: #9b4136; }
+.review-empty { margin: 10px 2px; color: var(--muted); font-size: 15px; }
+
+/* A marked card opened from a list: same card, with both marks and a delete action. */
+.card-sheet { display: grid; gap: 14px; width: min(420px, 100%); padding: 20px 20px 24px; border-radius: 18px 18px 0 0; background: var(--cream); box-shadow: 0 -10px 30px #25312d26; animation: sheet-up .3s cubic-bezier(.2, .8, .2, 1); }
+.card-sheet .flash-card { min-height: 210px; }
+.card-sheet-actions { display: flex; justify-content: center; gap: 40px; }
+.card-sheet-actions button { display: grid; justify-items: center; gap: 5px; border: 0; background: transparent; font-size: 26px; }
+.card-sheet-actions span { font-size: 13px; }
+.card-sheet-delete { justify-self: center; padding: 6px; border: 0; background: transparent; color: #9b4136; font-size: 14px; font-weight: 600; }
+/* Profile: a compact section label above the main settings; the screen has no page headline. */
+.content:has(.profile-screen) { padding-top: 14px; }
+.settings-label { padding: 2px 2px 10px; color: var(--green); font-size: 15px; font-weight: 600; }
 .form-card { display: grid; gap: 0; padding: 4px 16px; }.form-card label { display: grid; gap: 7px; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }.form-card label:last-child { border: 0; }.form-card input, .form-card select { color: var(--ink); font-size: 14px; padding: 0; }.full-button { margin-top: 20px; }
 .form-card textarea { font-size: 14px; line-height: 1.45; }.optional-label { color: #a4ada7; font-size: 10px; margin-left: 3px; }
-.optional-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--green); font-size: 13px; font-weight: 600; text-align: left; }.optional-toggle-icon { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid var(--green); border-radius: 50%; font-size: 17px; font-weight: 400; line-height: 1; }.optional-settings { margin-top: 10px; }
-.bottom-nav { position: fixed; z-index: 3; bottom: 0; width: 100%; max-width: 480px; display: flex; justify-content: space-around; padding: 10px 12px 14px; border-top: 1px solid var(--line); background: #fffdf9f2; backdrop-filter: blur(10px); }.nav-button { display: grid; gap: 3px; justify-items: center; border: 0; background: transparent; color: #a0aaa3; font-size: 10px; }.nav-button span { font-size: 21px; line-height: 20px; }.nav-button.active { color: var(--green); font-weight: 600; }.toast { position: fixed; z-index: 4; bottom: 83px; left: 50%; transform: translateX(-50%); border-radius: 20px; background: var(--ink); color: #fff; padding: 11px 16px; font-size: 12px; white-space: nowrap; }
+.optional-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--green); font-size: 15px; font-weight: 600; text-align: left; }.optional-toggle-icon { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid var(--green); border-radius: 50%; font-size: 17px; font-weight: 400; line-height: 1; }.optional-settings { margin-top: 10px; }
+.bottom-nav { position: fixed; z-index: 3; bottom: 0; width: 100%; max-width: 480px; display: flex; justify-content: space-around; padding: 10px 12px 14px; border-top: 1px solid var(--line); background: #fffdf9f2; backdrop-filter: blur(10px); }.nav-button { display: grid; gap: 3px; justify-items: center; border: 0; background: transparent; color: #a0aaa3; font-size: 10px; }.nav-button span { font-size: 21px; line-height: 20px; }.nav-button.active { color: var(--green); font-weight: 600; }.toast { position: fixed; z-index: 4; bottom: 83px; left: 50%; display: flex; align-items: center; gap: 14px; transform: translateX(-50%); border-radius: 20px; background: var(--ink); color: #fff; padding: 9px 9px 9px 16px; font-size: 12px; white-space: nowrap; }
+.toast-action { padding: 6px 10px; border: 0; border-radius: 999px; background: #ffffff1f; color: var(--orange); font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
 @media (min-width: 600px) { .app-shell { padding: 30px 0; }.phone-frame { min-height: calc(100vh - 60px); border-radius: 24px; overflow: hidden; }.bottom-nav { position: absolute; bottom: 0; }.toast { position: absolute; } }
 
 /* Translate: camera-first home */
@@ -94,7 +164,7 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .mode-option-title small { display: block; overflow: hidden; color: var(--muted); font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .mode-option-title strong { font-size: 13px; }
 .mode-option-title { min-width: 0; }
-/* The app header ("✦ Lingo") is hidden on the camera home to give the camera more room. */
+/* The app header ("Language Companion") is hidden on the camera home to give the camera more room. */
 .phone-frame:has(.camera-home) .topbar { display: none; }
 /* Fills the whole screen, down behind the bottom navigation; the negative margins cancel the
    content padding (36px top, 24px sides, 20px bottom) and the 78px space the phone frame keeps for the navigation. */
@@ -131,9 +201,13 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .camera-mode .input-mode-button.active { text-shadow: none; }
 @media (min-width: 600px) { .camera-home { height: calc(100vh - 60px); } }
 
-/* Translate result: WHAT TO DO card (Markdown shown as plain text for now) */
-.what-to-do-card { margin-top: 12px; }
-.what-to-do-text { margin: 13px 0 18px; color: var(--ink); font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+/* Translate result: "What to do" tips behind a button, rendered as Markdown. */
+.tips { margin-top: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); overflow: hidden; }
+.tips-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 14px 16px 14px 18px; border: 0; background: transparent; color: var(--ink); text-align: left; }
+.tips.open .tips-toggle { border-bottom: 1px solid var(--line); }
+.tips-toggle-label { font-size: 15px; font-weight: 700; letter-spacing: -.2px; }
+.tips-chevron { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 11px; }
+.tips-panel { padding: 16px 18px; animation: fade-in .2s ease-out; }
 
 /* Custom prompt bottom sheet: slides up from the bottom edge over a dimmed screen. */
 .sheet-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: #25312d66; animation: fade-in .25s ease-out; }
@@ -150,7 +224,7 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes dialog-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 /* On larger screens the phone frame has a 30px margin, so the sheet ends at the bottom of the frame. */
-@media (min-width: 600px) { .sheet-overlay { padding-bottom: 30px; } .bottom-sheet { border-radius: 18px; } }
+@media (min-width: 600px) { .sheet-overlay { padding-bottom: 30px; } .bottom-sheet, .card-sheet { border-radius: 18px; } }
 
 /* Dictation (text mode): the action row turns into a green "listening" pill; the text field glows. */
 .text-panel.listening { border-color: var(--green); animation: listening-glow 1.6s ease-in-out infinite; }
@@ -167,25 +241,63 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .listening-language { padding: 6px 12px; border: 0; border-radius: 999px; background: #ffffff26; color: #ffffffa6; font-size: 13px; }
 .listening-language .active { color: #fff; font-weight: 700; }
 
-/* Translate result: collapsible original and translation cards (components/TranslateResult.tsx) */
+/* Translate result: ORIGINAL and TRANSLATION cards with collapsible rendered Markdown
+   (components/TranslateResult.tsx). A long text shows a short preview with "Show all". */
 .card-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
 button.card-toggle { cursor: pointer; }
-.card-header-end { display: flex; align-items: center; gap: 10px; }
 .card-chevron, .result-label .card-chevron { color: var(--muted); font-size: 11px; }
-.collapsible-text { overflow: hidden; transition: max-height .35s ease; }
+.collapsible-text { margin-top: 12px; overflow: hidden; transition: max-height .35s ease; }
 /* The last preview line fades out, so it is clear there is more text. */
 .collapsible-text.collapsed { -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
-.show-all-button { display: block; margin: 4px 0 2px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 600; }
-.result-card .show-all-button { margin: -10px 0 18px; }
+.show-all-button { display: block; margin: 10px 0 2px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 600; }
 
-/* Translate result: follow-up questions as cards and a question field pinned above the bottom navigation (71px). */
-.followup-section { margin-top: 28px; }
-.qa-card { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); animation: fade-in .25s ease-out; }
-.qa-card strong { display: block; color: var(--ink); font-size: 13px; }
-.qa-card p { margin: 6px 0 0; color: #69746d; font-size: 13px; line-height: 1.5; white-space: pre-line; }
-.qa-card .qa-thinking { color: var(--green); animation: pulse 1.2s ease-in-out infinite; }
+/* Rendered Markdown: the original text, the translation, the tips and the answers.
+   Headings and lists keep the structure of the source; tables scroll sideways on a phone. */
+.markdown { color: var(--ink); font-size: 14px; line-height: 1.55; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 { margin: 16px 0 8px; font-weight: 700; letter-spacing: -.2px; }
+.markdown h1 { font-size: 21px; }
+.markdown h2 { font-size: 17px; }
+.markdown h3, .markdown h4 { font-size: 15px; }
+.markdown p { margin: 0 0 10px; }
+.markdown ul, .markdown ol { margin: 0 0 10px; padding-left: 20px; }
+.markdown li { margin: 3px 0; }
+.markdown li > p { margin: 0; }
+.markdown hr { margin: 14px 0; border: 0; border-top: 1px solid var(--line); }
+.markdown blockquote { margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--mint); color: #5f6a63; }
+.markdown code { padding: 1px 4px; border-radius: 4px; background: #eef1ec; font: 12px "DM Mono", monospace; }
+.markdown a { color: var(--green); }
+.markdown-table-scroll { margin: 0 0 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.markdown table { width: 100%; min-width: 240px; border-collapse: collapse; font-size: 13px; }
+.markdown th, .markdown td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.markdown th { color: var(--muted); font: 500 10px "DM Mono", monospace; letter-spacing: 1px; text-transform: uppercase; }
+.markdown tr:last-child td { border-bottom: 0; }
+
+/* ORIGINAL: quiet monospace, so it stays visually secondary to the translation. */
+.source-card .markdown { color: #5c675f; font: 13px/1.6 "DM Mono", monospace; }
+.source-card .markdown h1, .source-card .markdown h2, .source-card .markdown h3, .source-card .markdown h4 { color: #45514a; font: 700 13px/1.5 "DM Mono", monospace; letter-spacing: .4px; }
+.source-card .markdown th, .source-card .markdown td { font: 12px/1.5 "DM Mono", monospace; letter-spacing: 0; text-transform: none; }
+
+/* TRANSLATION: the main result, large serif prose; tables and lists stay compact and readable. */
+.translation { font: 500 17px/1.5 "Playfair Display", serif; }
+.translation h1, .translation h2, .translation h3, .translation h4 { color: var(--ink); }
+.translation ul, .translation ol, .translation table, .translation th, .translation td { font-family: "DM Sans", sans-serif; font-size: 14px; line-height: 1.5; }
+
+/* Translate result: conversation about the situation (no heading, no labels) and a question field
+   pinned above the bottom navigation (71px). */
+.chat { display: grid; gap: 10px; margin-top: 22px; }
+.message { width: fit-content; max-width: 88%; padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; animation: fade-in .2s ease-out; }
+.message.user { justify-self: end; border-bottom-right-radius: 4px; background: var(--green); color: #fff; }
+.message.ai { justify-self: start; border-bottom-left-radius: 4px; background: var(--mint); }
+.message .markdown { font-size: 14px; line-height: 1.5; }
+.message .markdown p { margin: 0 0 8px; }
+.message .markdown ul, .message .markdown ol { margin-bottom: 8px; }
+.message .markdown h1, .message .markdown h2, .message .markdown h3 { margin: 10px 0 6px; font-size: 15px; }
+.message .markdown table { min-width: 200px; }
+.message.thinking { color: var(--green); animation: pulse 1.2s ease-in-out infinite; }
 .followup-error { margin: 12px 0 0; }
-.ask-bar { position: sticky; bottom: 83px; z-index: 2; display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 5px 5px 5px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fffffff2; backdrop-filter: blur(10px); box-shadow: 0 6px 20px #25312d1f; }
+.ask-bar { position: sticky; bottom: 83px; z-index: 2; display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 5px 5px 5px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: 0 6px 20px #25312d26; }
 /* 16px text: smaller text makes Safari on iPhone zoom in when the field is tapped. */
 .ask-bar input { flex: 1; font-size: 16px; }
 .ask-bar button { flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--green); color: #fff; font-size: 16px; }
