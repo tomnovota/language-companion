@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon, BookmarkIcon, CardsIcon, GalleryIcon, MicIcon, ProfileIcon, RetakeIcon, SearchIcon } from "./Icons";
-import type { LanguagePair, Profile, Scenario } from "../page";
+import { detectLanguage, maxCustomPromptLength, scenarios, type LanguagePair, type Profile, type Scenario } from "../contract";
 
 // Languages offered in the language picker, with the short label shown in the chip.
 // The six profile languages must stay in the list; the AI can translate all of them.
@@ -38,9 +38,6 @@ const languageShortNames: Record<string, string> = {
   Vietnamese: "VI"
 };
 const pickerLanguages = Object.keys(languageShortNames);
-
-// "Translate from" value that lets the AI find out which language the text is in.
-const detectLanguage = "Detect";
 
 // Short label for the chip; unknown languages fall back to their full name.
 function shortLanguageName(language: string) {
@@ -77,12 +74,9 @@ export const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string
   "Custom prompt": { icon: "✎", whenToUse: "Tell the AI in your own words what you need." }
 };
 
-// Preset modes in the order they appear in the menu (taken from scenarioDetails above).
+// Preset modes in the order they appear in the menu (taken from the contract).
 // "Custom prompt" is shown separately at the bottom of the menu, because it opens a text field.
-const scenarioOptions = (Object.keys(scenarioDetails) as Scenario[]).filter((item) => item !== "Custom prompt");
-
-// Longest custom instruction (same limit as on the server).
-const maxCustomPromptLength = 300;
+const scenarioOptions = scenarios.filter((item) => item !== "Custom prompt");
 
 // Bubble under the language chip for choosing one side of the pair: search, recent languages,
 // then all languages. "Detect automatically" is offered only for the "from" side.

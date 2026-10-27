@@ -5,43 +5,24 @@ import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon, TrashIcon 
 import { Learn } from "./components/Learn";
 import { TranslateHome, scenarioDetails } from "./components/TranslateHome";
 import { TranslateResult } from "./components/TranslateResult";
+import {
+  dailyGoalOf,
+  maxHistoryEntries,
+  type CardStatus,
+  type Encounter,
+  type FollowUpResult,
+  type LanguagePair,
+  type LearnResult,
+  type Phrase,
+  type Profile,
+  type Scenario,
+  type TranslationResult
+} from "./contract";
 import { formatDateTime } from "./format";
 
+// The screens of the app. The AI contract (profile, encounter, card, request and result shapes)
+// lives in app/contract.ts, so the request builders below use the same types as the route.
 type Screen = "translate" | "history" | "learn" | "profile";
-export type Scenario = "Auto" | "Just translate" | "What should I do?" | "Recommend for me" | "Help me say it" | "Custom prompt";
-type Message = { role: "user" | "ai"; text: string };
-// Original, translation and whatToDo are Markdown texts from the AI.
-export type Encounter = {
-  id: string;
-  createdAt: number;        // when the encounter was saved, shown as a stamp in History
-  title: string;
-  situation: string;        // what the AI thinks the situation is
-  helpMode: Scenario;       // the "How should AI help?" mode the learner chose
-  languages: LanguagePair;  // translated from → into
-  original: string;         // Markdown: typed text, or the text read from the photo
-  translation: string;      // Markdown: full translation with the same structure as original
-  whatToDo: string;         // Markdown: the help for the chosen mode (steps, recommendations, phrases…)
-  messages: Message[];      // follow-up questions and answers
-};
-// Anki-style card of the Learn screen: one word or phrase in the target language.
-// context describes the situation where the learner can use it.
-export type Phrase = { id: string; target: string; meaning: string; pronunciation: string; context: string };
-export type CardStatus = "got-it" | "again";
-// The pair of languages for translating
-export type LanguagePair = { from: string; to: string };
-export type Profile = {
-  native: string;
-  learning: string;
-  country: string;
-  reason: string;
-  level: string;
-  nationality: string;
-  age: string;
-  occupation: string;
-  note: string;
-  feedback: string;
-  dailyGoal: string;
-};
 
 const initialProfile: Profile = {
   native: "English",
@@ -158,7 +139,7 @@ export default function Page() {
   }, [loaded, profile, encounters, cards, cardStatus, cardMarkedAt, reviewed, reviewedDate]);
 
   // Cards per day from the optional profile settings; 10 by default. Also the size of each new batch.
-  const dailyGoal = Math.min(30, Math.max(1, Number.parseInt(profile.dailyGoal, 10) || 10));
+  const dailyGoal = dailyGoalOf(profile);
 
   function showToast(text: string, action?: { label: string; run: () => void }) {
     window.clearTimeout(toastTimer.current);
@@ -199,17 +180,20 @@ export default function Page() {
     setLearnLoading(true);
     setLearnError("");
     try {
-      const result = await requestAI<{ cards: Omit<Phrase, "id">[] }>({
+      const result = await requestAI<LearnResult>({
         action: "learn",
         profile,
         count: dailyGoal,
-        // Cards the learner already has, so the new batch adds to the deck instead of repeating it.
-        known: cards.map((card) => card.target),
-        encounters: encounters.slice(0, 8).map((item) => ({
+        // Every card the learner already has, with what it means and how it is going, so the AI
+        // can extend the deck instead of repeating it and can revisit the ones marked "Again".
+        learned: cards.map((card) => ({ target: card.target, meaning: card.meaning, context: card.context, status: cardStatus[card.id] })),
+        // The saved translations, newest first: the source of the vocabulary and situations.
+        history: encounters.slice(0, maxHistoryEntries).map((item) => ({
+          savedAt: new Date(item.createdAt).toISOString(),
           title: item.title,
           situation: item.situation,
+          original: item.original,
           translation: item.translation,
-          whatToDo: item.whatToDo,
           questions: item.messages.filter((message) => message.role === "user").map((message) => message.text)
         }))
       });
@@ -265,11 +249,11 @@ export default function Page() {
     if (!photo && !input.trim()) return;
     setLoading(true);
     setError("");
-    requestAI<{ title: string; situation: string; original: string; translation: string; whatToDo: string }>({
+    requestAI<TranslationResult>({
       action: "translate",
-      ...(photo ? { image: photo } : { source: input.trim() }),
-      scenario,
-      ...(scenario === "Custom prompt" ? { customPrompt } : {}),
+      input: photo ? { image: photo } : { text: input.trim() },
+      // The help mode and, for the custom mode, the learner's own instruction.
+      help: { mode: scenario, instruction: scenario === "Custom prompt" ? customPrompt : undefined },
       languages: languagePair,
       profile,
       // Local date and time, so the AI can take the time of day into account (e.g. breakfast, closing time).
@@ -299,7 +283,7 @@ export default function Page() {
     setQuestion("");
     setError("");
     try {
-      const result = await requestAI<{ answer: string }>({ action: "followUp", question: asked, encounter: active, profile });
+      const result = await requestAI<FollowUpResult>({ action: "followUp", question: asked, encounter: active, profile });
       const updated = { ...active, messages: [...active.messages, { role: "user" as const, text: asked }, { role: "ai" as const, text: result.answer }] };
       setActive(updated);
       setEncounters((items) => items.map((item) => item.id === updated.id ? updated : item));

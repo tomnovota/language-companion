@@ -2,7 +2,7 @@
 // the two review buttons, and the lists of cards marked "Got it" or "Again".
 
 import { useEffect, useRef, useState } from "react";
-import type { CardStatus, Phrase } from "../page";
+import type { CardStatus, Phrase } from "../contract";
 import { formatDate } from "../format";
 import { TrashIcon } from "./Icons";
 

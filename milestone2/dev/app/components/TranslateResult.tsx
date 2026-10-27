@@ -2,7 +2,7 @@
 // a "What to do" tips panel and a follow-up conversation.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Encounter } from "../page";
+import type { Encounter } from "../contract";
 import { BackIcon } from "./Icons";
 import { Markdown } from "./Markdown";
 
@@ -70,18 +70,23 @@ function CollapsibleCard({ className, labelClassName, label, text, textClassName
 // At most this many tips are shown, even when the model returns more.
 const maxTips = 3;
 
-// Keeps only the first few tips of a Markdown text. List items count as tips; other blocks
-// (a short intro line or a heading) stay as long as the limit is not reached yet.
+// Keeps only the first few tips of a Markdown text. Top-level list items count as tips; other
+// blocks (a short intro line or a heading) stay as long as the limit is not reached yet, and a
+// nested line belongs to the tip above it, so a phrase written over several lines stays whole.
 function capTips(markdown: string) {
-  const itemStart = /^\s*(?:[-*+]|\d+[.)])\s+/;
+  const listItem = /^(\s*)(?:[-*+]|\d+[.)])\s+/;
   const kept: string[] = [];
   let count = 0;
   for (const block of markdown.split(/\n{2,}/)) {
     if (count >= maxTips) break;
     const lines = block.split("\n");
+    // The outermost list level of this block is the level of its tips.
+    const indents = lines.map((line) => listItem.exec(line)?.[1].length).filter((indent): indent is number => indent !== undefined);
+    const outer = indents.length > 0 ? Math.min(...indents) : undefined;
+    const startsTip = (line: string) => outer !== undefined && listItem.exec(line)?.[1].length === outer;
     let first = 0;
     // A heading or intro line in front of the list stays part of the block.
-    while (first < lines.length && !itemStart.test(lines[first])) first += 1;
+    while (first < lines.length && !startsTip(lines[first])) first += 1;
     if (first === lines.length) {
       kept.push(block);
       continue;
@@ -89,7 +94,7 @@ function capTips(markdown: string) {
     if (first > 0) kept.push(lines.slice(0, first).join("\n"));
     const items: string[][] = [];
     lines.slice(first).forEach((line) => {
-      if (itemStart.test(line) || items.length === 0) items.push([line]);
+      if (startsTip(line) || items.length === 0) items.push([line]);
       else items[items.length - 1].push(line);
     });
     const room = maxTips - count;

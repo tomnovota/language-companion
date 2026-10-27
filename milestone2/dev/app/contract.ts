@@ -1,0 +1,338 @@
+// The AI contract of the Language Companion POC.
+//
+// Every JSON shape that is sent to the model, and every shape the model returns, is defined
+// here once: the domain model, the request the browser posts, the payload the model sees, and
+// the result the model must produce with its JSON schema and runtime validator.
+//
+//   app/page.tsx                    builds CompanionRequest
+//   app/api/companion/route.ts      validates it, builds the model payload, validates the result
+//   app/api/companion/prompts.ts    system prompts for the same payloads
+//   app/components/*                render Encounter and Phrase
+//
+// Add a field here first; the compiler then points at every place that has to handle it.
+
+// ---------------------------------------------------------------- domain model
+
+/** How the learner asked the AI to help. The keys of the help-mode menu. */
+export const scenarios = ["Auto", "Just translate", "What should I do?", "Recommend for me", "Help me say it", "Custom prompt"] as const;
+export type Scenario = typeof scenarios[number];
+
+export function isScenario(value: unknown): value is Scenario {
+  return typeof value === "string" && (scenarios as readonly string[]).includes(value);
+}
+
+/** The pair of languages for one translation. */
+export type LanguagePair = { from: string; to: string };
+
+/** The `from` value that lets the model work out which language the text is in. */
+export const detectLanguage = "Detect";
+
+/** How the learner marked a practised card. */
+export type CardStatus = "got-it" | "again";
+
+export type Message = { role: "user" | "ai"; text: string };
+
+/**
+ * Everything the learner told the app about themselves. Sent to the model in full by both the
+ * translate and the learn action, so a new field here reaches the AI without further changes.
+ */
+export type Profile = {
+  native: string;
+  learning: string;
+  country: string;
+  reason: string;
+  level: string;
+  nationality: string;
+  age: string;
+  occupation: string;
+  note: string;
+  /** Free-text request that shapes the AI's answers and cards ("Personalize Language Companion"). */
+  feedback: string;
+  dailyGoal: string;
+};
+
+/** One saved translation, as the screens show it. Built from a TranslateResult plus client-side fields. */
+export type Encounter = {
+  id: string;
+  createdAt: number;
+  title: string;
+  situation: string;
+  helpMode: Scenario;
+  languages: LanguagePair;
+  /** Markdown: the text the learner met, typed or read from the photo. */
+  original: string;
+  /** Markdown: the complete translation, in the learner's native language. */
+  translation: string;
+  /** Markdown: the practical help for the chosen help mode. */
+  whatToDo: string;
+  messages: Message[];
+};
+
+/** One Anki-style card of the Learn screen. */
+export type Phrase = { id: string; target: string; meaning: string; pronunciation: string; context: string };
+
+// ---------------------------------------------------------------- limits
+
+/** Shared with the UI so the textarea and the server agree. */
+export const maxCustomPromptLength = 300;
+/** Longest accepted photo data URL. */
+export const maxImageLength = 8_000_000;
+/** How many saved encounters are sent as learning material. */
+export const maxHistoryEntries = 12;
+/** How many cards one learn request may ask for. */
+export const maxCards = 30;
+
+// ---------------------------------------------------------------- request: browser → server
+
+/**
+ * `POST /api/companion` body. The union is discriminated by `action`, which is what the route
+ * switches on.
+ */
+export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest;
+
+export type TranslateRequest = {
+  action: "translate";
+  /** Exactly one of the two is set: the typed text, or the photo as an image data URL. */
+  input: { text?: string; image?: string };
+  /** How the AI should help, and the learner's own instruction for the "Custom prompt" mode. */
+  help: { mode: Scenario; instruction?: string };
+  languages: LanguagePair;
+  profile: Profile;
+  /** Local date and time, so the AI can consider the time of day. */
+  context?: { localTime?: string };
+};
+
+export type FollowUpRequest = {
+  action: "followUp";
+  question: string;
+  encounter: Pick<Encounter, "languages" | "title" | "situation" | "original" | "translation" | "whatToDo" | "messages">;
+  profile: Profile;
+};
+
+export type LearnRequest = {
+  action: "learn";
+  /** How many new cards to create; the daily goal by default. */
+  count: number;
+  /** The cards the learner already has, so the new batch extends the deck instead of repeating it. */
+  learned: LearnedCard[];
+  /** Past translations, newest first, as the material the cards are drawn from. */
+  history: HistoryEntry[];
+  profile: Profile;
+};
+
+/** A card the learner already has, with what it means and how it is going. */
+export type LearnedCard = {
+  target: string;
+  meaning?: string;
+  context?: string;
+  status?: CardStatus;
+};
+
+/**
+ * A saved translation as learning material. `original` is the text in the language the learner
+ * is learning and `translation` is the same text in their native language, so both are needed to
+ * pick vocabulary out of it.
+ */
+export type HistoryEntry = {
+  /** ISO timestamp, newest first. */
+  savedAt: string;
+  title?: string;
+  situation?: string;
+  original?: string;
+  translation?: string;
+  /** What the learner asked about this encounter. */
+  questions?: string[];
+};
+
+// ---------------------------------------------------------------- input: server → model
+
+/** The profile as the model sees it: every field of Profile, with blank values left out. */
+export type LearnerInput = Partial<Record<keyof Profile, string>>;
+
+export type TranslateModelInput = {
+  /** from = the language of the text, to = the language of the translation. */
+  languagePair: LanguagePair;
+  helpMode: Scenario;
+  /** The learner's own instruction; only for the "Custom prompt" mode. */
+  customInstruction?: string;
+  /** The text to translate. Absent when a photo is attached instead. */
+  text?: string;
+  learner?: LearnerInput;
+  context?: { localTime?: string };
+};
+
+export type FollowUpModelInput = {
+  learner?: LearnerInput;
+  encounter: {
+    /** The language pair of the translation being discussed, so phrases match it. */
+    languages: LanguagePair;
+    title?: string;
+    situation?: string;
+    original: string;
+    translation: string;
+    whatToDo: string;
+  };
+  /** The questions and answers of this encounter so far. */
+  conversation: Message[];
+  question: string;
+};
+
+export type LearnModelInput = {
+  learner?: LearnerInput;
+  count: number;
+  alreadyLearned: LearnedCard[];
+  encounters: HistoryEntry[];
+};
+
+// ---------------------------------------------------------------- output: model → server
+
+export type TranslationResult = {
+  title: string;
+  situation: string;
+  original: string;
+  translation: string;
+  whatToDo: string;
+};
+
+export type FollowUpResult = { answer: string };
+
+export type CardResult = { target: string; meaning: string; pronunciation: string; context: string };
+
+export type LearnResult = { cards: CardResult[] };
+
+// ---------------------------------------------------------------- JSON schemas (OpenAI strict mode)
+
+export const translationJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    title: { type: "string" },
+    situation: { type: "string" },
+    original: { type: "string" },
+    translation: { type: "string" },
+    whatToDo: { type: "string" }
+  },
+  required: ["title", "situation", "original", "translation", "whatToDo"]
+} as const;
+
+export const followUpJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: { answer: { type: "string" } },
+  required: ["answer"]
+} as const;
+
+export const learnJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    cards: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          target: { type: "string" },
+          meaning: { type: "string" },
+          pronunciation: { type: "string" },
+          context: { type: "string" }
+        },
+        required: ["target", "meaning", "pronunciation", "context"]
+      }
+    }
+  },
+  required: ["cards"]
+} as const;
+
+// ---------------------------------------------------------------- runtime validation of output
+
+// The model is asked for a schema, but nothing guarantees it follows one. These parsers turn the
+// parsed JSON into the typed result, or fail with an error the route returns instead of letting
+// `undefined` reach the screens.
+
+function asRecord(value: unknown, label: string): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error(`The AI response is not a JSON object (${label}).`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function asText(source: Record<string, unknown>, key: string): string {
+  const value = source[key];
+  if (typeof value !== "string") throw new Error(`The AI response is missing the text "${key}".`);
+  return value;
+}
+
+export function parseTranslationResult(value: unknown): TranslationResult {
+  const source = asRecord(value, "translation");
+  return {
+    title: asText(source, "title"),
+    situation: asText(source, "situation"),
+    original: asText(source, "original"),
+    translation: asText(source, "translation"),
+    whatToDo: asText(source, "whatToDo")
+  };
+}
+
+export function parseFollowUpResult(value: unknown): FollowUpResult {
+  const source = asRecord(value, "follow-up");
+  return { answer: asText(source, "answer") };
+}
+
+export function parseLearnResult(value: unknown): LearnResult {
+  const source = asRecord(value, "flashcards");
+  const cards = source.cards;
+  if (!Array.isArray(cards)) throw new Error("The AI response is missing the card list.");
+  return {
+    cards: cards.map((item) => {
+      const card = asRecord(item, "card");
+      return {
+        target: asText(card, "target"),
+        meaning: asText(card, "meaning"),
+        pronunciation: asText(card, "pronunciation"),
+        context: asText(card, "context")
+      };
+    })
+  };
+}
+
+// ---------------------------------------------------------------- helpers
+
+/** The learner's native language, falling back to English. */
+export function nativeLanguageOf(profile?: Profile): string {
+  return profile?.native.trim() || "English";
+}
+
+/**
+ * The language a phrase the learner should say must be in. That is the language they are learning:
+ * usually the language of the text, but the translation side when they translate *into* the
+ * language they are learning.
+ */
+export function learningLanguageOf(profile?: Profile, languages?: LanguagePair): string {
+  const from = languages?.from?.trim();
+  const to = languages?.to?.trim();
+  const learning = profile?.learning.trim();
+  if (learning && to === learning) return to;
+  if (from && from !== detectLanguage) return from;
+  return learning || "the target language";
+}
+
+/**
+ * The complete profile for the model: every field, trimmed, with the blank ones left out.
+ * Nothing is renamed or filtered by hand, so adding a field to Profile is enough to send it.
+ */
+export function learnerForModel(profile?: Profile): LearnerInput | undefined {
+  if (!profile) return undefined;
+  const cleaned: LearnerInput = {};
+  for (const [key, value] of Object.entries(profile) as [keyof Profile, unknown][]) {
+    const text = typeof value === "string" ? value.trim() : "";
+    if (text) cleaned[key] = text;
+  }
+  return cleaned;
+}
+
+/** Cards per day from the profile; also the size of each new batch. */
+export function dailyGoalOf(profile?: Profile): number {
+  const parsed = Number.parseInt(profile?.dailyGoal ?? "", 10);
+  return Math.min(maxCards, Math.max(1, Number.isNaN(parsed) ? 10 : parsed));
+}
