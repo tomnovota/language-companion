@@ -5,16 +5,21 @@
 
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { localeCodes, locales } from "../i18n";
+import { useI18n, usePreferences } from "../preferences";
 
 export function Login({ supabase }: { supabase: SupabaseClient }) {
+  const { t, upper } = useI18n();
+  const { locale, setLocale } = usePreferences();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("signin") === "failed") {
-      setError("Sign-in did not work. Please try again.");
+      setError(t("login.failed"));
       window.history.replaceState(null, "", "/");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function signInWithGoogle() {
@@ -30,18 +35,25 @@ export function Login({ supabase }: { supabase: SupabaseClient }) {
 
   return (
     <section className="login-screen">
-      <p className="eyebrow">LANGUAGE COMPANION</p>
-      <h1>Understand the world <em>around you.</em></h1>
-      <p className="login-lead">Sign in to translate photos, text and conversations. Your encounters and cards are saved to your account, on every device.</p>
+      <p className="eyebrow">{upper(t("app.name"))}</p>
+      <h1>{t("login.titleStart")} <em>{t("login.titleEmphasis")}</em></h1>
+      <p className="login-lead">{t("login.lead")}</p>
 
       {error && <div className="error-banner" role="alert">{error}</div>}
 
       <button className="google-button" type="button" onClick={() => void signInWithGoogle()} disabled={busy}>
         <GoogleMark />
-        {busy ? "Opening Google…" : "Continue with Google"}
+        {busy ? t("login.opening") : t("login.google")}
       </button>
 
-      <p className="login-privacy">By signing in you agree to how we handle your data: <a href="/privacy">Privacy</a>.</p>
+      <p className="login-privacy">{t("login.privacy")} <a href="/privacy">{t("profile.privacy")}</a>.</p>
+
+      {/* The app language can be chosen before signing in; later it is in Profile → App. */}
+      <div className="locale-switch" role="radiogroup" aria-label={t("profile.uiLanguage")}>
+        {localeCodes.map((code) => (
+          <button key={code} className={code === locale ? "active" : ""} type="button" role="radio" aria-checked={code === locale} lang={locales[code].tag} onClick={() => setLocale(code)}>{locales[code].label}</button>
+        ))}
+      </div>
     </section>
   );
 }

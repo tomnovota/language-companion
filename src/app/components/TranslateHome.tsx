@@ -10,13 +10,14 @@ import { detectLanguage, maxCustomPromptLength, maxImages, scenarios, type Encou
 import { readPhotoFile, toResizedJpeg } from "../photos";
 import { useDictation } from "../speech";
 import { TalkView, useTalk } from "./Talk";
+import { useI18n, type I18n } from "../preferences";
 
 // Languages offered in the language picker, shared with the profile (app/places.ts).
 const pickerLanguages = languageList.map((language) => language.name);
 
 // Short label for the chip; unknown languages fall back to their full name.
-function shortLanguageName(language: string) {
-  if (language === detectLanguage) return "Auto";
+function shortLanguageName(language: string, t: I18n["t"]) {
+  if (language === detectLanguage) return t("picker.autoShort");
   return languageInfo(language)?.short ?? language;
 }
 
@@ -39,15 +40,23 @@ function rememberRecentLanguage(language: string) {
   }
 }
 
-// Icon of each scenario in the "How should AI help?" menu and the explanation shown under (i).
-export const scenarioDetails: Record<Scenario, { icon: string; whenToUse: string }> = {
-  Auto: { icon: "✦", whenToUse: "Not sure? AI detects the situation and picks the best help." },
-  "Just translate": { icon: "文", whenToUse: "Fast, accurate translation with the original text kept." },
-  "What should I do?": { icon: "?", whenToUse: "Explains the situation and what to do, step by step." },
-  "Recommend for me": { icon: "☆", whenToUse: "Suggestions that fit your profile, like diet, allergies or budget." },
-  "Help me say it": { icon: "❝", whenToUse: "Prepares a phrase you can say or show to staff." },
-  "Custom prompt": { icon: "✎", whenToUse: "Tell the AI in your own words what you need." }
+// Icon of each scenario in the "How should AI help?" menu, and the message key of its name
+// ("scenario.<key>") and of the explanation shown under (i) ("scenario.<key>.hint"). The scenario
+// itself stays English: it is stored with the encounter and sent to the AI.
+export const scenarioDetails: Record<Scenario, { icon: string; key: "auto" | "translate" | "whatToDo" | "recommend" | "sayIt" | "custom" }> = {
+  Auto: { icon: "✦", key: "auto" },
+  "Just translate": { icon: "文", key: "translate" },
+  "What should I do?": { icon: "?", key: "whatToDo" },
+  "Recommend for me": { icon: "☆", key: "recommend" },
+  "Help me say it": { icon: "❝", key: "sayIt" },
+  "Custom prompt": { icon: "✎", key: "custom" }
 };
+
+/** The name of a help mode in the interface language. */
+export function scenarioLabel(scenario: Scenario, t: I18n["t"]) {
+  const details = scenarioDetails[scenario];
+  return details ? t(`scenario.${details.key}`) : scenario;
+}
 
 // Preset modes in the order they appear in the menu (taken from the contract).
 // "Custom prompt" is shown separately at the bottom of the menu, because it opens a text field.
@@ -56,15 +65,17 @@ const scenarioOptions = scenarios.filter((item) => item !== "Custom prompt");
 // Bubble under the language chip for choosing one side of the pair: search, recent languages,
 // then all languages. "Detect automatically" is offered only for the "from" side.
 function LanguagePicker({ side, selected, query, setQuery, recent, onChoose, onReset, resetLabel, onClose }: { side: "from" | "to"; selected: string; query: string; setQuery: (value: string) => void; recent: string[]; onChoose: (language: string) => void; onReset?: () => void; resetLabel: string; onClose: () => void }) {
+  const { t, upper, languageName } = useI18n();
+  const nameOf = (language: string) => (language === detectLanguage ? t("picker.detect") : languageName(language));
   const search = query.trim().toLowerCase();
-  const matches = (language: string) => `${language} ${shortLanguageName(language)} ${languageInfo(language)?.endonym ?? ""}`.toLowerCase().includes(search);
+  const matches = (language: string) => `${language} ${nameOf(language)} ${shortLanguageName(language, t)} ${languageInfo(language)?.endonym ?? ""}`.toLowerCase().includes(search);
   const recentLanguages = Array.from(new Set(recent)).filter((language) => language !== detectLanguage).slice(0, 4);
   const allLanguages = [...(side === "from" ? [detectLanguage] : []), ...pickerLanguages].filter((language) => !search || matches(language));
 
   const row = (language: string) => (
     <button key={language} className={`language-row ${language === selected ? "selected" : ""}`} type="button" onClick={() => onChoose(language)}>
-      <span className="language-short">{language === detectLanguage ? "✦" : <><span aria-hidden="true">{languageFlag(language)}</span> {shortLanguageName(language)}</>}</span>
-      <span className="language-name">{language === detectLanguage ? "Detect automatically" : language}</span>
+      <span className="language-short">{language === detectLanguage ? "✦" : <><span aria-hidden="true">{languageFlag(language)}</span> {shortLanguageName(language, t)}</>}</span>
+      <span className="language-name">{nameOf(language)}</span>
       {language === selected && <span className="mode-option-check">✓</span>}
     </button>
   );
@@ -73,24 +84,24 @@ function LanguagePicker({ side, selected, query, setQuery, recent, onChoose, onR
     <>
       {/* Invisible layer behind the bubble: clicking outside closes it. */}
       <div className="mode-menu-backdrop" onClick={onClose} />
-      <div className={`language-picker side-${side}`} role="dialog" aria-label={side === "from" ? "Translate from" : "Translate into"}>
-        <div className="language-picker-title">{side === "from" ? "TRANSLATE FROM" : "TRANSLATE INTO"}</div>
+      <div className={`language-picker side-${side}`} role="dialog" aria-label={side === "from" ? t("picker.from") : t("picker.into")}>
+        <div className="language-picker-title">{upper(side === "from" ? t("picker.from") : t("picker.into"))}</div>
         <label className="language-search">
           <SearchIcon />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search language…" aria-label="Search language" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("picker.search")} aria-label={t("picker.search")} />
         </label>
         <div className="language-list">
           {!search && (
             <>
-              <div className="language-section">RECENT</div>
+              <div className="language-section">{upper(t("picker.recent"))}</div>
               {recentLanguages.map(row)}
-              <div className="language-section">ALL LANGUAGES</div>
+              <div className="language-section">{upper(t("picker.all"))}</div>
             </>
           )}
           {allLanguages.map(row)}
-          {allLanguages.length === 0 && <p className="language-empty">No language found.</p>}
+          {allLanguages.length === 0 && <p className="language-empty">{t("picker.none")}</p>}
         </div>
-        {onReset && <button className="language-reset" type="button" onClick={onReset}>↺ Back to my profile ({resetLabel})</button>}
+        {onReset && <button className="language-reset" type="button" onClick={onReset}>{t("picker.reset", { pair: resetLabel })}</button>}
       </div>
     </>
   );
@@ -98,6 +109,7 @@ function LanguagePicker({ side, selected, query, setQuery, recent, onChoose, onR
 
 // Top row of the camera-first Translate home: help mode menu, language pair, profile.
 function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, profile, onOpenProfile }: { scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; profile: Profile; onOpenProfile: () => void }) {
+  const { t, upper, languageName } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const [languagePicker, setLanguagePicker] = useState<"from" | "to" | null>(null); // which side of the pair is being chosen
   const [languageQuery, setLanguageQuery] = useState("");
@@ -151,16 +163,16 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
 
   return (
     <div className="camera-topbar">
-      <button className="mode-button" type="button" aria-label="How should AI help?" aria-expanded={menuOpen} onClick={() => { setLanguagePicker(null); setMenuOpen((open) => !open); }}>
+      <button className="mode-button" type="button" aria-label={t("mode.title")} aria-expanded={menuOpen} onClick={() => { setLanguagePicker(null); setMenuOpen((open) => !open); }}>
         <span className="mode-icon">{scenario === "Custom prompt" ? "✎" : "✦"}</span>
-        {scenario === "Custom prompt" ? "Custom" : scenario}
+        {scenario === "Custom prompt" ? t("mode.customShort") : scenarioLabel(scenario, t)}
         <span className="mode-chevron">{menuOpen ? "▴" : "▾"}</span>
       </button>
       {/* Language pair: tap the left or the right language to choose another one. */}
       <div className={`lang-chip ${pairChanged ? "changed" : ""}`}>
-        <button className={`lang-part ${languagePicker === "from" ? "open" : ""}`} type="button" aria-label={`Translate from ${languagePair.from}`} aria-expanded={languagePicker === "from"} onClick={() => openLanguagePicker("from")}>{shortLanguageName(languagePair.from)}</button>
+        <button className={`lang-part ${languagePicker === "from" ? "open" : ""}`} type="button" aria-label={t("picker.fromLanguage", { language: languagePair.from === detectLanguage ? t("picker.detect") : languageName(languagePair.from) })} aria-expanded={languagePicker === "from"} onClick={() => openLanguagePicker("from")}>{shortLanguageName(languagePair.from, t)}</button>
         <span className="lang-swap" aria-hidden="true">⇄</span>
-        <button className={`lang-part ${languagePicker === "to" ? "open" : ""}`} type="button" aria-label={`Translate into ${languagePair.to}`} aria-expanded={languagePicker === "to"} onClick={() => openLanguagePicker("to")}>{shortLanguageName(languagePair.to)}</button>
+        <button className={`lang-part ${languagePicker === "to" ? "open" : ""}`} type="button" aria-label={t("picker.intoLanguage", { language: languageName(languagePair.to) })} aria-expanded={languagePicker === "to"} onClick={() => openLanguagePicker("to")}>{shortLanguageName(languagePair.to, t)}</button>
       </div>
       {languagePicker && (
         <LanguagePicker
@@ -171,11 +183,11 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
           recent={[profile.learning, profile.native, ...readRecentLanguages()]}
           onChoose={(language) => chooseLanguage(languagePicker, language)}
           onReset={pairChanged ? () => { setLanguagePair(null); setLanguagePicker(null); } : undefined}
-          resetLabel={`${shortLanguageName(profile.learning)} ⇄ ${shortLanguageName(profile.native)}`}
+          resetLabel={`${shortLanguageName(profile.learning, t)} ⇄ ${shortLanguageName(profile.native, t)}`}
           onClose={() => setLanguagePicker(null)}
         />
       )}
-      <button className="profile-button" type="button" aria-label="Open profile" onClick={onOpenProfile}>
+      <button className="profile-button" type="button" aria-label={t("nav.openProfile")} onClick={onOpenProfile}>
         <ProfileIcon size={20} />
       </button>
       {menuOpen && (
@@ -184,13 +196,13 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
           <div className="mode-menu-backdrop" onClick={closeMenu} />
           <div className="mode-menu" role="menu">
             <div className="mode-menu-header">
-              <span className="mode-menu-title">HOW SHOULD AI HELP?</span>
-              <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label="What do the modes do?" aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
+              <span className="mode-menu-title">{upper(t("mode.title"))}</span>
+              <button className={`info-button ${infoOpen ? "active" : ""}`} type="button" aria-label={t("mode.info")} aria-expanded={infoOpen} onClick={() => setInfoOpen((open) => !open)}>i</button>
             </div>
             {scenarioOptions.map((item) => (
               <button key={item} className={`mode-option ${item === scenario ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={item === scenario} onClick={() => chooseScenario(item)}>
                 <span className="mode-option-icon">{scenarioDetails[item].icon}</span>
-                <strong className="mode-option-title">{item}</strong>
+                <strong className="mode-option-title">{scenarioLabel(item, t)}</strong>
                 {item === scenario && <span className="mode-option-check">✓</span>}
               </button>
             ))}
@@ -198,7 +210,7 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
             <button className={`mode-option ${scenario === "Custom prompt" ? "selected" : ""}`} type="button" role="menuitemradio" aria-checked={scenario === "Custom prompt"} onClick={openCustomSheet}>
               <span className="mode-option-icon custom-icon">＋</span>
               <span className="mode-option-title">
-                <strong>Custom prompt</strong>
+                <strong>{scenarioLabel("Custom prompt", t)}</strong>
                 {scenario === "Custom prompt" && <small>{customPrompt}</small>}
               </span>
               {scenario === "Custom prompt" && <span className="mode-option-check">✓</span>}
@@ -208,11 +220,11 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
             // Popup in the middle of the screen; clicking the dimmed area or "Got it" closes it.
             <div className="info-overlay" onClick={() => setInfoOpen(false)}>
               <div className="info-dialog" role="dialog" aria-modal="true" aria-labelledby="mode-info-title" onClick={(event) => event.stopPropagation()}>
-                <h2 id="mode-info-title">How should AI help?</h2>
+                <h2 id="mode-info-title">{t("mode.title")}</h2>
                 <ul>
-                  {(Object.keys(scenarioDetails) as Scenario[]).map((item) => <li key={item}><strong>{item}</strong> {scenarioDetails[item].whenToUse}</li>)}
+                  {(Object.keys(scenarioDetails) as Scenario[]).map((item) => <li key={item}><strong>{scenarioLabel(item, t)}</strong> {t(`scenario.${scenarioDetails[item].key}.hint`)}</li>)}
                 </ul>
-                <button className="primary-button info-close" type="button" onClick={() => setInfoOpen(false)}>Got it</button>
+                <button className="primary-button info-close" type="button" onClick={() => setInfoOpen(false)}>{t("common.gotIt")}</button>
               </div>
             </div>
           )}
@@ -241,10 +253,10 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
               onTouchEnd={(event) => { if (event.changedTouches[0].clientY - swipeStartY.current > 60) closeCustomSheet(); }}
             >
               <span className="sheet-handle" aria-hidden="true" />
-              <h2 id="custom-prompt-title">What should the AI do?</h2>
+              <h2 id="custom-prompt-title">{t("mode.customTitle")}</h2>
             </div>
-            <textarea value={customDraft} onChange={(event) => setCustomDraft(event.target.value)} maxLength={maxCustomPromptLength} rows={3} placeholder="e.g. Which items are the cheapest?" autoFocus />
-            <button className="primary-button sheet-use" type="button" onClick={applyCustomPrompt} disabled={!customDraft.trim()}>Use this prompt</button>
+            <textarea value={customDraft} onChange={(event) => setCustomDraft(event.target.value)} maxLength={maxCustomPromptLength} rows={3} placeholder={t("mode.customPlaceholder")} autoFocus />
+            <button className="primary-button sheet-use" type="button" onClick={applyCustomPrompt} disabled={!customDraft.trim()}>{t("mode.customUse")}</button>
           </div>
         </div>
       )}
@@ -253,15 +265,16 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
 }
 
 type InputMode = "text" | "photo" | "talk";
-const inputModes: { mode: InputMode; label: string }[] = [
-  { mode: "text", label: "Text" },
-  { mode: "photo", label: "Photo" },
-  { mode: "talk", label: "Talk" }
+const inputModes: { mode: InputMode; label: "input.text" | "input.photo" | "input.talk" }[] = [
+  { mode: "text", label: "input.text" },
+  { mode: "photo", label: "input.photo" },
+  { mode: "talk", label: "input.talk" }
 ];
 
 // TEXT / PHOTO / TALK switch: a glass pill with a green thumb that slides to the chosen mode.
 // Tap an option, or drag the thumb left or right; on release it snaps to the nearer option.
 function InputModeSwitch({ inputMode, setInputMode }: { inputMode: InputMode; setInputMode: (value: InputMode) => void }) {
+  const { t } = useI18n();
   const switchRef = useRef<HTMLDivElement>(null);
   const dragStartX = useRef<number | null>(null);
   const [dragOffset, setDragOffset] = useState<number | null>(null); // px the thumb is dragged; null = not dragging
@@ -296,7 +309,7 @@ function InputModeSwitch({ inputMode, setInputMode }: { inputMode: InputMode; se
       ref={switchRef}
       className="input-mode-switch"
       role="tablist"
-      aria-label="Input type"
+      aria-label={t("input.type")}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -309,7 +322,7 @@ function InputModeSwitch({ inputMode, setInputMode }: { inputMode: InputMode; se
       />
       {inputModes.map((item) => (
         <button key={item.mode} className={`input-mode-button ${item.mode === inputMode ? "active" : ""}`} type="button" role="tab" aria-selected={item.mode === inputMode} onClick={() => setInputMode(item.mode)}>
-          {item.label}
+          {t(item.label)}
         </button>
       ))}
     </div>
@@ -365,6 +378,7 @@ function useCamera(active: boolean) {
 // navigation, but its middle button is the shutter (photo), the send button (text) or the
 // learner's microphone (talk), with gallery / microphone / the other person's microphone next to it.
 export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, error, profile, onOpenProfile, onOpenSaved, onOpenLearn, onSaveDialogue, onOpenEncounter }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenSaved: () => void; onOpenLearn: () => void; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void }) {
+  const { t, languageName } = useI18n();
   const [inputMode, setInputMode] = useState<InputMode>("photo");
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
@@ -388,12 +402,12 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
 
   function addPhotos(added: string[]) {
     setPhotos((current) => [...current, ...added].slice(0, maxImages));
-    setPhotoError(photos.length + added.length > maxImages ? `At most ${maxImages} photos can be translated at once.` : "");
+    setPhotoError(photos.length + added.length > maxImages ? t("camera.tooMany", { max: maxImages }) : "");
   }
   function takePhoto() {
     const video = camera.videoRef.current;
     if (full) {
-      setPhotoError(`At most ${maxImages} photos can be translated at once.`);
+      setPhotoError(t("camera.tooMany", { max: maxImages }));
     } else if (camera.status === "live" && video?.videoWidth) {
       addPhotos([toResizedJpeg(video, video.videoWidth, video.videoHeight)]);
       setViewing(null);
@@ -409,9 +423,9 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
     if (files.length === 0) return;
     try {
       addPhotos(await Promise.all(files.slice(0, maxImages - photos.length).map(readPhotoFile)));
-      if (files.length > maxImages - photos.length) setPhotoError(`At most ${maxImages} photos can be translated at once.`);
+      if (files.length > maxImages - photos.length) setPhotoError(t("camera.tooMany", { max: maxImages }));
     } catch (reason: unknown) {
-      setPhotoError(reason instanceof Error ? reason.message : "The photo could not be opened.");
+      setPhotoError(reason instanceof Error ? reason.message : t("errors.photoOpen"));
     }
   }
   function removePhoto(index: number) {
@@ -426,22 +440,22 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
   let center: { kind: "shutter" | "send" | "busy" | "stop" | "talk"; label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean };
   let side: { label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean; className?: string } | null;
   if (inputMode === "photo") {
-    center = { kind: loading ? "busy" : "shutter", label: "Take photo", icon: null, onClick: takePhoto, disabled: loading || full };
-    side = { label: "Choose from gallery", icon: <GalleryIcon size={22} />, onClick: () => galleryInputRef.current?.click(), disabled: loading || full };
+    center = { kind: loading ? "busy" : "shutter", label: t("camera.take"), icon: null, onClick: takePhoto, disabled: loading || full };
+    side = { label: t("camera.gallery"), icon: <GalleryIcon size={22} />, onClick: () => galleryInputRef.current?.click(), disabled: loading || full };
   } else if (inputMode === "talk") {
     if (talkListening) {
-      center = { kind: "stop", label: "Done speaking", icon: <span className="stop-square" />, onClick: talk.stop };
+      center = { kind: "stop", label: t("talk.doneSpeaking"), icon: <span className="stop-square" />, onClick: talk.stop };
       side = null;
     } else {
-      center = { kind: talk.busy ? "busy" : "talk", label: `Speak ${talk.mine}`, icon: <MicIcon size={28} />, onClick: talk.startMine, disabled: talk.busy };
-      side = { label: `Let them speak ${talk.theirs}`, icon: <span className="nav-side-language">{languageFlag(talk.theirs)}<MicIcon size={13} /></span>, onClick: talk.startTheirs, disabled: talk.busy, className: "their-mic" };
+      center = { kind: talk.busy ? "busy" : "talk", label: t("talk.speak", { language: languageName(talk.mine) }), icon: <MicIcon size={28} />, onClick: talk.startMine, disabled: talk.busy };
+      side = { label: t("talk.letThemSpeak", { language: languageName(talk.theirs) }), icon: <span className="nav-side-language">{languageFlag(talk.theirs)}<MicIcon size={13} /></span>, onClick: talk.startTheirs, disabled: talk.busy, className: "their-mic" };
     }
   } else if (listening) {
-    center = { kind: "stop", label: "Stop dictation", icon: <span className="stop-square" />, onClick: dictation.stop };
+    center = { kind: "stop", label: t("dictation.stop"), icon: <span className="stop-square" />, onClick: dictation.stop };
     side = null;
   } else {
-    center = { kind: loading ? "busy" : "send", label: "Translate text", icon: <ArrowIcon size={28} />, onClick: () => onCreate(), disabled: loading || !input.trim() };
-    side = { label: "Dictate text", icon: <MicIcon size={22} />, onClick: startDictation };
+    center = { kind: loading ? "busy" : "send", label: t("input.translateText"), icon: <ArrowIcon size={28} />, onClick: () => onCreate(), disabled: loading || !input.trim() };
+    side = { label: t("dictation.start"), icon: <MicIcon size={22} />, onClick: startDictation };
   }
 
   return (
@@ -452,22 +466,22 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
         {inputMode === "photo" && (
           <div className="camera-view">
             <video ref={camera.videoRef} className="camera-video" autoPlay playsInline muted />
-            {camera.status === "unavailable" && !loading && <p className="camera-message">Camera preview is not available. Tap the shutter to take a photo or choose photos from your gallery.</p>}
+            {camera.status === "unavailable" && !loading && <p className="camera-message">{t("camera.unavailable")}</p>}
             {/* A photo is shown whole, on black where its shape differs from the screen's. */}
             {viewing !== null && photos[viewing] && !loading && (
               <div className="photo-viewer">
-                <img className="photo-preview" src={photos[viewing]} alt={`Photo ${viewing + 1}`} />
-                <button className="photo-viewer-close" type="button" aria-label="Back to the camera" onClick={() => setViewing(null)}><CloseIcon size={20} /></button>
+                <img className="photo-preview" src={photos[viewing]} alt={t("photo.label", { n: viewing + 1 })} />
+                <button className="photo-viewer-close" type="button" aria-label={t("camera.back")} onClick={() => setViewing(null)}><CloseIcon size={20} /></button>
               </div>
             )}
             {loading && photos[0] && <img className="photo-preview" src={photos[photos.length - 1]} alt="" />}
-            {loading && <p className="photo-reading">{photos.length > 1 ? `Reading ${photos.length} photos…` : "Reading the photo…"}</p>}
+            {loading && <p className="photo-reading">{t("camera.reading", { count: photos.length })}</p>}
             {flash > 0 && <span key={flash} className="shutter-flash" aria-hidden="true" />}
           </div>
         )}
         {inputMode === "text" && (
           <div className={`input-panel text-panel ${dictation.listeningLanguage ? "listening" : ""}`}>
-            <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder="e.g. Paste text from a menu..." />
+            <textarea value={input} onChange={(event) => setInput(event.target.value)} placeholder={t("input.textPlaceholder")} />
           </div>
         )}
         {inputMode === "talk" && <TalkView talk={talk} onOpen={() => onOpenEncounter(talk.encounterId)} />}
@@ -487,31 +501,31 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
             <div className="photo-tray-list">
               {photos.map((photo, index) => (
                 <span className="photo-thumb" key={`${index}-${photo.length}`}>
-                  <button className={`photo-thumb-open ${viewing === index ? "viewing" : ""}`} type="button" aria-label={`Show photo ${index + 1}`} onClick={() => setViewing((current) => (current === index ? null : index))}><img src={photo} alt="" /></button>
+                  <button className={`photo-thumb-open ${viewing === index ? "viewing" : ""}`} type="button" aria-label={t("photo.show", { n: index + 1 })} onClick={() => setViewing((current) => (current === index ? null : index))}><img src={photo} alt="" /></button>
                   <b>{index + 1}</b>
-                  <button className="photo-thumb-remove" type="button" aria-label={`Remove photo ${index + 1}`} onClick={() => removePhoto(index)} disabled={loading}><CloseIcon size={12} /></button>
+                  <button className="photo-thumb-remove" type="button" aria-label={t("photo.remove", { n: index + 1 })} onClick={() => removePhoto(index)} disabled={loading}><CloseIcon size={12} /></button>
                 </span>
               ))}
             </div>
             <button className="photo-tray-send" type="button" onClick={() => onCreate(photos)} disabled={loading}>
-              {loading ? "Reading…" : <>Translate{photos.length > 1 ? ` ${photos.length}` : ""} <ArrowIcon size={18} /></>}
+              {loading ? t("camera.readingShort") : <>{t("tray.translate")}{photos.length > 1 ? ` ${photos.length}` : ""} <ArrowIcon size={18} /></>}
             </button>
           </div>
         )}
         {listening ? (
           // While listening, the pill above the bar shows voice bars and the language switch.
-          <div className="listening-pill" role="status" aria-label="Listening">
+          <div className="listening-pill" role="status" aria-label={t("common.listening")}>
             <span className="voice-bars" aria-hidden="true"><span /><span /><span /><span /><span /></span>
-            <button className="listening-language" type="button" aria-label="Switch dictation language" onClick={switchDictationLanguage}>
-              <span className={dictation.listeningLanguage === profile.learning ? "active" : ""}>{shortLanguageName(profile.learning)}</span>
+            <button className="listening-language" type="button" aria-label={t("dictation.switch")} onClick={switchDictationLanguage}>
+              <span className={dictation.listeningLanguage === profile.learning ? "active" : ""}>{shortLanguageName(profile.learning, t)}</span>
               {" ⇄ "}
-              <span className={dictation.listeningLanguage === profile.native ? "active" : ""}>{shortLanguageName(profile.native)}</span>
+              <span className={dictation.listeningLanguage === profile.native ? "active" : ""}>{shortLanguageName(profile.native, t)}</span>
             </button>
           </div>
         ) : talkListening ? (
-          <div className="listening-pill" role="status" aria-label="Listening">
+          <div className="listening-pill" role="status" aria-label={t("common.listening")}>
             <span className="voice-bars" aria-hidden="true"><span /><span /><span /><span /><span /></span>
-            <span className="listening-language"><span className="active">{talk.listeningSpeaker === "me" ? `You · ${shortLanguageName(talk.mine)}` : `Them · ${shortLanguageName(talk.theirs)}`}</span></span>
+            <span className="listening-language"><span className="active">{talk.listeningSpeaker === "me" ? t("talk.you", { language: shortLanguageName(talk.mine, t) }) : t("talk.them", { language: shortLanguageName(talk.theirs, t) })}</span></span>
           </div>
         ) : (
           <InputModeSwitch inputMode={inputMode} setInputMode={setInputMode} />
@@ -520,18 +534,18 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
         {/* This screen's own copy of the bottom navigation (the app's one is hidden here): the middle
             button is the shutter, the send button or the microphone, the small button next to it changes with the mode.
             The keys re-create the buttons when their job changes, so their animation replays. */}
-        <nav className="bottom-nav camera-nav" aria-label="Main navigation">
-          <button className="nav-button nav-saved" type="button" onClick={onOpenSaved}><span><BookmarkIcon size={26} /></span>Saved</button>
+        <nav className="bottom-nav camera-nav" aria-label={t("nav.main")}>
+          <button className="nav-button nav-saved" type="button" onClick={onOpenSaved}><span><BookmarkIcon size={26} /></span>{t("nav.saved")}</button>
           <button className={`nav-center active ${center.kind}`} key={center.kind} type="button" aria-label={center.label} onClick={center.onClick} disabled={center.disabled}>
             <span className="nav-center-circle">{center.icon}</span>
-            <span className="nav-center-label" aria-hidden="true">{inputMode === "talk" ? "Talk" : "Translate"}</span>
+            <span className="nav-center-label" aria-hidden="true">{inputMode === "talk" ? t("nav.talk") : t("nav.translate")}</span>
           </button>
           {side && (
             <button className={`nav-side ${side.className ?? ""}`} key={side.label} type="button" aria-label={side.label} onClick={side.onClick} disabled={side.disabled}>
               {side.icon}
             </button>
           )}
-          <button className="nav-button nav-learn" type="button" onClick={onOpenLearn}><span><CardsIcon size={26} /></span>Learn</button>
+          <button className="nav-button nav-learn" type="button" onClick={onOpenLearn}><span><CardsIcon size={26} /></span>{t("nav.learn")}</button>
         </nav>
       </div>
     </section>

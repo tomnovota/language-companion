@@ -1,5 +1,7 @@
 // Photos taken or chosen by the learner, prepared for the AI and for the saved history.
 
+import { translateNow } from "./preferences";
+
 // Longer side of a photo in pixels. Phone photos are scaled down to this before use,
 // which keeps them small and cheap to send to the AI while the text stays readable.
 const maxPhotoSize = 1600;
@@ -25,7 +27,7 @@ export function readPhotoFile(file: File) {
       URL.revokeObjectURL(url);
     };
     image.onerror = () => {
-      reject(new Error("This file could not be opened as a photo."));
+      reject(new Error(translateNow("errors.photoFile")));
       URL.revokeObjectURL(url);
     };
     image.src = url;

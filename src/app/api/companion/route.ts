@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { photoBucket } from "../../supabaseClient";
 import { createUserClient } from "../../supabaseServer";
+import { translateForRequest } from "../../i18n/server";
 import {
   dailyGoalOf,
   followUpJsonSchema,
@@ -122,12 +123,12 @@ export async function POST(request: Request) {
     const supabase = createUserClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      return NextResponse.json({ error: "Your session has expired. Please sign in again." }, { status: 401 });
+      return NextResponse.json({ error: translateForRequest("errors.sessionExpired") }, { status: 401 });
     }
     const { data: requestsToday, error: usageError } = await supabase.rpc("count_request");
     if (usageError) throw new Error(`Could not check the daily limit: ${usageError.message}`);
     if (Number(requestsToday) > dailyRequestLimit) {
-      return NextResponse.json({ error: `You have reached today's limit of ${dailyRequestLimit} AI requests. Please try again tomorrow.` }, { status: 429 });
+      return NextResponse.json({ error: translateForRequest("errors.dailyLimit", { limit: dailyRequestLimit }) }, { status: 429 });
     }
 
     const body = await request.json() as CompanionRequest;

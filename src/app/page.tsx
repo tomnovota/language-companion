@@ -11,6 +11,7 @@ import { ProfileScreen } from "./components/ProfileScreen";
 import { TranslateHome } from "./components/TranslateHome";
 import { TranslateResult } from "./components/TranslateResult";
 import { makeThumbnail } from "./photos";
+import { useI18n } from "./preferences";
 import { defaultData, initialProfile, legacyStorageKey, parseStoredData, todayKey, type AppData } from "./state";
 import { getSupabase } from "./supabaseClient";
 import { CloudSync, deletePhotos, uploadPhoto, type SyncStatus } from "./sync";
@@ -36,10 +37,11 @@ type Screen = "translate" | "history" | "learn" | "profile";
 
 // The app frame around every screen, also around sign-in and loading.
 function Shell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   return (
     <main className="app-shell">
       <div className="phone-frame">
-        <header className="topbar"><span className="brand">Language Companion</span></header>
+        <header className="topbar"><span className="brand">{t("app.name")}</span></header>
         <div className="content">{children}</div>
       </div>
     </main>
@@ -49,6 +51,7 @@ function Shell({ children }: { children: ReactNode }) {
 // Signs the learner in before anything else: the app is only for signed-in users, whose data
 // lives in their account. The app is mounted per user, so signing out clears everything.
 export default function Page() {
+  const { t } = useI18n();
   const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
   const [setupError, setSetupError] = useState("");
   const [user, setUser] = useState<User | null | undefined>(undefined); // undefined = not known yet
@@ -58,7 +61,7 @@ export default function Page() {
     try {
       client = getSupabase();
     } catch (reason: unknown) {
-      setSetupError(reason instanceof Error ? reason.message : "Supabase is not configured.");
+      setSetupError(reason instanceof Error ? reason.message : t("app.supabaseMissing"));
       return;
     }
     setSupabase(client);
@@ -68,12 +71,13 @@ export default function Page() {
   }, []);
 
   if (setupError) return <Shell><div className="error-banner">{setupError}</div></Shell>;
-  if (!supabase || user === undefined) return <Shell><p className="loading-note">Loading…</p></Shell>;
+  if (!supabase || user === undefined) return <Shell><p className="loading-note">{t("common.loading")}</p></Shell>;
   if (!user) return <Shell><Login supabase={supabase} /></Shell>;
   return <CompanionApp key={user.id} supabase={supabase} userId={user.id} email={user.email ?? ""} />;
 }
 
 function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; userId: string; email: string }) {
+  const { t } = useI18n();
   const [screen, setScreen] = useState<Screen>("translate");
   const [profileReturnScreen, setProfileReturnScreen] = useState<Screen>("translate"); // where the ✕ on the profile goes back to
   const [profile, setProfile] = useState<Profile>(initialProfile);
@@ -147,14 +151,14 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         show(data);
         sync.writeCache(data);
         sync.trackAll(data);
-        if (legacy) showToast("Your saved history was moved to your account");
+        if (legacy) showToast(t("app.historyMoved"));
       })
       .catch((reason: unknown) => {
         if (cancelled) return;
         console.warn("Could not load the data from the database:", reason);
         // Offline with a browser copy: keep working, the changes are sent later.
         if (cached) setSyncStatus("offline");
-        else setLoadError("Your data could not be loaded. Please check your connection and try again.");
+        else setLoadError(t("app.loadFailed"));
       });
     return () => {
       cancelled = true;
@@ -178,18 +182,18 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     const sync = syncRef.current;
     if (sync) {
       await sync.flush();
-      if (sync.hasPendingChanges && !window.confirm("Some changes could not be saved to your account yet (no connection?). Sign out anyway and lose them?")) return;
+      if (sync.hasPendingChanges && !window.confirm(t("app.signOutUnsaved"))) return;
       sync.stop();
       sync.clearCache();
     }
     await supabase.auth.signOut();
   }
   async function deleteAccount() {
-    if (!window.confirm("Delete your account? All your encounters, photos, cards and settings will be removed permanently.")) return;
+    if (!window.confirm(t("app.deleteAccountConfirm"))) return;
     const response = await fetch("/api/account", { method: "DELETE" });
     if (!response.ok) {
       const result = await response.json().catch(() => ({})) as { error?: string };
-      showToast(result.error ?? "The account could not be deleted.");
+      showToast(result.error ?? t("app.deleteAccountFailed"));
       return;
     }
     syncRef.current?.stop();
@@ -223,8 +227,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     if (!removed) return;
     setEncounters((items) => items.filter((item) => item.id !== id));
     setActive((current) => (current?.id === id ? null : current));
-    showToast("Encounter deleted", {
-      label: "Undo",
+    showToast(t("toast.encounterDeleted"), {
+      label: t("common.undo"),
       run: () => setEncounters((items) => {
         if (items.some((item) => item.id === removed.id)) return items;
         const restored = [...items];
@@ -246,7 +250,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   function deleteCategory(name: string) {
     setCategories((items) => items.filter((item) => item !== name));
     setEncounters((items) => items.map((item) => (item.category === name ? { ...item, category: undefined } : item)));
-    showToast(`Category “${name}” deleted`);
+    showToast(t("toast.categoryDeleted", { name }));
   }
   // A Talk conversation is saved after every line: the first time as a new encounter, then as an
   // update that keeps what the learner added (questions, category).
@@ -292,7 +296,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         return added.length > 0 ? [...items, ...added] : items;
       });
     } catch (reason: unknown) {
-      setLearnError(reason instanceof Error ? reason.message : "The AI request failed.");
+      setLearnError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
     } finally {
       setLearnLoading(false);
     }
@@ -317,7 +321,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       delete next[id];
       return next;
     });
-    showToast("Card deleted");
+    showToast(t("toast.cardDeleted"));
   }
   // Moving a card between the two lists is not a practice round, so the daily count stays the same.
   function moveCard(id: string, status: CardStatus) {
@@ -359,7 +363,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       const thumbnails = await Promise.all(photos.map(makeThumbnail));
       const pages = (photos.length > 0 ? photos.map((_, index) => result.pages[index] ?? { original: "", translation: "" }) : result.pages.slice(0, 1))
         .map((page, index) => ({
-          original: page.original || (photos.length > 0 ? "No readable text was found in the photo." : input.trim()),
+          original: page.original || (photos.length > 0 ? t("result.noReadableText") : input.trim()),
           translation: page.translation,
           thumbnail: thumbnails[index] || undefined,
           photo: paths[index]
@@ -381,7 +385,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       setScreen("translate");
     } catch (reason: unknown) {
       void deletePhotos(supabase, uploaded).catch(() => undefined);
-      setError(reason instanceof Error ? reason.message : "The AI request failed.");
+      setError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
     } finally {
       setLoading(false);
     }
@@ -411,23 +415,23 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     } catch (reason: unknown) {
       if (path) void deletePhotos(supabase, [path]).catch(() => undefined);
       setQuestion(asked);
-      setError(reason instanceof Error ? reason.message : "The AI request failed.");
+      setError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
     }
   }
 
   if (loadError) {
-    return <Shell><div className="error-banner">{loadError}</div><button className="primary-button" type="button" onClick={() => window.location.reload()}>Try again<span aria-hidden="true">↻</span></button></Shell>;
+    return <Shell><div className="error-banner">{loadError}</div><button className="primary-button" type="button" onClick={() => window.location.reload()}>{t("common.tryAgain")}<span aria-hidden="true">↻</span></button></Shell>;
   }
-  if (!loaded) return <Shell><p className="loading-note">Loading your data…</p></Shell>;
+  if (!loaded) return <Shell><p className="loading-note">{t("app.loadingData")}</p></Shell>;
 
   return (
     <main className="app-shell">
       <div className="phone-frame">
         <header className="topbar">
-          <button className="brand" onClick={startNewTranslation} aria-label="Start a new translation">Language Companion</button>
+          <button className="brand" onClick={startNewTranslation} aria-label={t("nav.newTranslation")}>{t("app.name")}</button>
           {screen === "profile"
-            ? <button className="profile-button" type="button" aria-label="Close profile" onClick={() => setScreen(profileReturnScreen)}><CloseIcon size={20} /></button>
-            : <button className="profile-button" type="button" aria-label="Open profile" onClick={openProfile}><ProfileIcon size={20} /></button>}
+            ? <button className="profile-button" type="button" aria-label={t("nav.closeProfile")} onClick={() => setScreen(profileReturnScreen)}><CloseIcon size={20} /></button>
+            : <button className="profile-button" type="button" aria-label={t("nav.openProfile")} onClick={openProfile}><ProfileIcon size={20} /></button>}
         </header>
 
         <div className="content">
@@ -437,14 +441,14 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
           {screen === "profile" && <ProfileScreen profile={profile} setProfile={setProfile} account={{ email, syncStatus, onSignOut: signOut, onDeleteAccount: deleteAccount }} />}
         </div>
 
-        <nav className="bottom-nav" aria-label="Main navigation">
+        <nav className="bottom-nav" aria-label={t("nav.main")}>
           {/* On the camera screen this bar is hidden; TranslateHome shows its own copy with the shutter in the middle. */}
-          <NavButton className="nav-saved" icon={<BookmarkIcon size={26} />} label="Saved" active={screen === "history"} onClick={() => setScreen("history")} />
+          <NavButton className="nav-saved" icon={<BookmarkIcon size={26} />} label={t("nav.saved")} active={screen === "history"} onClick={() => setScreen("history")} />
           <button className={`nav-center ${screen === "translate" ? "active" : ""}`} type="button" onClick={startNewTranslation}>
             <span className="nav-center-circle"><CameraIcon size={28} /></span>
-            <span className="nav-center-label">Translate</span>
+            <span className="nav-center-label">{t("nav.translate")}</span>
           </button>
-          <NavButton className="nav-learn" icon={<CardsIcon size={26} />} label="Learn" active={screen === "learn"} onClick={() => setScreen("learn")} />
+          <NavButton className="nav-learn" icon={<CardsIcon size={26} />} label={t("nav.learn")} active={screen === "learn"} onClick={() => setScreen("learn")} />
         </nav>
         {toast && (
           <div className="toast" role="status">

@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import type { CardStatus, Phrase } from "../contract";
 import { formatDate } from "../format";
 import { TrashIcon } from "./Icons";
+import { useI18n } from "../preferences";
 
 // One card face: the target phrase, or (when revealed) its meaning and pronunciation.
 function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
+  const { t } = useI18n();
   return (
     <>
       <strong>{card.target}</strong>
@@ -17,7 +19,7 @@ function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
           <span className="pronunciation">{card.pronunciation}</span>
         </>
       ) : (
-        <span className="tap-hint">Tap to reveal</span>
+        <span className="tap-hint">{t("learn.tapToReveal")}</span>
       )}
     </>
   );
@@ -37,6 +39,7 @@ export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount,
   onMove: (id: string, status: CardStatus) => void;
   onDelete: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const [revealed, setRevealed] = useState(false);
   const [tab, setTab] = useState<CardStatus>("got-it");
   const [opened, setOpened] = useState<Phrase | null>(null); // card shown in the overlay
@@ -70,46 +73,46 @@ export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount,
   return (
     <section className="learn-screen">
       {/* How many cards were practised today, out of the goal from the profile's optional settings. */}
-      <div className="daily-goal" aria-label={`${reviewed} of ${goal} cards practised today`}>
+      <div className="daily-goal" aria-label={t("learn.progress", { reviewed, goal })}>
         <div className="daily-goal-bar" aria-hidden="true">
           {Array.from({ length: goal }, (_, index) => (
             <span key={index} className={index < filled ? "filled" : ""} />
           ))}
         </div>
-        <small>{reviewed} / {goal} today</small>
+        <small>{t("learn.today", { reviewed, goal })}</small>
       </div>
 
       {error && <div className="error-banner">{error}</div>}
 
       {cards.length === 0 ? (
         <div className="learn-empty">
-          <p>Cards are built from your profile and the situations you saved.</p>
+          <p>{t("learn.intro")}</p>
           <button className="primary-button compact" type="button" onClick={onGenerate} disabled={loading || encounterCount === 0}>
-            {loading ? "Creating cards…" : "Create my cards"}
+            {loading ? t("learn.creating") : t("learn.create")}
           </button>
-          {encounterCount === 0 && <small>Save an encounter first.</small>}
+          {encounterCount === 0 && <small>{t("learn.saveFirst")}</small>}
         </div>
       ) : current ? (
         <>
           {/* Where this word or phrase is useful, taken from the encounter it comes from. */}
           <p className="card-situation">{current.context}</p>
-          <button className={`flash-card ${revealed ? "revealed" : ""}`} type="button" onClick={() => setRevealed(!revealed)} aria-label={revealed ? "Hide the answer" : "Show the answer"}>
+          <button className={`flash-card ${revealed ? "revealed" : ""}`} type="button" onClick={() => setRevealed(!revealed)} aria-label={revealed ? t("learn.hide") : t("learn.show")}>
             <CardFace card={current} revealed={revealed} />
           </button>
           <div className="practice-actions">
-            <button className="again-button" type="button" onClick={() => mark(current.id, "again")}>↻<span>Again</span></button>
-            <button className="learned-button" type="button" onClick={() => mark(current.id, "got-it")}>✓<span>Got it</span></button>
+            <button className="again-button" type="button" onClick={() => mark(current.id, "again")}>↻<span>{t("learn.again")}</span></button>
+            <button className="learned-button" type="button" onClick={() => mark(current.id, "got-it")}>✓<span>{t("learn.gotIt")}</span></button>
           </div>
         </>
       ) : (
         <div className="learn-empty">
-          <p>{cards.length === 0 ? "Cards are built from your profile and the situations you saved." : error ? "New cards could not be created." : "Preparing more cards…"}</p>
+          <p>{cards.length === 0 ? t("learn.intro") : error ? t("learn.failed") : t("learn.preparing")}</p>
           {!loading && (cards.length === 0 || error !== "") && (
             <button className="primary-button compact" type="button" onClick={onGenerate} disabled={encounterCount === 0}>
-              {cards.length === 0 ? "Create my cards" : "Try again"}
+              {cards.length === 0 ? t("learn.create") : t("common.tryAgain")}
             </button>
           )}
-          {cards.length === 0 && encounterCount === 0 && <small>Save an encounter first.</small>}
+          {cards.length === 0 && encounterCount === 0 && <small>{t("learn.saveFirst")}</small>}
         </div>
       )}
 
@@ -118,14 +121,14 @@ export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount,
           {/* The cards the learner marked, split by the two buttons. */}
           <div className="review-tabs">
             <button className={`review-tab ${tab === "got-it" ? "active" : ""}`} type="button" aria-pressed={tab === "got-it"} onClick={() => setTab("got-it")}>
-              ✓ Got it <b>{gotIt.length}</b>
+              ✓ {t("learn.gotIt")} <b>{gotIt.length}</b>
             </button>
             <button className={`review-tab ${tab === "again" ? "active" : ""}`} type="button" aria-pressed={tab === "again"} onClick={() => setTab("again")}>
-              ↻ Again <b>{again.length}</b>
+              ↻ {t("learn.again")} <b>{again.length}</b>
             </button>
           </div>
           <div className="review-list">
-            {shown.length === 0 && <p className="review-empty">Nothing here yet.</p>}
+            {shown.length === 0 && <p className="review-empty">{t("learn.nothing")}</p>}
             {shown.map((card) => {
               const stamped = markedAt[card.id];
               return (
@@ -135,7 +138,7 @@ export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount,
                     <small>{card.meaning}</small>
                   </button>
                   {stamped ? <time className="review-date" dateTime={new Date(stamped).toISOString()}>{formatDate(stamped)}</time> : null}
-                  <button className="review-delete" type="button" aria-label={`Delete ${card.target}`} onClick={() => onDelete(card.id)}>
+                  <button className="review-delete" type="button" aria-label={t("common.deleteItem", { name: card.target })} onClick={() => onDelete(card.id)}>
                     <TrashIcon />
                   </button>
                 </div>
@@ -150,18 +153,18 @@ export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount,
         <div className="sheet-overlay" onClick={() => setOpened(null)}>
           <div className="card-sheet" onClick={(event) => event.stopPropagation()}>
             <p className="card-situation">{opened.context}</p>
-            <button className={`flash-card ${openedRevealed ? "revealed" : ""}`} type="button" onClick={() => setOpenedRevealed(!openedRevealed)} aria-label={openedRevealed ? "Hide the answer" : "Show the answer"}>
+            <button className={`flash-card ${openedRevealed ? "revealed" : ""}`} type="button" onClick={() => setOpenedRevealed(!openedRevealed)} aria-label={openedRevealed ? t("learn.hide") : t("learn.show")}>
               <CardFace card={opened} revealed={openedRevealed} />
             </button>
             <div className="card-sheet-actions">
               <button className={`again-button ${status[opened.id] === "again" ? "current" : ""}`} type="button" onClick={() => { onMove(opened.id, "again"); setOpened(null); }}>
-                ↻<span>Again</span>
+                ↻<span>{t("learn.again")}</span>
               </button>
               <button className={`learned-button ${status[opened.id] === "got-it" ? "current" : ""}`} type="button" onClick={() => { onMove(opened.id, "got-it"); setOpened(null); }}>
-                ✓<span>Got it</span>
+                ✓<span>{t("learn.gotIt")}</span>
               </button>
             </div>
-            <button className="card-sheet-delete" type="button" onClick={() => { onDelete(opened.id); setOpened(null); }}>Delete card</button>
+            <button className="card-sheet-delete" type="button" onClick={() => { onDelete(opened.id); setOpened(null); }}>{t("learn.deleteCard")}</button>
           </div>
         </div>
       )}

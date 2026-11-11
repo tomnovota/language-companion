@@ -7,10 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SearchIcon } from "./Icons";
+import { useI18n } from "../preferences";
 
 export type SelectOption = { value: string; label: string; flag: string; detail?: string; keywords?: string };
 
-export function SelectField({ label, value, options, onChange, placeholder, pinned = [] }: { label: string; value: string; options: SelectOption[]; onChange: (value: string) => void; placeholder: string; pinned?: string[] }) {
+// allowCustom: a search with no match offers to use the typed text as the value (e.g. a country
+// that is not in the list). Off for fixed choices such as the app language.
+export function SelectField({ label, value, options, onChange, placeholder, pinned = [], allowCustom = true }: { label: string; value: string; options: SelectOption[]; onChange: (value: string) => void; placeholder: string; pinned?: string[]; allowCustom?: boolean }) {
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === value);
   return (
@@ -21,12 +24,13 @@ export function SelectField({ label, value, options, onChange, placeholder, pinn
         <span className={`select-value ${value ? "" : "empty"}`}>{current?.label ?? (value || placeholder)}</span>
         <span className="select-chevron" aria-hidden="true">›</span>
       </button>
-      {open && <SelectSheet title={label} value={value} options={options} pinned={pinned} onChoose={(chosen) => { onChange(chosen); setOpen(false); }} onClose={() => setOpen(false)} />}
+      {open && <SelectSheet title={label} value={value} options={options} pinned={pinned} allowCustom={allowCustom} onChoose={(chosen) => { onChange(chosen); setOpen(false); }} onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
-function SelectSheet({ title, value, options, pinned, onChoose, onClose }: { title: string; value: string; options: SelectOption[]; pinned: string[]; onChoose: (value: string) => void; onClose: () => void }) {
+function SelectSheet({ title, value, options, pinned, allowCustom, onChoose, onClose }: { title: string; value: string; options: SelectOption[]; pinned: string[]; allowCustom: boolean; onChoose: (value: string) => void; onClose: () => void }) {
+  const { t, upper } = useI18n();
   const [query, setQuery] = useState("");
   const selectedRef = useRef<HTMLButtonElement>(null);
 
@@ -44,7 +48,7 @@ function SelectSheet({ title, value, options, pinned, onChoose, onClose }: { tit
   }, [onClose]);
 
   const search = query.trim().toLowerCase();
-  const matches = (option: SelectOption) => !search || `${option.label} ${option.keywords ?? ""}`.toLowerCase().includes(search);
+  const matches = (option: SelectOption) => !search || `${option.label} ${option.detail ?? ""} ${option.keywords ?? ""}`.toLowerCase().includes(search);
   const filtered = options.filter(matches);
   const suggested = search ? [] : pinned.map((item) => options.find((option) => option.value === item)).filter((option): option is SelectOption => Boolean(option));
   // A value typed by hand in an older version stays selectable even though it is not in the list.
@@ -66,27 +70,27 @@ function SelectSheet({ title, value, options, pinned, onChoose, onClose }: { tit
     <div className="select-sheet-layer" onClick={onClose}>
       <div className="select-sheet" role="dialog" aria-label={title} onClick={(event) => event.stopPropagation()}>
         <div className="select-sheet-head">
-          <span className="language-picker-title">{title.toUpperCase()}</span>
-          <button className="select-sheet-close" type="button" aria-label="Close" onClick={onClose}>✕</button>
+          <span className="language-picker-title">{upper(title)}</span>
+          <button className="select-sheet-close" type="button" aria-label={t("common.close")} onClick={onClose}>✕</button>
         </div>
         <label className="language-search">
           <SearchIcon />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search…" aria-label={`Search ${title.toLowerCase()}`} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("select.search")} aria-label={t("select.searchIn", { title })} />
         </label>
         <div className="language-list select-sheet-list">
           {custom && !search && row(custom, "custom")}
           {suggested.length > 0 && (
             <>
-              <div className="language-section">SUGGESTED</div>
+              <div className="language-section">{upper(t("select.suggested"))}</div>
               {suggested.map((option) => row(option, `pinned-${option.value}`))}
-              <div className="language-section">ALL</div>
+              <div className="language-section">{upper(t("select.all"))}</div>
             </>
           )}
           {filtered.map((option) => row(option, option.value))}
           {filtered.length === 0 && (
-            query.trim()
-              ? <button className="language-row" type="button" onClick={() => onChoose(query.trim())}><span className="select-row-flag" aria-hidden="true">🌐</span><span className="language-name">Use “{query.trim()}”</span></button>
-              : <p className="language-empty">Nothing found.</p>
+            query.trim() && allowCustom
+              ? <button className="language-row" type="button" onClick={() => onChoose(query.trim())}><span className="select-row-flag" aria-hidden="true">🌐</span><span className="language-name">{t("select.use", { value: query.trim() })}</span></button>
+              : <p className="language-empty">{t("select.none")}</p>
           )}
         </div>
       </div>

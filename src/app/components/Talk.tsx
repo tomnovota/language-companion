@@ -11,6 +11,7 @@ import { detectLanguage, type DialogueTurn, type Encounter, type InterpretResult
 import { languageFlag } from "../places";
 import { canSpeak, speak, useSpeechTurn } from "../speech";
 import { SpeakerIcon } from "./Icons";
+import { translateNow, useI18n } from "../preferences";
 
 /** The learner's language and the language of the person they talk to. */
 export function talkLanguages(profile: Profile, pair: LanguagePair) {
@@ -76,7 +77,7 @@ export function useTalk(profile: Profile, pair: LanguagePair, onSave: (encounter
       // The learner's line is read aloud for the local person.
       if (speaker === "me") speak(result.translation, theirs);
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : "The AI request failed.");
+      setError(reason instanceof Error ? reason.message : translateNow("errors.aiFailed"));
     } finally {
       setPending(null);
     }
@@ -115,6 +116,7 @@ export type TalkState = ReturnType<typeof useTalk>;
 // The conversation: the learner's lines on the right, the local person's on the left. Each line
 // shows what was said and, larger, its translation for the other side.
 export function TalkView({ talk, onOpen }: { talk: TalkState; onOpen: () => void }) {
+  const { t, tParts, languageName } = useI18n();
   const [shown, setShown] = useState<DialogueTurn | null>(null); // a line shown full screen to the local person
   const endRef = useRef<HTMLDivElement>(null);
   const empty = talk.turns.length === 0 && !talk.pending && !talk.listeningSpeaker;
@@ -127,15 +129,15 @@ export function TalkView({ talk, onOpen }: { talk: TalkState; onOpen: () => void
     <div className="talk-panel">
       {talk.turns.length > 0 && (
         <div className="talk-actions">
-          <button className="text-button" type="button" onClick={talk.reset}>New conversation</button>
-          <button className="text-button" type="button" onClick={onOpen}>Open &amp; ask ›</button>
+          <button className="text-button" type="button" onClick={talk.reset}>{t("talk.newConversation")}</button>
+          <button className="text-button" type="button" onClick={onOpen}>{t("talk.openAsk")}</button>
         </div>
       )}
       {empty && (
         <div className="talk-empty">
           <span className="talk-empty-flags" aria-hidden="true">{languageFlag(talk.mine)} ⇄ {languageFlag(talk.theirs)}</span>
-          <p>Talk with someone who speaks <strong>{talk.theirs}</strong>.</p>
-          <small>Tap the big microphone and speak {talk.mine}: the translation is read aloud for them. Let them tap the <strong>{talk.theirs}</strong> button and speak, and you see what they said.</small>
+          <p>{tParts("talk.intro", { language: <strong>{languageName(talk.theirs)}</strong> })}</p>
+          <small>{tParts("talk.introHint", { mine: languageName(talk.mine), theirs: <strong>{languageName(talk.theirs)}</strong> })}</small>
         </div>
       )}
       {talk.turns.map((turn, index) => (
@@ -145,33 +147,33 @@ export function TalkView({ talk, onOpen }: { talk: TalkState; onOpen: () => void
           {turn.pronunciation && <span className="talk-pronunciation">{turn.pronunciation}</span>}
           <span className="talk-line-actions">
             {canSpeak() && (
-              <button type="button" aria-label="Read aloud" onClick={() => speak(turn.speaker === "me" ? turn.translation : turn.said, talk.theirs)}>
+              <button type="button" aria-label={t("talk.readAloud")} onClick={() => speak(turn.speaker === "me" ? turn.translation : turn.said, talk.theirs)}>
                 <SpeakerIcon size={16} />
               </button>
             )}
-            {turn.speaker === "me" && <button type="button" onClick={() => setShown(turn)}>Show to them</button>}
+            {turn.speaker === "me" && <button type="button" onClick={() => setShown(turn)}>{t("talk.showToThem")}</button>}
           </span>
           {turn.note && <small className="talk-note">💡 {turn.note}</small>}
         </div>
       ))}
       {talk.listeningSpeaker && (
         <div className={`talk-line ${talk.listeningSpeaker} live`}>
-          <span className="talk-said">{talk.transcript || "Listening…"}</span>
+          <span className="talk-said">{talk.transcript || t("common.listening")}</span>
         </div>
       )}
       {talk.pending && (
         <div className={`talk-line ${talk.pending.speaker} live`}>
           <span className="talk-said">{talk.pending.said}</span>
-          <strong className="talk-translation thinking">Translating…</strong>
+          <strong className="talk-translation thinking">{t("talk.translating")}</strong>
         </div>
       )}
       <div ref={endRef} />
       {shown && (
         // Large text for the local person to read; tap anywhere to close.
-        <div className="talk-show" role="dialog" aria-label="Show to them" onClick={() => setShown(null)}>
+        <div className="talk-show" role="dialog" aria-label={t("talk.showToThem")} onClick={() => setShown(null)}>
           <strong>{shown.translation}</strong>
           {shown.pronunciation && <span>{shown.pronunciation}</span>}
-          <small>Tap to close</small>
+          <small>{t("common.tapToClose")}</small>
         </div>
       )}
     </div>

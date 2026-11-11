@@ -8,6 +8,7 @@ import { readPhotoFile } from "../photos";
 import { useDictation } from "../speech";
 import { BackIcon, CloseIcon, GalleryIcon, MicIcon } from "./Icons";
 import { Markdown } from "./Markdown";
+import { useI18n } from "../preferences";
 
 // Texts longer than this many lines (e.g. a whole menu) start collapsed, showing only their first lines.
 const collapseAfterLines = 6;
@@ -23,6 +24,7 @@ function conversationOf(messages: Encounter["messages"]) {
 // preview; tapping the header or "Show all" opens it, tapping the header again closes it.
 // previewHeight is the height of the closed preview, in em.
 function CollapsibleCard({ className, labelClassName, label, text, textClassName, previewHeight }: { className: string; labelClassName: string; label: string; text: string; textClassName?: string; previewHeight: string }) {
+  const { t } = useI18n();
   const lineCount = text.split("\n").length;
   const collapsible = lineCount > collapseAfterLines;
   const [expanded, setExpanded] = useState(!collapsible);
@@ -63,7 +65,7 @@ function CollapsibleCard({ className, labelClassName, label, text, textClassName
       </div>
       {collapsible && !expanded && (
         <button className="show-all-button" type="button" onClick={() => setExpanded(true)}>
-          Show all
+          {t("result.showAll")}
         </button>
       )}
     </div>
@@ -115,6 +117,7 @@ function insideScrollable(target: EventTarget) {
 }
 
 export function TranslateResult({ active, question, setQuestion, onAsk, onBack, error, nativeLanguage }: { active: Encounter; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; error: string; nativeLanguage: string }) {
+  const { t, upper } = useI18n();
   const [pending, setPending] = useState<{ text: string; photo: string } | null>(null); // asked, waiting for the answer
   const [tipsOpen, setTipsOpen] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
@@ -146,7 +149,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
       setPhoto(await readPhotoFile(file));
       setPhotoError("");
     } catch (reason: unknown) {
-      setPhotoError(reason instanceof Error ? reason.message : "The photo could not be opened.");
+      setPhotoError(reason instanceof Error ? reason.message : t("errors.photoOpen"));
     }
   }
   // Swiping the cards sideways moves to the next or the previous photo.
@@ -171,7 +174,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
   return (
     <section>
       <div className="result-toolbar">
-        <button className="back-icon-button" type="button" aria-label="Back to history" onClick={onBack}>
+        <button className="back-icon-button" type="button" aria-label={t("result.back")} onClick={onBack}>
           <BackIcon />
         </button>
       </div>
@@ -183,9 +186,9 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
 
       {/* One tab per photo: its preview (or number) and position. */}
       {pages.length > 1 && (
-        <div className="page-tabs" role="tablist" aria-label="Photos">
+        <div className="page-tabs" role="tablist" aria-label={t("result.photos")}>
           {pages.map((item, index) => (
-            <button key={index} className={`page-tab ${index === pageIndex ? "active" : ""}`} type="button" role="tab" aria-selected={index === pageIndex} aria-label={`Photo ${index + 1}`} onClick={() => setPageIndex(index)}>
+            <button key={index} className={`page-tab ${index === pageIndex ? "active" : ""}`} type="button" role="tab" aria-selected={index === pageIndex} aria-label={t("photo.label", { n: index + 1 })} onClick={() => setPageIndex(index)}>
               {item.thumbnail ? <img src={item.thumbnail} alt="" /> : null}
               <b>{index + 1}</b>
             </button>
@@ -196,15 +199,15 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
 
       {/* Original text (typed, or read from the photo) and its translation. The keys reset the open/closed state for another encounter or page. */}
       <div className="page-pair" key={`${active.id}-${pageIndex}`} onTouchStart={(event) => { swipeStartX.current = insideScrollable(event.target) ? null : event.touches[0].clientX; }} onTouchEnd={handleSwipeEnd}>
-        <CollapsibleCard className="source-card" labelClassName="source-label" label={pages.length > 1 ? `ORIGINAL · PHOTO ${pageIndex + 1}` : "ORIGINAL"} text={page.original} previewHeight="7em" />
-        <CollapsibleCard className="result-card" labelClassName="result-label" label="TRANSLATION" text={page.translation} textClassName="translation" previewHeight="8em" />
+        <CollapsibleCard className="source-card" labelClassName="source-label" label={upper(pages.length > 1 ? t("result.originalPhoto", { n: pageIndex + 1 }) : t("result.original"))} text={page.original} previewHeight="7em" />
+        <CollapsibleCard className="result-card" labelClassName="result-label" label={upper(t("result.translation"))} text={page.translation} textClassName="translation" previewHeight="8em" />
       </div>
 
       {/* The most useful tips for the chosen mode, at most three; empty in "Just translate" when there is no tip. */}
       {tips.trim() && (
         <div className={`tips ${tipsOpen ? "open" : ""}`}>
           <button className="tips-toggle" type="button" aria-expanded={tipsOpen} onClick={() => setTipsOpen((open) => !open)}>
-            <span className="tips-toggle-label">What to do</span>
+            <span className="tips-toggle-label">{t("result.whatToDo")}</span>
             <span className="tips-chevron">{tipsOpen ? "▴" : "▾"}</span>
           </button>
           {tipsOpen && (
@@ -220,17 +223,17 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
         <div className="chat">
           {conversation.map((message, index) => (
             <div key={`${index}-${message.role}`} className={`message ${message.role}`}>
-              {message.image && <img className="message-photo" src={message.image} alt="Attached photo" />}
+              {message.image && <img className="message-photo" src={message.image} alt={t("result.attachedPhoto")} />}
               {message.role === "ai" ? <Markdown text={message.text} /> : message.text}
             </div>
           ))}
           {pending && (
             <>
               <div className="message user">
-                {pending.photo && <img className="message-photo" src={pending.photo} alt="Attached photo" />}
+                {pending.photo && <img className="message-photo" src={pending.photo} alt={t("result.attachedPhoto")} />}
                 {pending.text}
               </div>
-              <div className="message ai thinking">Thinking…</div>
+              <div className="message ai thinking">{t("result.thinking")}</div>
             </>
           )}
         </div>
@@ -243,14 +246,14 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
       <form className={`ask-bar ${dictation.listeningLanguage ? "listening" : ""}`} onSubmit={(event) => { event.preventDefault(); ask(); }}>
         {photo && (
           <span className="ask-photo">
-            <img src={photo} alt="Photo to send" />
-            <button type="button" aria-label="Remove photo" onClick={() => setPhoto("")}><CloseIcon size={11} /></button>
+            <img src={photo} alt={t("result.photoToSend")} />
+            <button type="button" aria-label={t("result.removePhoto")} onClick={() => setPhoto("")}><CloseIcon size={11} /></button>
           </span>
         )}
-        <button className="ask-icon" type="button" aria-label="Attach a photo" onClick={() => photoInputRef.current?.click()} disabled={Boolean(pending)}><GalleryIcon size={19} /></button>
-        <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={dictation.listeningLanguage ? "Listening…" : photo ? "Ask about this photo…" : "Ask anything about this…"} aria-label="Ask a follow-up question" />
-        <button className={`ask-icon ${dictation.listeningLanguage ? "active" : ""}`} type="button" aria-label={dictation.listeningLanguage ? "Stop dictation" : "Dictate a question"} onClick={() => (dictation.listeningLanguage ? dictation.stop() : dictation.start(nativeLanguage))} disabled={Boolean(pending)}><MicIcon size={19} /></button>
-        <button className="ask-send" type="submit" aria-label="Ask" disabled={(!question.trim() && !photo) || Boolean(pending)}>↑</button>
+        <button className="ask-icon" type="button" aria-label={t("result.attachPhoto")} onClick={() => photoInputRef.current?.click()} disabled={Boolean(pending)}><GalleryIcon size={19} /></button>
+        <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={dictation.listeningLanguage ? t("common.listening") : photo ? t("result.askPhoto") : t("result.askAnything")} aria-label={t("result.askAria")} />
+        <button className={`ask-icon ${dictation.listeningLanguage ? "active" : ""}`} type="button" aria-label={dictation.listeningLanguage ? t("dictation.stop") : t("result.dictate")} onClick={() => (dictation.listeningLanguage ? dictation.stop() : dictation.start(nativeLanguage))} disabled={Boolean(pending)}><MicIcon size={19} /></button>
+        <button className="ask-send" type="submit" aria-label={t("result.ask")} disabled={(!question.trim() && !photo) || Boolean(pending)}>↑</button>
         <input ref={photoInputRef} type="file" accept="image/*" hidden onChange={attachPhoto} />
       </form>
     </section>

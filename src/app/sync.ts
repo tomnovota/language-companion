@@ -13,6 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CardStatus, Encounter } from "./contract";
 import { forToday, initialProfile, parseStoredData, stringifyData, upgradeEncounter, type AppData } from "./state";
 import { photoBucket } from "./supabaseClient";
+import { translateNow } from "./preferences";
 
 export type SyncStatus = "saved" | "saving" | "offline";
 
@@ -353,7 +354,7 @@ export async function uploadPhoto(supabase: SupabaseClient, userId: string, data
   const blob = await (await fetch(dataUrl)).blob();
   const path = `${userId}/${crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from(photoBucket).upload(path, blob, { contentType: "image/jpeg" });
-  if (error) throw new Error("The photo could not be uploaded. Please check your connection and try again.");
+  if (error) throw new Error(translateNow("errors.photoUpload"));
   return path;
 }
 

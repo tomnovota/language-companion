@@ -4,6 +4,8 @@
 // a line aloud. All of it uses the browser's Web Speech API, which Chrome on Android supports.
 
 import { useEffect, useRef, useState } from "react";
+import type { MessageKey } from "./i18n";
+import { translateNow } from "./preferences";
 
 // Minimal types for the browser's speech recognition (Web Speech API), which TypeScript does not ship.
 type SpeechRecognitionLike = {
@@ -36,13 +38,17 @@ export const speechLanguageCodes: Record<string, string> = {
 };
 
 // Messages for the speech recognition error codes the user can do something about.
-export const dictationErrorMessages: Record<string, string> = {
-  "not-allowed": "Microphone access is blocked. Allow it in the browser settings.",
-  "service-not-allowed": "Voice input is turned off in this browser. On iPhone, turn on Dictation in Settings > General > Keyboard.",
-  "audio-capture": "No microphone was found.",
-  network: "Voice input could not reach the speech service. It needs an internet connection and works in Chrome and Safari, not in every browser.",
-  "language-not-supported": "Voice input does not support this language in this browser."
+const dictationErrorMessages: Record<string, MessageKey> = {
+  "not-allowed": "speech.notAllowed",
+  "service-not-allowed": "speech.serviceNotAllowed",
+  "audio-capture": "speech.audioCapture",
+  network: "speech.network",
+  "language-not-supported": "speech.languageNotSupported"
 };
+export function dictationErrorMessage(code: string) {
+  const key = dictationErrorMessages[code];
+  return key ? translateNow(key) : translateNow("speech.failed", { code });
+}
 
 // Dictation into the text field. The browser does not detect the language by itself, so start()
 // gets one of the profile languages. Spoken text is added after the text already in the field.
@@ -60,7 +66,7 @@ export function useDictation(active: boolean, input: string, setInput: (value: s
   function start(language: string) {
     const Recognition = getSpeechRecognition();
     if (!Recognition) {
-      setError("Voice input is not supported in this browser. Try Chrome or Safari.");
+      setError(translateNow("speech.unsupported"));
       return;
     }
     recognitionRef.current?.abort(); // switching the language restarts the recognition
@@ -78,7 +84,7 @@ export function useDictation(active: boolean, input: string, setInput: (value: s
       console.warn("Voice input error:", event.error);
       if (recognitionRef.current === recognition) finish();
       if (event.error === "no-speech" || event.error === "aborted") return;
-      setError(dictationErrorMessages[event.error] ?? `Voice input stopped because of an error (${event.error}). Please try again.`);
+      setError(dictationErrorMessage(event.error));
     };
     recognition.onend = () => {
       // Ignore the end of an old recognition that was replaced or already stopped.
@@ -133,7 +139,7 @@ export function useSpeechTurn(onDone: (text: string, language: string) => void) 
   function start(language: string) {
     const Recognition = getSpeechRecognition();
     if (!Recognition) {
-      setError("Voice input is not supported in this browser. Try Chrome or Safari.");
+      setError(translateNow("speech.unsupported"));
       return;
     }
     recognitionRef.current?.abort();
@@ -151,7 +157,7 @@ export function useSpeechTurn(onDone: (text: string, language: string) => void) 
     recognition.onerror = (event) => {
       console.warn("Voice input error:", event.error);
       if (event.error === "no-speech" || event.error === "aborted") return;
-      setError(dictationErrorMessages[event.error] ?? `Voice input stopped because of an error (${event.error}). Please try again.`);
+      setError(dictationErrorMessage(event.error));
     };
     recognition.onend = () => {
       if (recognitionRef.current !== recognition) return; // replaced or cancelled
