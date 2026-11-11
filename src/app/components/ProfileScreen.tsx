@@ -1,14 +1,15 @@
 "use client";
 
-// Profile screen in groups: the main settings every answer depends on, the app's own language
-// and appearance, personal details that let the AI tailor its help, and settings of the Learn screen.
+// Profile screen in groups: the main settings every answer depends on (the native language is
+// also the language of the app, see page.tsx), the app's appearance, personal details that let
+// the AI tailor its help, and settings of the Learn screen.
 
 import { useMemo, useState, type ReactNode } from "react";
 import { SelectField, type SelectOption } from "./SelectSheet";
 import type { Profile } from "../contract";
 import type { SyncStatus } from "../sync";
 import { countryList, flagOf, languageLevels, languageList } from "../places";
-import { localeCodes, locales, themePreferences, type Locale } from "../i18n";
+import { locales, themePreferences } from "../i18n";
 import { useI18n, usePreferences, type I18n } from "../preferences";
 
 // A group of settings that can be folded away; the main group is always open.
@@ -57,7 +58,7 @@ function LevelAxis({ value, onChange }: { value: string; onChange: (value: strin
 // Language and country options named in the interface language and sorted in its alphabetical
 // order. The value stays the English name, which is what is stored and sent to the AI; the
 // English name and the language's own name can be searched too.
-function useProfileOptions({ locale, languageName, countryName }: I18n) {
+export function useProfileOptions({ locale, languageName, countryName }: I18n) {
   return useMemo(() => {
     const collator = new Intl.Collator(locales[locale].tag);
     const byLabel = (a: SelectOption, b: SelectOption) => collator.compare(a.label, b.label);
@@ -95,15 +96,8 @@ export type AccountActions = { email: string; syncStatus: SyncStatus; onSignOut:
 // so the screen has no save button.
 export function ProfileScreen({ profile, setProfile, account }: { profile: Profile; setProfile: (profile: Profile) => void; account: AccountActions }) {
   const i18n = useI18n();
-  const { t, languageName } = i18n;
-  const { locale, setLocale } = usePreferences();
+  const { t } = i18n;
   const options = useProfileOptions(i18n);
-  // The interface languages, each in its own name, with its name in the current language below.
-  const localeOptions: SelectOption[] = localeCodes.map((code) => {
-    const { label, flag, language } = locales[code];
-    const detail = languageName(language);
-    return { value: code, label, flag, detail: detail !== label ? detail : undefined, keywords: `${language} ${code}` };
-  });
   const [busy, setBusy] = useState(false);
   const run = (action: () => Promise<void>) => {
     setBusy(true);
@@ -116,14 +110,13 @@ export function ProfileScreen({ profile, setProfile, account }: { profile: Profi
   return (
     <section className="profile-screen">
       <SettingsGroup title={t("profile.main")} hint={t("profile.mainHint")}>
-        <SelectField label={t("profile.native")} value={profile.native} options={options.languages} pinned={pinnedLanguages} onChange={(value) => update("native", value)} placeholder={t("profile.chooseLanguage")} />
+        <SelectField label={t("profile.native")} value={profile.native} options={options.languages} pinned={pinnedLanguages} onChange={(value) => update("native", value)} placeholder={t("profile.chooseLanguage")} hint={t("profile.nativeHint")} />
         <SelectField label={t("profile.learning")} value={profile.learning} options={options.languages} pinned={pinnedLanguages} onChange={(value) => update("learning", value)} placeholder={t("profile.chooseLanguage")} />
         <SelectField label={t("profile.country")} value={profile.country} options={options.countries} onChange={(value) => update("country", value)} placeholder={t("profile.chooseCountry")} />
         <LevelAxis value={profile.level} onChange={(value) => update("level", value)} />
       </SettingsGroup>
 
       <SettingsGroup title={t("profile.app")} hint={t("profile.appHint")} collapsible>
-        <SelectField label={t("profile.uiLanguage")} value={locale} options={localeOptions} onChange={(value) => setLocale(value as Locale)} placeholder="" allowCustom={false} />
         <ThemeSwitch />
       </SettingsGroup>
 

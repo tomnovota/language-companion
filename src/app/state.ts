@@ -60,6 +60,21 @@ export function defaultData(): AppData {
   return { profile: initialProfile, encounters: [seedEncounter()], categories: [], cards: [], cardStatus: {}, cardMarkedAt: {}, reviewed: 0, reviewedDate: todayKey() };
 }
 
+/**
+ * A new account, which first shows the welcome screen (onboarded: false). The native language is
+ * preselected from the app's current language (the browser's or the one chosen on sign-in).
+ */
+export function newAccountData(native: string): AppData {
+  const data = defaultData();
+  return { ...data, profile: withNative({ ...data.profile, onboarded: false }, native) };
+}
+
+/** The profile with another native language; the language being learned must differ from it. */
+export function withNative(profile: Profile, native: string): Profile {
+  const learning = profile.learning !== native ? profile.learning : native === "English" ? initialProfile.learning : "English";
+  return { ...profile, native, learning };
+}
+
 // Encounters saved by an older version of the app (source, scenario, advice, insight, phrases;
 // one original and translation instead of pages) are converted to the current shape, so a
 // history saved in the browser keeps working.

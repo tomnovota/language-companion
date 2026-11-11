@@ -56,6 +56,12 @@ export type Profile = {
   /** Free-text request that shapes the AI's answers and cards ("Personalize Language Companion"). */
   feedback: string;
   dailyGoal: string;
+  /**
+   * false only for a new account until the learner has chosen their native language on the
+   * welcome screen; absent for accounts that existed before it. Not a string, so learnerForModel
+   * never sends it to the model.
+   */
+  onboarded?: boolean;
 };
 
 /** One translated photo (or the typed text): the text as met and its translation. */

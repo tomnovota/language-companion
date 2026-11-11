@@ -38,7 +38,9 @@ Clicking Translate or the app name clears the active encounter and starts a new 
 
 ### Interface language and theme
 
-**Profile → App** sets the interface language (English, Čeština, 繁體中文; also on the sign-in screen) and the appearance (System, Light, Dark). Both are device preferences kept in cookies (`lc-locale`, `lc-theme`), so the server renders the first page in the right language and theme; without a saved choice the browser's languages decide. The interface language does not change what the AI answers in: that still follows the profile's native language.
+The interface language follows the profile's **native language** (English, Čeština or 繁體中文; any other native language shows the app in English). Before sign-in, the last language used on the device, a small switch on the sign-in screen, or else the browser's languages decide. **Profile → App** sets the appearance (System, Light, Dark). Both are kept on the device in cookies (`lc-locale`, `lc-theme`), so the server renders the first page in the right language and theme.
+
+**First sign-in:** a new account opens a welcome screen that asks for the native language (preselected from the current interface language). Choosing one switches the app's language at once; **Continue** opens the profile. The open step is saved as `profile.onboarded: false`, so leaving halfway shows it again; accounts without the flag never see it. Afterwards the app always opens on Translate.
 
 - Texts live in `app/i18n/messages/<code>.ts`. `en.ts` is the source; the other files are typed as `Dictionary`, so a missing or misspelled key is a compile error. `{name}` placeholders are filled by `t(key, params)`, and `key_one` / `key_few` / `key_other` plural forms are picked with `Intl.PluralRules` from `count`.
 - Screens call `const { t } = useI18n()` (`app/preferences.tsx`); non-React code uses `translateNow`, server code `translateForRequest` (`app/i18n/server.ts`).

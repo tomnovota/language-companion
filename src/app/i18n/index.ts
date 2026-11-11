@@ -50,6 +50,14 @@ export type Locale = keyof typeof locales;
 export const localeCodes = Object.keys(locales) as Locale[];
 export const defaultLocale: Locale = "en";
 
+/**
+ * The interface language for a language of app/places.ts: the learner's native language decides
+ * the language of the app (page.tsx). A language without its own interface falls back to English.
+ */
+export function localeForLanguage(language: string): Locale {
+  return localeCodes.find((code) => locales[code].language === language) ?? defaultLocale;
+}
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && value in locales;
 }

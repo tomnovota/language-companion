@@ -11,8 +11,10 @@ import { ProfileScreen } from "./components/ProfileScreen";
 import { TranslateHome } from "./components/TranslateHome";
 import { TranslateResult } from "./components/TranslateResult";
 import { makeThumbnail } from "./photos";
-import { useI18n } from "./preferences";
-import { defaultData, initialProfile, legacyStorageKey, parseStoredData, todayKey, type AppData } from "./state";
+import { useI18n, usePreferences } from "./preferences";
+import { localeForLanguage, locales } from "./i18n";
+import { Welcome } from "./components/Welcome";
+import { initialProfile, legacyStorageKey, newAccountData, parseStoredData, todayKey, withNative, type AppData } from "./state";
 import { getSupabase } from "./supabaseClient";
 import { CloudSync, deletePhotos, uploadPhoto, type SyncStatus } from "./sync";
 import {
@@ -78,6 +80,7 @@ export default function Page() {
 
 function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; userId: string; email: string }) {
   const { t } = useI18n();
+  const { locale, setLocale } = usePreferences();
   const [screen, setScreen] = useState<Screen>("translate");
   const [profileReturnScreen, setProfileReturnScreen] = useState<Screen>("translate"); // where the ✕ on the profile goes back to
   const [profile, setProfile] = useState<Profile>(initialProfile);
@@ -147,7 +150,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         } catch {
           // no old data in this browser
         }
-        const data = shownRef.current ?? legacy ?? defaultData();
+        // A brand-new account starts on the welcome screen, with the app's current language preselected.
+        const data = shownRef.current ?? legacy ?? newAccountData(locales[locale].language);
         show(data);
         sync.writeCache(data);
         sync.trackAll(data);
@@ -176,6 +180,12 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     if (shownRef.current) sync.track(shownRef.current, data);
     shownRef.current = data;
   }, [loaded, profile, encounters, categories, cards, cardStatus, cardMarkedAt, reviewed, reviewedDate]);
+
+  // The app speaks the learner's native language (English when the app is not translated into it).
+  // setLocale also saves it on the device, so the next visit and the sign-in screen start in it.
+  useEffect(() => {
+    if (loaded) setLocale(localeForLanguage(profile.native));
+  }, [loaded, profile.native, setLocale]);
 
   // Signing out sends what is still waiting, then removes this user's data from the browser.
   async function signOut() {
@@ -423,6 +433,24 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     return <Shell><div className="error-banner">{loadError}</div><button className="primary-button" type="button" onClick={() => window.location.reload()}>{t("common.tryAgain")}<span aria-hidden="true">↻</span></button></Shell>;
   }
   if (!loaded) return <Shell><p className="loading-note">{t("app.loadingData")}</p></Shell>;
+
+  // First sign-in: the native language first (it switches the app's language), then the profile.
+  // The open flag is saved with the profile, so leaving halfway shows the welcome screen again.
+  if (profile.onboarded === false) {
+    return (
+      <Shell>
+        <Welcome
+          native={profile.native}
+          onChoose={(native) => setProfile((current) => withNative(current, native))}
+          onContinue={() => {
+            setProfile((current) => ({ ...current, onboarded: true }));
+            setProfileReturnScreen("translate");
+            setScreen("profile");
+          }}
+        />
+      </Shell>
+    );
+  }
 
   return (
     <main className="app-shell">

@@ -580,3 +580,13 @@ button.card-toggle { cursor: pointer; }
 .locale-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
 .locale-switch button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; }
 .locale-switch button.active { border-color: var(--green); color: var(--green); font-weight: 600; }
+
+/* Welcome (first sign-in): the native language, chosen from an inline searchable list. */
+.welcome-screen { display: grid; gap: 4px; }
+.welcome-title { font-size: 32px; letter-spacing: -1px; margin: 10px 0 6px; }
+.welcome-screen .login-lead { margin-bottom: 14px; }
+.welcome-picker { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.welcome-picker .language-list { max-height: min(44vh, 420px); }
+.welcome-continue { position: sticky; bottom: 16px; margin-top: 16px; }
+/* No navigation on the welcome screen: there is nothing to navigate to before the language is chosen. */
+.phone-frame:has(.welcome-screen) { padding-bottom: 0; }
