@@ -1,0 +1,179 @@
+"use client";
+
+// Talk mode of the Translate screen: a spoken conversation between the learner and a local person.
+// Each side taps its own microphone and speaks; the AI translates the line for the other side. The
+// learner's lines are read aloud in the local language, and the whole conversation is saved as an
+// encounter, so it shows up in Saved and feeds the Learn screen like any translation.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { requestAI } from "../client";
+import { detectLanguage, type DialogueTurn, type Encounter, type InterpretResult, type LanguagePair, type Profile, type Speaker } from "../contract";
+import { languageFlag } from "../places";
+import { canSpeak, speak, useSpeechTurn } from "../speech";
+import { SpeakerIcon } from "./Icons";
+
+/** The learner's language and the language of the person they talk to. */
+export function talkLanguages(profile: Profile, pair: LanguagePair) {
+  const mine = profile.native;
+  const candidates = [pair.from, pair.to, profile.learning];
+  const theirs = candidates.find((language) => language && language !== detectLanguage && language !== mine) ?? profile.learning;
+  return { mine, theirs };
+}
+
+// The conversation as a saved encounter: the transcript in the local language as the original,
+// in the learner's language as the translation, and the AI's notes as the tips.
+function toEncounter(id: string, createdAt: number, title: string, turns: DialogueTurn[], mine: string, theirs: string): Encounter {
+  const line = (turn: DialogueTurn, side: "theirs" | "mine") => {
+    const inTheirs = turn.speaker === "them" ? turn.said : turn.translation;
+    const inMine = turn.speaker === "me" ? turn.said : turn.translation;
+    return `- **${turn.speaker === "me" ? "Me" : "Them"}:** ${side === "theirs" ? inTheirs : inMine}`;
+  };
+  return {
+    id,
+    createdAt,
+    title: title || "Conversation",
+    situation: "Spoken conversation",
+    helpMode: "Auto",
+    languages: { from: theirs, to: mine },
+    pages: [{ original: turns.map((turn) => line(turn, "theirs")).join("\n"), translation: turns.map((turn) => line(turn, "mine")).join("\n") }],
+    whatToDo: turns.filter((turn) => turn.note.trim()).slice(-3).map((turn) => `- ${turn.note.trim()}`).join("\n"),
+    messages: [],
+    dialogue: turns
+  };
+}
+
+/**
+ * State of one conversation. `onSave` gets the conversation as an encounter after every line,
+ * so nothing is lost when the learner leaves the screen.
+ */
+export function useTalk(profile: Profile, pair: LanguagePair, onSave: (encounter: Encounter) => void) {
+  const { mine, theirs } = talkLanguages(profile, pair);
+  const [turns, setTurns] = useState<DialogueTurn[]>([]);
+  const [pending, setPending] = useState<{ speaker: Speaker; said: string } | null>(null); // spoken, being translated
+  const [error, setError] = useState("");
+  const conversation = useRef({ id: `talk-${Date.now()}`, createdAt: Date.now(), title: "" });
+  const turnsRef = useRef<DialogueTurn[]>([]);
+
+  const handleSpoken = useCallback(async (said: string, language: string) => {
+    const speaker: Speaker = language === mine ? "me" : "them";
+    setPending({ speaker, said });
+    setError("");
+    try {
+      const result = await requestAI<InterpretResult>({
+        action: "interpret",
+        speaker,
+        utterance: said,
+        languages: { mine, theirs },
+        conversation: turnsRef.current.map(({ speaker: who, said: line, translation }) => ({ speaker: who, said: line, translation })),
+        profile
+      });
+      const turn: DialogueTurn = { speaker, said, translation: result.translation, pronunciation: result.pronunciation, note: result.note };
+      const next = [...turnsRef.current, turn];
+      turnsRef.current = next;
+      setTurns(next);
+      conversation.current.title = result.title || conversation.current.title;
+      onSave(toEncounter(conversation.current.id, conversation.current.createdAt, conversation.current.title, next, mine, theirs));
+      // The learner's line is read aloud for the local person.
+      if (speaker === "me") speak(result.translation, theirs);
+    } catch (reason: unknown) {
+      setError(reason instanceof Error ? reason.message : "The AI request failed.");
+    } finally {
+      setPending(null);
+    }
+  }, [mine, theirs, profile, onSave]);
+
+  const speech = useSpeechTurn(handleSpoken);
+
+  function reset() {
+    speech.cancel();
+    window.speechSynthesis?.cancel();
+    turnsRef.current = [];
+    setTurns([]);
+    setError("");
+    conversation.current = { id: `talk-${Date.now()}`, createdAt: Date.now(), title: "" };
+  }
+
+  return {
+    mine,
+    theirs,
+    turns,
+    pending,
+    busy: Boolean(pending),
+    listeningSpeaker: speech.listeningLanguage === null ? null : speech.listeningLanguage === mine ? "me" as const : "them" as const,
+    transcript: speech.transcript,
+    error: error || speech.error,
+    startMine: () => speech.start(mine),
+    startTheirs: () => speech.start(theirs),
+    stop: speech.stop,
+    reset,
+    encounterId: conversation.current.id
+  };
+}
+
+export type TalkState = ReturnType<typeof useTalk>;
+
+// The conversation: the learner's lines on the right, the local person's on the left. Each line
+// shows what was said and, larger, its translation for the other side.
+export function TalkView({ talk, onOpen }: { talk: TalkState; onOpen: () => void }) {
+  const [shown, setShown] = useState<DialogueTurn | null>(null); // a line shown full screen to the local person
+  const endRef = useRef<HTMLDivElement>(null);
+  const empty = talk.turns.length === 0 && !talk.pending && !talk.listeningSpeaker;
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [talk.turns.length, talk.pending, talk.transcript]);
+
+  return (
+    <div className="talk-panel">
+      {talk.turns.length > 0 && (
+        <div className="talk-actions">
+          <button className="text-button" type="button" onClick={talk.reset}>New conversation</button>
+          <button className="text-button" type="button" onClick={onOpen}>Open &amp; ask ›</button>
+        </div>
+      )}
+      {empty && (
+        <div className="talk-empty">
+          <span className="talk-empty-flags" aria-hidden="true">{languageFlag(talk.mine)} ⇄ {languageFlag(talk.theirs)}</span>
+          <p>Talk with someone who speaks <strong>{talk.theirs}</strong>.</p>
+          <small>Tap the big microphone and speak {talk.mine}: the translation is read aloud for them. Let them tap the <strong>{talk.theirs}</strong> button and speak, and you see what they said.</small>
+        </div>
+      )}
+      {talk.turns.map((turn, index) => (
+        <div key={index} className={`talk-line ${turn.speaker}`}>
+          <span className="talk-said">{turn.said}</span>
+          <strong className="talk-translation">{turn.translation}</strong>
+          {turn.pronunciation && <span className="talk-pronunciation">{turn.pronunciation}</span>}
+          <span className="talk-line-actions">
+            {canSpeak() && (
+              <button type="button" aria-label="Read aloud" onClick={() => speak(turn.speaker === "me" ? turn.translation : turn.said, talk.theirs)}>
+                <SpeakerIcon size={16} />
+              </button>
+            )}
+            {turn.speaker === "me" && <button type="button" onClick={() => setShown(turn)}>Show to them</button>}
+          </span>
+          {turn.note && <small className="talk-note">💡 {turn.note}</small>}
+        </div>
+      ))}
+      {talk.listeningSpeaker && (
+        <div className={`talk-line ${talk.listeningSpeaker} live`}>
+          <span className="talk-said">{talk.transcript || "Listening…"}</span>
+        </div>
+      )}
+      {talk.pending && (
+        <div className={`talk-line ${talk.pending.speaker} live`}>
+          <span className="talk-said">{talk.pending.said}</span>
+          <strong className="talk-translation thinking">Translating…</strong>
+        </div>
+      )}
+      <div ref={endRef} />
+      {shown && (
+        // Large text for the local person to read; tap anywhere to close.
+        <div className="talk-show" role="dialog" aria-label="Show to them" onClick={() => setShown(null)}>
+          <strong>{shown.translation}</strong>
+          {shown.pronunciation && <span>{shown.pronunciation}</span>}
+          <small>Tap to close</small>
+        </div>
+      )}
+    </div>
+  );
+}

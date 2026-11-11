@@ -1,0 +1,294 @@
+import OpenAI from "openai";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+import { photoBucket } from "../../supabaseClient";
+import { createUserClient } from "../../supabaseServer";
+import {
+  dailyGoalOf,
+  followUpJsonSchema,
+  interpretJsonSchema,
+  isScenario,
+  joinPages,
+  learnJsonSchema,
+  learnerForModel,
+  maxCards,
+  maxCustomPromptLength,
+  maxHistoryEntries,
+  maxDialogueContext,
+  maxImageLength,
+  maxImages,
+  maxUtteranceLength,
+  parseFollowUpResult,
+  parseInterpretResult,
+  parseSummaryResult,
+  parseLearnResult,
+  parseTranslationResult,
+  summaryJsonSchema,
+  translationJsonSchema,
+  type CompanionRequest,
+  type FollowUpModelInput,
+  type InterpretModelInput,
+  type LanguagePair,
+  type LearnModelInput,
+  type SummaryModelInput,
+  type TranslationResult,
+  type TranslateModelInput
+} from "../../contract";
+import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, summarySystemPrompt, translateSystemPrompt } from "./prompts";
+
+// Several photos are read one request each, at the same time; a long menu can take a while.
+export const maxDuration = 60;
+
+// AI requests one user may make per day; the API key is the app's, so its use is limited.
+const dailyRequestLimit = Number(process.env.DAILY_REQUEST_LIMIT) || 100;
+
+// One strict JSON schema per action; the matching parser turns the model answer into a typed result.
+type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema;
+
+function getClient() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OPENAI_API_KEY is not configured. Add it to milestone2/dev/.env.local (locally) or to the Vercel environment variables.");
+  }
+  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+}
+
+type CallOptions = {
+  /** The photos to attach, in order, when the learner sent photos. */
+  images?: string[];
+  /** Low for translation, higher for cards, so the wording varies. */
+  temperature: number;
+  /** Room for a long menu translation, which must never be cut short. */
+  maxTokens: number;
+};
+
+async function createStructuredResponse(
+  client: OpenAI,
+  name: string,
+  schema: ResultSchema,
+  system: string,
+  user: unknown,
+  options: CallOptions
+): Promise<unknown> {
+  const { images = [], temperature, maxTokens } = options;
+  const response = await client.chat.completions.create({
+    model: "gpt-4.1-mini",
+    temperature,
+    max_tokens: maxTokens,
+    messages: [
+      { role: "system", content: system },
+      // With photos: the JSON payload and the images, in order, in one user message.
+      images.length > 0
+        ? { role: "user", content: [{ type: "text", text: JSON.stringify(user) }, ...images.map((url) => ({ type: "image_url" as const, image_url: { url } }))] }
+        : { role: "user", content: JSON.stringify(user) }
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: { name, strict: true, schema }
+    }
+  });
+  const choice = response.choices[0];
+  // The answer hit the token limit and its JSON is cut off: say so instead of failing to parse it.
+  if (choice?.finish_reason === "length") {
+    throw new Error("The answer was too long and got cut off. Try a photo with less text, or photograph the page in parts.");
+  }
+  const content = choice?.message.content;
+  if (!content) throw new Error("The AI returned an empty response.");
+  // Still unchecked JSON; the caller turns it into a typed result with the matching parser.
+  return JSON.parse(content) as unknown;
+}
+
+// The most gpt-4.1-mini can write in one answer. Only the tokens actually written are paid for.
+const maxTranslationTokens = 32768;
+
+// A photo is sent as the storage path the browser uploaded it to: a JPEG in the user's own folder.
+function photoProblem(path: string, userId: string) {
+  if (!new RegExp(`^${userId}/[0-9a-f-]{36}\\.jpg$`).test(path)) return "The photo must be uploaded to your photo folder first.";
+  return "";
+}
+
+// Reads an uploaded photo from storage (as the user, so only their own photos can be read) and
+// returns it as a data URL for the model.
+async function readPhoto(supabase: SupabaseClient, path: string) {
+  const { data, error } = await supabase.storage.from(photoBucket).download(path);
+  if (error || !data) throw new Error("The photo could not be read. Please take it again.");
+  const url = `data:image/jpeg;base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
+  if (url.length > maxImageLength) throw new Error("The photo is too large. Please try a smaller one.");
+  return url;
+}
+
+export async function POST(request: Request) {
+  try {
+    // Only signed-in users may use the AI, and only so many times a day.
+    const supabase = createUserClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: "Your session has expired. Please sign in again." }, { status: 401 });
+    }
+    const { data: requestsToday, error: usageError } = await supabase.rpc("count_request");
+    if (usageError) throw new Error(`Could not check the daily limit: ${usageError.message}`);
+    if (Number(requestsToday) > dailyRequestLimit) {
+      return NextResponse.json({ error: `You have reached today's limit of ${dailyRequestLimit} AI requests. Please try again tomorrow.` }, { status: 429 });
+    }
+
+    const body = await request.json() as CompanionRequest;
+
+    if (body.action === "translate") {
+      const text = body.input?.text?.trim() ?? "";
+      const images = (Array.isArray(body.input?.images) ? body.input.images : []).filter((item): item is string => typeof item === "string" && item.length > 0);
+      const helpMode = body.help?.mode;
+      const instruction = body.help?.instruction?.trim() ?? "";
+      if ((!text && images.length === 0) || !body.profile || !helpMode) {
+        return NextResponse.json({ error: "The text or a photo, a help mode, and a profile are required." }, { status: 400 });
+      }
+      if (!isScenario(helpMode)) {
+        return NextResponse.json({ error: "Unknown help mode." }, { status: 400 });
+      }
+      if (images.length > maxImages) {
+        return NextResponse.json({ error: `Please send at most ${maxImages} photos at once.` }, { status: 400 });
+      }
+      const badPhoto = images.map((path) => photoProblem(path, user.id)).find(Boolean);
+      if (badPhoto) return NextResponse.json({ error: badPhoto }, { status: 400 });
+      if (helpMode === "Custom prompt" && !instruction) {
+        return NextResponse.json({ error: "Please write what the AI should do for the custom prompt." }, { status: 400 });
+      }
+      if (instruction.length > maxCustomPromptLength) {
+        return NextResponse.json({ error: "The custom prompt is too long." }, { status: 400 });
+      }
+      if ((body.languages?.from?.length ?? 0) > 40 || (body.languages?.to?.length ?? 0) > 40 || (body.context?.localTime?.length ?? 0) > 80) {
+        return NextResponse.json({ error: "Unknown language or context." }, { status: 400 });
+      }
+
+      const languages: LanguagePair = body.languages ?? { from: body.profile.learning, to: body.profile.native };
+      // AI INPUT (translate): the shape of TranslateModelInput in app/contract.ts.
+      const modelInput: TranslateModelInput = {
+        languagePair: languages,
+        helpMode,
+        customInstruction: helpMode === "Custom prompt" ? instruction : undefined,
+        text: images.length > 0 ? undefined : text,
+        photoCount: images.length > 0 ? 1 : undefined,
+        learner: learnerForModel(body.profile),
+        context: body.context?.localTime?.trim() ? { localTime: body.context.localTime.trim() } : undefined
+      };
+      const client = getClient();
+      const photoUrls = await Promise.all(images.map((path) => readPhoto(supabase, path)));
+      const systemPrompt = translateSystemPrompt(helpMode, languages, body.profile);
+      // One request per photo (or one for the text), all at the same time. Each answer covers one
+      // photo only, so it stays well below the output limit and comes back sooner.
+      // A translation must be faithful, not creative, and must fit a long menu.
+      const parts = await Promise.all((photoUrls.length > 0 ? photoUrls.map((photo) => [photo]) : [[]]).map(async (photo) => {
+        const part = parseTranslationResult(await createStructuredResponse(client, "translation", translationJsonSchema, systemPrompt, modelInput, { images: photo, temperature: 0.2, maxTokens: maxTranslationTokens }));
+        // The model may split one photo into several pages; a photo is always one page.
+        return { ...part, page: { original: joinPages(part.pages, "original"), translation: joinPages(part.pages, "translation") } };
+      }));
+      if (parts.length === 1) {
+        const [only] = parts;
+        return NextResponse.json({ title: only.title, situation: only.situation, pages: [only.page], whatToDo: only.whatToDo } satisfies TranslationResult);
+      }
+      // Several photos: one short text-only request writes the title and the help for all of them.
+      // AI INPUT (summary): the shape of SummaryModelInput in app/contract.ts.
+      const summaryInput: SummaryModelInput = {
+        helpMode,
+        customInstruction: modelInput.customInstruction,
+        photos: parts.map((part) => ({ ...part.page, title: part.title, situation: part.situation, whatToDo: part.whatToDo })),
+        learner: modelInput.learner,
+        context: modelInput.context
+      };
+      const summary = parseSummaryResult(await createStructuredResponse(client, "summary", summaryJsonSchema, summarySystemPrompt(helpMode, languages, body.profile), summaryInput, { temperature: 0.2, maxTokens: 2000 }));
+      return NextResponse.json({ ...summary, pages: parts.map((part) => part.page) } satisfies TranslationResult);
+    }
+
+    if (body.action === "followUp") {
+      const question = body.question?.trim() ?? "";
+      if (!question || !body.encounter) {
+        return NextResponse.json({ error: "Question and encounter context are required." }, { status: 400 });
+      }
+      const image = body.image?.trim() ?? "";
+      const badPhoto = image ? photoProblem(image, user.id) : "";
+      if (badPhoto) return NextResponse.json({ error: badPhoto }, { status: 400 });
+      const photoUrl = image ? await readPhoto(supabase, image) : "";
+      const { languages: encounterLanguages, title, situation, whatToDo } = body.encounter;
+      const pages = (Array.isArray(body.encounter.pages) ? body.encounter.pages : []).map((page) => ({ original: String(page?.original ?? ""), translation: String(page?.translation ?? "") }));
+      // AI INPUT (followUp): the shape of FollowUpModelInput in app/contract.ts.
+      const modelInput: FollowUpModelInput = {
+        learner: learnerForModel(body.profile),
+        encounter: { languages: encounterLanguages, title, situation, pages, whatToDo },
+        // Only the texts: photo previews of earlier questions are not sent again.
+        conversation: (Array.isArray(body.encounter.messages) ? body.encounter.messages : []).map((message) => ({ role: message.role, text: message.text })),
+        question,
+        photoAttached: image ? true : undefined
+      };
+      const result = await createStructuredResponse(
+        getClient(),
+        "follow_up",
+        followUpJsonSchema,
+        followUpSystemPrompt(body.profile, encounterLanguages),
+        modelInput,
+        { images: photoUrl ? [photoUrl] : [], temperature: 0.3, maxTokens: 1500 }
+      );
+      return NextResponse.json(parseFollowUpResult(result));
+    }
+
+    if (body.action === "learn") {
+      if (!body.profile) {
+        return NextResponse.json({ error: "A profile is required to create cards." }, { status: 400 });
+      }
+      const count = Math.min(maxCards, Math.max(1, Number(body.count) || dailyGoalOf(body.profile)));
+      // AI INPUT (learn): the shape of LearnModelInput in app/contract.ts.
+      const modelInput: LearnModelInput = {
+        learner: learnerForModel(body.profile),
+        count,
+        alreadyLearned: (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 4),
+        encounters: (Array.isArray(body.history) ? body.history : []).slice(0, maxHistoryEntries)
+      };
+      const result = await createStructuredResponse(
+        getClient(),
+        "flashcards",
+        learnJsonSchema,
+        learnSystemPrompt(body.profile),
+        modelInput,
+        // Higher temperature: the cards should not repeat the same wording every time.
+        { temperature: 0.8, maxTokens: 2500 }
+      );
+      return NextResponse.json(parseLearnResult(result));
+    }
+
+    if (body.action === "interpret") {
+      const utterance = body.utterance?.trim() ?? "";
+      const mine = body.languages?.mine?.trim() ?? "";
+      const theirs = body.languages?.theirs?.trim() ?? "";
+      if (!utterance || !body.profile || !mine || !theirs || (body.speaker !== "me" && body.speaker !== "them")) {
+        return NextResponse.json({ error: "What was said, who said it, both languages and a profile are required." }, { status: 400 });
+      }
+      if (utterance.length > maxUtteranceLength || mine.length > 40 || theirs.length > 40) {
+        return NextResponse.json({ error: "This is too long to translate at once." }, { status: 400 });
+      }
+      const fromMe = body.speaker === "me";
+      // AI INPUT (interpret): the shape of InterpretModelInput in app/contract.ts.
+      const modelInput: InterpretModelInput = {
+        learner: learnerForModel(body.profile),
+        speaker: body.speaker,
+        spokenIn: fromMe ? mine : theirs,
+        translateInto: fromMe ? theirs : mine,
+        learning: theirs,
+        conversation: (Array.isArray(body.conversation) ? body.conversation : []).slice(-maxDialogueContext).map((turn) => ({ speaker: turn.speaker, said: String(turn.said ?? ""), translation: String(turn.translation ?? "") })),
+        utterance
+      };
+      const result = await createStructuredResponse(
+        getClient(),
+        "interpretation",
+        interpretJsonSchema,
+        interpretSystemPrompt(body.speaker, mine, theirs, body.profile),
+        modelInput,
+        // Spoken lines are short; a low temperature keeps the interpreting faithful.
+        { temperature: 0.2, maxTokens: 800 }
+      );
+      return NextResponse.json(parseInterpretResult(result));
+    }
+
+    return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The AI request failed.";
+    console.error("Companion AI request failed:", message);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
