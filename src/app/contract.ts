@@ -153,6 +153,35 @@ export type Lesson = {
   seen: boolean;
 };
 
+/** The kinds of warm-up exercise: what a word means, and which word completes a sentence. */
+export const exerciseKinds = ["meaning", "gap"] as const;
+export type ExerciseKind = typeof exerciseKinds[number];
+
+/** The blank in the sentence of a gap exercise. */
+export const gapMark = "___";
+
+/**
+ * One warm-up exercise. The right answer comes with it, so the browser checks the learner's
+ * choice at once, without asking the AI again.
+ */
+export type Exercise = {
+  kind: ExerciseKind;
+  /** The word or phrase being practised, in the language being learned. */
+  word: string;
+  /** True for a word of this lesson, false for an older word being reviewed. */
+  isNew: boolean;
+  /** meaning: the word's pronunciation. gap: a sentence in the language being learned with gapMark where the word goes. */
+  prompt: string;
+  /** gap: the whole sentence in the learner's native language. meaning: empty. */
+  hint: string;
+  /** meaning: possible meanings in the native language. gap: possible words in the language being learned. */
+  options: string[];
+  /** The index of the right option. */
+  answer: number;
+  /** One short sentence in the native language: why the answer is right, or a tip to remember it. */
+  explanation: string;
+};
+
 /** Why the learner removed a lesson. */
 export const dismissReasons = ["known", "notNow", "notInterested"] as const;
 export type DismissReason = typeof dismissReasons[number];
@@ -200,6 +229,8 @@ export const maxCards = 30;
 export const maxLessons = 3;
 /** How many removed lessons are remembered and sent to the AI. */
 export const maxDismissed = 20;
+/** How many exercises a warm-up has. */
+export const warmupLength = 8;
 
 // ---------------------------------------------------------------- request: browser → server
 
@@ -207,7 +238,7 @@ export const maxDismissed = 20;
  * `POST /api/companion` body. The union is discriminated by `action`, which is what the route
  * switches on.
  */
-export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest;
+export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest;
 
 export type TranslateRequest = {
   action: "translate";
@@ -276,6 +307,15 @@ export type LessonsRequest = {
   history: HistoryEntry[];
   profile: Profile;
   context?: { localTime?: string };
+};
+
+/** Asks the AI for the warm-up exercises of a lesson. */
+export type WarmupRequest = {
+  action: "warmup";
+  lesson: { title: string; words: LessonWord[] };
+  /** The learner's older words, from which a few are reviewed. */
+  learned: LearnedCard[];
+  profile: Profile;
 };
 
 /** A card the learner already has, with what it means and how it is going. */
@@ -383,6 +423,13 @@ export type LessonsModelInput = {
   context?: { localTime?: string };
 };
 
+export type WarmupModelInput = {
+  learner?: LearnerInput;
+  count: number;
+  lesson: WarmupRequest["lesson"];
+  reviewWords: LearnedCard[];
+};
+
 // ---------------------------------------------------------------- output: model → server
 
 export type TranslationResult = {
@@ -406,6 +453,8 @@ export type LearnResult = { cards: CardResult[] };
 export type LessonResult = Pick<Lesson, "title" | "emoji" | "why" | "source" | "words"> & { encounterId: string };
 
 export type LessonsResult = { lessons: LessonResult[] };
+
+export type WarmupResult = { exercises: Exercise[] };
 
 // ---------------------------------------------------------------- JSON schemas (OpenAI strict mode)
 
@@ -519,6 +568,32 @@ export const lessonsJsonSchema = {
   required: ["lessons"]
 } as const;
 
+export const warmupJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    exercises: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          kind: { type: "string", enum: [...exerciseKinds] },
+          word: { type: "string" },
+          isNew: { type: "boolean" },
+          prompt: { type: "string" },
+          hint: { type: "string" },
+          options: { type: "array", items: { type: "string" } },
+          answer: { type: "integer" },
+          explanation: { type: "string" }
+        },
+        required: ["kind", "word", "isNew", "prompt", "hint", "options", "answer", "explanation"]
+      }
+    }
+  },
+  required: ["exercises"]
+} as const;
+
 // ---------------------------------------------------------------- runtime validation of output
 
 // The model is asked for a schema, but nothing guarantees it follows one. These parsers turn the
@@ -618,6 +693,31 @@ export function parseLessonsResult(value: unknown): LessonsResult {
             ...(example ? { example, exampleMeaning } : {})
           };
         })
+      };
+    })
+  };
+}
+
+export function parseWarmupResult(value: unknown): WarmupResult {
+  const source = asRecord(value, "warm-up");
+  const exercises = source.exercises;
+  if (!Array.isArray(exercises)) throw new Error("The AI response is missing the exercises.");
+  return {
+    exercises: exercises.map((item) => {
+      const exercise = asRecord(item, "exercise");
+      const kind = asText(exercise, "kind");
+      const options = exercise.options;
+      if (!(exerciseKinds as readonly string[]).includes(kind)) throw new Error("The AI response has an unknown kind of exercise.");
+      if (!Array.isArray(options)) throw new Error("The AI response is missing the options of an exercise.");
+      return {
+        kind: kind as ExerciseKind,
+        word: asText(exercise, "word"),
+        isNew: exercise.isNew === true,
+        prompt: asText(exercise, "prompt"),
+        hint: asText(exercise, "hint"),
+        options: options.map((option) => String(option)),
+        answer: Number(exercise.answer),
+        explanation: asText(exercise, "explanation")
       };
     })
   };

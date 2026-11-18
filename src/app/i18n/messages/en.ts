@@ -233,6 +233,22 @@ export const en = {
   "lessons.swipeHint": "Swipe for the next lesson",
   "lessons.myWords": "My words",
 
+  // ------------------------------------------------------------ Learn: warm-up
+  "warmup.preparing": "Preparing your warm-up…",
+  "warmup.exit": "End the warm-up",
+  "warmup.progress": "Exercise {current} of {total}",
+  "warmup.whatMeans": "What does it mean?",
+  "warmup.fillGap": "Fill in the sentence",
+  "warmup.review": "Review",
+  "warmup.correct": "Correct!",
+  "warmup.wrong": "The answer is {answer}",
+  "warmup.next": "Continue",
+  "warmup.done": "Warm-up done",
+  "warmup.score": "{correct} of {total} correct",
+  "warmup.perfect": "Everything right. Well done!",
+  "warmup.toReview": "Worth another look",
+  "warmup.toSimulation": "Continue to the simulation",
+
   // ------------------------------------------------------------ searchable pickers
   "select.search": "Search…",
   "select.searchIn": "Search {title}",

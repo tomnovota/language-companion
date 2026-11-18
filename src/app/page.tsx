@@ -5,7 +5,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { requestAI } from "./client";
 import { History } from "./components/History";
 import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
-import { Learn } from "./components/Learn";
+import { Learn, type WarmupState } from "./components/Learn";
 import { Login } from "./components/Login";
 import { ProfileScreen } from "./components/ProfileScreen";
 import { TranslateHome } from "./components/TranslateHome";
@@ -39,7 +39,8 @@ import {
   type Phrase,
   type Profile,
   type Scenario,
-  type TranslationResult
+  type TranslationResult,
+  type WarmupResult
 } from "./contract";
 
 // The screens of the app. The AI contract (profile, encounter, card, request and result shapes)
@@ -143,6 +144,13 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   dismissedRef.current = lessonStore.dismissed;
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  // The warm-up of each opened lesson, prepared once while the learner looks at the lesson's words.
+  const [warmups, setWarmups] = useState<Record<string, WarmupState>>({});
+  const warmupsRef = useRef(warmups); // updated at once, so a second call never asks twice
+  function setWarmup(id: string, state: WarmupState) {
+    warmupsRef.current = { ...warmupsRef.current, [id]: state };
+    setWarmups(warmupsRef.current);
+  }
   const [toast, setToast] = useState<{ text: string; actionLabel?: string; action?: () => void } | null>(null);
   const toastTimer = useRef<number>();
   const [error, setError] = useState("");
@@ -433,6 +441,23 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       if (!quiet) setLessonsLoading(false);
     }
   }
+  // Asks the AI for the warm-up of a lesson, unless it is ready or on its way (or `again`, after an error).
+  async function prepareWarmup(lesson: Lesson, again = false) {
+    const known = warmupsRef.current[lesson.id];
+    if (known && (known.status !== "error" || !again)) return;
+    setWarmup(lesson.id, { status: "loading" });
+    try {
+      const result = await requestAI<WarmupResult>({
+        action: "warmup",
+        lesson: { title: plainLessonTitle(lesson.title), words: lesson.words },
+        learned: learnedCards(),
+        profile
+      });
+      setWarmup(lesson.id, { status: "ready", exercises: result.exercises });
+    } catch (reason: unknown) {
+      setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
+    }
+  }
   // Removing a lesson remembers it (with a reason, if the learner gives one), so the AI does not
   // suggest it again. Returns the time it was removed, which identifies it for undo and the reason.
   function dismissLesson(lesson: Lesson) {
@@ -624,6 +649,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               onDismissLesson={dismissLesson}
               onRestoreLesson={restoreLesson}
               onDismissReason={setDismissReason}
+              warmups={warmups}
+              onPrepareWarmup={prepareWarmup}
               words={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}

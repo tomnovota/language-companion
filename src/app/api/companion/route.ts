@@ -6,6 +6,7 @@ import { createUserClient } from "../../supabaseServer";
 import { translateForRequest } from "../../i18n/server";
 import {
   dailyGoalOf,
+  gapMark,
   followUpJsonSchema,
   interpretJsonSchema,
   isDismissReason,
@@ -30,9 +31,13 @@ import {
   parseLearnResult,
   parseLessonsResult,
   parseTranslationResult,
+  parseWarmupResult,
   summaryJsonSchema,
   translationJsonSchema,
+  warmupJsonSchema,
+  warmupLength,
   type CompanionRequest,
+  type Exercise,
   type FollowUpModelInput,
   type InterpretModelInput,
   type LanguagePair,
@@ -40,9 +45,10 @@ import {
   type LessonsModelInput,
   type SummaryModelInput,
   type TranslationResult,
-  type TranslateModelInput
+  type TranslateModelInput,
+  type WarmupModelInput
 } from "../../contract";
-import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, summarySystemPrompt, translateSystemPrompt } from "./prompts";
+import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, summarySystemPrompt, translateSystemPrompt, warmupSystemPrompt } from "./prompts";
 
 // Several photos are read one request each, at the same time; a long menu can take a while.
 export const maxDuration = 60;
@@ -51,7 +57,7 @@ export const maxDuration = 60;
 const dailyRequestLimit = Number(process.env.DAILY_REQUEST_LIMIT) || 100;
 
 // One strict JSON schema per action; the matching parser turns the model answer into a typed result.
-type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema | typeof lessonsJsonSchema;
+type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema | typeof lessonsJsonSchema | typeof warmupJsonSchema;
 
 function getClient() {
   if (!process.env.OPENAI_API_KEY) {
@@ -107,6 +113,29 @@ async function createStructuredResponse(
 
 // The most gpt-4.1-mini can write in one answer. Only the tokens actually written are paid for.
 const maxTranslationTokens = 32768;
+
+// The options in random order: the model tends to put the right answer first.
+function shuffled<T>(items: T[]) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[other]] = [copy[other], copy[index]];
+  }
+  return copy;
+}
+
+// Keeps only exercises the browser can check: a right answer among at least two different
+// options, and a gap sentence with exactly one blank. The options come back shuffled.
+function checkableExercise(exercise: Exercise): Exercise[] {
+  const options = exercise.options.map((option) => option.trim()).filter(Boolean);
+  const right = Number.isInteger(exercise.answer) ? exercise.options[exercise.answer]?.trim() : "";
+  const prompt = exercise.kind === "gap" ? exercise.prompt.replace(/_{2,}/g, gapMark) : exercise.prompt;
+  const unique = Array.from(new Set(options));
+  if (!right || unique.length < 2) return [];
+  if (exercise.kind === "gap" && prompt.split(gapMark).length !== 2) return [];
+  const order = shuffled(unique);
+  return [{ ...exercise, prompt, options: order, answer: order.indexOf(right) }];
+}
 
 // A photo is sent as the storage path the browser uploaded it to: a JPEG in the user's own folder.
 function photoProblem(path: string, userId: string) {
@@ -310,6 +339,31 @@ export async function POST(request: Request) {
         .slice(0, modelInput.maxLessons)
         .map((lesson) => ({ ...lesson, encounterId: knownIds.has(lesson.encounterId) ? lesson.encounterId : "" }));
       return NextResponse.json({ lessons });
+    }
+
+    if (body.action === "warmup") {
+      const words = Array.isArray(body.lesson?.words) ? body.lesson.words : [];
+      if (!body.profile || words.length === 0) {
+        return NextResponse.json({ error: "A profile and the words of the lesson are required." }, { status: 400 });
+      }
+      // AI INPUT (warmup): the shape of WarmupModelInput in app/contract.ts.
+      const modelInput: WarmupModelInput = {
+        learner: learnerForModel(body.profile),
+        count: warmupLength,
+        lesson: { title: String(body.lesson.title ?? ""), words: words.slice(0, 12) },
+        reviewWords: (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 2)
+      };
+      const result = parseWarmupResult(await createStructuredResponse(
+        getClient(),
+        "warmup",
+        warmupJsonSchema,
+        warmupSystemPrompt(body.profile),
+        modelInput,
+        { temperature: 0.6, maxTokens: 3500 }
+      ));
+      const exercises = result.exercises.flatMap(checkableExercise).slice(0, warmupLength);
+      if (exercises.length === 0) throw new Error("The warm-up could not be prepared. Please try again.");
+      return NextResponse.json({ exercises });
     }
 
     if (body.action === "interpret") {

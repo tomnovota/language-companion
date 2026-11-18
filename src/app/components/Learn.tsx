@@ -1,9 +1,9 @@
 // Learn screen: the deck of lessons the AI prepared for the learner, the intro of a lesson with
-// its words, and "My words" with the Anki-style cards (a daily practice bar, the two review
+// its words, the lesson's warm-up, and "My words" with the Anki-style cards (a daily practice bar, the two review
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, maxCustomPromptLength, plainLessonTitle, type CardStatus, type DismissReason, type Lesson, type LessonSource, type LessonWord, type Phrase } from "../contract";
+import { dismissReasons, gapMark, maxCustomPromptLength, plainLessonTitle, type CardStatus, type DismissReason, type Exercise, type Lesson, type LessonSource, type LessonWord, type Phrase } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
@@ -29,9 +29,12 @@ export type WordsProps = {
   onDelete: (id: string) => void;
 };
 
-type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "words" };
+/** The warm-up of a lesson: on its way from the AI, ready, or failed. */
+export type WarmupState = { status: "loading" } | { status: "ready"; exercises: Exercise[] } | { status: "error"; error: string };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, words }: {
+type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "words" };
+
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, words }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -41,6 +44,9 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   onDismissLesson: (lesson: Lesson) => number;
   onRestoreLesson: (lesson: Lesson, index: number, at: number) => void;
   onDismissReason: (at: number, reason: DismissReason) => void;
+  warmups: Record<string, WarmupState>;
+  /** Asks for the warm-up of a lesson unless it is ready or on its way; `again` retries after an error. */
+  onPrepareWarmup: (lesson: Lesson, again?: boolean) => void;
   words: WordsProps;
 }) {
   const { t } = useI18n();
@@ -51,8 +57,15 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   const [removed, setRemoved] = useState<{ lesson: Lesson; index: number; at: number; reason?: DismissReason } | null>(null);
   const removedTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(removedTimer.current), []);
-  const opened = view.kind === "lesson" ? lessons.find((lesson) => lesson.id === view.id) : undefined;
+  const openedId = view.kind === "lesson" || view.kind === "warmup" ? view.id : "";
+  const opened = openedId ? lessons.find((lesson) => lesson.id === openedId) : undefined;
   const back = () => setView({ kind: "deck" });
+
+  // The warm-up is prepared as soon as a lesson opens, while the learner looks at its words.
+  useEffect(() => {
+    if (opened) onPrepareWarmup(opened);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openedId]);
 
   function showRemoved(value: typeof removed, duration: number) {
     window.clearTimeout(removedTimer.current);
@@ -84,8 +97,20 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
       </section>
     );
   }
-  // The warm-up comes next; until it exists, continuing goes back to the lessons.
-  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} onBack={back} onContinue={back} />;
+  if (opened && view.kind === "warmup") {
+    return (
+      <Warmup
+        key={opened.id}
+        state={warmups[opened.id] ?? { status: "loading" }}
+        language={learningLanguage}
+        onRetry={() => onPrepareWarmup(opened, true)}
+        onExit={() => setView({ kind: "lesson", id: opened.id })}
+        // The simulation comes next; until it exists, the end of the warm-up goes back to the lessons.
+        onDone={back}
+      />
+    );
+  }
+  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} onBack={back} onContinue={() => setView({ kind: "warmup", id: opened.id })} />;
 
   const gotIt = words.cards.filter((card) => words.status[card.id] === "got-it").length;
   const again = words.cards.filter((card) => words.status[card.id] === "again").length;
@@ -460,6 +485,175 @@ function WordSheet({ word, language, onClose }: { word: LessonWord; language: st
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- one lesson: the warm-up
+
+const kindLabels = { meaning: "warmup.whatMeans", gap: "warmup.fillGap" } as const satisfies Record<Exercise["kind"], MessageKey>;
+
+// The warm-up: one exercise after another with a progress bar, instant feedback after each
+// answer, and a summary at the end. The answers are checked here, not by the AI.
+function Warmup({ state, language, onRetry, onExit, onDone }: {
+  state: WarmupState;
+  language: string;
+  onRetry: () => void;
+  onExit: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useI18n();
+  const [step, setStep] = useState(0);
+  const [results, setResults] = useState<boolean[]>([]); // right or wrong, per answered exercise
+
+  const exercises = state.status === "ready" ? state.exercises : [];
+  const finished = exercises.length > 0 && step >= exercises.length;
+
+  return (
+    <section className="learn-screen warmup">
+      <div className="warmup-top">
+        <button className="back-icon-button" type="button" aria-label={t("warmup.exit")} onClick={onExit}><CloseIcon size={18} /></button>
+        <div className="warmup-progress" role="progressbar" aria-label={t("warmup.progress", { current: Math.min(step + 1, exercises.length), total: exercises.length })} aria-valuemin={0} aria-valuemax={exercises.length} aria-valuenow={results.length}>
+          {(exercises.length > 0 ? exercises : Array.from({ length: 8 })).map((_, index) => (
+            <span key={index} className={index < results.length ? (results[index] ? "right" : "wrong") : index === step ? "current" : ""} />
+          ))}
+        </div>
+      </div>
+
+      {state.status === "loading" && (
+        <div className="warmup-waiting" aria-busy="true">
+          <span className="skeleton short" />
+          <span className="skeleton title" />
+          <span className="skeleton" />
+          <span className="skeleton" />
+          <p>{t("warmup.preparing")}</p>
+        </div>
+      )}
+      {state.status === "error" && (
+        <div className="warmup-waiting">
+          <div className="error-banner">{state.error}</div>
+          <button className="primary-button" type="button" onClick={onRetry}><span>{t("common.tryAgain")}</span><span aria-hidden="true">↻</span></button>
+        </div>
+      )}
+      {state.status === "ready" && !finished && (
+        <ExerciseView
+          key={step}
+          exercise={exercises[step]}
+          language={language}
+          onAnswered={(right) => setResults((current) => [...current, right])}
+          onNext={() => setStep((current) => current + 1)}
+        />
+      )}
+      {finished && <WarmupSummary exercises={exercises} results={results} onDone={onDone} />}
+    </section>
+  );
+}
+
+// One exercise: the question, four options, and after the answer what was right and why.
+function ExerciseView({ exercise, language, onAnswered, onNext }: { exercise: Exercise; language: string; onAnswered: (right: boolean) => void; onNext: () => void }) {
+  const { t } = useI18n();
+  const [chosen, setChosen] = useState<number | null>(null);
+  const lang = speechCode(language);
+  const answered = chosen !== null;
+  const right = chosen === exercise.answer;
+  const rightOption = exercise.options[exercise.answer];
+  const [before, after] = exercise.prompt.split(gapMark);
+  // The options of a gap exercise are words in the language being learned; of a meaning exercise, meanings.
+  const optionLang = exercise.kind === "gap" ? lang : undefined;
+
+  // A new word is heard as soon as it is asked about.
+  useEffect(() => {
+    if (exercise.kind === "meaning") speak(exercise.word, language);
+  }, [exercise, language]);
+
+  function choose(option: number) {
+    if (answered) return;
+    setChosen(option);
+    onAnswered(option === exercise.answer);
+    // The completed sentence is read aloud, so the word is heard in its place.
+    if (exercise.kind === "gap") speak(`${before}${rightOption}${after}`, language);
+  }
+
+  return (
+    <div className="exercise">
+      <div className="exercise-question">
+        <p className="eyebrow learn-label">
+          {t(kindLabels[exercise.kind])}
+          {!exercise.isNew && <span className="exercise-review"> · ↻ {t("warmup.review")}</span>}
+        </p>
+        {exercise.kind === "meaning" ? (
+          <div className="exercise-word">
+            <strong lang={lang}>{exercise.word}</strong>
+            <span className="word-pronunciation">{exercise.prompt}</span>
+            {canSpeak() && (
+              <button className="word-speak" type="button" aria-label={t("lessons.listen", { word: exercise.word })} onClick={() => speak(exercise.word, language)}>
+                <SpeakerIcon size={20} />
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="exercise-sentence">
+            <p lang={lang}>
+              {before}
+              <span className={`gap-blank ${answered ? (right ? "right" : "wrong") : ""}`}>{answered ? rightOption : "\u00a0"}</span>
+              {after}
+            </p>
+            <small>{exercise.hint}</small>
+          </div>
+        )}
+      </div>
+
+      <div className={`exercise-options ${exercise.kind}`}>
+        {exercise.options.map((option, index) => {
+          const state = !answered ? "" : index === exercise.answer ? "right" : index === chosen ? "wrong" : "faded";
+          return (
+            <button key={option} type="button" className={`answer-option ${state}`} lang={optionLang} disabled={answered} onClick={() => choose(index)}>
+              {option}
+            </button>
+          );
+        })}
+      </div>
+
+      {answered && (
+        <div className={`exercise-feedback ${right ? "right" : "wrong"}`} role="status">
+          <strong>{right ? `✓ ${t("warmup.correct")}` : `✗ ${t("warmup.wrong", { answer: rightOption })}`}</strong>
+          {exercise.explanation && <p>{exercise.explanation}</p>}
+          <button className="primary-button" type="button" onClick={onNext} autoFocus>
+            <span>{t("warmup.next")}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The end of the warm-up: how it went, and the words worth another look.
+function WarmupSummary({ exercises, results, onDone }: { exercises: Exercise[]; results: boolean[]; onDone: () => void }) {
+  const { t } = useI18n();
+  const correct = results.filter(Boolean).length;
+  const missed = Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.word)));
+  return (
+    <div className="warmup-summary">
+      <div className="warmup-summary-main">
+        <span className="deck-done-icon" aria-hidden="true">✓</span>
+        <h2>{t("warmup.done")}</h2>
+        <p>{t("warmup.score", { correct, total: exercises.length })}</p>
+        {missed.length === 0 ? (
+          <small>{t("warmup.perfect")}</small>
+        ) : (
+          <div className="warmup-missed">
+            <span className="eyebrow learn-label">{t("warmup.toReview")}</span>
+            <ul className="lesson-words">
+              {missed.map((word) => <li key={word}>{word}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+      <button className="primary-button" type="button" onClick={onDone}>
+        <span>{t("warmup.toSimulation")}</span>
+        <span aria-hidden="true">→</span>
+      </button>
     </div>
   );
 }
