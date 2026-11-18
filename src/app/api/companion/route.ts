@@ -379,18 +379,18 @@ export async function POST(request: Request) {
         modelInput,
         { temperature: 0.6, maxTokens: 3500 }
       ));
-      // The games in the AI's order, only from those offered; the offered order when fixed or when the AI chose none.
-      const chosen = fixed ? [] : Array.from(new Set(result.games.filter((game) => offered.includes(game)))).slice(0, gamesPerWarmup);
-      const planned = chosen.length > 0 ? chosen : offered.slice(0, gamesPerWarmup);
-      const gaps = planned.includes("gap") ? result.gaps.flatMap(checkableGap).slice(0, gapLength) : [];
-      // Without sentences there is nothing to fill in; flashcards need nothing from the AI.
-      const games = planned.filter((game) => game !== "gap" || gaps.length > 0);
+      // Two games whenever the settings allow two: the AI's choice first (the offered order when
+      // fixed), then the other offered games, in case the AI chose only one or a game cannot be played.
+      const order = Array.from(new Set([...(fixed ? [] : result.games.filter((game) => offered.includes(game))), ...offered]));
+      const written = result.gaps.flatMap(checkableGap).slice(0, gapLength);
+      // Without sentences there is nothing to fill in; the other games need nothing from the AI.
+      const games = order.filter((game) => game !== "gap" || written.length > 0).slice(0, gamesPerWarmup);
       const knownTargets = new Set(learned.map((card) => card.target));
       return NextResponse.json({
         games: games.length > 0 ? games : ["cards"],
         reason: fixed ? "" : result.reason,
         review: Array.from(new Set(result.review.filter((target) => knownTargets.has(target)))).slice(0, maxReviewWords),
-        gaps
+        gaps: games.includes("gap") ? written : []
       } satisfies WarmupResult);
     }
 

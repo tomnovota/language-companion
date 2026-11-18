@@ -20,7 +20,6 @@ import { CloudSync, deletePhotos, uploadPhoto, type SyncStatus } from "./sync";
 import { clearLessonStore, readLessonStore, writeLessonStore, type LessonStore } from "./lessons";
 import {
   dailyGoalOf,
-  gamesPerWarmup,
   isPlayableGame,
   joinPages,
   playableGames,
@@ -464,11 +463,12 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     if (known && (known.status !== "error" || !again)) return;
     setWarmup(lesson.id, { status: "loading" });
     // The games that are on and can be played (all playable ones if none is on). At random they
-    // are chosen and ordered here; otherwise the AI picks from them.
+    // are shuffled here and the first two are played (a later one stands in for one that cannot
+    // be); otherwise the AI picks from them.
     const practice = practiceOf(profile);
     const on = practice.games.filter(isPlayableGame);
     const offered: MiniGame[] = on.length > 0 ? on : [...playableGames];
-    const games = practice.pick === "random" ? shuffled(offered).slice(0, gamesPerWarmup) : offered;
+    const games = practice.pick === "random" ? shuffled(offered) : offered;
     try {
       const result = await requestAI<WarmupResult>({
         action: "warmup",
