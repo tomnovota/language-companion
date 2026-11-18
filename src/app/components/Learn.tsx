@@ -3,11 +3,11 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, gapMark, maxCustomPromptLength, plainLessonTitle, type CardStatus, type DismissReason, type Exercise, type Lesson, type LessonSource, type LessonWord, type Phrase } from "../contract";
+import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type Exercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
-import { BackIcon, CloseIcon, SpeakerIcon, TrashIcon } from "./Icons";
+import { BackIcon, CloseIcon, SettingsIcon, SpeakerIcon, TrashIcon } from "./Icons";
 import { useI18n } from "../preferences";
 
 const sourceLabels = { new: "lessons.sourceNew", review: "lessons.sourceReview", stay: "lessons.sourceStay" } as const satisfies Record<LessonSource, MessageKey>;
@@ -34,7 +34,7 @@ export type WarmupState = { status: "loading" } | { status: "ready"; exercises: 
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "words" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, words }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, practice, onPracticeChange, words }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -47,6 +47,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   warmups: Record<string, WarmupState>;
   /** Asks for the warm-up of a lesson unless it is ready or on its way; `again` retries after an error. */
   onPrepareWarmup: (lesson: Lesson, again?: boolean) => void;
+  practice: PracticeSettings;
+  onPracticeChange: (practice: PracticeSettings) => void;
   words: WordsProps;
 }) {
   const { t } = useI18n();
@@ -54,6 +56,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   const [deckIndex, setDeckIndex] = useState(0); // the lesson on top of the deck
   // The lesson just removed, until its bar (undo and an optional reason) goes away. Kept here, not
   // in the deck, so the bar stays when the last lesson is removed and the deck is gone.
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [removed, setRemoved] = useState<{ lesson: Lesson; index: number; at: number; reason?: DismissReason } | null>(null);
   const removedTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(removedTimer.current), []);
@@ -117,8 +120,9 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   return (
     <section className="learn-screen learn-home">
       {lessons.length > 0
-        ? <LessonDeck lessons={lessons} language={learningLanguage} index={deckIndex} setIndex={setDeckIndex} onStart={(id) => setView({ kind: "lesson", id })} onDismiss={dismiss} />
-        : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} />}
+        ? <LessonDeck lessons={lessons} language={learningLanguage} index={deckIndex} setIndex={setDeckIndex} onStart={(id) => setView({ kind: "lesson", id })} onDismiss={dismiss} onOpenSettings={() => setSettingsOpen(true)} />
+        : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} onOpenSettings={() => setSettingsOpen(true)} />}
+      {settingsOpen && <LearnSettings practice={practice} onChange={onPracticeChange} onClose={() => setSettingsOpen(false)} />}
 
       <button className="my-words-link" type="button" onClick={() => setView({ kind: "words" })}>
         <span className="eyebrow learn-label">{t("lessons.myWords")}</span>
@@ -192,7 +196,7 @@ function rememberSwipe() {
 // The swipe follows the finger like a real card: the card below already moves up while the top
 // one is dragged, a quick flick is enough to flip, the card leaves as fast as it was thrown, and
 // the cards settle with a little spring (see .deck-card in globals.css).
-function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: {
+function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, onOpenSettings }: {
   lessons: Lesson[];
   /** The language being learned, for the words' lang attribute. */
   language: string;
@@ -200,6 +204,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
   setIndex: (index: number) => void;
   onStart: (id: string) => void;
   onDismiss: (lesson: Lesson, index: number) => void;
+  onOpenSettings: () => void;
 }) {
   const { t } = useI18n();
   const [drag, setDrag] = useState(0);
@@ -296,11 +301,14 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
     <div className="lesson-deck">
       <div className="deck-heading">
         <p className="eyebrow learn-label">{t("lessons.ready")}</p>
-        {several && (
-          <button className="deck-count" type="button" aria-label={t("lessons.next")} onClick={() => flip(-1)}>
-            {position + 1} / {count}<span aria-hidden="true">›</span>
-          </button>
-        )}
+        <div className="deck-actions">
+          {several && (
+            <button className="deck-count" type="button" aria-label={t("lessons.next")} onClick={() => flip(-1)}>
+              {position + 1} / {count}<span aria-hidden="true">›</span>
+            </button>
+          )}
+          <SettingsButton onClick={onOpenSettings} />
+        </div>
       </div>
       <div className={`deck ${several ? "several" : ""} ${dragging ? "dragging" : ""}`}>
         {lessons.map((lesson, card) => {
@@ -355,14 +363,17 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
 
 // No lesson waiting: the AI is preparing some, or the learner is done for today and may ask for
 // one, optionally saying what they want to practise.
-function EmptyDeck({ loading, error, onRequest }: { loading: boolean; error: string; onRequest: (wish: string) => void }) {
+function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boolean; error: string; onRequest: (wish: string) => void; onOpenSettings: () => void }) {
   const { t } = useI18n();
   const [wish, setWish] = useState("");
 
   if (loading) {
     return (
       <div className="lesson-deck">
-        <p className="eyebrow learn-label">{t("lessons.ready")}</p>
+        <div className="deck-heading">
+          <p className="eyebrow learn-label">{t("lessons.ready")}</p>
+          <SettingsButton onClick={onOpenSettings} />
+        </div>
         <div className="lesson-card lesson-card-loading" aria-busy="true">
           <span className="skeleton short" />
           <span className="skeleton title" />
@@ -375,6 +386,7 @@ function EmptyDeck({ loading, error, onRequest }: { loading: boolean; error: str
   }
   return (
     <div className="deck-empty">
+      <div className="deck-heading end"><SettingsButton onClick={onOpenSettings} /></div>
       {error ? (
         <div className="error-banner">{error}</div>
       ) : (
@@ -654,6 +666,86 @@ function WarmupSummary({ exercises, results, onDone }: { exercises: Exercise[]; 
         <span>{t("warmup.toSimulation")}</span>
         <span aria-hidden="true">→</span>
       </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- learning settings
+
+const gameInfo = {
+  cards: { emoji: "🃏", name: "games.cards", rule: "games.cardsRule" },
+  gap: { emoji: "✏️", name: "games.gap", rule: "games.gapRule" },
+  match: { emoji: "🔗", name: "games.match", rule: "games.matchRule" },
+  speed: { emoji: "⚡", name: "games.speed", rule: "games.speedRule" }
+} as const satisfies Record<MiniGame, { emoji: string; name: MessageKey; rule: MessageKey }>;
+
+function SettingsButton({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
+  return <button className="settings-button" type="button" aria-label={t("settings.open")} onClick={onClick}><SettingsIcon size={18} /></button>;
+}
+
+// The learning settings, opened with the ⚙ on the Learn screen: which mini-games may appear in a
+// warm-up (a tap on a tile turns it on or off; one always stays on), and whether the AI picks
+// them for the lesson or they come at random. Every change is saved at once.
+function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSettings; onChange: (practice: PracticeSettings) => void; onClose: () => void }) {
+  const { t } = useI18n();
+  const [refused, setRefused] = useState<MiniGame | null>(null); // the last game on, which cannot be turned off
+  const refusedTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(refusedTimer.current), []);
+
+  function toggle(game: MiniGame) {
+    const on = practice.games.includes(game);
+    if (on && practice.games.length === 1) {
+      window.clearTimeout(refusedTimer.current);
+      setRefused(game);
+      refusedTimer.current = window.setTimeout(() => setRefused(null), 2200);
+      return;
+    }
+    const games = on ? practice.games.filter((item) => item !== game) : miniGames.filter((item) => item === game || practice.games.includes(item));
+    onChange({ ...practice, games });
+  }
+
+  return (
+    <div className="sheet-overlay" onClick={onClose}>
+      <div className="bottom-sheet learn-settings" role="dialog" aria-label={t("settings.title")} onClick={(event) => event.stopPropagation()}>
+        <div className="sheet-header">
+          <span className="sheet-handle" />
+          <h2>{t("settings.title")}</h2>
+        </div>
+
+        <div className="settings-section">
+          <span className="eyebrow learn-label">{t("settings.games")}</span>
+        </div>
+        <div className="game-tiles">
+          {miniGames.map((game) => {
+            const on = practice.games.includes(game);
+            const info = gameInfo[game];
+            return (
+              <button key={game} type="button" className={`game-tile ${on ? "on" : ""} ${refused === game ? "refused" : ""}`} aria-pressed={on} onClick={() => toggle(game)}>
+                <span className="game-check" aria-hidden="true">✓</span>
+                <span className="game-emoji" aria-hidden="true">{info.emoji}</span>
+                <strong>{t(info.name)}</strong>
+                <small>{t(info.rule)}</small>
+              </button>
+            );
+          })}
+        </div>
+        {refused && <p className="settings-note" role="status">{t("settings.keepOne")}</p>}
+
+        <div className="settings-section">
+          <span className="eyebrow learn-label">{t("settings.pick")}</span>
+        </div>
+        <div className="segmented" role="group" aria-label={t("settings.pick")}>
+          <button type="button" className={practice.pick === "ai" ? "active" : ""} aria-pressed={practice.pick === "ai"} onClick={() => onChange({ ...practice, pick: "ai" })}>✦ {t("settings.pickAi")}</button>
+          <button type="button" className={practice.pick === "random" ? "active" : ""} aria-pressed={practice.pick === "random"} onClick={() => onChange({ ...practice, pick: "random" })}>🎲 {t("settings.pickRandom")}</button>
+        </div>
+        <small className="settings-explain">{t(practice.pick === "ai" ? "settings.pickAiHint" : "settings.pickRandomHint")}</small>
+
+        <button className="primary-button" type="button" onClick={onClose}>
+          <span>{t("settings.done")}</span>
+          <span aria-hidden="true">✓</span>
+        </button>
+      </div>
     </div>
   );
 }

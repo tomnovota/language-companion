@@ -76,3 +76,7 @@ Practise the situation independently of the original translation. The AI picks t
 | **Plain text** | everything else | Open question: probably covered by the two types above, no own UI yet. |
 
 - How the user answers depends on their level: options to pick from at first, later writing or speaking. The AI suggests the mode.
+
+## Future ideas
+
+- **Mini-game priority in the learning settings:** besides switching a mini-game on or off, the user sets how often they want it (e.g. Less · Normal · More, or 1–3 dots on a game tile). Both the AI and the random pick follow it. A quick 👍 More / 👎 Less on the mini-game's intro screen could change the same setting in place.

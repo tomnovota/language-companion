@@ -21,6 +21,22 @@ export function isScenario(value: unknown): value is Scenario {
   return typeof value === "string" && (scenarios as readonly string[]).includes(value);
 }
 
+/** The mini-games a warm-up is made of. */
+export const miniGames = ["cards", "gap", "match", "speed"] as const;
+export type MiniGame = typeof miniGames[number];
+
+/** How the mini-games of a warm-up are chosen: by the AI for the lesson, or at random. */
+export type GamePick = "ai" | "random";
+
+/** The learner's settings for practising, chosen with the ⚙ on the Learn screen. */
+export type PracticeSettings = {
+  /** The mini-games that may appear in a warm-up; never empty. */
+  games: MiniGame[];
+  pick: GamePick;
+};
+
+export const defaultPractice: PracticeSettings = { games: [...miniGames], pick: "ai" };
+
 /** The pair of languages for one translation. */
 export type LanguagePair = { from: string; to: string };
 
@@ -62,6 +78,8 @@ export type Profile = {
    * never sends it to the model.
    */
   onboarded?: boolean;
+  /** Practice settings; absent until the learner changes them. Not a string, so never sent to the model as part of the learner. */
+  practice?: PracticeSettings;
 };
 
 /** One translated photo (or the typed text): the text as met and its translation. */
@@ -761,6 +779,16 @@ export function learnerForModel(profile?: Profile): LearnerInput | undefined {
     if (text) cleaned[key] = text;
   }
   return cleaned;
+}
+
+/** The practice settings of the profile, with the defaults for anything missing or unknown. */
+export function practiceOf(profile?: Profile): PracticeSettings {
+  const saved = profile?.practice;
+  const games = (Array.isArray(saved?.games) ? saved.games : []).filter((game): game is MiniGame => (miniGames as readonly string[]).includes(game));
+  return {
+    games: games.length > 0 ? miniGames.filter((game) => games.includes(game)) : [...defaultPractice.games],
+    pick: saved?.pick === "random" ? "random" : "ai"
+  };
 }
 
 /** Cards per day from the profile; also the size of each new batch. */

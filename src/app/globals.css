@@ -763,3 +763,34 @@ button.card-toggle { cursor: pointer; }
 .warmup-summary-main > p { margin: 0; color: var(--ink-soft); font-size: 16px; }
 .warmup-summary-main small { color: var(--muted); font-size: 14px; }
 .warmup-missed { display: grid; justify-items: center; gap: 10px; margin-top: 16px; }
+
+/* ------------------------------------------------------------ Learn: the learning settings */
+.deck-actions { display: flex; align-items: center; gap: 4px; }
+.deck-heading.end { justify-content: flex-end; }
+.settings-button { display: grid; place-items: center; width: 34px; height: 34px; margin-right: -6px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); transition: background .2s, color .2s, transform .3s; }
+.settings-button:hover, .settings-button:focus-visible { color: var(--green); }
+.settings-button:active { background: var(--surface-muted); transform: rotate(45deg); }
+
+.learn-settings { gap: 12px; padding-bottom: 26px; }
+.learn-settings .sheet-header h2 { font-size: 20px; letter-spacing: -.4px; }
+.settings-section { display: grid; gap: 3px; margin-top: 6px; }
+.settings-section small, .settings-explain { color: var(--muted); font-size: 13px; line-height: 1.45; }
+/* The mini-games as tiles: on = green frame and ✓, off = grey. */
+.game-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.game-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 128px; padding: 16px 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface-muted); color: var(--muted); text-align: center; transition: border-color .2s, background .2s, color .2s, transform .12s, box-shadow .2s; }
+.game-tile:active { transform: scale(.97); }
+.game-tile.on { border-color: var(--green); background: var(--paper); color: var(--ink); box-shadow: 0 6px 16px #3b755b1a; }
+.game-emoji { font-size: 30px; line-height: 1.2; filter: grayscale(1); opacity: .5; transition: filter .2s, opacity .2s, transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.game-tile.on .game-emoji { filter: none; opacity: 1; transform: scale(1.08); }
+.game-tile strong { font-size: 15px; letter-spacing: -.2px; }
+.game-tile small { color: inherit; font-size: 12px; line-height: 1.35; opacity: .85; }
+.game-check { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-fill); color: #fff; font-size: 11px; font-weight: 700; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.game-tile.on .game-check { opacity: 1; transform: none; }
+.game-tile.refused { animation: tile-shake .4s ease-in-out; }
+@keyframes tile-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.settings-note { margin: -2px 0 0; color: var(--danger); font-size: 12px; text-align: center; animation: fade-in .2s ease-out; }
+/* Two choices side by side; the chosen one is filled. */
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-muted); }
+.segmented button { padding: 10px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .2s, color .2s, box-shadow .2s; }
+.segmented button.active { background: var(--paper); color: var(--green); box-shadow: 0 2px 8px #25312d14; }
+.learn-settings .primary-button { margin-top: 8px; }

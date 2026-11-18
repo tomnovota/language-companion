@@ -241,6 +241,26 @@ export const zhHant: Dictionary = {
   "warmup.toReview": "值得再複習",
   "warmup.toSimulation": "繼續情境模擬",
 
+  // ------------------------------------------------------------ Learn: mini-games and settings
+  "games.cards": "字卡",
+  "games.cardsRule": "翻開字卡並自我評分",
+  "games.gap": "填空",
+  "games.gapRule": "把詞語填進句子",
+  "games.match": "配對",
+  "games.matchRule": "把詞語和意思配對",
+  "games.speed": "快速判斷",
+  "games.speedRule": "對還是錯？限時作答",
+  "settings.open": "學習設定",
+  "settings.title": "學習設定",
+  "settings.games": "暖身小遊戲",
+  "settings.keepOne": "至少要保留一個遊戲。",
+  "settings.pick": "選擇方式",
+  "settings.pickAi": "由 AI 依課程選擇",
+  "settings.pickRandom": "隨機",
+  "settings.pickAiHint": "AI 會挑選最適合這堂課和你的遊戲。",
+  "settings.pickRandomHint": "從已開啟的遊戲中隨機挑選。",
+  "settings.done": "完成",
+
   // ------------------------------------------------------------ searchable pickers
   "select.search": "搜尋…",
   "select.searchIn": "搜尋{title}",

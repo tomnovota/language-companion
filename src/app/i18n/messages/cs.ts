@@ -247,6 +247,26 @@ export const cs: Dictionary = {
   "warmup.toReview": "Stojí za zopakování",
   "warmup.toSimulation": "Pokračovat na simulaci",
 
+  // ------------------------------------------------------------ Learn: minihry a nastavení
+  "games.cards": "Kartičky",
+  "games.cardsRule": "Otočte kartu a ohodnoťte se",
+  "games.gap": "Doplň",
+  "games.gapRule": "Doplňte slovo do věty",
+  "games.match": "Spojovačka",
+  "games.matchRule": "Spojte slovo s jeho významem",
+  "games.speed": "Rychlovka",
+  "games.speedRule": "Sedí, nebo nesedí? Na čas",
+  "settings.open": "Nastavení učení",
+  "settings.title": "Nastavení učení",
+  "settings.games": "Minihry v rozcvičce",
+  "settings.keepOne": "Aspoň jedna hra musí zůstat zapnutá.",
+  "settings.pick": "Jak vybírat",
+  "settings.pickAi": "AI podle lekce",
+  "settings.pickRandom": "Náhodně",
+  "settings.pickAiHint": "AI zvolí hry, které se k lekci a k vám hodí nejvíc.",
+  "settings.pickRandomHint": "Hry se vyberou náhodně ze zapnutých.",
+  "settings.done": "Hotovo",
+
   // ------------------------------------------------------------ searchable pickers
   "select.search": "Hledat…",
   "select.searchIn": "Hledat: {title}",

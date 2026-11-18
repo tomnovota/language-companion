@@ -21,6 +21,7 @@ import { clearLessonStore, readLessonStore, writeLessonStore, type LessonStore }
 import {
   dailyGoalOf,
   joinPages,
+  practiceOf,
   uncategorized,
   maxDismissed,
   maxHistoryEntries,
@@ -651,6 +652,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               onDismissReason={setDismissReason}
               warmups={warmups}
               onPrepareWarmup={prepareWarmup}
+              practice={practiceOf(profile)}
+              onPracticeChange={(practice) => setProfile((current) => ({ ...current, practice }))}
               words={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}

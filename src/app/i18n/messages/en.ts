@@ -249,6 +249,26 @@ export const en = {
   "warmup.toReview": "Worth another look",
   "warmup.toSimulation": "Continue to the simulation",
 
+  // ------------------------------------------------------------ Learn: mini-games and settings
+  "games.cards": "Flashcards",
+  "games.cardsRule": "Flip the card and rate yourself",
+  "games.gap": "Fill the gap",
+  "games.gapRule": "Put the word into the sentence",
+  "games.match": "Match",
+  "games.matchRule": "Match each word to its meaning",
+  "games.speed": "Speed round",
+  "games.speedRule": "Right or wrong? Against the clock",
+  "settings.open": "Learning settings",
+  "settings.title": "Learning settings",
+  "settings.games": "Mini-games in the warm-up",
+  "settings.keepOne": "Keep at least one game on.",
+  "settings.pick": "How to choose",
+  "settings.pickAi": "AI, by lesson",
+  "settings.pickRandom": "Randomly",
+  "settings.pickAiHint": "The AI picks the games that suit the lesson and you best.",
+  "settings.pickRandomHint": "The games are picked at random from the ones that are on.",
+  "settings.done": "Done",
+
   // ------------------------------------------------------------ searchable pickers
   "select.search": "Search…",
   "select.searchIn": "Search {title}",
