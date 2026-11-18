@@ -40,6 +40,8 @@ import {
   isPlayableGame,
   maxReviewWords,
   playableGames,
+  maxTutorContext,
+  tutorKinds,
   type CompanionRequest,
   type GapExercise,
   type MiniGame,
@@ -52,9 +54,11 @@ import {
   type SummaryModelInput,
   type TranslationResult,
   type TranslateModelInput,
+  type TutorKind,
+  type TutorModelInput,
   type WarmupModelInput
 } from "../../contract";
-import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, warmupSystemPrompt } from "./prompts";
+import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
 
 // Several photos are read one request each, at the same time; a long menu can take a while.
 export const maxDuration = 60;
@@ -388,6 +392,29 @@ export async function POST(request: Request) {
         review: Array.from(new Set(result.review.filter((target) => knownTargets.has(target)))).slice(0, maxReviewWords),
         gaps
       } satisfies WarmupResult);
+    }
+
+    if (body.action === "tutor") {
+      const question = body.question?.trim() ?? "";
+      const task = body.task;
+      if (!body.profile || !task?.word || !(tutorKinds as readonly string[]).includes(body.kind) || (body.kind === "question" && !question)) {
+        return NextResponse.json({ error: "A profile, the task and what the helper should do are required." }, { status: 400 });
+      }
+      if (question.length > maxCustomPromptLength) {
+        return NextResponse.json({ error: "The question is too long." }, { status: 400 });
+      }
+      // AI INPUT (tutor): the shape of TutorModelInput in app/contract.ts.
+      const modelInput: TutorModelInput = {
+        learner: learnerForModel(body.profile),
+        kind: body.kind as TutorKind,
+        question: body.kind === "question" ? question : undefined,
+        lessonTitle: String(body.lessonTitle ?? ""),
+        task,
+        conversation: (Array.isArray(body.conversation) ? body.conversation : []).slice(-maxTutorContext).map((message) => ({ role: message.role, text: String(message.text ?? "") }))
+      };
+      // The helper's answer has the same shape as a follow-up answer: {"answer": "…"}.
+      const result = await createStructuredResponse(getClient(), "tutor", followUpJsonSchema, tutorSystemPrompt(body.profile), modelInput, { temperature: 0.5, maxTokens: 700 });
+      return NextResponse.json(parseFollowUpResult(result));
     }
 
     if (body.action === "interpret") {

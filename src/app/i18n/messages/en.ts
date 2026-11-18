@@ -271,6 +271,25 @@ export const en = {
   "settings.pickRandomHint": "The games are picked at random from the ones that are on.",
   "settings.done": "Done",
 
+  // ------------------------------------------------------------ Learn: the helper of the warm-up
+  "tutor.open": "Help",
+  "tutor.title": "Help",
+  "tutor.hint": "Hint",
+  "tutor.slow": "Slowly, by syllable",
+  "tutor.slowSentence": "Read it slowly",
+  "tutor.remember": "How to remember it",
+  "tutor.characters": "Break down the characters",
+  "tutor.real": "How to say it for real",
+  "tutor.breakdown": "Break down the sentence",
+  "tutor.example": "Another example",
+  "tutor.difference": "How is it different from “{word}”",
+  "tutor.why": "Why?",
+  "tutor.empty": "Pick an action above, or ask anything.",
+  "tutor.ask": "Ask anything…",
+  "tutor.send": "Send",
+  "tutor.thinking": "Thinking…",
+  "tutor.playing": "🔊 Reading it slowly…",
+
   // ------------------------------------------------------------ searchable pickers
   "select.search": "Search…",
   "select.searchIn": "Search {title}",

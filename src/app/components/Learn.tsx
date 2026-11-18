@@ -3,11 +3,12 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings } from "../contract";
+import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
 import { BackIcon, CloseIcon, SettingsIcon, SpeakerIcon, TrashIcon } from "./Icons";
+import { Markdown } from "./Markdown";
 import { useI18n } from "../preferences";
 
 const sourceLabels = { new: "lessons.sourceNew", review: "lessons.sourceReview", stay: "lessons.sourceStay" } as const satisfies Record<LessonSource, MessageKey>;
@@ -32,6 +33,9 @@ export type WordsProps = {
 /** The warm-up of a lesson: on its way from the AI, ready, or failed. */
 export type WarmupState = { status: "loading" } | { status: "ready"; plan: WarmupPlan } | { status: "error"; error: string };
 
+/** What the helper of the warm-up is asked: everything of a TutorRequest except what the page adds. */
+export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Promise<string>;
+
 /** A word of the warm-up: one of the lesson's, or an older one brought back for review. */
 export type WarmupWord = LessonWord & { isNew: boolean };
 
@@ -40,7 +44,7 @@ export type WarmupPlan = { games: MiniGame[]; reason: string; words: WarmupWord[
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "words" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, practice, onPracticeChange, onFocusMode, words }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, practice, onPracticeChange, onFocusMode, onAskTutor, words }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -57,6 +61,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   onPracticeChange: (practice: PracticeSettings) => void;
   /** True while the warm-up is open: the app hides its header and bottom bar for it. */
   onFocusMode: (active: boolean) => void;
+  /** Asks the helper of the warm-up; resolves to its answer in Markdown. */
+  onAskTutor: AskTutor;
   words: WordsProps;
 }) {
   const { t } = useI18n();
@@ -123,6 +129,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         key={opened.id}
         state={warmups[opened.id] ?? { status: "loading" }}
         language={learningLanguage}
+        lessonTitle={plainLessonTitle(opened.title)}
+        onAskTutor={onAskTutor}
         onRetry={() => onPrepareWarmup(opened, true)}
         onExit={() => setView({ kind: "lesson", id: opened.id })}
         // The simulation comes next; until it exists, the end of the warm-up goes back to the lessons.
@@ -529,9 +537,11 @@ type GameResult = { game: MiniGame; right: number; total: number; missed: string
 // per task of that game only (each card, each sentence), filled green or orange as they are done.
 // When the next game starts, the name flips over and the bar starts empty again. At the end, the
 // scores of all.
-function Warmup({ state, language, onRetry, onExit, onDone }: {
+function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onDone }: {
   state: WarmupState;
   language: string;
+  lessonTitle: string;
+  onAskTutor: AskTutor;
   onRetry: () => void;
   onExit: () => void;
   onDone: () => void;
@@ -539,6 +549,7 @@ function Warmup({ state, language, onRetry, onExit, onDone }: {
   const { t } = useI18n();
   const [gameIndex, setGameIndex] = useState(0);
   const [steps, setSteps] = useState<boolean[]>([]); // right or wrong, per task of the current game
+  const [task, setTask] = useState<TutorTask | null>(null); // the task on screen, for the helper
   const [results, setResults] = useState<GameResult[]>([]);
   // After the last task of a game, a short pause: the last step fills before the next game comes.
   const [closing, setClosing] = useState(false);
@@ -576,8 +587,10 @@ function Warmup({ state, language, onRetry, onExit, onDone }: {
             {t(gameInfo[game].name)}
           </h2>
         )}
-        {/* Keeps the name in the middle; the place of the coming "✦ Help" button. */}
-        <span className="warmup-top-end" aria-hidden="true" />
+        {/* Keyed by the task, so the helper starts a new conversation (and closes) for the next one. */}
+        {game && task ? (
+          <Helper key={`${task.game}|${task.word}|${task.sentence ?? ""}`} task={task} lessonTitle={lessonTitle} language={language} onAsk={onAskTutor} />
+        ) : <span aria-hidden="true" />}
       </div>
       {/* Keyed by the game, so the bar starts empty and its steps pop in again for the next game. */}
       {game && (
@@ -603,16 +616,142 @@ function Warmup({ state, language, onRetry, onExit, onDone }: {
           <button className="primary-button" type="button" onClick={onRetry}><span>{t("common.tryAgain")}</span><span aria-hidden="true">↻</span></button>
         </div>
       )}
-      {plan && game === "cards" && <CardsGame key={gameIndex} words={plan.words} language={language} onStep={step} onFinish={finishGame} />}
-      {plan && game === "gap" && <GapGame key={gameIndex} exercises={plan.gaps} language={language} onStep={step} onFinish={finishGame} />}
+      {plan && game === "cards" && <CardsGame key={gameIndex} words={plan.words} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "gap" && <GapGame key={gameIndex} exercises={plan.gaps} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {finished && <WarmupSummary results={results} onDone={onDone} />}
     </section>
   );
 }
 
+// ---------------------------------------------------------------- the helper of the warm-up
+
+type HelperAction = { kind: TutorKind; emoji: string; label: MessageKey; params?: Record<string, string> };
+
+// Words written with Chinese characters, whose characters can be explained one by one.
+const hasCharacters = (word: string) => /[\u3400-\u9fff]/.test(word);
+
+// The actions pinned at the top of the helper: at most three, the ones the learner may need now.
+function helperActions(task: TutorTask): HelperAction[] {
+  if (task.game === "cards") {
+    if (task.stage === "before") return [{ kind: "hint", emoji: "💡", label: "tutor.hint" }, { kind: "slow", emoji: "🔊", label: "tutor.slow" }];
+    return [
+      { kind: "remember", emoji: "🧠", label: "tutor.remember" },
+      ...(hasCharacters(task.word) ? [{ kind: "characters", emoji: "🧩", label: "tutor.characters" } as HelperAction] : []),
+      { kind: "real", emoji: "🗣️", label: "tutor.real" }
+    ];
+  }
+  if (task.stage === "before") return [{ kind: "hint", emoji: "💡", label: "tutor.hint" }, { kind: "slow", emoji: "🔊", label: "tutor.slowSentence" }];
+  if (task.stage === "wrong") return [
+    { kind: "difference", emoji: "⚖️", label: "tutor.difference", params: { word: task.chosen ?? "" } },
+    { kind: "why", emoji: "❓", label: "tutor.why" },
+    { kind: "remember", emoji: "🧠", label: "tutor.remember" }
+  ];
+  return [{ kind: "breakdown", emoji: "📖", label: "tutor.breakdown" }, { kind: "example", emoji: "➕", label: "tutor.example" }, { kind: "real", emoji: "🗣️", label: "tutor.real" }];
+}
+
+// What "slowly" reads aloud: the word, or the sentence with a pause for the blank until it is answered.
+function slowText(task: TutorTask) {
+  if (task.game !== "gap" || !task.sentence) return task.word;
+  return task.sentence.replace(gapMark, task.stage === "before" ? "，" : task.right ?? "");
+}
+
+type HelperMessage = { role: "user" | "ai"; text: string; error?: boolean };
+
+// ✦ Help: a bubble under its button, like the language picker. At the top the actions that fit
+// the task on screen, below them a chat about that task. A new task starts a new conversation.
+function Helper({ task, lessonTitle, language, onAsk }: { task: TutorTask; lessonTitle: string; language: string; onAsk: AskTutor }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<HelperMessage[]>([]);
+  const [question, setQuestion] = useState("");
+  const [busy, setBusy] = useState(false);
+  const chat = useRef<HTMLDivElement>(null);
+
+  // The newest message stays in view.
+  useEffect(() => {
+    chat.current?.scrollTo({ top: chat.current.scrollHeight, behavior: "smooth" });
+  }, [messages, busy]);
+  // Escape closes the bubble.
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+
+  async function ask(kind: TutorKind, label: string, text?: string) {
+    if (busy) return;
+    const conversation = messages.filter((message) => !message.error).map(({ role, text: said }) => ({ role, text: said }));
+    setMessages((current) => [...current, { role: "user", text: label }]);
+    if (kind === "slow") speak(slowText(task), language, 0.6);
+    // A sentence read slowly needs nothing from the AI.
+    if (kind === "slow" && task.game === "gap") {
+      setMessages((current) => [...current, { role: "ai", text: t("tutor.playing") }]);
+      return;
+    }
+    setBusy(true);
+    try {
+      const answer = await onAsk({ kind, question: text, lessonTitle, task, conversation });
+      setMessages((current) => [...current, { role: "ai", text: answer }]);
+    } catch (reason: unknown) {
+      setMessages((current) => [...current, { role: "ai", text: reason instanceof Error ? reason.message : t("errors.aiFailed"), error: true }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function send(event: React.FormEvent) {
+    event.preventDefault();
+    const asked = question.trim();
+    if (!asked || busy) return;
+    setQuestion("");
+    void ask("question", asked, asked);
+  }
+
+  const lang = speechCode(language);
+  return (
+    <div className="helper">
+      <button className={`helper-button ${open ? "open" : ""}`} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>✦ {t("tutor.open")}</button>
+      {open && (
+        <>
+          <div className="helper-backdrop" onClick={() => setOpen(false)} />
+          <div className="helper-bubble" role="dialog" aria-label={t("tutor.title")}>
+            <div className="helper-head">
+              <span className="eyebrow learn-label">✦ {t("tutor.title")} · <span lang={lang}>{task.word}</span></span>
+              <button className="helper-close" type="button" aria-label={t("common.close")} onClick={() => setOpen(false)}><CloseIcon size={18} /></button>
+            </div>
+            <div className="helper-actions">
+              {helperActions(task).map((action) => {
+                const label = t(action.label, action.params);
+                return (
+                  <button key={action.kind} type="button" className="helper-chip" disabled={busy} onClick={() => void ask(action.kind, `${action.emoji} ${label}`)}>
+                    <span aria-hidden="true">{action.emoji}</span> {label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="helper-chat" ref={chat} aria-live="polite">
+              {messages.length === 0 && <p className="helper-empty">{t("tutor.empty")}</p>}
+              {messages.map((message, index) => (
+                message.role === "user"
+                  ? <p key={index} className="helper-message user">{message.text}</p>
+                  : <div key={index} className={`helper-message ai ${message.error ? "error" : ""}`}><Markdown text={message.text} /></div>
+              ))}
+              {busy && <p className="helper-message ai thinking">{t("tutor.thinking")}</p>}
+            </div>
+            <form className="helper-ask" onSubmit={send}>
+              <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t("tutor.ask")} aria-label={t("tutor.ask")} maxLength={maxCustomPromptLength} />
+              <button type="submit" aria-label={t("tutor.send")} disabled={busy || !question.trim()}>➤</button>
+            </form>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 // 🃏 Flashcards: a tap flips the card (and reads the word aloud); then "Not yet" or "I know it".
 // A card marked "Not yet" comes back once at the end, as in Anki. The first answer counts.
-function CardsGame({ words, language, onStep, onFinish }: { words: WarmupWord[]; language: string; onStep: (right: boolean) => void; onFinish: (result: GameResult) => void }) {
+function CardsGame({ words, language, onStep, onTask, onFinish }: { words: WarmupWord[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
   const { t } = useI18n();
   const [queue, setQueue] = useState(() => words.map((_, index) => index));
   const [position, setPosition] = useState(0);
@@ -621,6 +760,12 @@ function CardsGame({ words, language, onStep, onFinish }: { words: WarmupWord[];
   const lang = speechCode(language);
   const index = queue[position];
   const word = words[index];
+
+  // The helper knows the card on screen and whether it has been turned.
+  useEffect(() => {
+    onTask({ game: "cards", word: word.target, meaning: word.meaning, pronunciation: word.pronunciation, stage: flipped ? "after" : "before" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [word, flipped]);
 
   function flip() {
     if (!flipped) speak(word.target, language);
@@ -680,7 +825,7 @@ function CardsGame({ words, language, onStep, onFinish }: { words: WarmupWord[];
 }
 
 // ✏️ Fill the gap: one sentence after another, four words to choose from, and what was right and why.
-function GapGame({ exercises, language, onStep, onFinish }: { exercises: GapExercise[]; language: string; onStep: (right: boolean) => void; onFinish: (result: GameResult) => void }) {
+function GapGame({ exercises, language, onStep, onTask, onFinish }: { exercises: GapExercise[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
   const [step, setStep] = useState(0);
   const answers = useRef<boolean[]>([]);
 
@@ -703,11 +848,11 @@ function GapGame({ exercises, language, onStep, onFinish }: { exercises: GapExer
   }
 
   // Only the first sentence slides in with the game; the next ones just appear.
-  return <GapView key={step} exercise={exercises[step]} language={language} first={step === 0} onAnswered={answered} onNext={next} />;
+  return <GapView key={step} exercise={exercises[step]} language={language} first={step === 0} onAnswered={answered} onTask={onTask} onNext={next} />;
 }
 
 // One gap exercise: the sentence with its blank, four words, and after the answer what was right and why.
-function GapView({ exercise, language, first, onAnswered, onNext }: { exercise: GapExercise; language: string; first: boolean; onAnswered: (right: boolean) => void; onNext: () => void }) {
+function GapView({ exercise, language, first, onAnswered, onTask, onNext }: { exercise: GapExercise; language: string; first: boolean; onAnswered: (right: boolean) => void; onTask: (task: TutorTask) => void; onNext: () => void }) {
   const { t } = useI18n();
   const [chosen, setChosen] = useState<number | null>(null);
   const lang = speechCode(language);
@@ -715,6 +860,21 @@ function GapView({ exercise, language, first, onAnswered, onNext }: { exercise: 
   const right = chosen === exercise.answer;
   const rightOption = exercise.options[exercise.answer];
   const [before, after] = exercise.sentence.split(gapMark);
+
+  // The helper knows the sentence on screen, and once answered, what was chosen.
+  useEffect(() => {
+    onTask({
+      game: "gap",
+      word: exercise.word,
+      sentence: exercise.sentence,
+      translation: exercise.hint,
+      options: exercise.options,
+      right: rightOption,
+      chosen: chosen === null ? undefined : exercise.options[chosen],
+      stage: chosen === null ? "before" : right ? "after" : "wrong"
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise, chosen]);
 
   function choose(option: number) {
     if (answered) return;

@@ -202,6 +202,28 @@ export type GapExercise = {
   explanation: string;
 };
 
+/** What the helper of the warm-up can do; "question" is the learner's own question. */
+export const tutorKinds = ["hint", "slow", "remember", "characters", "real", "breakdown", "example", "difference", "why", "question"] as const;
+export type TutorKind = typeof tutorKinds[number];
+
+/** The task on screen when the learner asks the helper: a flashcard or a gap sentence. */
+export type TutorTask = {
+  game: MiniGame;
+  /** The word or phrase being practised, in the language being learned. */
+  word: string;
+  meaning?: string;
+  pronunciation?: string;
+  /** Gap: the sentence with gapMark, and the whole sentence in the native language. */
+  sentence?: string;
+  translation?: string;
+  options?: string[];
+  /** Gap: the right option, and the one the learner chose. */
+  right?: string;
+  chosen?: string;
+  /** before: card not turned / sentence not answered; after: turned or answered right; wrong: answered wrong. */
+  stage: "before" | "after" | "wrong";
+};
+
 /** Why the learner removed a lesson. */
 export const dismissReasons = ["known", "notNow", "notInterested"] as const;
 export type DismissReason = typeof dismissReasons[number];
@@ -255,6 +277,8 @@ export const gamesPerWarmup = 2;
 export const gapLength = 5;
 /** How many older words a warm-up brings back at most. */
 export const maxReviewWords = 3;
+/** How many earlier messages of the helper's conversation are sent as context. */
+export const maxTutorContext = 8;
 
 // ---------------------------------------------------------------- request: browser → server
 
@@ -262,7 +286,7 @@ export const maxReviewWords = 3;
  * `POST /api/companion` body. The union is discriminated by `action`, which is what the route
  * switches on.
  */
-export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest;
+export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest | TutorRequest;
 
 export type TranslateRequest = {
   action: "translate";
@@ -345,6 +369,19 @@ export type WarmupRequest = {
   /** pick "ai": the games the AI may choose from. pick "random": the games, already chosen, in order. */
   games: MiniGame[];
   pick: GamePick;
+  profile: Profile;
+};
+
+/** Asks the helper of the warm-up about the task on screen: one of its actions, or the learner's own question. */
+export type TutorRequest = {
+  action: "tutor";
+  kind: TutorKind;
+  /** The learner's own question; only with the kind "question". */
+  question?: string;
+  lessonTitle: string;
+  task: TutorTask;
+  /** The helper's conversation about this task so far, oldest first. */
+  conversation: { role: Message["role"]; text: string }[];
   profile: Profile;
 };
 
@@ -463,6 +500,15 @@ export type WarmupModelInput = {
   maxGames: number;
   maxReviewWords: number;
   gapCount: number;
+};
+
+export type TutorModelInput = {
+  learner?: LearnerInput;
+  kind: TutorKind;
+  question?: string;
+  lessonTitle: string;
+  task: TutorTask;
+  conversation: TutorRequest["conversation"];
 };
 
 // ---------------------------------------------------------------- output: model → server

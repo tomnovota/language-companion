@@ -685,6 +685,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               practice={practiceOf(profile)}
               onPracticeChange={(practice) => setProfile((current) => ({ ...current, practice }))}
               onFocusMode={setFocusMode}
+              onAskTutor={async (request) => (await requestAI<FollowUpResult>({ action: "tutor", ...request, profile })).answer}
               words={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}

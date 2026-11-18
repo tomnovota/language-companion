@@ -196,7 +196,7 @@ export function canSpeak() {
 }
 
 /** Reads a line aloud in the given language, interrupting anything still being read. */
-export function speak(text: string, language: string) {
+export function speak(text: string, language: string, rate = 0.95) {
   if (!canSpeak() || !text.trim()) return;
   const code = speechCode(language);
   const utterance = new SpeechSynthesisUtterance(text);
@@ -205,7 +205,7 @@ export function speak(text: string, language: string) {
   const voices = window.speechSynthesis.getVoices();
   const voice = voices.find((item) => item.lang === code) ?? voices.find((item) => item.lang.split("-")[0] === code.split("-")[0]);
   if (voice) utterance.voice = voice;
-  utterance.rate = 0.95;
+  utterance.rate = rate;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(utterance);
 }

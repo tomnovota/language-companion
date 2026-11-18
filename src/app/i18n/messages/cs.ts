@@ -269,6 +269,25 @@ export const cs: Dictionary = {
   "settings.pickRandomHint": "Hry se vyberou náhodně ze zapnutých.",
   "settings.done": "Hotovo",
 
+  // ------------------------------------------------------------ Learn: pomocník rozcvičky
+  "tutor.open": "Pomoc",
+  "tutor.title": "Pomoc",
+  "tutor.hint": "Nápověda",
+  "tutor.slow": "Pomalu a po slabikách",
+  "tutor.slowSentence": "Přečíst pomalu",
+  "tutor.remember": "Jak si to zapamatovat",
+  "tutor.characters": "Rozložit znaky",
+  "tutor.real": "Jak to říct v reálu",
+  "tutor.breakdown": "Rozebrat větu",
+  "tutor.example": "Další příklad",
+  "tutor.difference": "Čím se liší od „{word}“",
+  "tutor.why": "Proč?",
+  "tutor.empty": "Vyberte akci nahoře, nebo se zeptejte na cokoli.",
+  "tutor.ask": "Zeptejte se na cokoli…",
+  "tutor.send": "Odeslat",
+  "tutor.thinking": "Přemýšlím…",
+  "tutor.playing": "🔊 Přehrávám pomalu…",
+
   // ------------------------------------------------------------ searchable pickers
   "select.search": "Hledat…",
   "select.searchIn": "Hledat: {title}",

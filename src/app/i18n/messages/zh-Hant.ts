@@ -263,6 +263,25 @@ export const zhHant: Dictionary = {
   "settings.pickRandomHint": "從已開啟的遊戲中隨機挑選。",
   "settings.done": "完成",
 
+  // ------------------------------------------------------------ Learn: the helper of the warm-up
+  "tutor.open": "幫助",
+  "tutor.title": "幫助",
+  "tutor.hint": "提示",
+  "tutor.slow": "慢速逐音節",
+  "tutor.slowSentence": "慢速朗讀",
+  "tutor.remember": "怎麼記住",
+  "tutor.characters": "拆解字",
+  "tutor.real": "實際怎麼說",
+  "tutor.breakdown": "拆解句子",
+  "tutor.example": "再一個例句",
+  "tutor.difference": "和「{word}」有什麼不同",
+  "tutor.why": "為什麼？",
+  "tutor.empty": "選擇上方的動作，或問任何問題。",
+  "tutor.ask": "問任何問題…",
+  "tutor.send": "送出",
+  "tutor.thinking": "思考中…",
+  "tutor.playing": "🔊 正在慢速朗讀…",
+
   // ------------------------------------------------------------ searchable pickers
   "select.search": "搜尋…",
   "select.searchIn": "搜尋{title}",
