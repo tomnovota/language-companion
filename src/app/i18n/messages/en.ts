@@ -251,6 +251,11 @@ export const en = {
   "cards.tapToFlip": "Tap to flip",
   "cards.notYet": "Not yet",
   "cards.know": "I know it",
+  "speed.yes": "They match",
+  "speed.no": "No match",
+  "speed.timeUp": "Time's up",
+  "speed.miss": "Not quite",
+  "speed.streak": "{count} in a row",
   "warmup.toSimulation": "Continue to the simulation",
 
   // ------------------------------------------------------------ Learn: mini-games and settings

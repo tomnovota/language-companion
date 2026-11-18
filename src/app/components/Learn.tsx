@@ -564,6 +564,8 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
   const [steps, setSteps] = useState<boolean[]>([]); // right or wrong, per task of the current game
   const [task, setTask] = useState<TutorTask | null>(null); // the task on screen, for the helper
   const [results, setResults] = useState<GameResult[]>([]);
+  // While the helper is open, the clock of the speed round stands still.
+  const [helperOpen, setHelperOpen] = useState(false);
   // After the last task of a game, a short pause: the last step fills before the next game comes.
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<number>();
@@ -573,7 +575,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
   const games = plan?.games ?? [];
   const finished = plan !== null && gameIndex >= games.length;
   const game = plan && !finished ? games[gameIndex] : null;
-  const total = plan && game ? (game === "gap" ? plan.gaps.length : plan.words.length) : 0;
+  const total = plan && game ? (game === "gap" ? plan.gaps.length : game === "speed" ? speedCount(plan.words.length) : plan.words.length) : 0;
 
   function step(right: boolean) {
     setSteps((current) => [...current, right]);
@@ -602,7 +604,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
         )}
         {/* Keyed by the task, so the helper starts a new conversation (and closes) for the next one. */}
         {game && task ? (
-          <Helper key={`${task.game}|${task.word}|${task.sentence ?? ""}`} task={task} lessonTitle={lessonTitle} language={language} onAsk={onAskTutor} />
+          <Helper key={`${task.game}|${task.word}|${task.sentence ?? ""}`} task={task} lessonTitle={lessonTitle} language={language} onAsk={onAskTutor} onOpenChange={setHelperOpen} />
         ) : <span aria-hidden="true" />}
       </div>
       {/* Keyed by the game, so the bar starts empty and its steps pop in again for the next game. */}
@@ -632,6 +634,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
       {plan && game === "cards" && <CardsGame key={gameIndex} words={plan.words} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "gap" && <GapGame key={gameIndex} exercises={plan.gaps} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "match" && <MatchGame key={gameIndex} words={plan.words} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "speed" && <SpeedGame key={gameIndex} words={plan.words} language={language} paused={helperOpen} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {finished && <WarmupSummary results={results} onDone={onDone} />}
     </section>
   );
@@ -656,9 +659,11 @@ function helperActions(task: TutorTask): HelperAction[] {
     ];
     return [{ kind: "breakdown", icon: BookOpenIcon, label: "tutor.breakdown" }, { kind: "example", icon: PlusIcon, label: "tutor.example" }, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
   }
-  // A flashcard or a word to match: one word.
+  // A flashcard, a word to match or a card of the speed round: one word.
   if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slow" }];
-  if (task.stage === "wrong") return [{ kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen ?? "" } }, remember];
+  if (task.stage === "wrong") return task.chosen
+    ? [{ kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen } }, remember]
+    : [remember, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
   return [
     remember,
     ...(hasCharacters(task.word) ? [{ kind: "characters", icon: CharacterGridIcon, label: "tutor.characters" } as HelperAction] : []),
@@ -676,7 +681,7 @@ type HelperMessage = { role: "user" | "ai"; text: string; error?: boolean };
 
 // ✦ Help: a bubble under its button, like the language picker. At the top the actions that fit
 // the task on screen, below them a chat about that task. A new task starts a new conversation.
-function Helper({ task, lessonTitle, language, onAsk }: { task: TutorTask; lessonTitle: string; language: string; onAsk: AskTutor }) {
+function Helper({ task, lessonTitle, language, onAsk, onOpenChange }: { task: TutorTask; lessonTitle: string; language: string; onAsk: AskTutor; onOpenChange: (open: boolean) => void }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<HelperMessage[]>([]);
@@ -684,6 +689,12 @@ function Helper({ task, lessonTitle, language, onAsk }: { task: TutorTask; lesso
   const [busy, setBusy] = useState(false);
   const chat = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    onOpenChange(open);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => onOpenChange(false), []);
   // The newest message stays in view.
   useEffect(() => {
     chat.current?.scrollTo({ top: chat.current.scrollHeight, behavior: "smooth" });
@@ -1083,6 +1094,162 @@ function MatchRound({ words, indices, language, onTry, onTask, onDone }: { words
             </button>
           ];
         })}
+      </div>
+    </div>
+  );
+}
+
+// Speed round: a word and a meaning, and a few seconds to say whether they belong together, with
+// the buttons, a swipe (right: they do) or the arrow keys. About half of the meanings are right;
+// the others belong to another word of the warm-up. Running out of time counts as wrong. After each
+// answer the card shows the right meaning for a moment. Three right in a row show a streak.
+const speedLength = 8;
+const speedSeconds = 6;
+
+/** How many cards a speed round has: eight, or more so that every word comes at least once. */
+function speedCount(words: number) {
+  return Math.max(speedLength, words);
+}
+
+type SpeedCard = { word: number; shown: number; match: boolean };
+
+function speedCards(words: WarmupWord[]): SpeedCard[] {
+  const all = words.map((_, index) => index);
+  const count = speedCount(words.length);
+  // Every word once in random order, then again, never the same word twice in a row.
+  const order: number[] = [];
+  while (order.length < count) {
+    let next = shuffled(all);
+    if (next.length > 1 && next[0] === order[order.length - 1]) next = [...next.slice(1), next[0]];
+    order.push(...next);
+  }
+  const matches = shuffled(Array.from({ length: count }, (_, index) => index < Math.ceil(count / 2)));
+  return order.slice(0, count).map((word, index) => {
+    const others = all.filter((other) => words[other].meaning !== words[word].meaning);
+    if (matches[index] || others.length === 0) return { word, shown: word, match: true };
+    return { word, shown: others[Math.floor(Math.random() * others.length)], match: false };
+  });
+}
+
+type SpeedAnswer = { right: boolean; timeUp: boolean };
+
+function SpeedGame({ words, language, paused, onStep, onTask, onFinish }: { words: WarmupWord[]; language: string; paused: boolean; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
+  const { t } = useI18n();
+  const [cards] = useState(() => speedCards(words));
+  const [position, setPosition] = useState(0);
+  const [answer, setAnswer] = useState<SpeedAnswer | null>(null);
+  const [streak, setStreak] = useState(0);
+  const [drag, setDrag] = useState(0);
+  const dragStart = useRef<number | null>(null);
+  const results = useRef<boolean[]>([]);
+  const lang = speechCode(language);
+  const card = cards[position];
+  const word = words[card.word];
+  const shown = words[card.shown].meaning;
+
+  // The helper knows the card; after a wrong "they belong", also the word whose meaning it was.
+  useEffect(() => {
+    onTask({
+      game: "speed",
+      word: word.target,
+      meaning: word.meaning,
+      pronunciation: word.pronunciation,
+      options: [shown],
+      chosen: answer && !answer.right && !card.match ? words[card.shown].target : undefined,
+      stage: !answer ? "before" : answer.right ? "after" : "wrong"
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [position, answer]);
+
+  // After an answer, a moment to see it (longer when wrong), then the next card; never while the helper is open.
+  useEffect(() => {
+    if (!answer || paused) return;
+    const timer = window.setTimeout(() => {
+      if (position + 1 < cards.length) {
+        setPosition(position + 1);
+        setAnswer(null);
+        return;
+      }
+      const answers = results.current;
+      onFinish({
+        game: "speed",
+        right: answers.filter(Boolean).length,
+        total: cards.length,
+        missed: Array.from(new Set(cards.filter((_, index) => answers[index] === false).map((item) => words[item.word].target)))
+      });
+    }, answer.right ? 650 : 1700);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answer, paused]);
+
+  /** "They belong together" (true), "they do not" (false), or the time ran out (null). */
+  function decide(saysMatch: boolean | null) {
+    if (answer) return;
+    const right = saysMatch === card.match;
+    results.current[position] = right;
+    onStep(right);
+    setStreak(right ? streak + 1 : 0);
+    setAnswer({ right, timeUp: saysMatch === null });
+    setDrag(0);
+  }
+
+  // The arrow keys answer too (not while typing to the helper).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (paused || event.target instanceof HTMLInputElement) return;
+      if (event.key === "ArrowLeft") decide(false);
+      if (event.key === "ArrowRight") decide(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (answer || paused) return;
+    dragStart.current = event.clientX;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (dragStart.current !== null) setDrag(event.clientX - dragStart.current);
+  }
+  function onPointerUp() {
+    if (dragStart.current === null) return;
+    dragStart.current = null;
+    if (Math.abs(drag) > 90) decide(drag > 0);
+    else setDrag(0);
+  }
+
+  const verdict = answer ? (answer.timeUp ? t("speed.timeUp") : answer.right ? t("warmup.correct") : t("speed.miss")) : "";
+  return (
+    <div className="game-body speed-game">
+      {/* Keyed by the streak, so it pops at every new right answer in a row. */}
+      <span key={streak >= 3 ? streak : 0} className={`speed-streak ${streak >= 3 ? "shown" : ""}`} aria-hidden={streak < 3}>
+        <BoltIcon size={16} /> {t("speed.streak", { count: streak })}
+      </span>
+      <div
+        key={position}
+        className={`speed-card ${position > 0 ? "dealt" : ""} ${dragStart.current !== null ? "dragging" : ""} ${answer ? (answer.right ? "right" : "wrong") : ""}`}
+        style={drag ? { transform: `translateX(${drag}px)` } : undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {!word.isNew && <span className="flip-tag">↻ {t("warmup.review")}</span>}
+        <span className="speed-verdict" role="status">{verdict}</span>
+        <strong lang={lang}>{word.target}</strong>
+        <span className="word-pronunciation">{word.pronunciation}</span>
+        <span className="speed-divider" aria-hidden="true" />
+        <span className={`speed-meaning ${answer && !card.match ? "struck" : ""}`}>= {shown}{answer ? "" : " ?"}</span>
+        {answer && !card.match && <span className="speed-real">= {word.meaning}</span>}
+      </div>
+      {/* The clock: a bar that runs out; it stops at an answer and stands still while the helper is open. */}
+      <span className="speed-timer" aria-hidden="true">
+        <span key={position} className={answer || paused ? "stopped" : ""} style={{ animationDuration: `${speedSeconds}s` }} onAnimationEnd={() => decide(null)} />
+      </span>
+      <div className="card-rating shown speed-answers">
+        <button className={`speed-no ${drag < -40 ? "leaning" : ""}`} type="button" disabled={answer !== null} onClick={() => decide(false)}><CloseIcon size={20} /> {t("speed.no")}</button>
+        <button className={`rate-known speed-yes ${drag > 40 ? "leaning" : ""}`} type="button" disabled={answer !== null} onClick={() => decide(true)}><CheckIcon size={20} /> {t("speed.yes")}</button>
       </div>
     </div>
   );

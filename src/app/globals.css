@@ -956,3 +956,33 @@ button.card-toggle { cursor: pointer; }
 .match-check { position: absolute; top: 7px; left: 8px; display: flex; color: var(--green); }
 @keyframes match-pop { 50% { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .match-item.matched, .match-item.miss { animation: none; } }
+
+/* Speed round: the card in the middle (it follows a swipe), the clock under it, two answers.
+   After an answer the card turns green or orange and shows the right meaning. */
+.speed-game { gap: 14px; }
+.speed-streak { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; background: var(--warm-soft); color: var(--ink); font-size: 14px; font-weight: 700; visibility: hidden; }
+.speed-streak svg { color: var(--orange); }
+.speed-streak.shown { visibility: visible; animation: streak-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes streak-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.speed-card { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 280px; padding: 44px 20px 28px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 12px 26px #25312d14; touch-action: pan-y; user-select: none; cursor: grab; transition: transform .3s cubic-bezier(.3, 1.4, .5, 1), border-color .2s, background .2s; }
+.speed-card.dragging { cursor: grabbing; transition: border-color .2s, background .2s; }
+/* "backwards", so the deal does not hold the card's transform when it is swiped. */
+.speed-card.dealt { animation: card-dealt .3s ease-out backwards; }
+.speed-card strong { font: 500 50px/1.15 "Playfair Display", serif; }
+.speed-divider { width: 64px; height: 2px; margin: 6px 0; border-radius: 2px; background: var(--line); }
+.speed-meaning { font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+.speed-meaning.struck { color: var(--muted); font-size: 18px; text-decoration: line-through; }
+.speed-real { color: var(--green); font-size: 24px; font-weight: 700; letter-spacing: -.4px; animation: intro-rise .25s ease-out both; }
+.speed-verdict { position: absolute; top: 16px; left: 0; right: 0; min-height: 20px; font-size: 15px; font-weight: 700; }
+.speed-card.right { border-color: var(--green); background: var(--mint); }
+.speed-card.right .speed-verdict { color: var(--green); }
+.speed-card.wrong { border-color: var(--orange); background: var(--warm-soft); animation: tile-shake .4s ease-in-out; }
+.speed-timer { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--track); }
+.speed-timer span { display: block; height: 100%; border-radius: inherit; background: var(--green-fill); transform-origin: left; animation: speed-time linear both; }
+.speed-timer span.stopped { animation-play-state: paused; }
+@keyframes speed-time { from { transform: scaleX(1); background: var(--green-fill); } 65% { background: var(--green-fill); } to { transform: scaleX(0); background: var(--orange); } }
+.speed-answers button { display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .2s, border-color .2s, transform .15s; }
+.speed-answers .speed-no { color: var(--ink-soft); }
+.speed-answers .speed-no.leaning { border-color: var(--orange); background: var(--warm-soft); color: var(--ink); transform: scale(1.04); }
+.speed-answers .speed-yes.leaning { transform: scale(1.04); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
+@media (prefers-reduced-motion: reduce) { .speed-card.dealt, .speed-card.wrong, .speed-streak.shown, .speed-real { animation: none; } }

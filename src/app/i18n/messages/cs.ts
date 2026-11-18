@@ -249,6 +249,11 @@ export const cs: Dictionary = {
   "cards.tapToFlip": "Klepnutím otočíte",
   "cards.notYet": "Ještě ne",
   "cards.know": "Umím",
+  "speed.yes": "Sedí",
+  "speed.no": "Nesedí",
+  "speed.timeUp": "Čas vypršel",
+  "speed.miss": "Vedle",
+  "speed.streak": "{count}× v řadě",
   "warmup.toSimulation": "Pokračovat na simulaci",
 
   // ------------------------------------------------------------ Learn: minihry a nastavení

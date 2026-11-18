@@ -243,6 +243,11 @@ export const zhHant: Dictionary = {
   "cards.tapToFlip": "點一下翻面",
   "cards.notYet": "還不會",
   "cards.know": "我會了",
+  "speed.yes": "對",
+  "speed.no": "不對",
+  "speed.timeUp": "時間到",
+  "speed.miss": "不太對",
+  "speed.streak": "連續 {count} 題",
   "warmup.toSimulation": "繼續情境模擬",
 
   // ------------------------------------------------------------ Learn: mini-games and settings
