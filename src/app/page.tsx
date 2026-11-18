@@ -17,16 +17,25 @@ import { Welcome } from "./components/Welcome";
 import { initialProfile, legacyStorageKey, newAccountData, parseStoredData, todayKey, withNative, type AppData } from "./state";
 import { getSupabase } from "./supabaseClient";
 import { CloudSync, deletePhotos, uploadPhoto, type SyncStatus } from "./sync";
+import { clearLessonStore, readLessonStore, writeLessonStore, type LessonStore } from "./lessons";
 import {
   dailyGoalOf,
   joinPages,
   uncategorized,
+  maxDismissed,
   maxHistoryEntries,
+  maxLessons,
+  plainLessonTitle,
   type CardStatus,
+  type DismissReason,
   type Encounter,
   type FollowUpResult,
+  type HistoryEntry,
   type LanguagePair,
   type LearnResult,
+  type Lesson,
+  type LessonsResult,
+  type LessonTrigger,
   type Phrase,
   type Profile,
   type Scenario,
@@ -36,6 +45,24 @@ import {
 // The screens of the app. The AI contract (profile, encounter, card, request and result shapes)
 // lives in app/contract.ts, so the request builders below use the same types as the route.
 type Screen = "translate" | "history" | "learn" | "profile";
+
+// Local date and time for the AI, so it can take the time of day into account (e.g. breakfast, closing time).
+function localTimeNow() {
+  return new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+// The saved translations, newest first, as learning material for cards and lessons.
+function historyForAI(items: Encounter[]): HistoryEntry[] {
+  return items.slice(0, maxHistoryEntries).map((item) => ({
+    id: item.id,
+    savedAt: new Date(item.createdAt).toISOString(),
+    title: item.title,
+    situation: item.situation,
+    original: joinPages(item.pages, "original"),
+    translation: joinPages(item.pages, "translation"),
+    questions: item.messages.filter((message) => message.role === "user").map((message) => message.text)
+  }));
+}
 
 // The app frame around every screen, also around sign-in and loading.
 function Shell({ children }: { children: ReactNode }) {
@@ -103,6 +130,19 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   const [reviewedDate, setReviewedDate] = useState("");
   const [learnLoading, setLearnLoading] = useState(false);
   const [learnError, setLearnError] = useState("");
+  // Learn screen: the deck of lessons the AI prepared (kept in this browser, see app/lessons.ts).
+  const [lessonStore, setLessonStore] = useState<LessonStore>(() => readLessonStore(userId));
+  const [lessonsLoading, setLessonsLoading] = useState(false);
+  const [lessonsError, setLessonsError] = useState("");
+  const lessonsBusy = useRef(false); // one lesson request at a time
+  const autoPrepared = useRef(""); // the day the deck was filled by itself in this visit
+  // Read by requests that finish later, when the state they started with may be out of date.
+  const lessonsRef = useRef(lessonStore.lessons);
+  lessonsRef.current = lessonStore.lessons;
+  const dismissedRef = useRef(lessonStore.dismissed);
+  dismissedRef.current = lessonStore.dismissed;
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
   const [toast, setToast] = useState<{ text: string; actionLabel?: string; action?: () => void } | null>(null);
   const toastTimer = useRef<number>();
   const [error, setError] = useState("");
@@ -181,6 +221,28 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     shownRef.current = data;
   }, [loaded, profile, encounters, categories, cards, cardStatus, cardMarkedAt, reviewed, reviewedDate]);
 
+  // The deck of lessons is kept in this browser.
+  useEffect(() => {
+    writeLessonStore(userId, lessonStore);
+  }, [userId, lessonStore]);
+
+  // Daily minimum: when no lesson is waiting and none was prepared today, the AI prepares some by itself.
+  useEffect(() => {
+    if (!loaded || profile.onboarded === false || lessonStore.lessons.length > 0) return;
+    const today = todayKey();
+    if (lessonStore.preparedDate === today || autoPrepared.current === today) return;
+    autoPrepared.current = today;
+    void requestLessons("open");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, profile.onboarded, lessonStore.lessons.length, lessonStore.preparedDate]);
+
+  // Opening Learn shows every waiting lesson, which clears the dot on the Learn tab.
+  useEffect(() => {
+    if (screen === "learn" && lessonStore.lessons.some((lesson) => !lesson.seen)) {
+      setLessonStore((store) => ({ ...store, lessons: store.lessons.map((lesson) => (lesson.seen ? lesson : { ...lesson, seen: true })) }));
+    }
+  }, [screen, lessonStore.lessons]);
+
   // The app speaks the learner's native language (English when the app is not translated into it).
   // setLocale also saves it on the device, so the next visit and the sign-in screen start in it.
   useEffect(() => {
@@ -196,6 +258,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       sync.stop();
       sync.clearCache();
     }
+    clearLessonStore(userId);
     await supabase.auth.signOut();
   }
   async function deleteAccount() {
@@ -208,6 +271,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     }
     syncRef.current?.stop();
     syncRef.current?.clearCache();
+    clearLessonStore(userId);
     await supabase.auth.signOut({ scope: "local" });
   }
 
@@ -275,6 +339,11 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     const item = encounters.find((encounter) => encounter.id === id);
     if (item) openEncounter(item);
   }
+  // Every card the learner already has, with what it means and how it is going, so the AI can
+  // extend what they know instead of repeating it and can revisit the ones marked "Again".
+  function learnedCards() {
+    return cards.map((card) => ({ target: card.target, meaning: card.meaning, context: card.context, status: cardStatus[card.id] }));
+  }
   // Asks the API for a new batch of cards built from the profile and the saved encounters.
   // New cards are added to the existing ones, so the cards already practised stay in the lists.
   async function generateCards() {
@@ -285,18 +354,9 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         action: "learn",
         profile,
         count: dailyGoal,
-        // Every card the learner already has, with what it means and how it is going, so the AI
-        // can extend the deck instead of repeating it and can revisit the ones marked "Again".
-        learned: cards.map((card) => ({ target: card.target, meaning: card.meaning, context: card.context, status: cardStatus[card.id] })),
+        learned: learnedCards(),
         // The saved translations, newest first: the source of the vocabulary and situations.
-        history: encounters.slice(0, maxHistoryEntries).map((item) => ({
-          savedAt: new Date(item.createdAt).toISOString(),
-          title: item.title,
-          situation: item.situation,
-          original: joinPages(item.pages, "original"),
-          translation: joinPages(item.pages, "translation"),
-          questions: item.messages.filter((message) => message.role === "user").map((message) => message.text)
-        }))
+        history: historyForAI(encounters)
       });
       setCards((items) => {
         const known = new Set(items.map((card) => card.target));
@@ -310,6 +370,90 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     } finally {
       setLearnLoading(false);
     }
+  }
+  // Asks the AI for lessons for the free places in the deck. After a new encounter (passed in, as
+  // the state may not have it yet) the AI decides itself whether it is worth a lesson, and the
+  // request runs in the background: no spinner, no error on screen, a toast when a lesson arrives.
+  async function requestLessons(trigger: LessonTrigger, options: { wish?: string; encounter?: Encounter } = {}) {
+    const waiting = lessonsRef.current;
+    const free = maxLessons - waiting.length;
+    if (free <= 0 || lessonsBusy.current) return;
+    lessonsBusy.current = true;
+    const quiet = trigger === "encounter";
+    if (!quiet) {
+      setLessonsLoading(true);
+      setLessonsError("");
+    }
+    const { encounter } = options;
+    try {
+      const material = encounter ? [encounter, ...encounters.filter((item) => item.id !== encounter.id)] : encounters;
+      const result = await requestAI<LessonsResult>({
+        action: "lessons",
+        trigger,
+        max: free,
+        wish: options.wish?.trim() || undefined,
+        newEncounterId: encounter?.id,
+        waiting: waiting.map((lesson) => ({ title: plainLessonTitle(lesson.title), source: lesson.source, words: lesson.words.map((word) => word.target) })),
+        dismissed: dismissedRef.current,
+        learned: learnedCards(),
+        history: historyForAI(material),
+        profile,
+        context: { localTime: localTimeNow() }
+      });
+      const now = Date.now();
+      const onLearn = screenRef.current === "learn";
+      const added: Lesson[] = result.lessons.map((lesson, index) => ({
+        id: `${now}-${index}`,
+        createdAt: now,
+        title: lesson.title,
+        emoji: lesson.emoji,
+        why: lesson.why,
+        source: lesson.source,
+        encounterId: lesson.encounterId || undefined,
+        words: lesson.words,
+        seen: onLearn
+      }));
+      setLessonStore((store) => ({
+        ...store,
+        // A new encounter that was not worth a lesson does not count as today's lessons.
+        preparedDate: added.length > 0 || trigger === "open" ? todayKey() : store.preparedDate,
+        // A lesson that just arrived goes on top of the deck.
+        lessons: [...added, ...store.lessons].slice(0, maxLessons)
+      }));
+      if (trigger === "request" && added.length === 0) setLessonsError(t("lessons.none"));
+      const [arrived] = added;
+      if (quiet && arrived && !onLearn) {
+        showToast(`${arrived.emoji} ${t("lessons.arrived", { title: plainLessonTitle(arrived.title) })}`, { label: t("lessons.open"), run: () => setScreen("learn") });
+      }
+    } catch (reason: unknown) {
+      if (quiet) console.warn("Could not prepare a lesson:", reason);
+      else setLessonsError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
+    } finally {
+      lessonsBusy.current = false;
+      if (!quiet) setLessonsLoading(false);
+    }
+  }
+  // Removing a lesson remembers it (with a reason, if the learner gives one), so the AI does not
+  // suggest it again. Returns the time it was removed, which identifies it for undo and the reason.
+  function dismissLesson(lesson: Lesson) {
+    const at = Date.now();
+    setLessonStore((store) => ({
+      ...store,
+      lessons: store.lessons.filter((item) => item.id !== lesson.id),
+      dismissed: [{ title: plainLessonTitle(lesson.title), at }, ...store.dismissed].slice(0, maxDismissed)
+    }));
+    return at;
+  }
+  function restoreLesson(lesson: Lesson, index: number, at: number) {
+    setLessonStore((store) => {
+      if (store.lessons.some((item) => item.id === lesson.id)) return store;
+      const lessons = [...store.lessons];
+      lessons.splice(Math.min(index, lessons.length), 0, lesson);
+      return { ...store, lessons: lessons.slice(0, maxLessons), dismissed: store.dismissed.filter((item) => item.at !== at) };
+    });
+  }
+  function setDismissReason(at: number, reason: DismissReason) {
+    setLessonStore((store) => ({ ...store, dismissed: store.dismissed.map((item) => (item.at === at ? { ...item, reason } : item)) }));
   }
   // Marking a card also counts it towards today's practice goal.
   function markCard(id: string, status: CardStatus) {
@@ -367,7 +511,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         languages: languagePair,
         profile,
         // Local date and time, so the AI can take the time of day into account (e.g. breakfast, closing time).
-        context: { localTime: new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) }
+        context: { localTime: localTimeNow() }
       });
       // Small previews are kept with the pages for the lists and tabs; the full photos stay in storage.
       const thumbnails = await Promise.all(photos.map(makeThumbnail));
@@ -393,6 +537,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       setActive(created);
       setInput("");
       setScreen("translate");
+      // In the background, the AI considers whether the new encounter is worth a lesson.
+      void requestLessons("encounter", { encounter: created });
     } catch (reason: unknown) {
       void deletePhotos(supabase, uploaded).catch(() => undefined);
       setError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
@@ -434,6 +580,9 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   }
   if (!loaded) return <Shell><p className="loading-note">{t("app.loadingData")}</p></Shell>;
 
+  // A dot on the Learn tab while a lesson the learner has not seen yet is waiting.
+  const newLessons = screen !== "learn" && lessonStore.lessons.some((lesson) => !lesson.seen);
+
   // First sign-in: the native language first (it switches the app's language), then the profile.
   // The open flag is saved with the profile, so leaving halfway shows the welcome screen again.
   if (profile.onboarded === false) {
@@ -463,9 +612,21 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         </header>
 
         <div className="content">
-          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setChosenLanguagePair} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} onSaveDialogue={saveDialogue} onOpenEncounter={openEncounterById} />}
+          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setChosenLanguagePair} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} newLessons={newLessons} onSaveDialogue={saveDialogue} onOpenEncounter={openEncounterById} />}
           {screen === "history" && <History encounters={encounters} categories={categories} onOpen={openEncounter} onDelete={deleteEncounter} onSetCategory={setEncounterCategory} onCreateCategory={createCategory} onDeleteCategory={deleteCategory} />}
-          {screen === "learn" && <Learn cards={cards} status={cardStatus} markedAt={cardMarkedAt} goal={dailyGoal} reviewed={reviewed} encounterCount={encounters.length} loading={learnLoading} error={learnError} onGenerate={generateCards} onMark={markCard} onMove={moveCard} onDelete={deleteCard} />}
+          {screen === "learn" && (
+            <Learn
+              lessons={lessonStore.lessons}
+              lessonsLoading={lessonsLoading}
+              lessonsError={lessonsError}
+              learningLanguage={profile.learning}
+              onRequestLesson={(wish) => void requestLessons("request", { wish })}
+              onDismissLesson={dismissLesson}
+              onRestoreLesson={restoreLesson}
+              onDismissReason={setDismissReason}
+              words={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
+            />
+          )}
           {screen === "profile" && <ProfileScreen profile={profile} setProfile={setProfile} account={{ email, syncStatus, onSignOut: signOut, onDeleteAccount: deleteAccount }} />}
         </div>
 
@@ -476,7 +637,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
             <span className="nav-center-circle"><CameraIcon size={28} /></span>
             <span className="nav-center-label">{t("nav.translate")}</span>
           </button>
-          <NavButton className="nav-learn" icon={<CardsIcon size={26} />} label={t("nav.learn")} active={screen === "learn"} onClick={() => setScreen("learn")} />
+          <NavButton className="nav-learn" icon={<CardsIcon size={26} />} label={t("nav.learn")} active={screen === "learn"} onClick={() => setScreen("learn")} dot={newLessons ? t("lessons.newBadge") : undefined} />
         </nav>
         {toast && (
           <div className="toast" role="status">
@@ -493,10 +654,11 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   );
 }
 
-function NavButton({ className, icon, label, active, onClick }: { className: string; icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
-  return <button className={`nav-button ${className} ${active ? "active" : ""}`} onClick={onClick}><span>{icon}</span>{label}</button>;
+// `dot` (its text is read by screen readers) marks something new on that screen.
+function NavButton({ className, icon, label, active, onClick, dot }: { className: string; icon: React.ReactNode; label: string; active: boolean; onClick: () => void; dot?: string }) {
+  return <button className={`nav-button ${className} ${active ? "active" : ""}`} onClick={onClick}><span>{icon}{dot && <i className="nav-dot" role="img" aria-label={dot} />}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, question, setQuestion, onAsk, onBack, error, profile, onOpenProfile, onOpenLearn, onSaveDialogue, onOpenEncounter }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void }) {
-  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setLanguagePair} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} onSaveDialogue={onSaveDialogue} onOpenEncounter={onOpenEncounter} />;
+function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, question, setQuestion, onAsk, onBack, error, profile, onOpenProfile, onOpenLearn, newLessons, onSaveDialogue, onOpenEncounter }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void; newLessons: boolean; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void }) {
+  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setLanguagePair} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} newLessons={newLessons} onSaveDialogue={onSaveDialogue} onOpenEncounter={onOpenEncounter} />;
   return <TranslateResult key={active.id} active={active} question={question} setQuestion={setQuestion} onAsk={onAsk} onBack={onBack} error={error} nativeLanguage={profile.native} />;
 }

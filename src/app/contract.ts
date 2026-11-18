@@ -118,6 +118,60 @@ export type Encounter = {
 /** One Anki-style card of the Learn screen. */
 export type Phrase = { id: string; target: string; meaning: string; pronunciation: string; context: string };
 
+/** Why the AI suggested a lesson: a newly saved encounter, words to review, or the learner's stay. */
+export const lessonSources = ["new", "review", "stay"] as const;
+export type LessonSource = typeof lessonSources[number];
+
+/** One word or short phrase a lesson teaches. */
+export type LessonWord = { target: string; meaning: string; pronunciation: string };
+
+/**
+ * A lesson the AI prepared for the Learn screen: one real-life situation and the words for it.
+ * Up to maxLessons wait in the deck; the learner starts one or removes it.
+ */
+export type Lesson = {
+  id: string;
+  createdAt: number;
+  /** In the learner's native language; the key words are wrapped in *asterisks* for emphasis. */
+  title: string;
+  emoji: string;
+  /** One or two sentences: where the lesson comes from and what the learner will be able to do. */
+  why: string;
+  source: LessonSource;
+  /** The encounter the lesson is built on; absent for a lesson about the learner's stay. */
+  encounterId?: string;
+  words: LessonWord[];
+  /** False until the learner has seen it on the Learn screen; unseen lessons put a dot on the Learn tab. */
+  seen: boolean;
+};
+
+/** Why the learner removed a lesson. */
+export const dismissReasons = ["known", "notNow", "notInterested"] as const;
+export type DismissReason = typeof dismissReasons[number];
+
+/** A lesson the learner removed, remembered so the AI does not suggest it again. */
+export type DismissedLesson = { title: string; reason?: DismissReason; at: number };
+
+/**
+ * What made the app ask for lessons: the deck is empty for today (open), an encounter was just
+ * saved (encounter: the AI may decide that it is not worth a lesson), or the learner asked (request).
+ */
+export const lessonTriggers = ["open", "encounter", "request"] as const;
+export type LessonTrigger = typeof lessonTriggers[number];
+
+export function isDismissReason(value: unknown): value is DismissReason {
+  return typeof value === "string" && (dismissReasons as readonly string[]).includes(value);
+}
+
+export function isLessonTrigger(value: unknown): value is LessonTrigger {
+  return typeof value === "string" && (lessonTriggers as readonly string[]).includes(value);
+}
+
+/** The title without the emphasis marks, e.g. for a toast. */
+export function plainLessonTitle(title: string) {
+  return title.replace(/\*/g, "");
+}
+
 // ---------------------------------------------------------------- limits
 
 /** Shared with the UI so the textarea and the server agree. */
@@ -134,6 +188,10 @@ export const maxDialogueContext = 12;
 export const maxHistoryEntries = 12;
 /** How many cards one learn request may ask for. */
 export const maxCards = 30;
+/** How many lessons may wait in the deck of the Learn screen. */
+export const maxLessons = 3;
+/** How many removed lessons are remembered and sent to the AI. */
+export const maxDismissed = 20;
 
 // ---------------------------------------------------------------- request: browser → server
 
@@ -141,7 +199,7 @@ export const maxCards = 30;
  * `POST /api/companion` body. The union is discriminated by `action`, which is what the route
  * switches on.
  */
-export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest;
+export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest;
 
 export type TranslateRequest = {
   action: "translate";
@@ -192,6 +250,26 @@ export type LearnRequest = {
   profile: Profile;
 };
 
+/** Asks the AI for new lessons for the deck of the Learn screen. */
+export type LessonsRequest = {
+  action: "lessons";
+  trigger: LessonTrigger;
+  /** How many lessons fit into the deck now (1 to maxLessons). */
+  max: number;
+  /** What the learner wants to practise, typed on the Learn screen; only with the request trigger. */
+  wish?: string;
+  /** The encounter that was just saved; only with the encounter trigger. */
+  newEncounterId?: string;
+  /** The lessons already waiting in the deck, so the new ones do not repeat them. */
+  waiting: { title: string; source: LessonSource; words: string[] }[];
+  /** The lessons the learner removed, newest first. */
+  dismissed: DismissedLesson[];
+  learned: LearnedCard[];
+  history: HistoryEntry[];
+  profile: Profile;
+  context?: { localTime?: string };
+};
+
 /** A card the learner already has, with what it means and how it is going. */
 export type LearnedCard = {
   target: string;
@@ -206,6 +284,8 @@ export type LearnedCard = {
  * pick vocabulary out of it.
  */
 export type HistoryEntry = {
+  /** The encounter's id, so a lesson can name the encounter it is built on. */
+  id?: string;
   /** ISO timestamp, newest first. */
   savedAt: string;
   title?: string;
@@ -280,6 +360,21 @@ export type LearnModelInput = {
   encounters: HistoryEntry[];
 };
 
+export type LessonsModelInput = {
+  learner?: LearnerInput;
+  trigger: LessonTrigger;
+  /** The fewest and the most lessons to return. */
+  minLessons: number;
+  maxLessons: number;
+  wish?: string;
+  newEncounterId?: string;
+  waitingLessons: LessonsRequest["waiting"];
+  dismissedLessons: { title: string; reason?: DismissReason; dismissedAt: string }[];
+  alreadyLearned: LearnedCard[];
+  encounters: HistoryEntry[];
+  context?: { localTime?: string };
+};
+
 // ---------------------------------------------------------------- output: model → server
 
 export type TranslationResult = {
@@ -298,6 +393,11 @@ export type FollowUpResult = { answer: string };
 export type CardResult = { target: string; meaning: string; pronunciation: string; context: string };
 
 export type LearnResult = { cards: CardResult[] };
+
+/** One lesson as the model returns it; encounterId is "" for a lesson about the learner's stay. */
+export type LessonResult = Pick<Lesson, "title" | "emoji" | "why" | "source" | "words"> & { encounterId: string };
+
+export type LessonsResult = { lessons: LessonResult[] };
 
 // ---------------------------------------------------------------- JSON schemas (OpenAI strict mode)
 
@@ -373,6 +473,42 @@ export const learnJsonSchema = {
   required: ["cards"]
 } as const;
 
+export const lessonsJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    lessons: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          title: { type: "string" },
+          emoji: { type: "string" },
+          why: { type: "string" },
+          source: { type: "string", enum: [...lessonSources] },
+          encounterId: { type: "string" },
+          words: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                target: { type: "string" },
+                meaning: { type: "string" },
+                pronunciation: { type: "string" }
+              },
+              required: ["target", "meaning", "pronunciation"]
+            }
+          }
+        },
+        required: ["title", "emoji", "why", "source", "encounterId", "words"]
+      }
+    }
+  },
+  required: ["lessons"]
+} as const;
+
 // ---------------------------------------------------------------- runtime validation of output
 
 // The model is asked for a schema, but nothing guarantees it follows one. These parsers turn the
@@ -439,6 +575,31 @@ export function parseLearnResult(value: unknown): LearnResult {
         meaning: asText(card, "meaning"),
         pronunciation: asText(card, "pronunciation"),
         context: asText(card, "context")
+      };
+    })
+  };
+}
+
+export function parseLessonsResult(value: unknown): LessonsResult {
+  const source = asRecord(value, "lessons");
+  const lessons = source.lessons;
+  if (!Array.isArray(lessons)) throw new Error("The AI response is missing the lesson list.");
+  return {
+    lessons: lessons.map((item) => {
+      const lesson = asRecord(item, "lesson");
+      const words = lesson.words;
+      if (!Array.isArray(words)) throw new Error("The AI response is missing the words of a lesson.");
+      const kind = asText(lesson, "source");
+      return {
+        title: asText(lesson, "title"),
+        emoji: asText(lesson, "emoji"),
+        why: asText(lesson, "why"),
+        source: (lessonSources as readonly string[]).includes(kind) ? kind as LessonSource : "new",
+        encounterId: asText(lesson, "encounterId"),
+        words: words.map((entry) => {
+          const word = asRecord(entry, "word");
+          return { target: asText(word, "target"), meaning: asText(word, "meaning"), pronunciation: asText(word, "pronunciation") };
+        })
       };
     })
   };

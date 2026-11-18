@@ -48,3 +48,31 @@
 │   stall"                      │
 └───────────────────────────────┘
 ```
+
+## Update: agreed with Tomáš (2026-11-17)
+
+Two main parts stay: **Warm-up** (get to know or refresh words) and **Simulation** (practise a real situation). The ending and the hand-out come later.
+
+### 0. Today's topic (intro before the warm-up)
+
+- Every session has one topic built from an encounter, e.g. *"Ordering bubble tea"*.
+- The intro shows the topic and, below it, a short animation introducing today's few new words.
+
+### 1. Warm-up
+
+- Duolingo-style exercises mixing **today's new words** with **older words** to review.
+- New words get more introductory exercises (see it, hear it, match it).
+- Known words get more testing exercises (fill in the gap in a sentence).
+- The two kinds are mixed, not strictly separated.
+
+### 2. Simulation (main part)
+
+Practise the situation independently of the original translation. The AI picks the simulation type from **what the topic is about**, not from how the encounter was created:
+
+| Type | When | How it looks |
+|---|---|---|
+| **Conversation** | communication (ordering, asking, small talk) | Chat UI: the AI plays the other person (e.g. bubble tea seller) and asks questions; the user answers. |
+| **Document** | orientation (menu, dorm laundry machine, signs, forms) | A simulated document pinned at the top (rendered from Markdown); below it, questions and tasks: *"Tap the tea section"*, *"How much is a brown sugar bubble tea?"* |
+| **Plain text** | everything else | Open question: probably covered by the two types above, no own UI yet. |
+
+- How the user answers depends on their level: options to pick from at first, later writing or speaking. The AI suggests the mode.

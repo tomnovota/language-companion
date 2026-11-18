@@ -377,7 +377,7 @@ function useCamera(active: boolean) {
 // and the tray's send button translates all of them together. The bottom bar is the app
 // navigation, but its middle button is the shutter (photo), the send button (text) or the
 // learner's microphone (talk), with gallery / microphone / the other person's microphone next to it.
-export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, error, profile, onOpenProfile, onOpenSaved, onOpenLearn, onSaveDialogue, onOpenEncounter }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenSaved: () => void; onOpenLearn: () => void; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void }) {
+export function TranslateHome({ input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, error, profile, onOpenProfile, onOpenSaved, onOpenLearn, newLessons, onSaveDialogue, onOpenEncounter }: { input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenSaved: () => void; onOpenLearn: () => void; newLessons?: boolean; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void }) {
   const { t, languageName } = useI18n();
   const [inputMode, setInputMode] = useState<InputMode>("photo");
   const [photos, setPhotos] = useState<string[]>([]);
@@ -545,7 +545,7 @@ export function TranslateHome({ input, setInput, scenario, setScenario, customPr
               {side.icon}
             </button>
           )}
-          <button className="nav-button nav-learn" type="button" onClick={onOpenLearn}><span><CardsIcon size={26} /></span>{t("nav.learn")}</button>
+          <button className="nav-button nav-learn" type="button" onClick={onOpenLearn}><span><CardsIcon size={26} />{newLessons && <i className="nav-dot" role="img" aria-label={t("lessons.newBadge")} />}</span>{t("nav.learn")}</button>
         </nav>
       </div>
     </section>

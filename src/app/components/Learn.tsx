@@ -1,11 +1,337 @@
-// Learn screen: a daily practice bar, an Anki-style card built from the learner's encounters,
-// the two review buttons, and the lists of cards marked "Got it" or "Again".
+// Learn screen: the deck of lessons the AI prepared for the learner, the words of a lesson, and
+// "My words" with the Anki-style cards (a daily practice bar, the two review buttons, and the
+// lists of cards marked "Got it" or "Again").
 
-import { useEffect, useRef, useState } from "react";
-import type { CardStatus, Phrase } from "../contract";
+import { useEffect, useRef, useState, type PointerEvent, type MouseEvent } from "react";
+import { dismissReasons, maxCustomPromptLength, plainLessonTitle, type CardStatus, type DismissReason, type Lesson, type LessonSource, type Phrase } from "../contract";
 import { formatDate } from "../format";
-import { TrashIcon } from "./Icons";
+import type { MessageKey } from "../i18n";
+import { canSpeak, speak, speechCode } from "../speech";
+import { BackIcon, CloseIcon, SpeakerIcon, TrashIcon } from "./Icons";
 import { useI18n } from "../preferences";
+
+const sourceLabels = { new: "lessons.sourceNew", review: "lessons.sourceReview", stay: "lessons.sourceStay" } as const satisfies Record<LessonSource, MessageKey>;
+const reasonLabels = { known: "lessons.reasonKnown", notNow: "lessons.reasonNotNow", notInterested: "lessons.reasonNotInterested" } as const satisfies Record<DismissReason, MessageKey>;
+
+/** Everything "My words" needs: the cards, their marks and today's practice. */
+export type WordsProps = {
+  cards: Phrase[];
+  status: Record<string, CardStatus>;
+  markedAt: Record<string, number>;
+  goal: number;
+  reviewed: number;
+  encounterCount: number;
+  loading: boolean;
+  error: string;
+  onGenerate: () => void;
+  onMark: (id: string, status: CardStatus) => void;
+  onMove: (id: string, status: CardStatus) => void;
+  onDelete: (id: string) => void;
+};
+
+type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "words" };
+
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, words }: {
+  lessons: Lesson[];
+  lessonsLoading: boolean;
+  lessonsError: string;
+  learningLanguage: string;
+  onRequestLesson: (wish: string) => void;
+  /** Removes the lesson and returns the time it was removed, which identifies it for undo and the reason. */
+  onDismissLesson: (lesson: Lesson) => number;
+  onRestoreLesson: (lesson: Lesson, index: number, at: number) => void;
+  onDismissReason: (at: number, reason: DismissReason) => void;
+  words: WordsProps;
+}) {
+  const { t } = useI18n();
+  const [view, setView] = useState<View>({ kind: "deck" });
+  const [deckIndex, setDeckIndex] = useState(0); // the lesson on top of the deck
+  // The lesson just removed, until its bar (undo and an optional reason) goes away. Kept here, not
+  // in the deck, so the bar stays when the last lesson is removed and the deck is gone.
+  const [removed, setRemoved] = useState<{ lesson: Lesson; index: number; at: number; reason?: DismissReason } | null>(null);
+  const removedTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(removedTimer.current), []);
+  const opened = view.kind === "lesson" ? lessons.find((lesson) => lesson.id === view.id) : undefined;
+  const back = () => setView({ kind: "deck" });
+
+  function showRemoved(value: typeof removed, duration: number) {
+    window.clearTimeout(removedTimer.current);
+    setRemoved(value);
+    removedTimer.current = window.setTimeout(() => setRemoved(null), duration);
+  }
+  function dismiss(lesson: Lesson, index: number) {
+    showRemoved({ lesson, index, at: onDismissLesson(lesson) }, 7000);
+  }
+  function undo() {
+    if (!removed) return;
+    onRestoreLesson(removed.lesson, removed.index, removed.at);
+    setDeckIndex(removed.index);
+    window.clearTimeout(removedTimer.current);
+    setRemoved(null);
+  }
+  function giveReason(reason: DismissReason) {
+    if (!removed) return;
+    onDismissReason(removed.at, reason);
+    showRemoved({ ...removed, reason }, 1800);
+  }
+
+  if (view.kind === "words") {
+    return (
+      <section className="learn-screen">
+        <BackBar label={t("lessons.back")} onBack={back} />
+        <p className="eyebrow learn-label">{t("lessons.myWords")}</p>
+        <MyWords {...words} />
+      </section>
+    );
+  }
+  if (opened) return <LessonWords lesson={opened} language={learningLanguage} onBack={back} />;
+
+  const gotIt = words.cards.filter((card) => words.status[card.id] === "got-it").length;
+  const again = words.cards.filter((card) => words.status[card.id] === "again").length;
+  return (
+    <section className="learn-screen learn-home">
+      {lessons.length > 0
+        ? <LessonDeck lessons={lessons} language={learningLanguage} index={deckIndex} setIndex={setDeckIndex} onStart={(id) => setView({ kind: "lesson", id })} onDismiss={dismiss} />
+        : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} />}
+
+      <button className="my-words-link" type="button" onClick={() => setView({ kind: "words" })}>
+        <span className="eyebrow learn-label">{t("lessons.myWords")}</span>
+        <span className="my-words-counts">
+          <span>✓ {gotIt}</span>
+          <span>↻ {again}</span>
+          <b aria-hidden="true">›</b>
+        </span>
+      </button>
+
+      {removed && (
+        <div className="dismiss-bar" role="status">
+          <div className="dismiss-bar-row">
+            <span>{t("lessons.removed")}</span>
+            <button className="toast-action" type="button" onClick={undo}>{t("common.undo")}</button>
+          </div>
+          {removed.reason ? (
+            <small>{t("lessons.thanks")}</small>
+          ) : (
+            <div className="dismiss-reasons">
+              <small>{t("lessons.whyRemoved")}</small>
+              {dismissReasons.map((reason) => (
+                <button key={reason} className="reason-chip" type="button" onClick={() => giveReason(reason)}>{t(reasonLabels[reason])}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function BackBar({ label, onBack }: { label: string; onBack: () => void }) {
+  return (
+    <div className="result-toolbar">
+      <button className="back-icon-button" type="button" aria-label={label} onClick={onBack}><BackIcon /></button>
+    </div>
+  );
+}
+
+// The title with its key words, wrapped in *asterisks* by the AI, set in green italics.
+function LessonTitle({ title }: { title: string }) {
+  return <>{title.split("*").map((part, index) => (index % 2 === 1 ? <em key={index}>{part}</em> : part))}</>;
+}
+
+// ---------------------------------------------------------------- the deck
+
+// The lessons side by side, like a carousel: the next one peeks in from the right. Swiping, the
+// dots or a tap on a peeking card browse through them; only ✕ removes a lesson.
+function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: {
+  lessons: Lesson[];
+  /** The language being learned, for the words' lang attribute. */
+  language: string;
+  index: number;
+  setIndex: (index: number) => void;
+  onStart: (id: string) => void;
+  onDismiss: (lesson: Lesson, index: number) => void;
+}) {
+  const { t } = useI18n();
+  const [drag, setDrag] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+
+  // A removed lesson or a new arrival changes the deck: stay within it.
+  const position = Math.max(0, Math.min(index, lessons.length - 1));
+  useEffect(() => {
+    if (index !== position) setIndex(position);
+  }, [index, position, setIndex]);
+
+  function onPointerDown(event: PointerEvent<HTMLElement>) {
+    dragStart.current = { x: event.clientX, y: event.clientY };
+    dragged.current = false;
+  }
+  function onPointerMove(event: PointerEvent<HTMLElement>) {
+    const start = dragStart.current;
+    if (!start || lessons.length < 2) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!dragged.current) {
+      if (Math.abs(dx) < 8) return;
+      // Mostly vertical: the page is being scrolled, not the deck.
+      if (Math.abs(dy) > Math.abs(dx)) {
+        dragStart.current = null;
+        return;
+      }
+      dragged.current = true;
+      setDragging(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    // Past the first or the last lesson the deck resists.
+    const atEdge = (dx > 0 && position === 0) || (dx < 0 && position === lessons.length - 1);
+    setDrag(atEdge ? dx / 4 : dx);
+  }
+  function onPointerUp() {
+    if (dragged.current) {
+      if (drag < -50 && position < lessons.length - 1) setIndex(position + 1);
+      else if (drag > 50 && position > 0) setIndex(position - 1);
+    }
+    dragStart.current = null;
+    setDragging(false);
+    setDrag(0);
+  }
+  // A swipe that ends on a button must not press it; a tap on a peeking lesson brings it forward.
+  function onCardClick(event: MouseEvent<HTMLElement>, card: number) {
+    if (dragged.current || card !== position) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!dragged.current) setIndex(card);
+    }
+    dragged.current = false;
+  }
+
+  const several = lessons.length > 1;
+  // Each lesson is the viewport's width minus the peek; the gap between them is 12px.
+  const offset = several ? `calc(${-position} * (100% - 16px) + ${drag}px)` : "0px";
+
+  return (
+    <div className="lesson-deck">
+      <p className="eyebrow learn-label">{t("lessons.ready")}</p>
+      <div className="deck-viewport" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+        <div className={`deck-track ${several ? "several" : ""} ${dragging ? "dragging" : ""}`} style={{ transform: `translateX(${offset})` }}>
+          {lessons.map((lesson, card) => {
+            const shown = card === position;
+            const focus = shown ? 0 : -1;
+            return (
+              <article key={lesson.id} className={`lesson-card ${shown ? "current" : ""}`} aria-hidden={!shown} onClickCapture={(event) => onCardClick(event, card)}>
+                <div className="lesson-card-top">
+                  <span className="lesson-source">{t(sourceLabels[lesson.source])}</span>
+                  <button className="lesson-dismiss" type="button" tabIndex={focus} aria-label={t("lessons.dismiss")} onClick={() => onDismiss(lesson, card)}><CloseIcon size={16} /></button>
+                </div>
+                <div className="lesson-hero">
+                  <span className="encounter-icon lesson-emoji" aria-hidden="true">{lesson.emoji}</span>
+                  <h2 className="lesson-title"><LessonTitle title={lesson.title} /></h2>
+                  <p className="lesson-why">{lesson.why}</p>
+                </div>
+                {/* A preview of the words, in the language being learned only: the lesson tells what they mean. */}
+                <ul className="lesson-words" lang={speechCode(language)}>
+                  {lesson.words.map((word) => <li key={word.target}>{word.target}</li>)}
+                </ul>
+                <button className="primary-button" type="button" tabIndex={focus} onClick={() => onStart(lesson.id)}>
+                  <span>{t("lessons.start", { count: lesson.words.length })}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+      {several && (
+        <div className="deck-dots">
+          {lessons.map((lesson, dot) => (
+            <button key={lesson.id} type="button" className={dot === position ? "active" : ""} aria-label={t("lessons.showLesson", { title: plainLessonTitle(lesson.title) })} aria-current={dot === position} onClick={() => setIndex(dot)} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// No lesson waiting: the AI is preparing some, or the learner is done for today and may ask for
+// one, optionally saying what they want to practise.
+function EmptyDeck({ loading, error, onRequest }: { loading: boolean; error: string; onRequest: (wish: string) => void }) {
+  const { t } = useI18n();
+  const [wish, setWish] = useState("");
+
+  if (loading) {
+    return (
+      <div className="lesson-deck">
+        <p className="eyebrow learn-label">{t("lessons.ready")}</p>
+        <div className="lesson-card lesson-card-loading" aria-busy="true">
+          <span className="skeleton short" />
+          <span className="skeleton title" />
+          <span className="skeleton" />
+          <span className="skeleton" />
+          <p>{t("lessons.preparing")}</p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="deck-empty">
+      {error ? (
+        <div className="error-banner">{error}</div>
+      ) : (
+        <div className="deck-done">
+          <span className="deck-done-icon" aria-hidden="true">✓</span>
+          <p>{t("lessons.done")}</p>
+          <small>{t("lessons.doneHint")}</small>
+        </div>
+      )}
+      <p className="eyebrow learn-label">{t("lessons.askTitle")}</p>
+      <div className="input-panel wish-panel">
+        <textarea rows={2} maxLength={maxCustomPromptLength} value={wish} onChange={(event) => setWish(event.target.value)} placeholder={t("lessons.wishPlaceholder")} aria-label={t("lessons.askTitle")} />
+      </div>
+      <button className="primary-button" type="button" onClick={() => onRequest(wish)}>
+        <span>{t("lessons.suggest")}</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- one lesson
+
+// The words of a lesson, each with its pronunciation, meaning and a button that reads it aloud.
+// Exercises and the simulation will start from here.
+function LessonWords({ lesson, language, onBack }: { lesson: Lesson; language: string; onBack: () => void }) {
+  const { t } = useI18n();
+  const lang = speechCode(language);
+  const speaking = canSpeak();
+  return (
+    <section className="learn-screen lesson-view">
+      <BackBar label={t("lessons.back")} onBack={onBack} />
+      <div className="lesson-view-heading">
+        <p className="eyebrow learn-label">{lesson.emoji} {plainLessonTitle(lesson.title)}</p>
+        <h2 className="page-title">{t("lessons.newWords")}</h2>
+      </div>
+      <div className="word-list">
+        {lesson.words.map((word) => (
+          <div className="word-row" key={word.target}>
+            <div className="word-copy">
+              <strong lang={lang}>{word.target}</strong>
+              <span className="word-pronunciation">{word.pronunciation}</span>
+              <small>{word.meaning}</small>
+            </div>
+            {speaking && (
+              <button className="word-speak" type="button" aria-label={t("lessons.listen", { word: word.target })} onClick={() => speak(word.target, language)}>
+                <SpeakerIcon size={20} />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- my words (the Anki-style cards)
 
 // One card face: the target phrase, or (when revealed) its meaning and pronunciation.
 function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
@@ -25,20 +351,7 @@ function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
   );
 }
 
-export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount, loading, error, onGenerate, onMark, onMove, onDelete }: {
-  cards: Phrase[];
-  status: Record<string, CardStatus>;
-  markedAt: Record<string, number>;
-  goal: number;
-  reviewed: number;
-  encounterCount: number;
-  loading: boolean;
-  error: string;
-  onGenerate: () => void;
-  onMark: (id: string, status: CardStatus) => void;
-  onMove: (id: string, status: CardStatus) => void;
-  onDelete: (id: string) => void;
-}) {
+function MyWords({ cards, status, markedAt, goal, reviewed, encounterCount, loading, error, onGenerate, onMark, onMove, onDelete }: WordsProps) {
   const { t } = useI18n();
   const [revealed, setRevealed] = useState(false);
   const [tab, setTab] = useState<CardStatus>("got-it");
@@ -71,7 +384,7 @@ export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount,
   }, [current, cards.length, loading, error, onGenerate]);
 
   return (
-    <section className="learn-screen">
+    <>
       {/* How many cards were practised today, out of the goal from the profile's optional settings. */}
       <div className="daily-goal" aria-label={t("learn.progress", { reviewed, goal })}>
         <div className="daily-goal-bar" aria-hidden="true">
@@ -168,6 +481,6 @@ export function Learn({ cards, status, markedAt, goal, reviewed, encounterCount,
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

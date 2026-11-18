@@ -8,11 +8,16 @@ import {
   dailyGoalOf,
   followUpJsonSchema,
   interpretJsonSchema,
+  isDismissReason,
+  isLessonTrigger,
   isScenario,
   joinPages,
   learnJsonSchema,
   learnerForModel,
+  lessonsJsonSchema,
   maxCards,
+  maxDismissed,
+  maxLessons,
   maxCustomPromptLength,
   maxHistoryEntries,
   maxDialogueContext,
@@ -23,6 +28,7 @@ import {
   parseInterpretResult,
   parseSummaryResult,
   parseLearnResult,
+  parseLessonsResult,
   parseTranslationResult,
   summaryJsonSchema,
   translationJsonSchema,
@@ -31,11 +37,12 @@ import {
   type InterpretModelInput,
   type LanguagePair,
   type LearnModelInput,
+  type LessonsModelInput,
   type SummaryModelInput,
   type TranslationResult,
   type TranslateModelInput
 } from "../../contract";
-import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, summarySystemPrompt, translateSystemPrompt } from "./prompts";
+import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, summarySystemPrompt, translateSystemPrompt } from "./prompts";
 
 // Several photos are read one request each, at the same time; a long menu can take a while.
 export const maxDuration = 60;
@@ -44,7 +51,7 @@ export const maxDuration = 60;
 const dailyRequestLimit = Number(process.env.DAILY_REQUEST_LIMIT) || 100;
 
 // One strict JSON schema per action; the matching parser turns the model answer into a typed result.
-type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema;
+type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema | typeof lessonsJsonSchema;
 
 function getClient() {
   if (!process.env.OPENAI_API_KEY) {
@@ -251,6 +258,58 @@ export async function POST(request: Request) {
         { temperature: 0.8, maxTokens: 2500 }
       );
       return NextResponse.json(parseLearnResult(result));
+    }
+
+    if (body.action === "lessons") {
+      const wish = body.wish?.trim() ?? "";
+      if (!body.profile || !isLessonTrigger(body.trigger)) {
+        return NextResponse.json({ error: "A profile and a known trigger are required to prepare lessons." }, { status: 400 });
+      }
+      if (wish.length > maxCustomPromptLength || (body.context?.localTime?.length ?? 0) > 80) {
+        return NextResponse.json({ error: "The wish is too long." }, { status: 400 });
+      }
+      const max = Math.min(maxLessons, Math.max(1, Number(body.max) || 1));
+      const history = (Array.isArray(body.history) ? body.history : []).slice(0, maxHistoryEntries);
+      // After a new encounter the AI may decide that it is not worth a lesson; otherwise it must suggest one.
+      const minLessons = body.trigger === "encounter" ? 0 : 1;
+      // AI INPUT (lessons): the shape of LessonsModelInput in app/contract.ts.
+      const modelInput: LessonsModelInput = {
+        learner: learnerForModel(body.profile),
+        trigger: body.trigger,
+        minLessons,
+        maxLessons: body.trigger === "request" ? 1 : max,
+        wish: body.trigger === "request" && wish ? wish : undefined,
+        newEncounterId: body.trigger === "encounter" ? String(body.newEncounterId ?? "") : undefined,
+        waitingLessons: (Array.isArray(body.waiting) ? body.waiting : []).slice(0, maxLessons).map((lesson) => ({
+          title: String(lesson?.title ?? ""),
+          source: lesson?.source,
+          words: (Array.isArray(lesson?.words) ? lesson.words : []).map(String)
+        })),
+        dismissedLessons: (Array.isArray(body.dismissed) ? body.dismissed : []).slice(0, maxDismissed).map((lesson) => ({
+          title: String(lesson?.title ?? ""),
+          reason: isDismissReason(lesson?.reason) ? lesson.reason : undefined,
+          dismissedAt: new Date(Number(lesson?.at) || 0).toISOString()
+        })),
+        alreadyLearned: (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 4),
+        encounters: history,
+        context: body.context?.localTime?.trim() ? { localTime: body.context.localTime.trim() } : undefined
+      };
+      const result = parseLessonsResult(await createStructuredResponse(
+        getClient(),
+        "lessons",
+        lessonsJsonSchema,
+        lessonsSystemPrompt(body.profile),
+        modelInput,
+        // Some variety, so a lesson asked for again is not the same one.
+        { temperature: 0.7, maxTokens: 3000 }
+      ));
+      // Only ids of encounters that were sent count; anything else becomes "no encounter".
+      const knownIds = new Set(history.map((entry) => entry.id).filter(Boolean));
+      const lessons = result.lessons
+        .filter((lesson) => lesson.title.trim() && lesson.words.length > 0)
+        .slice(0, modelInput.maxLessons)
+        .map((lesson) => ({ ...lesson, encounterId: knownIds.has(lesson.encounterId) ? lesson.encounterId : "" }));
+      return NextResponse.json({ lessons });
     }
 
     if (body.action === "interpret") {

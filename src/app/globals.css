@@ -590,3 +590,91 @@ button.card-toggle { cursor: pointer; }
 .welcome-continue { position: sticky; bottom: 16px; margin-top: 16px; }
 /* No navigation on the welcome screen: there is nothing to navigate to before the language is chosen. */
 .phone-frame:has(.welcome-screen) { padding-bottom: 0; }
+
+/* ------------------------------------------------------------ Learn: the deck of lessons */
+.learn-label { margin: 0; text-transform: uppercase; }
+.lesson-deck { display: grid; gap: 10px; }
+/* The lessons side by side: the viewport reaches the screen edges, so the next lesson peeks in
+   from the right; its padding leaves room for the cards' shadow. */
+.deck-viewport { display: flex; margin: -4px -24px -18px; padding: 4px 24px 18px; overflow: hidden; touch-action: pan-y; }
+.deck-track { flex: 1; display: flex; gap: 12px; transition: transform .38s cubic-bezier(.22, .8, .3, 1); }
+.deck-track.dragging { transition: none; }
+.lesson-card { position: relative; flex: 0 0 100%; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 10px 24px #25312d12; user-select: none; animation: card-deal .35s ease-out; transition: opacity .3s; }
+.deck-track.several .lesson-card { flex-basis: calc(100% - 28px); }
+.deck-track.several .lesson-card:not(.current) { opacity: .55; cursor: pointer; }
+.deck-track.dragging .lesson-card { cursor: grabbing; }
+@keyframes card-deal { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.lesson-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lesson-source { color: var(--green); font: 500 10px "DM Mono", monospace; letter-spacing: 1.4px; text-transform: uppercase; }
+.lesson-dismiss { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; margin: -4px -4px -4px 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--muted); }
+.lesson-dismiss:active { background: var(--surface-muted); }
+.lesson-hero { flex: 1; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 8px 4px; text-align: center; }
+.lesson-emoji { flex-shrink: 0; width: 96px; height: 96px; margin-bottom: 4px; border-radius: 24px; font-size: 50px; }
+.lesson-title { font-size: 32px; line-height: 1.12; letter-spacing: -1px; }
+.lesson-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
+.lesson-why { max-width: 330px; margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
+.lesson-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.lesson-words li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-muted); font: 500 15px/1.3 "Playfair Display", serif; }
+.deck-dots { display: flex; justify-content: center; gap: 4px; }
+.deck-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: transparent; position: relative; }
+.deck-dots button::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--track); transition: background .2s; }
+.deck-dots button.active::after { background: var(--green-fill); }
+
+/* Waiting for the AI: the outline of a card. */
+.lesson-card-loading { gap: 10px; animation: none; }
+.lesson-card-loading p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.skeleton { display: block; height: 12px; border-radius: 6px; background: var(--surface-muted); animation: pulse 1.4s ease-in-out infinite; }
+.skeleton.short { width: 40%; height: 9px; }
+.skeleton.title { width: 70%; height: 24px; margin: 4px 0; }
+
+/* Nothing waiting: done for today, and the learner's own wish. */
+.deck-empty { display: grid; gap: 10px; }
+.deck-done { display: grid; justify-items: center; gap: 6px; padding: 18px 10px 14px; text-align: center; }
+.deck-done-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 20px; font-weight: 700; }
+.deck-done p { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
+.deck-done small { max-width: 280px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.wish-panel textarea { font-size: 14px; }
+
+/* "My words": the cards, one tap away from the deck. */
+.my-words-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 6px; padding: 16px 0 4px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); }
+.my-words-counts { display: flex; align-items: center; gap: 14px; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+.my-words-counts b { color: var(--faint); font-size: 20px; font-weight: 400; }
+
+/* After ✕: undo, and an optional reason for the AI. Looks like the toast. */
+.dismiss-bar { position: fixed; z-index: 4; bottom: 83px; left: 50%; display: grid; gap: 8px; width: min(440px, calc(100% - 32px)); transform: translateX(-50%); padding: 10px 10px 12px 16px; border-radius: 16px; background: var(--toast-bg); color: var(--toast-ink); font-size: 12px; animation: fade-in .2s ease-out; }
+.dismiss-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dismiss-bar small { opacity: .8; font-size: 12px; }
+.dismiss-reasons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dismiss-reasons small { margin-right: 2px; }
+.reason-chip { padding: 6px 11px; border: 1px solid #ffffff38; border-radius: 999px; background: transparent; color: inherit; font-size: 12px; }
+:root[data-theme="dark"] .reason-chip { border-color: #12181538; }
+.reason-chip:active { background: #ffffff1f; }
+@media (min-width: 600px) { .dismiss-bar { position: absolute; } }
+
+/* A dot on the Learn tab: a lesson arrived that the learner has not seen yet. */
+.bottom-nav .nav-button > span { position: relative; }
+.nav-dot { position: absolute; top: 3px; right: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--nav-ring); }
+
+/* One lesson: its words, each with pronunciation, meaning and a button that reads it aloud. */
+.lesson-view-heading { display: grid; gap: 6px; }
+.lesson-view-heading .page-title { margin: 0; font-size: 26px; letter-spacing: -.6px; }
+.word-list { display: grid; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.word-row { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; }
+.word-row + .word-row { border-top: 1px solid var(--line); }
+.word-copy { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.word-copy strong { font: 500 22px/1.3 "Playfair Display", serif; }
+.word-pronunciation { color: var(--green); font: 12px/1.5 "DM Mono", monospace; }
+.word-copy small { color: var(--ink-soft); font-size: 13px; }
+.word-speak { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
+.word-speak:active { background: var(--mint); }
+
+/* The deck fills the screen between the header and the bottom bar, like a playing card;
+   "My words" stays at the bottom. 182px = header 72 + bottom bar 78 + the content's padding. */
+.learn-home { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; }
+@media (min-width: 600px) { .learn-home { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
+.learn-home .lesson-deck, .learn-home .deck-empty { flex: 1; display: flex; flex-direction: column; }
+.learn-home .deck-viewport { flex: 1; max-height: 660px; }
+.learn-home .lesson-card-loading { flex: 1; }
+.learn-home .deck-done { flex: 1; align-content: center; }
+.learn-home .my-words-link { margin-top: auto; }
+.lesson-card-loading { justify-content: center; }
