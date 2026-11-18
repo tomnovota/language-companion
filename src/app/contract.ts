@@ -172,7 +172,7 @@ export type Lesson = {
 };
 
 /** The mini-games that can be played already; the others wait in the settings until they are built. */
-export const playableGames = ["cards", "gap"] as const satisfies readonly MiniGame[];
+export const playableGames = ["cards", "gap", "match"] as const satisfies readonly MiniGame[];
 
 export function isPlayableGame(value: unknown): value is MiniGame {
   return typeof value === "string" && (playableGames as readonly string[]).includes(value);
@@ -206,7 +206,7 @@ export type GapExercise = {
 export const tutorKinds = ["hint", "slow", "remember", "characters", "real", "breakdown", "example", "difference", "why", "question"] as const;
 export type TutorKind = typeof tutorKinds[number];
 
-/** The task on screen when the learner asks the helper: a flashcard or a gap sentence. */
+/** The task on screen when the learner asks the helper: a flashcard, a gap sentence or a word to match. */
 export type TutorTask = {
   game: MiniGame;
   /** The word or phrase being practised, in the language being learned. */
@@ -217,10 +217,10 @@ export type TutorTask = {
   sentence?: string;
   translation?: string;
   options?: string[];
-  /** Gap: the right option, and the one the learner chose. */
+  /** Gap: the right option, and the one the learner chose. Match: chosen is the word whose meaning was wrongly matched with this one. */
   right?: string;
   chosen?: string;
-  /** before: card not turned / sentence not answered; after: turned or answered right; wrong: answered wrong. */
+  /** before: card not turned / sentence not answered / word not matched; after: turned, answered or matched right; wrong: answered or matched wrong. */
   stage: "before" | "after" | "wrong";
 };
 

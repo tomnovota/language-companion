@@ -631,6 +631,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
       )}
       {plan && game === "cards" && <CardsGame key={gameIndex} words={plan.words} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "gap" && <GapGame key={gameIndex} exercises={plan.gaps} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "match" && <MatchGame key={gameIndex} words={plan.words} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {finished && <WarmupSummary results={results} onDone={onDone} />}
     </section>
   );
@@ -645,21 +646,24 @@ const hasCharacters = (word: string) => /[\u3400-\u9fff]/.test(word);
 
 // The actions pinned at the top of the helper: at most three, the ones the learner may need now.
 function helperActions(task: TutorTask): HelperAction[] {
-  if (task.game === "cards") {
-    if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slow" }];
-    return [
-      { kind: "remember", icon: AnchorIcon, label: "tutor.remember" },
-      ...(hasCharacters(task.word) ? [{ kind: "characters", icon: CharacterGridIcon, label: "tutor.characters" } as HelperAction] : []),
-      { kind: "real", icon: ChatIcon, label: "tutor.real" }
+  const remember: HelperAction = { kind: "remember", icon: AnchorIcon, label: "tutor.remember" };
+  if (task.game === "gap") {
+    if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slowSentence" }];
+    if (task.stage === "wrong") return [
+      { kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen ?? "" } },
+      { kind: "why", icon: QuestionIcon, label: "tutor.why" },
+      remember
     ];
+    return [{ kind: "breakdown", icon: BookOpenIcon, label: "tutor.breakdown" }, { kind: "example", icon: PlusIcon, label: "tutor.example" }, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
   }
-  if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slowSentence" }];
-  if (task.stage === "wrong") return [
-    { kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen ?? "" } },
-    { kind: "why", icon: QuestionIcon, label: "tutor.why" },
-    { kind: "remember", icon: AnchorIcon, label: "tutor.remember" }
+  // A flashcard or a word to match: one word.
+  if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slow" }];
+  if (task.stage === "wrong") return [{ kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen ?? "" } }, remember];
+  return [
+    remember,
+    ...(hasCharacters(task.word) ? [{ kind: "characters", icon: CharacterGridIcon, label: "tutor.characters" } as HelperAction] : []),
+    { kind: "real", icon: ChatIcon, label: "tutor.real" }
   ];
-  return [{ kind: "breakdown", icon: BookOpenIcon, label: "tutor.breakdown" }, { kind: "example", icon: PlusIcon, label: "tutor.example" }, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
 }
 
 // What "slowly" reads aloud: the word, or the sentence with a pause for the blank until it is answered.
@@ -932,6 +936,154 @@ function GapView({ exercise, language, first, onAnswered, onTask, onNext }: { ex
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+// Match: the words on the left (each read aloud when tapped, with its pronunciation), their meanings
+// shuffled on the right. A word and then its meaning, or the other way round: a right pair turns
+// green and stays, a wrong one shakes. No clock. Five pairs at most at a time, in rounds; the first
+// try of each word counts.
+const matchRoundSize = 5;
+
+/** The rounds of the match game: as even as they can be, five pairs at most each. */
+function matchRounds(order: number[]) {
+  const count = Math.ceil(order.length / matchRoundSize);
+  const size = Math.ceil(order.length / count);
+  return Array.from({ length: count }, (_, round) => order.slice(round * size, (round + 1) * size));
+}
+
+function shuffled<T>(items: readonly T[]) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[other]] = [copy[other], copy[index]];
+  }
+  return copy;
+}
+
+function MatchGame({ words, language, onStep, onTask, onFinish }: { words: WarmupWord[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
+  // New and review words mixed, so a round is not only the older ones.
+  const [rounds] = useState(() => matchRounds(shuffled(words.map((_, index) => index))));
+  const [round, setRound] = useState(0);
+  const firstTry = useRef<Record<number, boolean>>({});
+  const pause = useRef<number>();
+  useEffect(() => () => window.clearTimeout(pause.current), []);
+
+  function tried(index: number, right: boolean) {
+    if (index in firstTry.current) return;
+    firstTry.current[index] = right;
+    onStep(right);
+  }
+  function roundDone() {
+    // The last pair stays green for a moment before the next round comes.
+    if (round + 1 < rounds.length) {
+      pause.current = window.setTimeout(() => setRound(round + 1), 600);
+      return;
+    }
+    const tries = firstTry.current;
+    onFinish({
+      game: "match",
+      right: words.filter((_, index) => tries[index]).length,
+      total: words.length,
+      missed: words.filter((_, index) => tries[index] === false).map((word) => word.target)
+    });
+  }
+
+  return <MatchRound key={round} words={words} indices={rounds[round]} language={language} onTry={tried} onTask={onTask} onDone={roundDone} />;
+}
+
+type MatchPair = { word: number; meaning: number };
+
+// One round of the match game. Words and meanings are named by the index of their word in the warm-up.
+function MatchRound({ words, indices, language, onTry, onTask, onDone }: { words: WarmupWord[]; indices: number[]; language: string; onTry: (index: number, right: boolean) => void; onTask: (task: TutorTask) => void; onDone: () => void }) {
+  // The meanings never start in the same order as the words.
+  const [meanings] = useState(() => {
+    const order = shuffled(indices);
+    return indices.length > 1 && order.every((index, row) => index === indices[row]) ? [...order.slice(1), order[0]] : order;
+  });
+  const [pairs, setPairs] = useState<MatchPair[]>([]);
+  const [word, setWord] = useState<number | null>(null);
+  const [meaning, setMeaning] = useState<number | null>(null);
+  const [miss, setMiss] = useState<MatchPair | null>(null);
+  // The word the helper is about: the last one tapped (at first the top one).
+  const [focus, setFocus] = useState(indices[0]);
+  // Per word, the word whose meaning was wrongly taken for it last.
+  const [confused, setConfused] = useState<Record<number, number>>({});
+  const missTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(missTimer.current), []);
+  const lang = speechCode(language);
+  const wordDone = (index: number) => pairs.some((pair) => pair.word === index);
+  const meaningDone = (index: number) => pairs.some((pair) => pair.meaning === index);
+
+  // The helper knows the word in focus: not matched yet, wrongly matched, or matched.
+  useEffect(() => {
+    const item = words[focus];
+    const done = wordDone(focus);
+    const other = done ? undefined : confused[focus];
+    onTask({
+      game: "match",
+      word: item.target,
+      meaning: item.meaning,
+      pronunciation: item.pronunciation,
+      chosen: other === undefined ? undefined : words[other].target,
+      stage: done ? "after" : other === undefined ? "before" : "wrong"
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, pairs, confused]);
+
+  function attempt(chosenWord: number, chosenMeaning: number) {
+    setWord(null);
+    setMeaning(null);
+    // Two words may share a meaning: then either of them fits.
+    const right = words[chosenWord].meaning === words[chosenMeaning].meaning;
+    onTry(chosenWord, right);
+    if (right) {
+      setMiss(null);
+      const next = [...pairs, { word: chosenWord, meaning: chosenMeaning }];
+      setPairs(next);
+      if (next.length === indices.length) onDone();
+      return;
+    }
+    setConfused((current) => ({ ...current, [chosenWord]: chosenMeaning }));
+    setMiss({ word: chosenWord, meaning: chosenMeaning });
+    window.clearTimeout(missTimer.current);
+    missTimer.current = window.setTimeout(() => setMiss(null), 600);
+  }
+  function tapWord(index: number) {
+    if (wordDone(index)) return;
+    speak(words[index].target, language);
+    setFocus(index);
+    if (meaning !== null) attempt(index, meaning);
+    else setWord(word === index ? null : index);
+  }
+  function tapMeaning(index: number) {
+    if (meaningDone(index)) return;
+    if (word !== null) attempt(word, index);
+    else setMeaning(meaning === index ? null : index);
+  }
+
+  // One row per word and meaning, so the two columns line up.
+  return (
+    <div className="game-body match-game">
+      <div className="match-board">
+        {indices.map((wordIndex, row) => {
+          const meaningIndex = meanings[row];
+          const wordState = wordDone(wordIndex) ? "matched" : miss?.word === wordIndex ? "miss" : word === wordIndex ? "selected" : "";
+          const meaningState = meaningDone(meaningIndex) ? "matched" : miss?.meaning === meaningIndex ? "miss" : meaning === meaningIndex ? "selected" : "";
+          return [
+            <button key={`word-${wordIndex}`} type="button" className={`match-item word ${wordState}`} aria-pressed={word === wordIndex} disabled={wordState === "matched"} onClick={() => tapWord(wordIndex)}>
+              {wordState === "matched" && <span className="match-check"><CheckIcon size={14} /></span>}
+              <strong lang={lang}>{words[wordIndex].target}</strong>
+              <small>{words[wordIndex].pronunciation}</small>
+            </button>,
+            <button key={`meaning-${meaningIndex}`} type="button" className={`match-item meaning ${meaningState}`} aria-pressed={meaning === meaningIndex} disabled={meaningState === "matched"} onClick={() => tapMeaning(meaningIndex)}>
+              {meaningState === "matched" && <span className="match-check"><CheckIcon size={14} /></span>}
+              {words[meaningIndex].meaning}
+            </button>
+          ];
+        })}
+      </div>
     </div>
   );
 }

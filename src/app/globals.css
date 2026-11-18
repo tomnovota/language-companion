@@ -940,3 +940,19 @@ button.card-toggle { cursor: pointer; }
 
 /* A line icon on a soft green tile: My words, the mini-games in the settings and in the summary. */
 .icon-tile { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--mint); color: var(--green); }
+
+/* Match: the words on the left, their meanings on the right, one row per pair of buttons so the
+   two columns line up. Selected: green ring; matched: green, quiet and locked; wrong: a shake. */
+.match-board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: auto; }
+.match-item { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 72px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 4px 10px #25312d0a; transition: background .2s, border-color .2s, color .2s, opacity .35s, box-shadow .2s, transform .12s; }
+.match-item:active:not(:disabled) { transform: scale(.97); }
+.match-item:disabled { cursor: default; }
+.match-item.word strong { font: 500 24px/1.25 "Playfair Display", serif; }
+.match-item.word small { color: var(--muted); font-size: 12px; font-weight: 500; visibility: hidden; }
+.match-item.word.selected small, .match-item.word.matched small { visibility: visible; }
+.match-item.selected { border-color: var(--green); background: var(--mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
+.match-item.matched { border-color: transparent; background: var(--mint); color: var(--green); opacity: .55; box-shadow: none; animation: match-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.match-item.miss { border-color: var(--orange); background: var(--warm-soft); animation: tile-shake .4s ease-in-out; }
+.match-check { position: absolute; top: 7px; left: 8px; display: flex; color: var(--green); }
+@keyframes match-pop { 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .match-item.matched, .match-item.miss { animation: none; } }
