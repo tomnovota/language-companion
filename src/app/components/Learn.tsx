@@ -162,6 +162,10 @@ function rememberSwipe() {
 // Swiping the top card either way (or tapping the counter) slides it out and back under the
 // deck, so the learner flips through the lessons in a loop; a tap on a peeking card brings it to
 // the top. Only ✕ removes a lesson.
+//
+// The swipe follows the finger like a real card: the card below already moves up while the top
+// one is dragged, a quick flick is enough to flip, the card leaves as fast as it was thrown, and
+// the cards settle with a little spring (see .deck-card in globals.css).
 function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: {
   lessons: Lesson[];
   /** The language being learned, for the words' lang attribute. */
@@ -174,9 +178,10 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
   const { t } = useI18n();
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [leaving, setLeaving] = useState<{ id: string; direction: number } | null>(null); // the top card sliding out
+  // The top card sliding out: which way, and how long it takes (from the speed of the swipe).
+  const [leaving, setLeaving] = useState<{ id: string; direction: number; duration: number } | null>(null);
   const [showHint, setShowHint] = useState(() => !hasSwiped());
-  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const gesture = useRef<{ x: number; y: number; offset: number; width: number; samples: { time: number; x: number }[] } | null>(null);
   const dragged = useRef(false);
   const leaveTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
@@ -189,10 +194,14 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
     if (index !== position) setIndex(position);
   }, [index, position, setIndex]);
 
-  // The top card slides out to one side, then goes under the deck as the next one comes up.
-  function flip(direction: number) {
+  // The top card slides out to one side as fast as it was thrown (px per ms), then goes under
+  // the deck as the next one comes up.
+  function flip(direction: number, speed = 0, from = 0, width = 320) {
     if (!several || leaving) return;
-    setLeaving({ id: lessons[position].id, direction });
+    const remaining = Math.max(0, width * 1.15 - Math.abs(from));
+    // The ease-out curve starts about 1.7 times faster than its average speed.
+    const duration = Math.round(Math.min(340, Math.max(140, (remaining / Math.max(speed, 1.1)) * 1.7)));
+    setLeaving({ id: lessons[position].id, direction, duration });
     if (showHint) {
       setShowHint(false);
       rememberSwipe();
@@ -200,34 +209,46 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
     leaveTimer.current = window.setTimeout(() => {
       setIndex((position + 1) % count);
       setLeaving(null);
-    }, 220);
+    }, duration);
   }
 
   function onPointerDown(event: PointerEvent<HTMLElement>) {
-    dragStart.current = { x: event.clientX, y: event.clientY };
+    gesture.current = { x: event.clientX, y: event.clientY, offset: 0, width: event.currentTarget.offsetWidth, samples: [] };
     dragged.current = false;
   }
   function onPointerMove(event: PointerEvent<HTMLElement>) {
-    const start = dragStart.current;
-    if (!start || !several || leaving) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
+    const current = gesture.current;
+    if (!current || !several || leaving) return;
+    const dx = event.clientX - current.x;
+    const dy = event.clientY - current.y;
     if (!dragged.current) {
       if (Math.abs(dx) < 8) return;
       // Mostly vertical: the page is being scrolled, not the deck.
       if (Math.abs(dy) > Math.abs(dx)) {
-        dragStart.current = null;
+        gesture.current = null;
         return;
       }
       dragged.current = true;
+      // The card starts moving from where the drag was recognised, without a jump.
+      current.offset = dx;
       setDragging(true);
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    setDrag(dx);
+    const now = performance.now();
+    current.samples = [...current.samples.filter((sample) => now - sample.time < 100), { time: now, x: event.clientX }];
+    setDrag(dx - current.offset);
   }
   function onPointerUp() {
-    if (dragged.current && Math.abs(drag) > 60) flip(drag < 0 ? -1 : 1);
-    dragStart.current = null;
+    const current = gesture.current;
+    if (dragged.current && current) {
+      // The speed over the last 100 ms, in px per ms; positive to the right.
+      const [first] = current.samples;
+      const last = current.samples[current.samples.length - 1];
+      const velocity = first && last && last.time > first.time ? (last.x - first.x) / (last.time - first.time) : 0;
+      const flicked = Math.abs(velocity) > 0.45 && Math.sign(velocity) === Math.sign(drag) && Math.abs(drag) > 12;
+      if (flicked || Math.abs(drag) > current.width * 0.35) flip(Math.sign(drag), Math.abs(velocity), drag, current.width);
+    }
+    gesture.current = null;
     setDragging(false);
     setDrag(0);
   }
@@ -241,6 +262,10 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
     dragged.current = false;
   }
 
+  // How far the drag has gone, 0 to 1: the cards below move up by as much. While the top card
+  // flies out they are already in their new places, so nothing moves back and forth.
+  const progress = leaving ? 1 : dragging ? Math.min(1, Math.abs(drag) / ((gesture.current?.width ?? 320) * 0.5)) : 0;
+
   return (
     <div className="lesson-deck">
       <div className="deck-heading">
@@ -251,23 +276,24 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
           </button>
         )}
       </div>
-      <div className={`deck ${several ? "several" : ""}`}>
+      <div className={`deck ${several ? "several" : ""} ${dragging ? "dragging" : ""}`}>
         {lessons.map((lesson, card) => {
           const depth = (card - position + count) % count; // 0 = on top
           const top = depth === 0;
           const out = leaving?.id === lesson.id ? leaving : null;
+          const step = top ? 0 : Math.max(0, depth - progress) * 10;
           const transform = out
             ? `translateX(${out.direction * 115}%)`
             : top && drag
               ? `translateX(${drag}px)`
-              : `translate(${depth * 10}px, ${-depth * 10}px)`;
+              : `translate(${step}px, ${-step}px)`;
           const focus = top ? 0 : -1;
-          const classes = ["lesson-card", "deck-card", top ? "top" : "below", top && dragging ? "dragging" : "", out ? "leaving" : "", top && several && showHint ? "nudge" : ""];
+          const classes = ["lesson-card", "deck-card", top ? "top" : "below", top && dragging ? "lifted" : "", out ? "leaving" : "", top && several && showHint ? "nudge" : ""];
           return (
             <article
               key={lesson.id}
               className={classes.filter(Boolean).join(" ")}
-              style={{ transform, zIndex: count - depth }}
+              style={{ transform, zIndex: count - depth, transitionDuration: out ? `${out.duration}ms` : undefined }}
               aria-hidden={!top}
               onPointerDown={top ? onPointerDown : undefined}
               onPointerMove={top ? onPointerMove : undefined}
