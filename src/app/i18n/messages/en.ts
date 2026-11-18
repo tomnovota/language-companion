@@ -226,6 +226,8 @@ export const en = {
   "lessons.newWords": "New words",
   "lessons.listen": "Listen to {word}",
   "lessons.back": "Back to lessons",
+  "lessons.next": "Next lesson",
+  "lessons.swipeHint": "Swipe for the next lesson",
   "lessons.myWords": "My words",
 
   // ------------------------------------------------------------ searchable pickers

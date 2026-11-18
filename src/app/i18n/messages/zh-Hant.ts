@@ -218,6 +218,8 @@ export const zhHant: Dictionary = {
   "lessons.newWords": "新詞彙",
   "lessons.listen": "播放「{word}」",
   "lessons.back": "返回課程",
+  "lessons.next": "下一堂課",
+  "lessons.swipeHint": "滑動查看下一堂課",
   "lessons.myWords": "我的詞彙",
 
   // ------------------------------------------------------------ searchable pickers

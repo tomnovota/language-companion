@@ -224,6 +224,8 @@ export const cs: Dictionary = {
   "lessons.newWords": "Nová slova",
   "lessons.listen": "Přehrát {word}",
   "lessons.back": "Zpět na lekce",
+  "lessons.next": "Další lekce",
+  "lessons.swipeHint": "Přejeďte pro další lekci",
   "lessons.myWords": "Moje slova",
 
   // ------------------------------------------------------------ searchable pickers

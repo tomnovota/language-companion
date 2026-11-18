@@ -140,8 +140,28 @@ function LessonTitle({ title }: { title: string }) {
 
 // ---------------------------------------------------------------- the deck
 
-// The lessons side by side, like a carousel: the next one peeks in from the right. Swiping, the
-// dots or a tap on a peeking card browse through them; only ✕ removes a lesson.
+// Whether the learner has ever flipped through the deck; until then the top card nudges aside
+// and a hint says that more lessons wait below it.
+const swipedKey = "lc-deck-swiped";
+function hasSwiped() {
+  try {
+    return localStorage.getItem(swipedKey) === "1";
+  } catch {
+    return false;
+  }
+}
+function rememberSwipe() {
+  try {
+    localStorage.setItem(swipedKey, "1");
+  } catch {
+    // the hint shows again next time
+  }
+}
+
+// The lessons stacked on top of each other, the ones below peeking out up and to the right.
+// Swiping the top card either way (or tapping the counter) slides it out and back under the
+// deck, so the learner flips through the lessons in a loop; a tap on a peeking card brings it to
+// the top. Only ✕ removes a lesson.
 function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: {
   lessons: Lesson[];
   /** The language being learned, for the words' lang attribute. */
@@ -154,14 +174,34 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
   const { t } = useI18n();
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [leaving, setLeaving] = useState<{ id: string; direction: number } | null>(null); // the top card sliding out
+  const [showHint, setShowHint] = useState(() => !hasSwiped());
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const dragged = useRef(false);
+  const leaveTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
+  const count = lessons.length;
+  const several = count > 1;
   // A removed lesson or a new arrival changes the deck: stay within it.
-  const position = Math.max(0, Math.min(index, lessons.length - 1));
+  const position = Math.max(0, Math.min(index, count - 1));
   useEffect(() => {
     if (index !== position) setIndex(position);
   }, [index, position, setIndex]);
+
+  // The top card slides out to one side, then goes under the deck as the next one comes up.
+  function flip(direction: number) {
+    if (!several || leaving) return;
+    setLeaving({ id: lessons[position].id, direction });
+    if (showHint) {
+      setShowHint(false);
+      rememberSwipe();
+    }
+    leaveTimer.current = window.setTimeout(() => {
+      setIndex((position + 1) % count);
+      setLeaving(null);
+    }, 220);
+  }
 
   function onPointerDown(event: PointerEvent<HTMLElement>) {
     dragStart.current = { x: event.clientX, y: event.clientY };
@@ -169,7 +209,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
   }
   function onPointerMove(event: PointerEvent<HTMLElement>) {
     const start = dragStart.current;
-    if (!start || lessons.length < 2) return;
+    if (!start || !several || leaving) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (!dragged.current) {
@@ -183,22 +223,17 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
       setDragging(true);
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    // Past the first or the last lesson the deck resists.
-    const atEdge = (dx > 0 && position === 0) || (dx < 0 && position === lessons.length - 1);
-    setDrag(atEdge ? dx / 4 : dx);
+    setDrag(dx);
   }
   function onPointerUp() {
-    if (dragged.current) {
-      if (drag < -50 && position < lessons.length - 1) setIndex(position + 1);
-      else if (drag > 50 && position > 0) setIndex(position - 1);
-    }
+    if (dragged.current && Math.abs(drag) > 60) flip(drag < 0 ? -1 : 1);
     dragStart.current = null;
     setDragging(false);
     setDrag(0);
   }
-  // A swipe that ends on a button must not press it; a tap on a peeking lesson brings it forward.
-  function onCardClick(event: MouseEvent<HTMLElement>, card: number) {
-    if (dragged.current || card !== position) {
+  // A swipe that ends on a button must not press it; a tap on a peeking card brings it to the top.
+  function onCardClick(event: MouseEvent<HTMLElement>, card: number, top: boolean) {
+    if (dragged.current || !top) {
       event.preventDefault();
       event.stopPropagation();
       if (!dragged.current) setIndex(card);
@@ -206,49 +241,62 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss }: 
     dragged.current = false;
   }
 
-  const several = lessons.length > 1;
-  // Each lesson is the viewport's width minus the peek; the gap between them is 12px.
-  const offset = several ? `calc(${-position} * (100% - 16px) + ${drag}px)` : "0px";
-
   return (
     <div className="lesson-deck">
-      <p className="eyebrow learn-label">{t("lessons.ready")}</p>
-      <div className="deck-viewport" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
-        <div className={`deck-track ${several ? "several" : ""} ${dragging ? "dragging" : ""}`} style={{ transform: `translateX(${offset})` }}>
-          {lessons.map((lesson, card) => {
-            const shown = card === position;
-            const focus = shown ? 0 : -1;
-            return (
-              <article key={lesson.id} className={`lesson-card ${shown ? "current" : ""}`} aria-hidden={!shown} onClickCapture={(event) => onCardClick(event, card)}>
-                <div className="lesson-card-top">
-                  <span className="lesson-source">{t(sourceLabels[lesson.source])}</span>
-                  <button className="lesson-dismiss" type="button" tabIndex={focus} aria-label={t("lessons.dismiss")} onClick={() => onDismiss(lesson, card)}><CloseIcon size={16} /></button>
-                </div>
-                <div className="lesson-hero">
-                  <span className="encounter-icon lesson-emoji" aria-hidden="true">{lesson.emoji}</span>
-                  <h2 className="lesson-title"><LessonTitle title={lesson.title} /></h2>
-                  <p className="lesson-why">{lesson.why}</p>
-                </div>
-                {/* A preview of the words, in the language being learned only: the lesson tells what they mean. */}
-                <ul className="lesson-words" lang={speechCode(language)}>
-                  {lesson.words.map((word) => <li key={word.target}>{word.target}</li>)}
-                </ul>
-                <button className="primary-button" type="button" tabIndex={focus} onClick={() => onStart(lesson.id)}>
-                  <span>{t("lessons.start", { count: lesson.words.length })}</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </article>
-            );
-          })}
-        </div>
+      <div className="deck-heading">
+        <p className="eyebrow learn-label">{t("lessons.ready")}</p>
+        {several && (
+          <button className="deck-count" type="button" aria-label={t("lessons.next")} onClick={() => flip(-1)}>
+            {position + 1} / {count}<span aria-hidden="true">›</span>
+          </button>
+        )}
       </div>
-      {several && (
-        <div className="deck-dots">
-          {lessons.map((lesson, dot) => (
-            <button key={lesson.id} type="button" className={dot === position ? "active" : ""} aria-label={t("lessons.showLesson", { title: plainLessonTitle(lesson.title) })} aria-current={dot === position} onClick={() => setIndex(dot)} />
-          ))}
-        </div>
-      )}
+      <div className={`deck ${several ? "several" : ""}`}>
+        {lessons.map((lesson, card) => {
+          const depth = (card - position + count) % count; // 0 = on top
+          const top = depth === 0;
+          const out = leaving?.id === lesson.id ? leaving : null;
+          const transform = out
+            ? `translateX(${out.direction * 115}%)`
+            : top && drag
+              ? `translateX(${drag}px)`
+              : `translate(${depth * 10}px, ${-depth * 10}px)`;
+          const focus = top ? 0 : -1;
+          const classes = ["lesson-card", "deck-card", top ? "top" : "below", top && dragging ? "dragging" : "", out ? "leaving" : "", top && several && showHint ? "nudge" : ""];
+          return (
+            <article
+              key={lesson.id}
+              className={classes.filter(Boolean).join(" ")}
+              style={{ transform, zIndex: count - depth }}
+              aria-hidden={!top}
+              onPointerDown={top ? onPointerDown : undefined}
+              onPointerMove={top ? onPointerMove : undefined}
+              onPointerUp={top ? onPointerUp : undefined}
+              onPointerCancel={top ? onPointerUp : undefined}
+              onClickCapture={(event) => onCardClick(event, card, top)}
+            >
+              <div className="lesson-card-top">
+                <span className="lesson-source">{t(sourceLabels[lesson.source])}</span>
+                <button className="lesson-dismiss" type="button" tabIndex={focus} aria-label={t("lessons.dismiss")} onClick={() => onDismiss(lesson, card)}><CloseIcon size={16} /></button>
+              </div>
+              <div className="lesson-hero">
+                <span className="encounter-icon lesson-emoji" aria-hidden="true">{lesson.emoji}</span>
+                <h2 className="lesson-title"><LessonTitle title={lesson.title} /></h2>
+                <p className="lesson-why">{lesson.why}</p>
+              </div>
+              {/* A preview of the words, in the language being learned only: the lesson tells what they mean. */}
+              <ul className="lesson-words" lang={speechCode(language)}>
+                {lesson.words.map((word) => <li key={word.target}>{word.target}</li>)}
+              </ul>
+              <button className="primary-button" type="button" tabIndex={focus} onClick={() => onStart(lesson.id)}>
+                <span>{t("lessons.start", { count: lesson.words.length })}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </article>
+          );
+        })}
+      </div>
+      {several && showHint && <p className="deck-hint">← {t("lessons.swipeHint")} →</p>}
     </div>
   );
 }
