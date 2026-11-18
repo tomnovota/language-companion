@@ -763,8 +763,8 @@ button.card-toggle { cursor: pointer; }
 .game-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 128px; padding: 16px 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface-muted); color: var(--muted); text-align: center; transition: border-color .2s, background .2s, color .2s, transform .12s, box-shadow .2s; }
 .game-tile:active { transform: scale(.97); }
 .game-tile.on { border-color: var(--green); background: var(--paper); color: var(--ink); box-shadow: 0 6px 16px #3b755b1a; }
-.game-emoji { font-size: 30px; line-height: 1.2; filter: grayscale(1); opacity: .5; transition: filter .2s, opacity .2s, transform .25s cubic-bezier(.3, 1.5, .5, 1); }
-.game-tile.on .game-emoji { filter: none; opacity: 1; transform: scale(1.08); }
+.game-tile .game-icon { width: 48px; height: 48px; margin-bottom: 6px; background: var(--line); color: var(--muted); transition: background .2s, color .2s, transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.game-tile.on .game-icon { background: var(--mint); color: var(--green); transform: scale(1.06); }
 .game-tile strong { font-size: 15px; letter-spacing: -.2px; }
 .game-tile small { color: inherit; font-size: 12px; line-height: 1.35; opacity: .85; }
 .game-check { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-fill); color: #fff; font-size: 11px; font-weight: 700; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
@@ -773,9 +773,9 @@ button.card-toggle { cursor: pointer; }
 @keyframes tile-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 .settings-note { margin: -2px 0 0; color: var(--danger); font-size: 12px; text-align: center; animation: fade-in .2s ease-out; }
 /* Two choices side by side; the chosen one is filled. */
-.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-muted); }
-.segmented button { padding: 10px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .2s, color .2s, box-shadow .2s; }
-.segmented button.active { background: var(--paper); color: var(--green); box-shadow: 0 2px 8px #25312d14; }
+.pick-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-muted); }
+.pick-switch button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .2s, color .2s, box-shadow .2s; }
+.pick-switch button.active { background: var(--paper); color: var(--green); box-shadow: 0 2px 8px #25312d14; }
 .learn-settings .primary-button { margin-top: 8px; }
 
 /* ------------------------------------------------------------ Learn: the mini-games */
@@ -789,7 +789,7 @@ button.card-toggle { cursor: pointer; }
 @keyframes step-fill { from { transform: scaleY(.4); } 60% { transform: scaleY(1.6); } to { transform: none; } }
 /* The game's name in the middle of the top row; it flips over when the next game starts. */
 .game-name { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.5px; white-space: nowrap; animation: name-flip .45s cubic-bezier(.3, 1.4, .5, 1) both; }
-.game-name span { font-size: 24px; }
+.game-name svg { flex: none; color: var(--green); }
 @keyframes name-flip { from { opacity: 0; transform: perspective(300px) rotateX(-90deg); } to { opacity: 1; transform: none; } }
 
 /* The game slides in. */
@@ -853,13 +853,13 @@ button.card-toggle { cursor: pointer; }
 .warmup-summary { flex: 1; display: flex; flex-direction: column; gap: 22px; }
 .summary-hero { flex: 1; display: grid; align-content: center; justify-items: center; gap: 10px; padding-top: 12px; text-align: center; }
 .summary-seal { display: grid; place-items: center; width: 104px; height: 104px; margin-bottom: 8px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 50px; font-weight: 700; box-shadow: 0 0 0 10px color-mix(in srgb, var(--mint) 45%, transparent); animation: seal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
-.summary-seal.perfect { background: var(--warm-soft); box-shadow: 0 0 0 10px color-mix(in srgb, var(--warm-soft) 55%, transparent); }
+.summary-seal.perfect { background: var(--warm-soft); color: var(--orange); box-shadow: 0 0 0 10px color-mix(in srgb, var(--warm-soft) 55%, transparent); }
 @keyframes seal-pop { from { opacity: 0; transform: scale(.3) rotate(-20deg); } to { opacity: 1; transform: none; } }
 .summary-hero h2 { margin: 0; font-size: 36px; line-height: 1.1; letter-spacing: -1.2px; animation: intro-rise .45s .15s ease-out both; }
 .summary-hero p { margin: 0; color: var(--ink-soft); font-size: 18px; animation: intro-rise .45s .25s ease-out both; }
 .summary-games { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .summary-games li { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 8px 20px #25312d0d; animation: intro-rise .45s calc(.35s + var(--order) * .12s) cubic-bezier(.22, .8, .3, 1) both; }
-.summary-game-icon { width: 52px; height: 52px; border-radius: 14px; font-size: 28px; }
+.summary-games .summary-game-icon { width: 52px; height: 52px; border-radius: 14px; }
 .summary-game-copy { flex: 1; display: grid; gap: 9px; min-width: 0; }
 .summary-game-copy strong { font-size: 18px; letter-spacing: -.3px; }
 .summary-meter { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--track); }
@@ -889,9 +889,10 @@ button.card-toggle { cursor: pointer; }
 .helper-head .learn-label span { font-family: "DM Sans", sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
 .helper-close { display: grid; place-items: center; width: 34px; height: 34px; margin: -6px -6px -6px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
 .helper-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.helper-chip { min-height: 40px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-muted); color: var(--ink); font-size: 14px; font-weight: 600; text-align: left; transition: background .2s, border-color .2s, transform .1s; }
+.helper-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-muted); color: var(--ink); font-size: 14px; font-weight: 600; text-align: left; transition: background .2s, border-color .2s, transform .1s; }
 .helper-chip:active:not(:disabled) { transform: scale(.97); background: var(--mint); border-color: var(--mint); }
 .helper-chip:disabled { opacity: .5; }
+.helper-chip svg { flex: none; color: var(--green); }
 .helper-chat { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 64px; overflow-y: auto; padding: 10px 2px 2px; border-top: 1px solid var(--line); }
 .helper-empty { margin: auto 0; color: var(--muted); font-size: 13px; text-align: center; }
 .helper-message { max-width: 88%; margin: 0; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; animation: intro-rise .25s ease-out both; }
@@ -918,18 +919,17 @@ button.card-toggle { cursor: pointer; }
 .deck-dots button.active::after { width: 22px; background: var(--green-fill); }
 /* The word count above the words, and a large Start. */
 .lesson-preview { display: grid; gap: 10px; }
-.lesson-meta { margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 600; text-align: center; }
+.lesson-meta { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 1.8px; text-align: center; }
 .lesson-start { justify-content: center; gap: 12px; min-height: 60px; border-radius: 14px; font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
 /* "My words" as a card of its own, with the two counts as pills. */
-.my-words-card { display: grid; gap: 12px; width: 100%; margin-top: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 6px 16px #25312d0a; transition: transform .1s, background .2s; }
+.my-words-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 6px 16px #25312d0a; transition: transform .1s, background .2s; }
 .my-words-card:active { transform: scale(.99); background: var(--surface-muted); }
-.my-words-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.my-words-top strong { font-size: 18px; letter-spacing: -.3px; }
-.my-words-top b { color: var(--faint); font-size: 24px; font-weight: 400; line-height: 1; }
-.my-words-counts { display: flex; flex-wrap: wrap; gap: 8px; }
-.my-words-counts span { padding: 7px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; }
-.my-words-counts .known { background: var(--mint); color: var(--green); }
-.my-words-counts .again { background: var(--warm-soft); color: var(--ink); }
+.my-words-card .icon-tile { width: 48px; height: 48px; }
+.my-words-copy { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.my-words-copy strong { font-size: 18px; letter-spacing: -.3px; }
+.my-words-counts { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.my-words-counts .known { color: var(--green); }
+.my-words-card > b { color: var(--faint); font-size: 24px; font-weight: 400; line-height: 1; }
 
 /* The top card sits in the flow and gives the deck its height: it fills the free space, and when
    its content needs more (a small phone, a long lesson) the deck grows and the page scrolls,
@@ -937,3 +937,6 @@ button.card-toggle { cursor: pointer; }
 .deck { display: flex; flex-direction: column; }
 .deck .deck-card.top { position: relative; inset: auto; flex: 1; }
 .deck.several .deck-card.top { margin: 20px 20px 0 0; }
+
+/* A line icon on a soft green tile: My words, the mini-games in the settings and in the summary. */
+.icon-tile { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--mint); color: var(--green); }

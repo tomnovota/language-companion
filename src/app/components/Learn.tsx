@@ -2,12 +2,12 @@
 // its words, the lesson's warm-up, and "My words" with the Anki-style cards (a daily practice bar, the two review
 // buttons, and the lists of cards marked "Got it" or "Again").
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
-import { BackIcon, CloseIcon, SettingsIcon, SpeakerIcon, TrashIcon } from "./Icons";
+import { AnchorIcon, BackIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, PencilIcon, PlusIcon, QuestionIcon, SettingsIcon, ShuffleIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
 import { Markdown } from "./Markdown";
 import { useI18n } from "../preferences";
 
@@ -150,14 +150,16 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
       {settingsOpen && <LearnSettings practice={practice} onChange={onPracticeChange} onClose={() => setSettingsOpen(false)} />}
 
       <button className="my-words-card" type="button" onClick={() => setView({ kind: "words" })}>
-        <span className="my-words-top">
-          <strong><span aria-hidden="true">📚</span> {t("lessons.myWords")}</strong>
-          <b aria-hidden="true">›</b>
+        <span className="icon-tile"><BookIcon size={22} /></span>
+        <span className="my-words-copy">
+          <strong>{t("lessons.myWords")}</strong>
+          <span className="my-words-counts">
+            <span className="known">{t("lessons.knownCount", { count: gotIt })}</span>
+            <span aria-hidden="true">·</span>
+            <span>{t("lessons.againCount", { count: again })}</span>
+          </span>
         </span>
-        <span className="my-words-counts">
-          <span className="known">✓ {t("lessons.knownCount", { count: gotIt })}</span>
-          <span className="again">↻ {t("lessons.againCount", { count: again })}</span>
-        </span>
+        <b aria-hidden="true">›</b>
       </button>
 
       {removed && (
@@ -376,7 +378,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
               </div>
               {/* A preview of the words, in the language being learned only: the lesson tells what they mean. */}
               <div className="lesson-preview">
-                <p className="lesson-meta"><span aria-hidden="true">📚</span> {t("lessons.wordCount", { count: lesson.words.length })}</p>
+                <p className="eyebrow learn-label lesson-meta">{t("lessons.wordCount", { count: lesson.words.length })}</p>
                 <ul className="lesson-words" lang={speechCode(language)}>
                   {lesson.words.map((word) => <li key={word.target}>{word.target}</li>)}
                 </ul>
@@ -594,7 +596,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
         {/* Keyed by the game, so the name flips over when the next game starts. */}
         {game && (
           <h2 key={gameIndex} className="game-name">
-            <span aria-hidden="true">{gameInfo[game].emoji}</span>
+            <GameIcon game={game} size={24} />
             {t(gameInfo[game].name)}
           </h2>
         )}
@@ -636,7 +638,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
 
 // ---------------------------------------------------------------- the helper of the warm-up
 
-type HelperAction = { kind: TutorKind; emoji: string; label: MessageKey; params?: Record<string, string> };
+type HelperAction = { kind: TutorKind; icon: Icon; label: MessageKey; params?: Record<string, string> };
 
 // Words written with Chinese characters, whose characters can be explained one by one.
 const hasCharacters = (word: string) => /[\u3400-\u9fff]/.test(word);
@@ -644,20 +646,20 @@ const hasCharacters = (word: string) => /[\u3400-\u9fff]/.test(word);
 // The actions pinned at the top of the helper: at most three, the ones the learner may need now.
 function helperActions(task: TutorTask): HelperAction[] {
   if (task.game === "cards") {
-    if (task.stage === "before") return [{ kind: "hint", emoji: "💡", label: "tutor.hint" }, { kind: "slow", emoji: "🔊", label: "tutor.slow" }];
+    if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slow" }];
     return [
-      { kind: "remember", emoji: "🧠", label: "tutor.remember" },
-      ...(hasCharacters(task.word) ? [{ kind: "characters", emoji: "🧩", label: "tutor.characters" } as HelperAction] : []),
-      { kind: "real", emoji: "🗣️", label: "tutor.real" }
+      { kind: "remember", icon: AnchorIcon, label: "tutor.remember" },
+      ...(hasCharacters(task.word) ? [{ kind: "characters", icon: CharacterGridIcon, label: "tutor.characters" } as HelperAction] : []),
+      { kind: "real", icon: ChatIcon, label: "tutor.real" }
     ];
   }
-  if (task.stage === "before") return [{ kind: "hint", emoji: "💡", label: "tutor.hint" }, { kind: "slow", emoji: "🔊", label: "tutor.slowSentence" }];
+  if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slowSentence" }];
   if (task.stage === "wrong") return [
-    { kind: "difference", emoji: "⚖️", label: "tutor.difference", params: { word: task.chosen ?? "" } },
-    { kind: "why", emoji: "❓", label: "tutor.why" },
-    { kind: "remember", emoji: "🧠", label: "tutor.remember" }
+    { kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen ?? "" } },
+    { kind: "why", icon: QuestionIcon, label: "tutor.why" },
+    { kind: "remember", icon: AnchorIcon, label: "tutor.remember" }
   ];
-  return [{ kind: "breakdown", emoji: "📖", label: "tutor.breakdown" }, { kind: "example", emoji: "➕", label: "tutor.example" }, { kind: "real", emoji: "🗣️", label: "tutor.real" }];
+  return [{ kind: "breakdown", icon: BookOpenIcon, label: "tutor.breakdown" }, { kind: "example", icon: PlusIcon, label: "tutor.example" }, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
 }
 
 // What "slowly" reads aloud: the word, or the sentence with a pause for the blank until it is answered.
@@ -734,8 +736,8 @@ function Helper({ task, lessonTitle, language, onAsk }: { task: TutorTask; lesso
               {helperActions(task).map((action) => {
                 const label = t(action.label, action.params);
                 return (
-                  <button key={action.kind} type="button" className="helper-chip" disabled={busy} onClick={() => void ask(action.kind, `${action.emoji} ${label}`)}>
-                    <span aria-hidden="true">{action.emoji}</span> {label}
+                  <button key={action.kind} type="button" className="helper-chip" disabled={busy} onClick={() => void ask(action.kind, label)}>
+                    <action.icon size={17} /> {label}
                   </button>
                 );
               })}
@@ -945,7 +947,7 @@ function WarmupSummary({ results, onDone }: { results: GameResult[]; onDone: () 
   return (
     <div className="warmup-summary">
       <div className="summary-hero">
-        <span className={`summary-seal ${perfect ? "perfect" : ""}`} aria-hidden="true">{perfect ? "🎉" : "✓"}</span>
+        <span className={`summary-seal ${perfect ? "perfect" : ""}`} aria-hidden="true">{perfect ? <StarIcon size={50} filled /> : <CheckIcon size={50} />}</span>
         <h2>{t("warmup.done")}</h2>
         <p>{perfect ? t("warmup.perfect") : t("summary.total", { correct: right, total })}</p>
       </div>
@@ -953,7 +955,7 @@ function WarmupSummary({ results, onDone }: { results: GameResult[]; onDone: () 
       <ul className="summary-games">
         {results.map((result, order) => (
           <li key={result.game} style={{ "--order": order } as CSSProperties}>
-            <span className="encounter-icon summary-game-icon" aria-hidden="true">{gameInfo[result.game].emoji}</span>
+            <span className="icon-tile summary-game-icon"><GameIcon game={result.game} size={26} /></span>
             <span className="summary-game-copy">
               <strong>{t(gameInfo[result.game].name)}</strong>
               <span className="summary-meter" aria-hidden="true"><span style={{ transform: `scaleX(${result.total ? result.right / result.total : 0})` }} /></span>
@@ -985,12 +987,21 @@ function WarmupSummary({ results, onDone }: { results: GameResult[]; onDone: () 
 
 // ---------------------------------------------------------------- learning settings
 
+// The small line icons of Learn (from Icons.tsx), in the style of the rest of the app; only a
+// lesson keeps its colourful emoji.
+type Icon = ComponentType<{ size?: number }>;
+
 const gameInfo = {
-  cards: { emoji: "🃏", name: "games.cards", rule: "games.cardsRule" },
-  gap: { emoji: "✏️", name: "games.gap", rule: "games.gapRule" },
-  match: { emoji: "🔗", name: "games.match", rule: "games.matchRule" },
-  speed: { emoji: "⚡", name: "games.speed", rule: "games.speedRule" }
-} as const satisfies Record<MiniGame, { emoji: string; name: MessageKey; rule: MessageKey }>;
+  cards: { icon: CardsIcon, name: "games.cards", rule: "games.cardsRule" },
+  gap: { icon: PencilIcon, name: "games.gap", rule: "games.gapRule" },
+  match: { icon: LinkIcon, name: "games.match", rule: "games.matchRule" },
+  speed: { icon: BoltIcon, name: "games.speed", rule: "games.speedRule" }
+} as const satisfies Record<MiniGame, { icon: Icon; name: MessageKey; rule: MessageKey }>;
+
+function GameIcon({ game, size }: { game: MiniGame; size: number }) {
+  const GameGlyph = gameInfo[game].icon;
+  return <GameGlyph size={size} />;
+}
 
 function SettingsButton({ onClick }: { onClick: () => void }) {
   const { t } = useI18n();
@@ -1036,7 +1047,7 @@ function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSett
             return (
               <button key={game} type="button" className={`game-tile ${on ? "on" : ""} ${refused === game ? "refused" : ""}`} aria-pressed={on} onClick={() => toggle(game)}>
                 <span className="game-check" aria-hidden="true">✓</span>
-                <span className="game-emoji" aria-hidden="true">{info.emoji}</span>
+                <span className="icon-tile game-icon"><GameIcon game={game} size={24} /></span>
                 <strong>{t(info.name)}</strong>
                 <small>{t(info.rule)}</small>
               </button>
@@ -1048,9 +1059,9 @@ function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSett
         <div className="settings-section">
           <span className="eyebrow learn-label">{t("settings.pick")}</span>
         </div>
-        <div className="segmented" role="group" aria-label={t("settings.pick")}>
+        <div className="pick-switch" role="group" aria-label={t("settings.pick")}>
           <button type="button" className={practice.pick === "ai" ? "active" : ""} aria-pressed={practice.pick === "ai"} onClick={() => onChange({ ...practice, pick: "ai" })}>✦ {t("settings.pickAi")}</button>
-          <button type="button" className={practice.pick === "random" ? "active" : ""} aria-pressed={practice.pick === "random"} onClick={() => onChange({ ...practice, pick: "random" })}>🎲 {t("settings.pickRandom")}</button>
+          <button type="button" className={practice.pick === "random" ? "active" : ""} aria-pressed={practice.pick === "random"} onClick={() => onChange({ ...practice, pick: "random" })}><ShuffleIcon size={16} /> {t("settings.pickRandom")}</button>
         </div>
         <small className="settings-explain">{t(practice.pick === "ai" ? "settings.pickAiHint" : "settings.pickRandomHint")}</small>
 
