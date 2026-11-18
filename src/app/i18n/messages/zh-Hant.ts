@@ -228,17 +228,19 @@ export const zhHant: Dictionary = {
   // ------------------------------------------------------------ Learn: warm-up
   "warmup.preparing": "正在準備暖身練習…",
   "warmup.exit": "結束暖身",
-  "warmup.progress": "第 {current} 題，共 {total} 題",
-  "warmup.whatMeans": "這是什麼意思？",
-  "warmup.fillGap": "填入句子",
   "warmup.review": "複習",
   "warmup.correct": "答對了！",
   "warmup.wrong": "正確答案是：{answer}",
   "warmup.next": "繼續",
   "warmup.done": "暖身完成",
-  "warmup.score": "答對 {correct} 題，共 {total} 題",
   "warmup.perfect": "全部答對，太棒了！",
   "warmup.toReview": "值得再複習",
+  "summary.total": "{total} 題中答對 {correct} 題",
+  "summary.correct": "答對",
+  "summary.known": "會了",
+  "cards.tapToFlip": "點一下翻面",
+  "cards.notYet": "還不會",
+  "cards.know": "我會了",
   "warmup.toSimulation": "繼續情境模擬",
 
   // ------------------------------------------------------------ Learn: mini-games and settings

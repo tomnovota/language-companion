@@ -719,20 +719,13 @@ button.card-toggle { cursor: pointer; }
 @media (min-width: 600px) { .warmup { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
 .warmup-top { display: flex; align-items: center; gap: 14px; }
 .warmup-top .back-icon-button { flex-shrink: 0; margin-left: -8px; }
-.warmup-progress { flex: 1; display: flex; gap: 4px; }
-.warmup-progress span { flex: 1; height: 7px; border-radius: 999px; background: var(--track); transition: background .25s; }
-.warmup-progress span.current { background: var(--mint); }
-.warmup-progress span.right { background: var(--green-fill); }
-.warmup-progress span.wrong { background: var(--orange); }
 .warmup-waiting { flex: 1; display: grid; align-content: center; gap: 12px; }
 .warmup-waiting p { margin: 4px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
 
-.exercise { flex: 1; display: flex; flex-direction: column; gap: 22px; animation: intro-rise .35s ease-out both; }
+.exercise { gap: 22px; }
+.exercise.next-step { animation: intro-rise .3s ease-out both; }
 .exercise-question { flex: 1; display: grid; align-content: center; gap: 18px; }
 .exercise-review { color: var(--muted); }
-.exercise-word { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.exercise-word strong { font: 500 52px/1.15 "Playfair Display", serif; }
-.exercise-word .word-speak { margin-top: 6px; }
 .exercise-sentence { display: grid; gap: 10px; text-align: center; }
 .exercise-sentence p { margin: 0; font-size: 26px; line-height: 1.6; }
 .exercise-sentence small { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
@@ -757,12 +750,6 @@ button.card-toggle { cursor: pointer; }
 .exercise-feedback p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
 .exercise-feedback .primary-button { margin-top: 4px; }
 
-.warmup-summary { flex: 1; display: flex; flex-direction: column; gap: 18px; animation: intro-rise .4s ease-out both; }
-.warmup-summary-main { flex: 1; display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; }
-.warmup-summary-main h2 { margin: 6px 0 0; font-size: 28px; letter-spacing: -.8px; }
-.warmup-summary-main > p { margin: 0; color: var(--ink-soft); font-size: 16px; }
-.warmup-summary-main small { color: var(--muted); font-size: 14px; }
-.warmup-missed { display: grid; justify-items: center; gap: 10px; margin-top: 16px; }
 
 /* ------------------------------------------------------------ Learn: the learning settings */
 .deck-actions { display: flex; align-items: center; gap: 4px; }
@@ -794,3 +781,102 @@ button.card-toggle { cursor: pointer; }
 .segmented button { padding: 10px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .2s, color .2s, box-shadow .2s; }
 .segmented button.active { background: var(--paper); color: var(--green); box-shadow: 0 2px 8px #25312d14; }
 .learn-settings .primary-button { margin-top: 8px; }
+
+/* ------------------------------------------------------------ Learn: the mini-games */
+/* The bar at the top: one step per task of the current game, green when right, orange when wrong. */
+.step-bar { display: flex; gap: 5px; min-width: 0; margin-top: -4px; }
+.step-bar span { flex: 1; height: 14px; border-radius: 999px; background: var(--track); transition: background .25s; animation: step-in .3s calc(.1s + var(--order, 0) * .04s) cubic-bezier(.3, 1.5, .5, 1) both; }
+.step-bar span.right, .step-bar span.wrong { animation: step-fill .35s cubic-bezier(.3, 1.6, .5, 1); }
+.step-bar span.right { background: var(--green-fill); }
+.step-bar span.wrong { background: var(--orange); }
+@keyframes step-in { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes step-fill { from { transform: scaleY(.4); } 60% { transform: scaleY(1.6); } to { transform: none; } }
+/* The game's name in the middle of the top row; it flips over when the next game starts. */
+.game-name { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.5px; white-space: nowrap; animation: name-flip .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.game-name span { font-size: 24px; }
+@keyframes name-flip { from { opacity: 0; transform: perspective(300px) rotateX(-90deg); } to { opacity: 1; transform: none; } }
+
+/* The game slides in. */
+.game-body { flex: 1; display: flex; flex-direction: column; gap: 18px; animation: game-in .4s .12s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes game-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
+/* 🃏 Flashcards: the card turns over in 3D; the two ratings wake up once it has been turned. */
+.flip-card { flex: 1; min-height: 300px; padding: 0; border: 0; background: transparent; perspective: 1200px; }
+.cards-game .flip-card + .card-rating { margin-top: 0; }
+.flip-inner { position: relative; display: block; width: 100%; height: 100%; min-height: 300px; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.2, .5, 1); }
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 12px 26px #25312d14; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-face strong { font: 500 50px/1.15 "Playfair Display", serif; }
+.flip-face.front small { color: var(--muted); font-size: 13px; }
+.flip-face.back { background: var(--surface-muted); transform: rotateY(180deg); }
+.flip-face.back strong { font-size: 38px; }
+.flip-tag { position: absolute; top: 14px; left: 16px; color: var(--muted); font: 500 10px "DM Mono", monospace; letter-spacing: 1.2px; text-transform: uppercase; }
+.flip-meaning { font-size: 20px; font-weight: 600; letter-spacing: -.3px; }
+.flip-example { display: grid; gap: 4px; max-width: 320px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+.flip-example small { color: var(--ink-soft); font-size: 13px; }
+/* A new card is dealt in from below (not the first one, which comes in with the game). */
+.flip-card.dealt { animation: card-dealt .35s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes card-dealt { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+.card-rating { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; opacity: .45; transition: opacity .25s; }
+.card-rating.shown { opacity: 1; }
+.card-rating button { min-height: 52px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 15px; font-weight: 700; transition: background .2s, transform .1s; }
+.card-rating button:disabled { cursor: default; }
+.card-rating button:active:not(:disabled) { transform: scale(.97); }
+.rate-again { color: var(--muted); }
+.card-rating .rate-known { border-color: var(--green); background: var(--mint); color: var(--green); }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-name, .step-bar span, .flip-card, .game-body, .exercise.next-step { animation: none; }
+}
+
+/* ------------------------------------------------------------ focus mode (the warm-up) */
+/* The app's header and bottom bar step aside; the warm-up fills the screen from edge to edge. */
+.phone-frame.focus { padding-bottom: 0; }
+.phone-frame.focus .topbar, .phone-frame.focus .bottom-nav { display: none; }
+.content:has(.warmup) { padding: 14px 20px 18px; }
+.warmup { min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); gap: 16px; }
+@media (min-width: 600px) { .warmup { min-height: calc(100vh - 92px); min-height: calc(100dvh - 92px); } }
+.warmup-top { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.warmup-close, .warmup-top-end { flex-shrink: 0; width: 44px; height: 44px; }
+.warmup-close { display: grid; place-items: center; margin-left: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.warmup-top-end { margin-right: -8px; }
+.warmup-close:active { background: var(--surface-muted); }
+/* The answer buttons sit at the bottom, where the thumb is, and are large enough to hit at once. */
+.cards-game .card-rating, .exercise-options { margin-top: auto; }
+.warmup .card-rating { gap: 12px; }
+.warmup .card-rating button { min-height: 62px; border-radius: 14px; font-size: 17px; }
+.warmup .exercise-options { gap: 12px; }
+.warmup .answer-option { min-height: 62px; border-radius: 14px; font-size: 17px; }
+.warmup .exercise-options.gap .answer-option { font-size: 26px; }
+.warmup .exercise-feedback .primary-button { min-height: 58px; font-size: 16px; }
+.exercise-question { flex: 1; }
+
+/* While a finished game waits for the next one, it cannot be answered again. */
+.warmup.closing .game-body { pointer-events: none; }
+
+/* The summary of the warm-up, over the whole screen. */
+.warmup-summary { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+.summary-hero { flex: 1; display: grid; align-content: center; justify-items: center; gap: 10px; padding-top: 12px; text-align: center; }
+.summary-seal { display: grid; place-items: center; width: 104px; height: 104px; margin-bottom: 8px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 50px; font-weight: 700; box-shadow: 0 0 0 10px color-mix(in srgb, var(--mint) 45%, transparent); animation: seal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.summary-seal.perfect { background: var(--warm-soft); box-shadow: 0 0 0 10px color-mix(in srgb, var(--warm-soft) 55%, transparent); }
+@keyframes seal-pop { from { opacity: 0; transform: scale(.3) rotate(-20deg); } to { opacity: 1; transform: none; } }
+.summary-hero h2 { margin: 0; font-size: 36px; line-height: 1.1; letter-spacing: -1.2px; animation: intro-rise .45s .15s ease-out both; }
+.summary-hero p { margin: 0; color: var(--ink-soft); font-size: 18px; animation: intro-rise .45s .25s ease-out both; }
+.summary-games { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.summary-games li { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 8px 20px #25312d0d; animation: intro-rise .45s calc(.35s + var(--order) * .12s) cubic-bezier(.22, .8, .3, 1) both; }
+.summary-game-icon { width: 52px; height: 52px; border-radius: 14px; font-size: 28px; }
+.summary-game-copy { flex: 1; display: grid; gap: 9px; min-width: 0; }
+.summary-game-copy strong { font-size: 18px; letter-spacing: -.3px; }
+.summary-meter { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--track); }
+.summary-meter span { display: block; height: 100%; border-radius: inherit; background: var(--green-fill); transform-origin: left; animation: meter-grow .8s calc(.55s + var(--order) * .12s) cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes meter-grow { from { transform: scaleX(0); } }
+.summary-score { display: grid; justify-items: end; flex-shrink: 0; }
+.summary-score b { font: 500 36px/1 "Playfair Display", serif; }
+.summary-score b small { color: var(--muted); font-size: 20px; }
+.summary-score > small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.summary-missed { display: grid; justify-items: center; gap: 10px; animation: fade-in .4s .7s both; }
+.summary-missed .lesson-words li { padding: 8px 15px; font-size: 19px; }
+.summary-continue { min-height: 58px; font-size: 16px; animation: intro-rise .4s .8s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .summary-seal, .summary-hero h2, .summary-hero p, .summary-games li, .summary-meter span, .summary-missed, .summary-continue { animation: none; }
+}

@@ -234,17 +234,19 @@ export const cs: Dictionary = {
   // ------------------------------------------------------------ Learn: rozcvička
   "warmup.preparing": "Připravuji rozcvičku…",
   "warmup.exit": "Ukončit rozcvičku",
-  "warmup.progress": "Cvičení {current} z {total}",
-  "warmup.whatMeans": "Co to znamená?",
-  "warmup.fillGap": "Doplňte do věty",
   "warmup.review": "Opakování",
   "warmup.correct": "Správně!",
   "warmup.wrong": "Správně je: {answer}",
   "warmup.next": "Pokračovat",
   "warmup.done": "Rozcvička hotová",
-  "warmup.score": "{correct} z {total} správně",
   "warmup.perfect": "Všechno správně, výborně!",
   "warmup.toReview": "Stojí za zopakování",
+  "summary.total": "{correct} z {total} správně",
+  "summary.correct": "správně",
+  "summary.known": "umíte",
+  "cards.tapToFlip": "Klepnutím otočíte",
+  "cards.notYet": "Ještě ne",
+  "cards.know": "Umím",
   "warmup.toSimulation": "Pokračovat na simulaci",
 
   // ------------------------------------------------------------ Learn: minihry a nastavení

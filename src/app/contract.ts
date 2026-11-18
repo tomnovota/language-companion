@@ -171,28 +171,30 @@ export type Lesson = {
   seen: boolean;
 };
 
-/** The kinds of warm-up exercise: what a word means, and which word completes a sentence. */
-export const exerciseKinds = ["meaning", "gap"] as const;
-export type ExerciseKind = typeof exerciseKinds[number];
+/** The mini-games that can be played already; the others wait in the settings until they are built. */
+export const playableGames = ["cards", "gap"] as const satisfies readonly MiniGame[];
+
+export function isPlayableGame(value: unknown): value is MiniGame {
+  return typeof value === "string" && (playableGames as readonly string[]).includes(value);
+}
 
 /** The blank in the sentence of a gap exercise. */
 export const gapMark = "___";
 
 /**
- * One warm-up exercise. The right answer comes with it, so the browser checks the learner's
- * choice at once, without asking the AI again.
+ * One exercise of the "Fill the gap" mini-game. The right answer comes with it, so the browser
+ * checks the learner's choice at once, without asking the AI again.
  */
-export type Exercise = {
-  kind: ExerciseKind;
+export type GapExercise = {
   /** The word or phrase being practised, in the language being learned. */
   word: string;
   /** True for a word of this lesson, false for an older word being reviewed. */
   isNew: boolean;
-  /** meaning: the word's pronunciation. gap: a sentence in the language being learned with gapMark where the word goes. */
-  prompt: string;
-  /** gap: the whole sentence in the learner's native language. meaning: empty. */
+  /** A sentence in the language being learned with gapMark where the word goes. */
+  sentence: string;
+  /** The whole sentence in the learner's native language. */
   hint: string;
-  /** meaning: possible meanings in the native language. gap: possible words in the language being learned. */
+  /** Possible words in the language being learned. */
   options: string[];
   /** The index of the right option. */
   answer: number;
@@ -247,8 +249,12 @@ export const maxCards = 30;
 export const maxLessons = 3;
 /** How many removed lessons are remembered and sent to the AI. */
 export const maxDismissed = 20;
-/** How many exercises a warm-up has. */
-export const warmupLength = 8;
+/** How many mini-games one warm-up has at most. */
+export const gamesPerWarmup = 2;
+/** How many exercises the "Fill the gap" mini-game has. */
+export const gapLength = 5;
+/** How many older words a warm-up brings back at most. */
+export const maxReviewWords = 3;
 
 // ---------------------------------------------------------------- request: browser → server
 
@@ -327,12 +333,18 @@ export type LessonsRequest = {
   context?: { localTime?: string };
 };
 
-/** Asks the AI for the warm-up exercises of a lesson. */
+/**
+ * Asks the AI to plan the warm-up of a lesson: its mini-games, the older words to review, and
+ * the sentences of "Fill the gap".
+ */
 export type WarmupRequest = {
   action: "warmup";
   lesson: { title: string; words: LessonWord[] };
   /** The learner's older words, from which a few are reviewed. */
   learned: LearnedCard[];
+  /** pick "ai": the games the AI may choose from. pick "random": the games, already chosen, in order. */
+  games: MiniGame[];
+  pick: GamePick;
   profile: Profile;
 };
 
@@ -443,9 +455,14 @@ export type LessonsModelInput = {
 
 export type WarmupModelInput = {
   learner?: LearnerInput;
-  count: number;
   lesson: WarmupRequest["lesson"];
   reviewWords: LearnedCard[];
+  /** The games to choose from (pick "ai") or to keep as they are (pick "fixed"), each with what it does. */
+  games: { id: MiniGame; what: string }[];
+  pick: "ai" | "fixed";
+  maxGames: number;
+  maxReviewWords: number;
+  gapCount: number;
 };
 
 // ---------------------------------------------------------------- output: model → server
@@ -472,7 +489,17 @@ export type LessonResult = Pick<Lesson, "title" | "emoji" | "why" | "source" | "
 
 export type LessonsResult = { lessons: LessonResult[] };
 
-export type WarmupResult = { exercises: Exercise[] };
+/** The plan of a warm-up. */
+export type WarmupResult = {
+  /** The mini-games, in the order they are played. */
+  games: MiniGame[];
+  /** Why the AI chose these games, in the learner's native language; "" when they came at random. */
+  reason: string;
+  /** The targets of the older words to bring back. */
+  review: string[];
+  /** The exercises of "Fill the gap"; empty when it is not played. */
+  gaps: GapExercise[];
+};
 
 // ---------------------------------------------------------------- JSON schemas (OpenAI strict mode)
 
@@ -590,26 +617,28 @@ export const warmupJsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    exercises: {
+    games: { type: "array", items: { type: "string", enum: [...miniGames] } },
+    reason: { type: "string" },
+    review: { type: "array", items: { type: "string" } },
+    gaps: {
       type: "array",
       items: {
         type: "object",
         additionalProperties: false,
         properties: {
-          kind: { type: "string", enum: [...exerciseKinds] },
           word: { type: "string" },
           isNew: { type: "boolean" },
-          prompt: { type: "string" },
+          sentence: { type: "string" },
           hint: { type: "string" },
           options: { type: "array", items: { type: "string" } },
           answer: { type: "integer" },
           explanation: { type: "string" }
         },
-        required: ["kind", "word", "isNew", "prompt", "hint", "options", "answer", "explanation"]
+        required: ["word", "isNew", "sentence", "hint", "options", "answer", "explanation"]
       }
     }
   },
-  required: ["exercises"]
+  required: ["games", "reason", "review", "gaps"]
 } as const;
 
 // ---------------------------------------------------------------- runtime validation of output
@@ -718,24 +747,24 @@ export function parseLessonsResult(value: unknown): LessonsResult {
 
 export function parseWarmupResult(value: unknown): WarmupResult {
   const source = asRecord(value, "warm-up");
-  const exercises = source.exercises;
-  if (!Array.isArray(exercises)) throw new Error("The AI response is missing the exercises.");
+  const { games, review, gaps } = source;
+  if (!Array.isArray(games) || !Array.isArray(review) || !Array.isArray(gaps)) throw new Error("The AI response is missing the plan of the warm-up.");
   return {
-    exercises: exercises.map((item) => {
-      const exercise = asRecord(item, "exercise");
-      const kind = asText(exercise, "kind");
-      const options = exercise.options;
-      if (!(exerciseKinds as readonly string[]).includes(kind)) throw new Error("The AI response has an unknown kind of exercise.");
+    games: games.filter((game): game is MiniGame => (miniGames as readonly string[]).includes(String(game))),
+    reason: typeof source.reason === "string" ? source.reason.trim() : "",
+    review: review.map((target) => String(target)),
+    gaps: gaps.map((item) => {
+      const gap = asRecord(item, "gap exercise");
+      const options = gap.options;
       if (!Array.isArray(options)) throw new Error("The AI response is missing the options of an exercise.");
       return {
-        kind: kind as ExerciseKind,
-        word: asText(exercise, "word"),
-        isNew: exercise.isNew === true,
-        prompt: asText(exercise, "prompt"),
-        hint: asText(exercise, "hint"),
+        word: asText(gap, "word"),
+        isNew: gap.isNew === true,
+        sentence: asText(gap, "sentence"),
+        hint: asText(gap, "hint"),
         options: options.map((option) => String(option)),
-        answer: Number(exercise.answer),
-        explanation: asText(exercise, "explanation")
+        answer: Number(gap.answer),
+        explanation: asText(gap, "explanation")
       };
     })
   };

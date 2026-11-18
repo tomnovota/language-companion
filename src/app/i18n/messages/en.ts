@@ -236,17 +236,19 @@ export const en = {
   // ------------------------------------------------------------ Learn: warm-up
   "warmup.preparing": "Preparing your warm-up…",
   "warmup.exit": "End the warm-up",
-  "warmup.progress": "Exercise {current} of {total}",
-  "warmup.whatMeans": "What does it mean?",
-  "warmup.fillGap": "Fill in the sentence",
   "warmup.review": "Review",
   "warmup.correct": "Correct!",
   "warmup.wrong": "The answer is {answer}",
   "warmup.next": "Continue",
   "warmup.done": "Warm-up done",
-  "warmup.score": "{correct} of {total} correct",
   "warmup.perfect": "Everything right. Well done!",
   "warmup.toReview": "Worth another look",
+  "summary.total": "{correct} of {total} right",
+  "summary.correct": "correct",
+  "summary.known": "known",
+  "cards.tapToFlip": "Tap to flip",
+  "cards.notYet": "Not yet",
+  "cards.know": "I know it",
   "warmup.toSimulation": "Continue to the simulation",
 
   // ------------------------------------------------------------ Learn: mini-games and settings

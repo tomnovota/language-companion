@@ -20,7 +20,10 @@ import { CloudSync, deletePhotos, uploadPhoto, type SyncStatus } from "./sync";
 import { clearLessonStore, readLessonStore, writeLessonStore, type LessonStore } from "./lessons";
 import {
   dailyGoalOf,
+  gamesPerWarmup,
+  isPlayableGame,
   joinPages,
+  playableGames,
   practiceOf,
   uncategorized,
   maxDismissed,
@@ -37,6 +40,7 @@ import {
   type Lesson,
   type LessonsResult,
   type LessonTrigger,
+  type MiniGame,
   type Phrase,
   type Profile,
   type Scenario,
@@ -51,6 +55,16 @@ type Screen = "translate" | "history" | "learn" | "profile";
 // Local date and time for the AI, so it can take the time of day into account (e.g. breakfast, closing time).
 function localTimeNow() {
   return new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+// The items in random order.
+function shuffled<T>(items: readonly T[]) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[other]] = [copy[other], copy[index]];
+  }
+  return copy;
 }
 
 // The saved translations, newest first, as learning material for cards and lessons.
@@ -145,6 +159,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   dismissedRef.current = lessonStore.dismissed;
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  // Focus mode: while a warm-up is played, the header and the bottom bar are hidden.
+  const [focusMode, setFocusMode] = useState(false);
   // The warm-up of each opened lesson, prepared once while the learner looks at the lesson's words.
   const [warmups, setWarmups] = useState<Record<string, WarmupState>>({});
   const warmupsRef = useRef(warmups); // updated at once, so a second call never asks twice
@@ -447,14 +463,28 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     const known = warmupsRef.current[lesson.id];
     if (known && (known.status !== "error" || !again)) return;
     setWarmup(lesson.id, { status: "loading" });
+    // The games that are on and can be played (all playable ones if none is on). At random they
+    // are chosen and ordered here; otherwise the AI picks from them.
+    const practice = practiceOf(profile);
+    const on = practice.games.filter(isPlayableGame);
+    const offered: MiniGame[] = on.length > 0 ? on : [...playableGames];
+    const games = practice.pick === "random" ? shuffled(offered).slice(0, gamesPerWarmup) : offered;
     try {
       const result = await requestAI<WarmupResult>({
         action: "warmup",
         lesson: { title: plainLessonTitle(lesson.title), words: lesson.words },
         learned: learnedCards(),
+        games,
+        pick: practice.pick,
         profile
       });
-      setWarmup(lesson.id, { status: "ready", exercises: result.exercises });
+      // The older words the AI brought back, with what the learner's cards say about them.
+      const review = result.review.flatMap((target) => {
+        const card = cards.find((item) => item.target === target);
+        return card ? [{ target: card.target, meaning: card.meaning, pronunciation: card.pronunciation, isNew: false }] : [];
+      });
+      const words = [...lesson.words.map((word) => ({ ...word, isNew: true })), ...review];
+      setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, words, gaps: result.gaps } });
     } catch (reason: unknown) {
       setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
     }
@@ -629,7 +659,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
 
   return (
     <main className="app-shell">
-      <div className="phone-frame">
+      <div className={`phone-frame ${focusMode && screen === "learn" ? "focus" : ""}`}>
         <header className="topbar">
           <button className="brand" onClick={startNewTranslation} aria-label={t("nav.newTranslation")}>{t("app.name")}</button>
           {screen === "profile"
@@ -654,6 +684,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               onPrepareWarmup={prepareWarmup}
               practice={practiceOf(profile)}
               onPracticeChange={(practice) => setProfile((current) => ({ ...current, practice }))}
+              onFocusMode={setFocusMode}
               words={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}

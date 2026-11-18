@@ -35,9 +35,15 @@ import {
   summaryJsonSchema,
   translationJsonSchema,
   warmupJsonSchema,
-  warmupLength,
+  gamesPerWarmup,
+  gapLength,
+  isPlayableGame,
+  maxReviewWords,
+  playableGames,
   type CompanionRequest,
-  type Exercise,
+  type GapExercise,
+  type MiniGame,
+  type WarmupResult,
   type FollowUpModelInput,
   type InterpretModelInput,
   type LanguagePair,
@@ -48,7 +54,7 @@ import {
   type TranslateModelInput,
   type WarmupModelInput
 } from "../../contract";
-import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, summarySystemPrompt, translateSystemPrompt, warmupSystemPrompt } from "./prompts";
+import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, warmupSystemPrompt } from "./prompts";
 
 // Several photos are read one request each, at the same time; a long menu can take a while.
 export const maxDuration = 60;
@@ -124,17 +130,16 @@ function shuffled<T>(items: T[]) {
   return copy;
 }
 
-// Keeps only exercises the browser can check: a right answer among at least two different
-// options, and a gap sentence with exactly one blank. The options come back shuffled.
-function checkableExercise(exercise: Exercise): Exercise[] {
+// Keeps only gap exercises the browser can check: a right answer among at least two different
+// options, and a sentence with exactly one blank. The options come back shuffled.
+function checkableGap(exercise: GapExercise): GapExercise[] {
   const options = exercise.options.map((option) => option.trim()).filter(Boolean);
   const right = Number.isInteger(exercise.answer) ? exercise.options[exercise.answer]?.trim() : "";
-  const prompt = exercise.kind === "gap" ? exercise.prompt.replace(/_{2,}/g, gapMark) : exercise.prompt;
+  const sentence = exercise.sentence.replace(/_{2,}/g, gapMark);
   const unique = Array.from(new Set(options));
-  if (!right || unique.length < 2) return [];
-  if (exercise.kind === "gap" && prompt.split(gapMark).length !== 2) return [];
+  if (!right || unique.length < 2 || sentence.split(gapMark).length !== 2) return [];
   const order = shuffled(unique);
-  return [{ ...exercise, prompt, options: order, answer: order.indexOf(right) }];
+  return [{ ...exercise, sentence, options: order, answer: order.indexOf(right) }];
 }
 
 // A photo is sent as the storage path the browser uploaded it to: a JPEG in the user's own folder.
@@ -346,12 +351,21 @@ export async function POST(request: Request) {
       if (!body.profile || words.length === 0) {
         return NextResponse.json({ error: "A profile and the words of the lesson are required." }, { status: 400 });
       }
+      // Only games that can be played; without any, the ones that can.
+      const asked = Array.from(new Set((Array.isArray(body.games) ? body.games : []).filter(isPlayableGame)));
+      const offered: MiniGame[] = asked.length > 0 ? asked : [...playableGames];
+      const fixed = body.pick === "random";
+      const learned = (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 2);
       // AI INPUT (warmup): the shape of WarmupModelInput in app/contract.ts.
       const modelInput: WarmupModelInput = {
         learner: learnerForModel(body.profile),
-        count: warmupLength,
         lesson: { title: String(body.lesson.title ?? ""), words: words.slice(0, 12) },
-        reviewWords: (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 2)
+        reviewWords: learned,
+        games: (fixed ? offered.slice(0, gamesPerWarmup) : offered).map((id) => ({ id, what: miniGameDescriptions[id] })),
+        pick: fixed ? "fixed" : "ai",
+        maxGames: gamesPerWarmup,
+        maxReviewWords,
+        gapCount: gapLength
       };
       const result = parseWarmupResult(await createStructuredResponse(
         getClient(),
@@ -361,9 +375,19 @@ export async function POST(request: Request) {
         modelInput,
         { temperature: 0.6, maxTokens: 3500 }
       ));
-      const exercises = result.exercises.flatMap(checkableExercise).slice(0, warmupLength);
-      if (exercises.length === 0) throw new Error("The warm-up could not be prepared. Please try again.");
-      return NextResponse.json({ exercises });
+      // The games in the AI's order, only from those offered; the offered order when fixed or when the AI chose none.
+      const chosen = fixed ? [] : Array.from(new Set(result.games.filter((game) => offered.includes(game)))).slice(0, gamesPerWarmup);
+      const planned = chosen.length > 0 ? chosen : offered.slice(0, gamesPerWarmup);
+      const gaps = planned.includes("gap") ? result.gaps.flatMap(checkableGap).slice(0, gapLength) : [];
+      // Without sentences there is nothing to fill in; flashcards need nothing from the AI.
+      const games = planned.filter((game) => game !== "gap" || gaps.length > 0);
+      const knownTargets = new Set(learned.map((card) => card.target));
+      return NextResponse.json({
+        games: games.length > 0 ? games : ["cards"],
+        reason: fixed ? "" : result.reason,
+        review: Array.from(new Set(result.review.filter((target) => knownTargets.has(target)))).slice(0, maxReviewWords),
+        gaps
+      } satisfies WarmupResult);
     }
 
     if (body.action === "interpret") {

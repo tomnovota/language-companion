@@ -3,7 +3,7 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type Exercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings } from "../contract";
+import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
@@ -30,11 +30,17 @@ export type WordsProps = {
 };
 
 /** The warm-up of a lesson: on its way from the AI, ready, or failed. */
-export type WarmupState = { status: "loading" } | { status: "ready"; exercises: Exercise[] } | { status: "error"; error: string };
+export type WarmupState = { status: "loading" } | { status: "ready"; plan: WarmupPlan } | { status: "error"; error: string };
+
+/** A word of the warm-up: one of the lesson's, or an older one brought back for review. */
+export type WarmupWord = LessonWord & { isNew: boolean };
+
+/** What a warm-up plays: its mini-games in order, why the AI chose them, its words and the gap exercises. */
+export type WarmupPlan = { games: MiniGame[]; reason: string; words: WarmupWord[]; gaps: GapExercise[] };
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "words" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, practice, onPracticeChange, words }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, practice, onPracticeChange, onFocusMode, words }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -49,6 +55,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   onPrepareWarmup: (lesson: Lesson, again?: boolean) => void;
   practice: PracticeSettings;
   onPracticeChange: (practice: PracticeSettings) => void;
+  /** True while the warm-up is open: the app hides its header and bottom bar for it. */
+  onFocusMode: (active: boolean) => void;
   words: WordsProps;
 }) {
   const { t } = useI18n();
@@ -63,6 +71,15 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   const openedId = view.kind === "lesson" || view.kind === "warmup" ? view.id : "";
   const opened = openedId ? lessons.find((lesson) => lesson.id === openedId) : undefined;
   const back = () => setView({ kind: "deck" });
+
+  // The warm-up takes the whole screen; leaving it (or the Learn screen) brings the app's bars back.
+  const focused = view.kind === "warmup" && Boolean(opened);
+  useEffect(() => {
+    onFocusMode(focused);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => onFocusMode(false), []);
 
   // The warm-up is prepared as soon as a lesson opens, while the learner looks at its words.
   useEffect(() => {
@@ -503,10 +520,15 @@ function WordSheet({ word, language, onClose }: { word: LessonWord; language: st
 
 // ---------------------------------------------------------------- one lesson: the warm-up
 
-const kindLabels = { meaning: "warmup.whatMeans", gap: "warmup.fillGap" } as const satisfies Record<Exercise["kind"], MessageKey>;
+/** How one mini-game went: how many words were right on the first try, and the ones that were not. */
+type GameResult = { game: MiniGame; right: number; total: number; missed: string[] };
 
-// The warm-up: one exercise after another with a progress bar, instant feedback after each
-// answer, and a summary at the end. The answers are checked here, not by the AI.
+// The warm-up, in focus mode: the app's header and bottom bar are hidden (see onFocusMode), and
+// each mini-game has the whole screen to itself, one after another, with no screen in between.
+// At the top: ✕, the current game's name in the middle, and under them a thick bar with one step
+// per task of that game only (each card, each sentence), filled green or orange as they are done.
+// When the next game starts, the name flips over and the bar starts empty again. At the end, the
+// scores of all.
 function Warmup({ state, language, onRetry, onExit, onDone }: {
   state: WarmupState;
   language: string;
@@ -515,22 +537,56 @@ function Warmup({ state, language, onRetry, onExit, onDone }: {
   onDone: () => void;
 }) {
   const { t } = useI18n();
-  const [step, setStep] = useState(0);
-  const [results, setResults] = useState<boolean[]>([]); // right or wrong, per answered exercise
+  const [gameIndex, setGameIndex] = useState(0);
+  const [steps, setSteps] = useState<boolean[]>([]); // right or wrong, per task of the current game
+  const [results, setResults] = useState<GameResult[]>([]);
+  // After the last task of a game, a short pause: the last step fills before the next game comes.
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
-  const exercises = state.status === "ready" ? state.exercises : [];
-  const finished = exercises.length > 0 && step >= exercises.length;
+  const plan = state.status === "ready" ? state.plan : null;
+  const games = plan?.games ?? [];
+  const finished = plan !== null && gameIndex >= games.length;
+  const game = plan && !finished ? games[gameIndex] : null;
+  const total = plan && game ? (game === "gap" ? plan.gaps.length : plan.words.length) : 0;
+
+  function step(right: boolean) {
+    setSteps((current) => [...current, right]);
+  }
+  function finishGame(result: GameResult) {
+    if (closing) return;
+    setClosing(true);
+    setResults((current) => [...current, result]);
+    closeTimer.current = window.setTimeout(() => {
+      setGameIndex((current) => current + 1);
+      setSteps([]);
+      setClosing(false);
+    }, 750);
+  }
 
   return (
-    <section className="learn-screen warmup">
+    <section className={`learn-screen warmup ${closing ? "closing" : ""}`}>
       <div className="warmup-top">
-        <button className="back-icon-button" type="button" aria-label={t("warmup.exit")} onClick={onExit}><CloseIcon size={18} /></button>
-        <div className="warmup-progress" role="progressbar" aria-label={t("warmup.progress", { current: Math.min(step + 1, exercises.length), total: exercises.length })} aria-valuemin={0} aria-valuemax={exercises.length} aria-valuenow={results.length}>
-          {(exercises.length > 0 ? exercises : Array.from({ length: 8 })).map((_, index) => (
-            <span key={index} className={index < results.length ? (results[index] ? "right" : "wrong") : index === step ? "current" : ""} />
+        <button className="warmup-close" type="button" aria-label={t("warmup.exit")} onClick={onExit}><CloseIcon size={26} /></button>
+        {/* Keyed by the game, so the name flips over when the next game starts. */}
+        {game && (
+          <h2 key={gameIndex} className="game-name">
+            <span aria-hidden="true">{gameInfo[game].emoji}</span>
+            {t(gameInfo[game].name)}
+          </h2>
+        )}
+        {/* Keeps the name in the middle; the place of the coming "✦ Help" button. */}
+        <span className="warmup-top-end" aria-hidden="true" />
+      </div>
+      {/* Keyed by the game, so the bar starts empty and its steps pop in again for the next game. */}
+      {game && (
+        <div key={gameIndex} className="step-bar" role="progressbar" aria-label={t(gameInfo[game].name)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={steps.length}>
+          {Array.from({ length: total }, (_, index) => (
+            <span key={index} style={{ "--order": index } as CSSProperties} className={index < steps.length ? (steps[index] ? "right" : "wrong") : ""} />
           ))}
         </div>
-      </div>
+      )}
 
       {state.status === "loading" && (
         <div className="warmup-waiting" aria-busy="true">
@@ -547,79 +603,146 @@ function Warmup({ state, language, onRetry, onExit, onDone }: {
           <button className="primary-button" type="button" onClick={onRetry}><span>{t("common.tryAgain")}</span><span aria-hidden="true">↻</span></button>
         </div>
       )}
-      {state.status === "ready" && !finished && (
-        <ExerciseView
-          key={step}
-          exercise={exercises[step]}
-          language={language}
-          onAnswered={(right) => setResults((current) => [...current, right])}
-          onNext={() => setStep((current) => current + 1)}
-        />
-      )}
-      {finished && <WarmupSummary exercises={exercises} results={results} onDone={onDone} />}
+      {plan && game === "cards" && <CardsGame key={gameIndex} words={plan.words} language={language} onStep={step} onFinish={finishGame} />}
+      {plan && game === "gap" && <GapGame key={gameIndex} exercises={plan.gaps} language={language} onStep={step} onFinish={finishGame} />}
+      {finished && <WarmupSummary results={results} onDone={onDone} />}
     </section>
   );
 }
 
-// One exercise: the question, four options, and after the answer what was right and why.
-function ExerciseView({ exercise, language, onAnswered, onNext }: { exercise: Exercise; language: string; onAnswered: (right: boolean) => void; onNext: () => void }) {
+// 🃏 Flashcards: a tap flips the card (and reads the word aloud); then "Not yet" or "I know it".
+// A card marked "Not yet" comes back once at the end, as in Anki. The first answer counts.
+function CardsGame({ words, language, onStep, onFinish }: { words: WarmupWord[]; language: string; onStep: (right: boolean) => void; onFinish: (result: GameResult) => void }) {
+  const { t } = useI18n();
+  const [queue, setQueue] = useState(() => words.map((_, index) => index));
+  const [position, setPosition] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const firstAnswer = useRef<Record<number, boolean>>({});
+  const lang = speechCode(language);
+  const index = queue[position];
+  const word = words[index];
+
+  function flip() {
+    if (!flipped) speak(word.target, language);
+    setFlipped(!flipped);
+  }
+  function rate(known: boolean) {
+    // Only the first answer to a card is a step of the bar; a card coming back is not.
+    const first = !(index in firstAnswer.current);
+    if (first) {
+      firstAnswer.current[index] = known;
+      onStep(known);
+    }
+    const next = !known && first ? [...queue, index] : queue;
+    if (position + 1 >= next.length) {
+      const answers = firstAnswer.current;
+      onFinish({
+        game: "cards",
+        right: words.filter((_, item) => answers[item]).length,
+        total: words.length,
+        missed: words.filter((_, item) => answers[item] === false).map((item) => item.target)
+      });
+      return;
+    }
+    setQueue(next);
+    setPosition(position + 1);
+    setFlipped(false);
+  }
+
+  return (
+    <div className="game-body cards-game">
+      <button key={position} type="button" className={`flip-card ${position > 0 ? "dealt" : ""} ${flipped ? "flipped" : ""}`} aria-label={flipped ? t("learn.hide") : t("learn.show")} onClick={flip}>
+        <span className="flip-inner">
+          <span className="flip-face front">
+            {!word.isNew && <span className="flip-tag">↻ {t("warmup.review")}</span>}
+            <strong lang={lang}>{word.target}</strong>
+            <small>{t("cards.tapToFlip")}</small>
+          </span>
+          <span className="flip-face back">
+            <strong lang={lang}>{word.target}</strong>
+            <span className="word-pronunciation">{word.pronunciation}</span>
+            <span className="flip-meaning">{word.meaning}</span>
+            {word.example && (
+              <span className="flip-example">
+                <span lang={lang}>{word.example}</span>
+                {word.exampleMeaning && <small>{word.exampleMeaning}</small>}
+              </span>
+            )}
+          </span>
+        </span>
+      </button>
+      <div className={`card-rating ${flipped ? "shown" : ""}`}>
+        <button className="rate-again" type="button" disabled={!flipped} onClick={() => rate(false)}>↻ {t("cards.notYet")}</button>
+        <button className="rate-known" type="button" disabled={!flipped} onClick={() => rate(true)}>✓ {t("cards.know")}</button>
+      </div>
+    </div>
+  );
+}
+
+// ✏️ Fill the gap: one sentence after another, four words to choose from, and what was right and why.
+function GapGame({ exercises, language, onStep, onFinish }: { exercises: GapExercise[]; language: string; onStep: (right: boolean) => void; onFinish: (result: GameResult) => void }) {
+  const [step, setStep] = useState(0);
+  const answers = useRef<boolean[]>([]);
+
+  function answered(right: boolean) {
+    answers.current = [...answers.current, right];
+    onStep(right);
+  }
+  function next() {
+    if (step + 1 < exercises.length) {
+      setStep(step + 1);
+      return;
+    }
+    const results = answers.current;
+    onFinish({
+      game: "gap",
+      right: results.filter(Boolean).length,
+      total: exercises.length,
+      missed: Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.word)))
+    });
+  }
+
+  // Only the first sentence slides in with the game; the next ones just appear.
+  return <GapView key={step} exercise={exercises[step]} language={language} first={step === 0} onAnswered={answered} onNext={next} />;
+}
+
+// One gap exercise: the sentence with its blank, four words, and after the answer what was right and why.
+function GapView({ exercise, language, first, onAnswered, onNext }: { exercise: GapExercise; language: string; first: boolean; onAnswered: (right: boolean) => void; onNext: () => void }) {
   const { t } = useI18n();
   const [chosen, setChosen] = useState<number | null>(null);
   const lang = speechCode(language);
   const answered = chosen !== null;
   const right = chosen === exercise.answer;
   const rightOption = exercise.options[exercise.answer];
-  const [before, after] = exercise.prompt.split(gapMark);
-  // The options of a gap exercise are words in the language being learned; of a meaning exercise, meanings.
-  const optionLang = exercise.kind === "gap" ? lang : undefined;
-
-  // A new word is heard as soon as it is asked about.
-  useEffect(() => {
-    if (exercise.kind === "meaning") speak(exercise.word, language);
-  }, [exercise, language]);
+  const [before, after] = exercise.sentence.split(gapMark);
 
   function choose(option: number) {
     if (answered) return;
     setChosen(option);
     onAnswered(option === exercise.answer);
     // The completed sentence is read aloud, so the word is heard in its place.
-    if (exercise.kind === "gap") speak(`${before}${rightOption}${after}`, language);
+    speak(`${before}${rightOption}${after}`, language);
   }
 
   return (
-    <div className="exercise">
+    <div className={`game-body exercise ${first ? "" : "next-step"}`}>
       <div className="exercise-question">
-        <p className="eyebrow learn-label">
-          {t(kindLabels[exercise.kind])}
-          {!exercise.isNew && <span className="exercise-review"> · ↻ {t("warmup.review")}</span>}
-        </p>
-        {exercise.kind === "meaning" ? (
-          <div className="exercise-word">
-            <strong lang={lang}>{exercise.word}</strong>
-            <span className="word-pronunciation">{exercise.prompt}</span>
-            {canSpeak() && (
-              <button className="word-speak" type="button" aria-label={t("lessons.listen", { word: exercise.word })} onClick={() => speak(exercise.word, language)}>
-                <SpeakerIcon size={20} />
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="exercise-sentence">
-            <p lang={lang}>
-              {before}
-              <span className={`gap-blank ${answered ? (right ? "right" : "wrong") : ""}`}>{answered ? rightOption : "\u00a0"}</span>
-              {after}
-            </p>
-            <small>{exercise.hint}</small>
-          </div>
-        )}
+        {!exercise.isNew && <p className="eyebrow learn-label exercise-review">↻ {t("warmup.review")}</p>}
+        <div className="exercise-sentence">
+          <p lang={lang}>
+            {before}
+            <span className={`gap-blank ${answered ? (right ? "right" : "wrong") : ""}`}>{answered ? rightOption : "\u00a0"}</span>
+            {after}
+          </p>
+          <small>{exercise.hint}</small>
+        </div>
       </div>
 
-      <div className={`exercise-options ${exercise.kind}`}>
+      <div className="exercise-options gap">
         {exercise.options.map((option, index) => {
           const state = !answered ? "" : index === exercise.answer ? "right" : index === chosen ? "wrong" : "faded";
           return (
-            <button key={option} type="button" className={`answer-option ${state}`} lang={optionLang} disabled={answered} onClick={() => choose(index)}>
+            <button key={option} type="button" className={`answer-option ${state}`} lang={lang} disabled={answered} onClick={() => choose(index)}>
               {option}
             </button>
           );
@@ -640,29 +763,48 @@ function ExerciseView({ exercise, language, onAnswered, onNext }: { exercise: Ex
   );
 }
 
-// The end of the warm-up: how it went, and the words worth another look.
-function WarmupSummary({ exercises, results, onDone }: { exercises: Exercise[]; results: boolean[]; onDone: () => void }) {
+// The end of the warm-up, over the whole screen: a seal, the overall score, one large card per
+// mini-game with its score and a bar of how it went, and the words worth another look.
+function WarmupSummary({ results, onDone }: { results: GameResult[]; onDone: () => void }) {
   const { t } = useI18n();
-  const correct = results.filter(Boolean).length;
-  const missed = Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.word)));
+  const missed = Array.from(new Set(results.flatMap((result) => result.missed)));
+  const right = results.reduce((sum, result) => sum + result.right, 0);
+  const total = results.reduce((sum, result) => sum + result.total, 0);
+  const perfect = total > 0 && right === total;
   return (
     <div className="warmup-summary">
-      <div className="warmup-summary-main">
-        <span className="deck-done-icon" aria-hidden="true">✓</span>
+      <div className="summary-hero">
+        <span className={`summary-seal ${perfect ? "perfect" : ""}`} aria-hidden="true">{perfect ? "🎉" : "✓"}</span>
         <h2>{t("warmup.done")}</h2>
-        <p>{t("warmup.score", { correct, total: exercises.length })}</p>
-        {missed.length === 0 ? (
-          <small>{t("warmup.perfect")}</small>
-        ) : (
-          <div className="warmup-missed">
-            <span className="eyebrow learn-label">{t("warmup.toReview")}</span>
-            <ul className="lesson-words">
-              {missed.map((word) => <li key={word}>{word}</li>)}
-            </ul>
-          </div>
-        )}
+        <p>{perfect ? t("warmup.perfect") : t("summary.total", { correct: right, total })}</p>
       </div>
-      <button className="primary-button" type="button" onClick={onDone}>
+
+      <ul className="summary-games">
+        {results.map((result, order) => (
+          <li key={result.game} style={{ "--order": order } as CSSProperties}>
+            <span className="encounter-icon summary-game-icon" aria-hidden="true">{gameInfo[result.game].emoji}</span>
+            <span className="summary-game-copy">
+              <strong>{t(gameInfo[result.game].name)}</strong>
+              <span className="summary-meter" aria-hidden="true"><span style={{ transform: `scaleX(${result.total ? result.right / result.total : 0})` }} /></span>
+            </span>
+            <span className="summary-score">
+              <b>{result.right}<small>/{result.total}</small></b>
+              <small>{t(result.game === "cards" ? "summary.known" : "summary.correct")}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {missed.length > 0 && (
+        <div className="summary-missed">
+          <span className="eyebrow learn-label">{t("warmup.toReview")}</span>
+          <ul className="lesson-words">
+            {missed.map((word) => <li key={word}>{word}</li>)}
+          </ul>
+        </div>
+      )}
+
+      <button className="primary-button summary-continue" type="button" onClick={onDone}>
         <span>{t("warmup.toSimulation")}</span>
         <span aria-hidden="true">→</span>
       </button>
