@@ -1,9 +1,9 @@
-// Learn screen: the deck of lessons the AI prepared for the learner, the words of a lesson, and
-// "My words" with the Anki-style cards (a daily practice bar, the two review buttons, and the
-// lists of cards marked "Got it" or "Again").
+// Learn screen: the deck of lessons the AI prepared for the learner, the intro of a lesson with
+// its words, and "My words" with the Anki-style cards (a daily practice bar, the two review
+// buttons, and the lists of cards marked "Got it" or "Again").
 
-import { useEffect, useRef, useState, type PointerEvent, type MouseEvent } from "react";
-import { dismissReasons, maxCustomPromptLength, plainLessonTitle, type CardStatus, type DismissReason, type Lesson, type LessonSource, type Phrase } from "../contract";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { dismissReasons, maxCustomPromptLength, plainLessonTitle, type CardStatus, type DismissReason, type Lesson, type LessonSource, type LessonWord, type Phrase } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
@@ -84,7 +84,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
       </section>
     );
   }
-  if (opened) return <LessonWords lesson={opened} language={learningLanguage} onBack={back} />;
+  // The warm-up comes next; until it exists, continuing goes back to the lessons.
+  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} onBack={back} onContinue={back} />;
 
   const gotIt = words.cards.filter((card) => words.status[card.id] === "got-it").length;
   const again = words.cards.filter((card) => words.status[card.id] === "again").length;
@@ -370,38 +371,96 @@ function EmptyDeck({ loading, error, onRequest }: { loading: boolean; error: str
   );
 }
 
-// ---------------------------------------------------------------- one lesson
+// ---------------------------------------------------------------- one lesson: the intro
 
-// The words of a lesson, each with its pronunciation, meaning and a button that reads it aloud.
-// Exercises and the simulation will start from here.
-function LessonWords({ lesson, language, onBack }: { lesson: Lesson; language: string; onBack: () => void }) {
+// Where each word flies in from and how high it sits in the cloud, in turn: the cloud looks
+// scattered by hand, yet stays the same every time.
+const flyFrom = [[-140, 70], [150, -40], [-90, 120], [130, 90], [-160, -20], [100, 140]];
+const cloudLift = [0, 18, -8, 12, -14, 6];
+
+// The romanisation without the respelling in brackets ("zhēnzhū (jen-joo)" → "zhēnzhū"), so a
+// word bubble stays small; the word's detail shows all of it.
+function shortPronunciation(pronunciation: string) {
+  return pronunciation.replace(/\s*\(.*\)\s*$/, "").trim() || pronunciation;
+}
+
+// The intro of a lesson: the topic in large type and today's words floating below it. A tap on
+// a word opens its detail; the warm-up follows.
+function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson; language: string; onBack: () => void; onContinue: () => void }) {
+  const { t } = useI18n();
+  const [opened, setOpened] = useState<LessonWord | null>(null);
+
+  function open(word: LessonWord) {
+    setOpened(word);
+    speak(word.target, language);
+  }
+
+  return (
+    <section className="learn-screen lesson-intro">
+      <BackBar label={t("lessons.back")} onBack={onBack} />
+      <div className="intro-hero">
+        <span className="encounter-icon intro-emoji" aria-hidden="true">{lesson.emoji}</span>
+        <p className="eyebrow learn-label intro-eyebrow">{t("lessons.today")}</p>
+        <h1 className="intro-title"><LessonTitle title={lesson.title} /></h1>
+      </div>
+      <ul className="word-cloud">
+        {lesson.words.map((word, order) => {
+          const [x, y] = flyFrom[order % flyFrom.length];
+          const style = {
+            "--order": order,
+            "--from-x": `${x}px`,
+            "--from-y": `${y}px`,
+            "--float": `${2.6 + (order % 3) * 0.45}s`,
+            marginTop: `${cloudLift[order % cloudLift.length]}px`
+          } as CSSProperties;
+          return (
+            <li key={word.target} style={style}>
+              <button className="word-bubble" type="button" onClick={() => open(word)}>
+                <strong lang={speechCode(language)}>{word.target}</strong>
+                <span className="bubble-pronunciation">{shortPronunciation(word.pronunciation)}</span>
+                <span className="bubble-meaning">{word.meaning}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="intro-hint">{t("lessons.tapWord")}</p>
+      <button className="primary-button intro-continue" type="button" onClick={onContinue}>
+        <span>{t("lessons.startWarmup")}</span>
+        <span aria-hidden="true">→</span>
+      </button>
+      {opened && <WordSheet word={opened} language={language} onClose={() => setOpened(null)} />}
+    </section>
+  );
+}
+
+// One word up close: pronunciation, meaning, a button that reads it aloud, and its example.
+function WordSheet({ word, language, onClose }: { word: LessonWord; language: string; onClose: () => void }) {
   const { t } = useI18n();
   const lang = speechCode(language);
-  const speaking = canSpeak();
   return (
-    <section className="learn-screen lesson-view">
-      <BackBar label={t("lessons.back")} onBack={onBack} />
-      <div className="lesson-view-heading">
-        <p className="eyebrow learn-label">{lesson.emoji} {plainLessonTitle(lesson.title)}</p>
-        <h2 className="page-title">{t("lessons.newWords")}</h2>
-      </div>
-      <div className="word-list">
-        {lesson.words.map((word) => (
-          <div className="word-row" key={word.target}>
-            <div className="word-copy">
-              <strong lang={lang}>{word.target}</strong>
-              <span className="word-pronunciation">{word.pronunciation}</span>
-              <small>{word.meaning}</small>
-            </div>
-            {speaking && (
-              <button className="word-speak" type="button" aria-label={t("lessons.listen", { word: word.target })} onClick={() => speak(word.target, language)}>
-                <SpeakerIcon size={20} />
-              </button>
-            )}
+    <div className="sheet-overlay" onClick={onClose}>
+      <div className="bottom-sheet word-sheet" role="dialog" aria-label={word.target} onClick={(event) => event.stopPropagation()}>
+        <div className="sheet-header"><span className="sheet-handle" /></div>
+        <div className="word-sheet-main">
+          <strong lang={lang}>{word.target}</strong>
+          {canSpeak() && (
+            <button className="word-speak" type="button" aria-label={t("lessons.listen", { word: word.target })} onClick={() => speak(word.target, language)}>
+              <SpeakerIcon size={20} />
+            </button>
+          )}
+        </div>
+        <span className="word-pronunciation">{word.pronunciation}</span>
+        <p className="word-meaning">{word.meaning}</p>
+        {word.example && (
+          <div className="word-example">
+            <span className="eyebrow learn-label">{t("lessons.example")}</span>
+            <p lang={lang}>{word.example}</p>
+            {word.exampleMeaning && <small>{word.exampleMeaning}</small>}
           </div>
-        ))}
+        )}
       </div>
-    </section>
+    </div>
   );
 }
 

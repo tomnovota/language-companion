@@ -122,8 +122,16 @@ export type Phrase = { id: string; target: string; meaning: string; pronunciatio
 export const lessonSources = ["new", "review", "stay"] as const;
 export type LessonSource = typeof lessonSources[number];
 
-/** One word or short phrase a lesson teaches. */
-export type LessonWord = { target: string; meaning: string; pronunciation: string };
+/** One word or short phrase a lesson teaches, with a sentence from the situation that uses it. */
+export type LessonWord = {
+  target: string;
+  meaning: string;
+  pronunciation: string;
+  /** A short sentence in the language being learned; absent in lessons made before examples existed. */
+  example?: string;
+  /** The example in the learner's native language. */
+  exampleMeaning?: string;
+};
 
 /**
  * A lesson the AI prepared for the Learn screen: one real-life situation and the words for it.
@@ -496,9 +504,11 @@ export const lessonsJsonSchema = {
               properties: {
                 target: { type: "string" },
                 meaning: { type: "string" },
-                pronunciation: { type: "string" }
+                pronunciation: { type: "string" },
+                example: { type: "string" },
+                exampleMeaning: { type: "string" }
               },
-              required: ["target", "meaning", "pronunciation"]
+              required: ["target", "meaning", "pronunciation", "example", "exampleMeaning"]
             }
           }
         },
@@ -598,7 +608,15 @@ export function parseLessonsResult(value: unknown): LessonsResult {
         encounterId: asText(lesson, "encounterId"),
         words: words.map((entry) => {
           const word = asRecord(entry, "word");
-          return { target: asText(word, "target"), meaning: asText(word, "meaning"), pronunciation: asText(word, "pronunciation") };
+          // The example is a nice-to-have: a word without one is still a word.
+          const example = typeof word.example === "string" ? word.example.trim() : "";
+          const exampleMeaning = typeof word.exampleMeaning === "string" ? word.exampleMeaning.trim() : "";
+          return {
+            target: asText(word, "target"),
+            meaning: asText(word, "meaning"),
+            pronunciation: asText(word, "pronunciation"),
+            ...(example ? { example, exampleMeaning } : {})
+          };
         })
       };
     })
