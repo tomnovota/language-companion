@@ -15,6 +15,7 @@ import {
   joinPages,
   learnJsonSchema,
   learnerForModel,
+  nativeLanguageOf,
   lessonsJsonSchema,
   maxCards,
   maxDismissed,
@@ -26,6 +27,9 @@ import {
   maxImages,
   maxUtteranceLength,
   parseFollowUpResult,
+  parseSimulationResult,
+  simulationJsonSchema,
+  simulationSteps,
   parseInterpretResult,
   parseSummaryResult,
   parseLearnResult,
@@ -44,11 +48,15 @@ import {
   tutorKinds,
   type CompanionRequest,
   type GapExercise,
+  type SimulationModelInput,
+  type SimulationResult,
+  type SimulationStep,
   type MiniGame,
   type WarmupResult,
   type FollowUpModelInput,
   type InterpretModelInput,
   type LanguagePair,
+  type Profile,
   type LearnModelInput,
   type LessonsModelInput,
   type SummaryModelInput,
@@ -58,7 +66,7 @@ import {
   type TutorModelInput,
   type WarmupModelInput
 } from "../../contract";
-import { followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
+import { simulationSystemPrompt, followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
 
 // Several photos are read one request each, at the same time; a long menu can take a while.
 export const maxDuration = 60;
@@ -67,7 +75,7 @@ export const maxDuration = 60;
 const dailyRequestLimit = Number(process.env.DAILY_REQUEST_LIMIT) || 100;
 
 // One strict JSON schema per action; the matching parser turns the model answer into a typed result.
-type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema | typeof lessonsJsonSchema | typeof warmupJsonSchema;
+type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema | typeof lessonsJsonSchema | typeof warmupJsonSchema | typeof simulationJsonSchema;
 
 function getClient() {
   if (!process.env.OPENAI_API_KEY) {
@@ -144,6 +152,25 @@ function checkableGap(exercise: GapExercise): GapExercise[] {
   if (!right || unique.length < 2 || sentence.split(gapMark).length !== 2) return [];
   const order = shuffled(unique);
   return [{ ...exercise, sentence, options: order, answer: order.indexOf(right) }];
+}
+
+// Keeps only simulation steps the browser can play: a goal, a reply, and among at least two
+// different answers exactly one right one (the first, if the AI marked more). Answers come back shuffled.
+function playableStep(step: SimulationStep): SimulationStep[] {
+  const seen = new Set<string>();
+  const options = step.options.filter((option) => option.text && !seen.has(option.text) && Boolean(seen.add(option.text)));
+  const firstRight = options.findIndex((option) => option.right);
+  const kept = options.filter((option, index) => !option.right || index === firstRight);
+  if (!step.goal || !step.reply.text || firstRight < 0 || kept.length < 2) return [];
+  return [{ ...step, options: shuffled(kept) }];
+}
+
+// Text in Chinese, Japanese or Korean script. The scene, the partner's role and the goals are in the
+// learner's native language; when it is not one of these and they are, the AI wrote them in the wrong language.
+const eastAsianScript = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+function simulationInWrongLanguage(result: SimulationResult, profile: Profile) {
+  if (/chinese|japanese|korean|中文|日本|한국/i.test(nativeLanguageOf(profile))) return false;
+  return [result.scene, result.partner.role, ...result.steps.map((step) => step.goal)].some((text) => eastAsianScript.test(text));
 }
 
 // A photo is sent as the storage path the browser uploaded it to: a JPEG in the user's own folder.
@@ -350,6 +377,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ lessons });
     }
 
+    if (body.action === "simulation") {
+      const words = Array.isArray(body.lesson?.words) ? body.lesson.words : [];
+      if (!body.profile || words.length === 0) {
+        return NextResponse.json({ error: "A profile and the words of the lesson are required." }, { status: 400 });
+      }
+      // AI INPUT (simulation): the shape of SimulationModelInput in app/contract.ts.
+      const modelInput: SimulationModelInput = {
+        learner: learnerForModel(body.profile),
+        lesson: { title: String(body.lesson.title ?? ""), words: words.slice(0, 12) },
+        steps: simulationSteps
+      };
+      const write = async () => parseSimulationResult(await createStructuredResponse(
+        getClient(),
+        "simulation",
+        simulationJsonSchema,
+        simulationSystemPrompt(body.profile),
+        modelInput,
+        { temperature: 0.7, maxTokens: 3000 }
+      ));
+      // Written in the wrong language now and then: once more, then it stands.
+      let result = await write();
+      if (simulationInWrongLanguage(result, body.profile)) result = await write();
+      const steps = result.steps.flatMap(playableStep).slice(0, simulationSteps);
+      if (steps.length === 0) throw new Error("The AI did not write a conversation that can be played.");
+      return NextResponse.json({ ...result, steps } satisfies SimulationResult);
+    }
+
     if (body.action === "warmup") {
       const words = Array.isArray(body.lesson?.words) ? body.lesson.words : [];
       if (!body.profile || words.length === 0) {
@@ -397,7 +451,7 @@ export async function POST(request: Request) {
     if (body.action === "tutor") {
       const question = body.question?.trim() ?? "";
       const task = body.task;
-      if (!body.profile || !task?.word || !(tutorKinds as readonly string[]).includes(body.kind) || (body.kind === "question" && !question)) {
+      if (!body.profile || !(task?.word || task?.goal) || !(tutorKinds as readonly string[]).includes(body.kind) || (body.kind === "question" && !question)) {
         return NextResponse.json({ error: "A profile, the task and what the helper should do are required." }, { status: 400 });
       }
       if (question.length > maxCustomPromptLength) {

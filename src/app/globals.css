@@ -986,3 +986,56 @@ button.card-toggle { cursor: pointer; }
 .speed-answers .speed-no.leaning { border-color: var(--orange); background: var(--warm-soft); color: var(--ink); transform: scale(1.04); }
 .speed-answers .speed-yes.leaning { transform: scale(1.04); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
 @media (prefers-reduced-motion: reduce) { .speed-card.dealt, .speed-card.wrong, .speed-streak.shown, .speed-real { animation: none; } }
+
+/* Simulation: the scene opens like a story (its line written out, the partner comes in), then a
+   chat with the partner. Under the newest line: the current goal and the answers to pick from. */
+.simulation { display: flex; flex-direction: column; gap: 14px; }
+.sim-chat { display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; }
+.sim-scene { display: grid; justify-items: center; gap: 12px; padding: 14px 8px 4px; text-align: center; }
+.sim-emoji { width: 72px; height: 72px; border-radius: 20px; font-size: 38px; animation: intro-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sim-scene p { min-height: 2.9em; margin: 0; color: var(--ink); font-size: 19px; font-weight: 600; line-height: 1.45; letter-spacing: -.2px; }
+.sim-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -3px; background: var(--green); animation: caret-blink 1s steps(1) infinite; }
+.sim-caret.hidden { visibility: hidden; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+.sim-partner { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink-soft); font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px #25312d0a; animation: partner-in .5s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes partner-in { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+.sim-avatar { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 14px; font-weight: 700; }
+.sim-row { display: flex; align-items: flex-end; gap: 8px; animation: intro-rise .35s ease-out both; }
+.sim-row.you { justify-content: flex-end; }
+.sim-bubble { display: grid; gap: 3px; max-width: 82%; padding: 11px 14px; border-radius: 18px; }
+.sim-row.partner .sim-bubble { border: 1px solid var(--line); border-bottom-left-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 12px #25312d0a; }
+.sim-row.you .sim-bubble { border-bottom-right-radius: 6px; background: var(--green-fill); color: #fff; text-align: right; }
+.sim-who { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.sim-who::first-letter { text-transform: uppercase; }
+.sim-line { font: 500 22px/1.35 "Playfair Display", serif; }
+.sim-pronunciation { color: #ffffffd9; font: 12px/1.5 "DM Mono", monospace; }
+.sim-translation { margin-top: 2px; color: var(--ink-soft); font-size: 15px; line-height: 1.4; animation: intro-rise .2s ease-out both; }
+.sim-bubble-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
+.sim-translate { padding: 4px 0; border: 0; background: none; color: var(--green); font-size: 13px; font-weight: 700; }
+.sim-listen { display: grid; place-items: center; width: 36px; height: 36px; margin: -6px -8px -8px 0; border: 0; border-radius: 50%; background: transparent; color: var(--green); }
+.sim-bubble.typing { display: flex; gap: 5px; padding: 15px 16px; }
+.sim-bubble.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); animation: typing-dot 1s infinite ease-in-out; }
+.sim-bubble.typing span:nth-child(2) { animation-delay: .15s; }
+.sim-bubble.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes typing-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+.sim-turn { display: grid; gap: 12px; margin-top: 4px; animation: intro-rise .4s ease-out both; }
+.sim-goal { display: grid; gap: 5px; padding: 14px 16px; border: 1.5px solid var(--green); border-radius: 16px; background: var(--mint); animation: goal-in .55s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes goal-in { from { opacity: 0; transform: perspective(400px) rotateX(-70deg); } to { opacity: 1; transform: none; } }
+.sim-goal strong { font-size: 18px; line-height: 1.3; letter-spacing: -.3px; }
+.sim-prompt { margin: 2px 0 0; color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+.sim-guide { margin: 0; padding: 11px 14px; border-radius: 12px; background: var(--warm-soft); color: var(--ink); font-size: 14px; line-height: 1.45; animation: intro-rise .25s ease-out both; }
+.sim-guide span { color: var(--orange); }
+.sim-options { display: grid; gap: 10px; }
+.sim-option { display: grid; gap: 2px; min-height: 62px; padding: 11px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 4px 10px #25312d0a; transition: transform .1s, opacity .3s, background .2s, border-color .2s; }
+.sim-option span { font: 500 22px/1.3 "Playfair Display", serif; }
+.sim-option small { color: var(--muted); font: 12px/1.4 "DM Mono", monospace; }
+.sim-option:active:not(:disabled) { transform: scale(.98); }
+.sim-option.missed { border-color: var(--orange); background: var(--warm-soft); opacity: .55; cursor: default; animation: tile-shake .4s ease-in-out; }
+.sim-result { display: grid; justify-items: center; gap: 6px; margin-top: 8px; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); text-align: center; box-shadow: 0 8px 20px #25312d0d; animation: intro-rise .45s ease-out both; }
+.sim-result-seal { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 50%; background: var(--mint); color: var(--green); animation: seal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sim-result strong { font-size: 22px; letter-spacing: -.5px; }
+.sim-result small { color: var(--ink-soft); font-size: 15px; }
+.sim-result .primary-button { width: 100%; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .sim-emoji, .sim-partner, .sim-row, .sim-turn, .sim-goal, .sim-guide, .sim-option.missed, .sim-result, .sim-result-seal, .sim-translation, .sim-bubble.typing span, .sim-caret { animation: none; }
+}

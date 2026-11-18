@@ -5,7 +5,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { requestAI } from "./client";
 import { History } from "./components/History";
 import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
-import { Learn, type WarmupState } from "./components/Learn";
+import { Learn, type SimulationState, type WarmupState } from "./components/Learn";
 import { Login } from "./components/Login";
 import { ProfileScreen } from "./components/ProfileScreen";
 import { TranslateHome } from "./components/TranslateHome";
@@ -41,8 +41,10 @@ import {
   type LessonTrigger,
   type MiniGame,
   type Phrase,
+  type PracticeSettings,
   type Profile,
   type Scenario,
+  type SimulationResult,
   type TranslationResult,
   type WarmupResult
 } from "./contract";
@@ -166,6 +168,22 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   function setWarmup(id: string, state: WarmupState) {
     warmupsRef.current = { ...warmupsRef.current, [id]: state };
     setWarmups(warmupsRef.current);
+  }
+  // Bumped when the learning settings change: warm-ups prepared for the old settings are dropped,
+  // and one still on its way for them is ignored when it arrives.
+  const warmupRound = useRef(0);
+  function changePractice(practice: PracticeSettings) {
+    setProfile((current) => ({ ...current, practice }));
+    warmupRound.current += 1;
+    warmupsRef.current = {};
+    setWarmups({});
+  }
+  // The simulation of each lesson, asked for while its warm-up is played.
+  const [simulations, setSimulations] = useState<Record<string, SimulationState>>({});
+  const simulationsRef = useRef(simulations); // updated at once, so a second call never asks twice
+  function setSimulation(id: string, state: SimulationState) {
+    simulationsRef.current = { ...simulationsRef.current, [id]: state };
+    setSimulations(simulationsRef.current);
   }
   const [toast, setToast] = useState<{ text: string; actionLabel?: string; action?: () => void } | null>(null);
   const toastTimer = useRef<number>();
@@ -461,6 +479,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   async function prepareWarmup(lesson: Lesson, again = false) {
     const known = warmupsRef.current[lesson.id];
     if (known && (known.status !== "error" || !again)) return;
+    const round = warmupRound.current;
     setWarmup(lesson.id, { status: "loading" });
     // The games that are on and can be played (all playable ones if none is on). At random they
     // are shuffled here and the first two are played (a later one stands in for one that cannot
@@ -484,9 +503,21 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         return card ? [{ target: card.target, meaning: card.meaning, pronunciation: card.pronunciation, isNew: false }] : [];
       });
       const words = [...lesson.words.map((word) => ({ ...word, isNew: true })), ...review];
-      setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, words, gaps: result.gaps } });
+      if (round === warmupRound.current) setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, words, gaps: result.gaps } });
     } catch (reason: unknown) {
-      setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
+      if (round === warmupRound.current) setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
+    }
+  }
+  // Asks the AI for the simulation of a lesson, unless it is ready or on its way (or `again`, after an error).
+  async function prepareSimulation(lesson: Lesson, again = false) {
+    const known = simulationsRef.current[lesson.id];
+    if (known && (known.status !== "error" || !again)) return;
+    setSimulation(lesson.id, { status: "loading" });
+    try {
+      const simulation = await requestAI<SimulationResult>({ action: "simulation", lesson: { title: plainLessonTitle(lesson.title), words: lesson.words }, profile });
+      setSimulation(lesson.id, { status: "ready", simulation });
+    } catch (reason: unknown) {
+      setSimulation(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
     }
   }
   // Removing a lesson remembers it (with a reason, if the learner gives one), so the AI does not
@@ -682,8 +713,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               onDismissReason={setDismissReason}
               warmups={warmups}
               onPrepareWarmup={prepareWarmup}
+              simulations={simulations}
+              onPrepareSimulation={prepareSimulation}
               practice={practiceOf(profile)}
-              onPracticeChange={(practice) => setProfile((current) => ({ ...current, practice }))}
+              onPracticeChange={changePractice}
               onFocusMode={setFocusMode}
               onAskTutor={async (request) => (await requestAI<FollowUpResult>({ action: "tutor", ...request, profile })).answer}
               words={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}

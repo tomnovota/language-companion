@@ -3,7 +3,7 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
@@ -33,6 +33,9 @@ export type WordsProps = {
 /** The warm-up of a lesson: on its way from the AI, ready, or failed. */
 export type WarmupState = { status: "loading" } | { status: "ready"; plan: WarmupPlan } | { status: "error"; error: string };
 
+/** The simulation of a lesson: on its way from the AI, ready, or failed. */
+export type SimulationState = { status: "loading" } | { status: "ready"; simulation: SimulationResult } | { status: "error"; error: string };
+
 /** What the helper of the warm-up is asked: everything of a TutorRequest except what the page adds. */
 export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Promise<string>;
 
@@ -42,9 +45,9 @@ export type WarmupWord = LessonWord & { isNew: boolean };
 /** What a warm-up plays: its mini-games in order, why the AI chose them, its words and the gap exercises. */
 export type WarmupPlan = { games: MiniGame[]; reason: string; words: WarmupWord[]; gaps: GapExercise[] };
 
-type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "words" };
+type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "words" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, practice, onPracticeChange, onFocusMode, onAskTutor, words }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, practice, onPracticeChange, onFocusMode, onAskTutor, words }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -57,6 +60,9 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   warmups: Record<string, WarmupState>;
   /** Asks for the warm-up of a lesson unless it is ready or on its way; `again` retries after an error. */
   onPrepareWarmup: (lesson: Lesson, again?: boolean) => void;
+  simulations: Record<string, SimulationState>;
+  /** Asks for the simulation of a lesson unless it is ready or on its way; `again` retries after an error. */
+  onPrepareSimulation: (lesson: Lesson, again?: boolean) => void;
   practice: PracticeSettings;
   onPracticeChange: (practice: PracticeSettings) => void;
   /** True while the warm-up is open: the app hides its header and bottom bar for it. */
@@ -74,12 +80,12 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   const [removed, setRemoved] = useState<{ lesson: Lesson; index: number; at: number; reason?: DismissReason } | null>(null);
   const removedTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(removedTimer.current), []);
-  const openedId = view.kind === "lesson" || view.kind === "warmup" ? view.id : "";
+  const openedId = view.kind === "lesson" || view.kind === "warmup" || view.kind === "simulation" ? view.id : "";
   const opened = openedId ? lessons.find((lesson) => lesson.id === openedId) : undefined;
   const back = () => setView({ kind: "deck" });
 
-  // The warm-up takes the whole screen; leaving it (or the Learn screen) brings the app's bars back.
-  const focused = view.kind === "warmup" && Boolean(opened);
+  // The warm-up and the simulation take the whole screen; leaving them (or the Learn screen) brings the app's bars back.
+  const focused = (view.kind === "warmup" || view.kind === "simulation") && Boolean(opened);
   useEffect(() => {
     onFocusMode(focused);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,6 +98,12 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
     if (opened) onPrepareWarmup(opened);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openedId]);
+
+  // The simulation is prepared while the warm-up is played, so it can start right after it.
+  useEffect(() => {
+    if (opened && (view.kind === "warmup" || view.kind === "simulation")) onPrepareSimulation(opened);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openedId, view.kind]);
 
   function showRemoved(value: typeof removed, duration: number) {
     window.clearTimeout(removedTimer.current);
@@ -133,7 +145,21 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         onAskTutor={onAskTutor}
         onRetry={() => onPrepareWarmup(opened, true)}
         onExit={() => setView({ kind: "lesson", id: opened.id })}
-        // The simulation comes next; until it exists, the end of the warm-up goes back to the lessons.
+        onDone={() => setView({ kind: "simulation", id: opened.id })}
+      />
+    );
+  }
+  if (opened && view.kind === "simulation") {
+    return (
+      <SimulationView
+        key={opened.id}
+        lesson={opened}
+        state={simulations[opened.id] ?? { status: "loading" }}
+        language={learningLanguage}
+        onRetry={() => onPrepareSimulation(opened, true)}
+        onAskTutor={onAskTutor}
+        onExit={() => setView({ kind: "lesson", id: opened.id })}
+        // The end of the lesson comes later; until then, the end of the simulation goes back to the lessons.
         onDone={back}
       />
     );
@@ -640,6 +666,254 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
   );
 }
 
+// ---------------------------------------------------------------- one lesson: the simulation
+
+// A line written out letter by letter (at once when motion is reduced).
+function useTypewriter(text: string, speed = 32) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!text) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(text.length);
+      return;
+    }
+    setCount(0);
+    const timer = window.setInterval(() => setCount((current) => Math.min(current + 1, text.length)), speed);
+    return () => window.clearInterval(timer);
+  }, [text, speed]);
+  return { shown: text.slice(0, count), done: text.length > 0 && count >= text.length };
+}
+
+type ChatLine = { from: "partner" | "you"; line: SpokenLine };
+
+// The simulation, in focus mode: no briefing, the learner is dropped straight into the scene. Its
+// line is written out, the other person comes, and then one small goal at a time: the goal, three
+// answers to pick from, and after the right one the partner's reply, as in a chat. A wrong answer
+// shakes and a short line says why, until the right one is found. The end shows in the chat.
+function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, onDone }: {
+  lesson: Lesson;
+  state: SimulationState;
+  language: string;
+  onRetry: () => void;
+  onAskTutor: AskTutor;
+  onExit: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useI18n();
+  const simulation = state.status === "ready" ? state.simulation : null;
+  const steps = simulation?.steps ?? [];
+  const scene = useTypewriter(simulation?.scene ?? "");
+  // intro: the scene is written out and the partner comes; play: one goal after another; done: the end.
+  const [phase, setPhase] = useState<"intro" | "play" | "done">("intro");
+  const [partnerShown, setPartnerShown] = useState(false);
+  const [chat, setChat] = useState<ChatLine[]>([]);
+  const [typing, setTyping] = useState(false);
+  const [step, setStep] = useState(0);
+  const [missed, setMissed] = useState<number[]>([]); // the wrong answers tried at this goal
+  const [results, setResults] = useState<boolean[]>([]); // per goal reached: right at the first try or not
+  const [answered, setAnswered] = useState(false); // the right answer is given; the reply is on its way
+  const timers = useRef<number[]>([]);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const later = (delay: number, run: () => void) => { timers.current.push(window.setTimeout(run, delay)); };
+  const lang = speechCode(language);
+  const partner = simulation?.partner;
+  const who = partner ? `${partner.role} ${partner.name}`.trim() : "";
+  const initial = partner?.name.charAt(0).toUpperCase() ?? "";
+
+  // The partner types for a moment, then their line appears and is read aloud.
+  function partnerSays(line: SpokenLine, then: () => void) {
+    setTyping(true);
+    later(1000, () => {
+      setTyping(false);
+      setChat((current) => [...current, { from: "partner", line }]);
+      speak(line.text, language);
+      later(500, then);
+    });
+  }
+
+  // When the scene is written out: the partner comes, maybe says the first line, then the first goal.
+  useEffect(() => {
+    if (!scene.done || !simulation || phase !== "intro") return;
+    later(350, () => {
+      setPartnerShown(true);
+      later(650, () => {
+        if (simulation.opening) partnerSays(simulation.opening, () => setPhase("play"));
+        else setPhase("play");
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene.done, simulation]);
+
+  // The newest line, or the goal under it, stays in view.
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [chat, typing, phase, step, partnerShown, missed]);
+
+  const current = phase === "play" ? steps[step] : undefined;
+  function choose(index: number) {
+    if (!current || answered || missed.includes(index)) return;
+    const option = current.options[index];
+    if (!option.right) {
+      setMissed((tried) => [...tried, index]);
+      return;
+    }
+    setAnswered(true);
+    setChat((list) => [...list, { from: "you", line: option }]);
+    speak(option.text, language);
+    setResults((list) => [...list, missed.length === 0]);
+    // Your line is heard first, then the partner answers.
+    later(1100, () => partnerSays(current.reply, () => {
+      if (step + 1 < steps.length) {
+        setStep(step + 1);
+        setMissed([]);
+        setAnswered(false);
+      } else {
+        setPhase("done");
+      }
+    }));
+  }
+
+  const lastMiss = current && missed.length > 0 ? current.options[missed[missed.length - 1]] : undefined;
+  const helped = results.filter((right) => !right).length;
+  // The helper knows the goal on screen, what the partner said last, the answers and a wrong one tried.
+  const lastPartner = [...chat].reverse().find((item) => item.from === "partner")?.line;
+  const task: TutorTask | null = current && !answered && !typing ? {
+    game: "simulation",
+    word: "",
+    goal: current.goal,
+    sentence: lastPartner?.text,
+    pronunciation: lastPartner?.pronunciation,
+    translation: lastPartner?.translation,
+    options: current.options.map((option) => option.text),
+    chosen: lastMiss?.text,
+    stage: lastMiss ? "wrong" : "before"
+  } : null;
+  return (
+    <section className="learn-screen simulation">
+      <div className="warmup-top">
+        <button className="warmup-close" type="button" aria-label={t("sim.exit")} onClick={onExit}><CloseIcon size={26} /></button>
+        <span aria-hidden="true" />
+        {/* Keyed by the goal, so the helper starts a new conversation (and closes) for the next one. */}
+        {task ? <Helper key={step} task={task} lessonTitle={plainLessonTitle(lesson.title)} language={language} onAsk={onAskTutor} onOpenChange={() => undefined} /> : <span aria-hidden="true" />}
+      </div>
+      {simulation && (
+        <div className="step-bar" role="progressbar" aria-label={t("sim.goals", { count: steps.length })} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={results.length}>
+          {steps.map((_, index) => (
+            <span key={index} style={{ "--order": index } as CSSProperties} className={index < results.length ? (results[index] ? "right" : "wrong") : ""} />
+          ))}
+        </div>
+      )}
+
+      {state.status === "loading" && (
+        <div className="warmup-waiting" aria-busy="true">
+          <span className="skeleton short" />
+          <span className="skeleton title" />
+          <span className="skeleton" />
+          <p>{t("sim.preparing")}</p>
+        </div>
+      )}
+      {state.status === "error" && (
+        <div className="warmup-waiting">
+          <div className="error-banner">{state.error}</div>
+          <button className="primary-button" type="button" onClick={onRetry}><span>{t("common.tryAgain")}</span><span aria-hidden="true">↻</span></button>
+        </div>
+      )}
+
+      {simulation && partner && (
+        <div className="sim-chat">
+          <div className="sim-scene">
+            <span className="encounter-icon sim-emoji" aria-hidden="true">{lesson.emoji}</span>
+            <p aria-label={simulation.scene}>
+              <span aria-hidden="true">{scene.shown}</span>
+              <span className={`sim-caret ${scene.done ? "hidden" : ""}`} aria-hidden="true" />
+            </p>
+            {partnerShown && (
+              <span className="sim-partner"><span className="sim-avatar" aria-hidden="true">{initial}</span>{partner.name} · {partner.role}</span>
+            )}
+          </div>
+
+          {chat.map((item, index) => (item.from === "partner"
+            ? <PartnerLine key={index} line={item.line} who={who} initial={initial} language={language} />
+            : (
+              <div key={index} className="sim-row you">
+                <div className="sim-bubble">
+                  <span className="sim-line" lang={lang}>{item.line.text}</span>
+                  <span className="sim-pronunciation">{item.line.pronunciation}</span>
+                </div>
+              </div>
+            )))}
+          {typing && (
+            <div className="sim-row partner">
+              <span className="sim-avatar" aria-hidden="true">{initial}</span>
+              <span className="sim-bubble typing" role="status" aria-label={t("sim.typing", { name: partner.name })}><span /><span /><span /></span>
+            </div>
+          )}
+
+          {current && !answered && !typing && (
+            <div key={step} className="sim-turn">
+              <div className="sim-goal">
+                <span className="eyebrow learn-label">{t("sim.goal", { current: step + 1, total: steps.length })}</span>
+                <strong>{current.goal}</strong>
+              </div>
+              <p className="sim-prompt">{t("sim.prompt")}</p>
+              {lastMiss && (
+                <p key={missed.length} className="sim-guide" role="status">
+                  <span aria-hidden="true">✦</span> {lastMiss.why} {t("sim.retry")}
+                </p>
+              )}
+              <div className="sim-options">
+                {current.options.map((option, index) => (
+                  <button key={option.text} type="button" className={`sim-option ${missed.includes(index) ? "missed" : ""}`} disabled={missed.includes(index)} onClick={() => choose(index)}>
+                    <span lang={lang}>{option.text}</span>
+                    <small>{option.pronunciation}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {phase === "done" && (
+            <div className="sim-result">
+              <span className="sim-result-seal" aria-hidden="true"><CheckIcon size={28} /></span>
+              <strong>{t("sim.done")}</strong>
+              <small>{t("sim.goals", { count: steps.length })} · {helped > 0 ? t("sim.helped", { count: helped }) : t("sim.flawless")}</small>
+              <button className="primary-button" type="button" onClick={onDone}>
+                <span>{t("sim.finish")}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
+          <div ref={end} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+// A line of the partner: who says it, the line, its pronunciation, and on demand its translation.
+function PartnerLine({ line, who, initial, language }: { line: SpokenLine; who: string; initial: string; language: string }) {
+  const { t } = useI18n();
+  const [translated, setTranslated] = useState(false);
+  return (
+    <div className="sim-row partner">
+      <span className="sim-avatar" aria-hidden="true">{initial}</span>
+      <div className="sim-bubble">
+        <span className="sim-who">{who}</span>
+        <span className="sim-line" lang={speechCode(language)}>{line.text}</span>
+        <span className="word-pronunciation">{line.pronunciation}</span>
+        {translated && <span className="sim-translation">{line.translation}</span>}
+        <span className="sim-bubble-actions">
+          <button type="button" className="sim-translate" aria-expanded={translated} onClick={() => setTranslated(!translated)}>{t(translated ? "sim.hideTranslation" : "sim.translate")}</button>
+          {canSpeak() && (
+            <button type="button" className="sim-listen" aria-label={t("sim.listen")} onClick={() => speak(line.text, language)}><SpeakerIcon size={18} /></button>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- the helper of the warm-up
 
 type HelperAction = { kind: TutorKind; icon: Icon; label: MessageKey; params?: Record<string, string> };
@@ -650,6 +924,13 @@ const hasCharacters = (word: string) => /[\u3400-\u9fff]/.test(word);
 // The actions pinned at the top of the helper: at most three, the ones the learner may need now.
 function helperActions(task: TutorTask): HelperAction[] {
   const remember: HelperAction = { kind: "remember", icon: AnchorIcon, label: "tutor.remember" };
+  if (task.game === "simulation") {
+    // What to say, and what the other person just said (when they said something).
+    const said: HelperAction[] = task.sentence
+      ? [{ kind: "breakdown", icon: BookOpenIcon, label: "tutor.whatItMeans" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slowSentence" }]
+      : [];
+    return [{ kind: "hint", icon: BulbIcon, label: "tutor.whatToSay" }, ...said];
+  }
   if (task.game === "gap") {
     if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slowSentence" }];
     if (task.stage === "wrong") return [
@@ -673,6 +954,7 @@ function helperActions(task: TutorTask): HelperAction[] {
 
 // What "slowly" reads aloud: the word, or the sentence with a pause for the blank until it is answered.
 function slowText(task: TutorTask) {
+  if (task.game === "simulation") return task.sentence ?? "";
   if (task.game !== "gap" || !task.sentence) return task.word;
   return task.sentence.replace(gapMark, task.stage === "before" ? "，" : task.right ?? "");
 }
@@ -713,7 +995,7 @@ function Helper({ task, lessonTitle, language, onAsk, onOpenChange }: { task: Tu
     setMessages((current) => [...current, { role: "user", text: label }]);
     if (kind === "slow") speak(slowText(task), language, 0.6);
     // A sentence read slowly needs nothing from the AI.
-    if (kind === "slow" && task.game === "gap") {
+    if (kind === "slow" && (task.game === "gap" || task.game === "simulation")) {
       setMessages((current) => [...current, { role: "ai", text: t("tutor.playing") }]);
       return;
     }
@@ -744,7 +1026,7 @@ function Helper({ task, lessonTitle, language, onAsk, onOpenChange }: { task: Tu
           <div className="helper-backdrop" onClick={() => setOpen(false)} />
           <div className="helper-bubble" role="dialog" aria-label={t("tutor.title")}>
             <div className="helper-head">
-              <span className="eyebrow learn-label">✦ {t("tutor.title")} · <span lang={lang}>{task.word}</span></span>
+              <span className="eyebrow learn-label">✦ {t("tutor.title")} · {task.goal ? <span>{task.goal}</span> : <span lang={lang}>{task.word}</span>}</span>
               <button className="helper-close" type="button" aria-label={t("common.close")} onClick={() => setOpen(false)}><CloseIcon size={18} /></button>
             </div>
             <div className="helper-actions">

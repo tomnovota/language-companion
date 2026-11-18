@@ -80,3 +80,5 @@ Practise the situation independently of the original translation. The AI picks t
 ## Future ideas
 
 - **Mini-game priority in the learning settings:** besides switching a mini-game on or off, the user sets how often they want it (e.g. Less · Normal · More, or 1–3 dots on a game tile). Both the AI and the random pick follow it. A quick 👍 More / 👎 Less on the mini-game's intro screen could change the same setting in place.
+- **Streak on the Learn screen:** next to "Your lessons", a small box counting the days in a row with a finished lesson (or a score instead). It can be turned on or off in the learning settings.
+- **Translation only, for long texts:** when a long text such as a whole menu is translated, an optional view shows only the translation; tapping a word reveals it in the original language (its characters). It is a setting, or offered only for long texts.

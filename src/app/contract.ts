@@ -206,14 +206,16 @@ export type GapExercise = {
 export const tutorKinds = ["hint", "slow", "remember", "characters", "real", "breakdown", "example", "difference", "why", "question"] as const;
 export type TutorKind = typeof tutorKinds[number];
 
-/** The task on screen when the learner asks the helper: a flashcard, a gap sentence, a word to match or a card of the speed round. */
+/** The task on screen when the learner asks the helper: a flashcard, a gap sentence, a word to match, a card of the speed round, or a goal of the simulation. */
 export type TutorTask = {
-  game: MiniGame;
+  game: MiniGame | "simulation";
+  /** Simulation: what the learner must get done now (the word is then ""). */
+  goal?: string;
   /** The word or phrase being practised, in the language being learned. */
   word: string;
   meaning?: string;
   pronunciation?: string;
-  /** Gap: the sentence with gapMark, and the whole sentence in the native language. */
+  /** Gap: the sentence with gapMark, and the whole sentence in the native language. Simulation: what the partner said last, and its meaning. */
   sentence?: string;
   translation?: string;
   options?: string[];
@@ -286,7 +288,7 @@ export const maxTutorContext = 8;
  * `POST /api/companion` body. The union is discriminated by `action`, which is what the route
  * switches on.
  */
-export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest | TutorRequest;
+export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest | TutorRequest | SimulationRequest;
 
 export type TranslateRequest = {
   action: "translate";
@@ -369,6 +371,13 @@ export type WarmupRequest = {
   /** pick "ai": the games the AI may choose from. pick "random": the games, already chosen, in order. */
   games: MiniGame[];
   pick: GamePick;
+  profile: Profile;
+};
+
+/** Asks for the guided roleplay of a lesson, played after its warm-up. */
+export type SimulationRequest = {
+  action: "simulation";
+  lesson: { title: string; words: LessonWord[] };
   profile: Profile;
 };
 
@@ -490,6 +499,13 @@ export type LessonsModelInput = {
   context?: { localTime?: string };
 };
 
+export type SimulationModelInput = {
+  learner?: LearnerInput;
+  lesson: SimulationRequest["lesson"];
+  /** How many goals the roleplay has. */
+  steps: number;
+};
+
 export type WarmupModelInput = {
   learner?: LearnerInput;
   lesson: WarmupRequest["lesson"];
@@ -536,6 +552,32 @@ export type LessonResult = Pick<Lesson, "title" | "emoji" | "why" | "source" | "
 export type LessonsResult = { lessons: LessonResult[] };
 
 /** The plan of a warm-up. */
+// ---------------------------------------------------------------- simulation
+
+/** How many small goals a simulation has, one after another. */
+export const simulationSteps = 3;
+
+/** A line in the language being learned, with its pronunciation and its meaning in the native language. */
+export type SpokenLine = { text: string; pronunciation: string; translation: string };
+
+/** An answer the learner can pick: the right one reaches the goal; for a wrong one, why says what it says instead. */
+export type SimulationOption = SpokenLine & { right: boolean; why: string };
+
+/** One small goal of the simulation: what to get done, the answers to pick from, and the partner's reply to the right one. */
+export type SimulationStep = { goal: string; options: SimulationOption[]; reply: SpokenLine };
+
+/**
+ * A guided roleplay of the lesson's situation, written by the AI before it starts: one line about
+ * where the learner is, the other person, maybe their first line, and the goals in order.
+ */
+export type SimulationResult = {
+  scene: string;
+  partner: { name: string; role: string };
+  /** The partner's first line, when they naturally speak first (a seller's greeting). */
+  opening?: SpokenLine;
+  steps: SimulationStep[];
+};
+
 export type WarmupResult = {
   /** The mini-games, in the order they are played. */
   games: MiniGame[];
@@ -687,6 +729,56 @@ export const warmupJsonSchema = {
   required: ["games", "reason", "review", "gaps"]
 } as const;
 
+const spokenLineSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: { text: { type: "string" }, pronunciation: { type: "string" }, translation: { type: "string" } },
+  required: ["text", "pronunciation", "translation"]
+} as const;
+
+export const simulationJsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    scene: { type: "string" },
+    partner: {
+      type: "object",
+      additionalProperties: false,
+      properties: { name: { type: "string" }, role: { type: "string" } },
+      required: ["name", "role"]
+    },
+    opening: spokenLineSchema,
+    steps: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          goal: { type: "string" },
+          options: {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                text: { type: "string" },
+                pronunciation: { type: "string" },
+                translation: { type: "string" },
+                right: { type: "boolean" },
+                why: { type: "string" }
+              },
+              required: ["text", "pronunciation", "translation", "right", "why"]
+            }
+          },
+          reply: spokenLineSchema
+        },
+        required: ["goal", "options", "reply"]
+      }
+    }
+  },
+  required: ["scene", "partner", "opening", "steps"]
+} as const;
+
 // ---------------------------------------------------------------- runtime validation of output
 
 // The model is asked for a schema, but nothing guarantees it follows one. These parsers turn the
@@ -811,6 +903,37 @@ export function parseWarmupResult(value: unknown): WarmupResult {
         options: options.map((option) => String(option)),
         answer: Number(gap.answer),
         explanation: asText(gap, "explanation")
+      };
+    })
+  };
+}
+
+function parseSpokenLine(value: unknown, label: string): SpokenLine {
+  const line = asRecord(value, label);
+  return { text: asText(line, "text").trim(), pronunciation: asText(line, "pronunciation").trim(), translation: asText(line, "translation").trim() };
+}
+
+export function parseSimulationResult(value: unknown): SimulationResult {
+  const source = asRecord(value, "simulation");
+  const partner = asRecord(source.partner, "partner");
+  const steps = source.steps;
+  if (!Array.isArray(steps)) throw new Error("The AI response is missing the steps of the simulation.");
+  const opening = source.opening ? parseSpokenLine(source.opening, "opening") : undefined;
+  return {
+    scene: asText(source, "scene").trim(),
+    partner: { name: asText(partner, "name").trim(), role: asText(partner, "role").trim() },
+    opening: opening?.text ? opening : undefined,
+    steps: steps.map((item) => {
+      const step = asRecord(item, "step");
+      const options = step.options;
+      if (!Array.isArray(options)) throw new Error("The AI response is missing the answers of a step.");
+      return {
+        goal: asText(step, "goal").trim(),
+        options: options.map((option) => {
+          const answer = asRecord(option, "answer");
+          return { ...parseSpokenLine(answer, "answer"), right: answer.right === true, why: typeof answer.why === "string" ? answer.why.trim() : "" };
+        }),
+        reply: parseSpokenLine(step.reply, "reply")
       };
     })
   };
