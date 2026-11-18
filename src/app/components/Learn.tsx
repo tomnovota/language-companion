@@ -264,8 +264,8 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   const { t } = useI18n();
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
-  // The top card sliding out: which way, and how long it takes (from the speed of the swipe).
-  const [leaving, setLeaving] = useState<{ id: string; direction: number; duration: number } | null>(null);
+  // The top card sliding out: which way, how long it takes (from the speed of the swipe), and the lesson that comes on top.
+  const [leaving, setLeaving] = useState<{ id: string; direction: number; duration: number; target: number } | null>(null);
   const [showHint, setShowHint] = useState(() => !hasSwiped());
   const gesture = useRef<{ x: number; y: number; offset: number; width: number; samples: { time: number; x: number }[] } | null>(null);
   const dragged = useRef(false);
@@ -281,19 +281,20 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   }, [index, position, setIndex]);
 
   // The top card slides out to one side as fast as it was thrown (px per ms), then goes under
-  // the deck as the next one comes up.
+  // the deck. Thrown to the left, the next lesson comes up; to the right, the one before.
   function flip(direction: number, speed = 0, from = 0, width = 320) {
     if (!several || leaving) return;
     const remaining = Math.max(0, width * 1.15 - Math.abs(from));
     // The ease-out curve starts about 1.7 times faster than its average speed.
     const duration = Math.round(Math.min(340, Math.max(140, (remaining / Math.max(speed, 1.1)) * 1.7)));
-    setLeaving({ id: lessons[position].id, direction, duration });
+    const target = direction < 0 ? (position + 1) % count : (position - 1 + count) % count;
+    setLeaving({ id: lessons[position].id, direction, duration, target });
     if (showHint) {
       setShowHint(false);
       rememberSwipe();
     }
     leaveTimer.current = window.setTimeout(() => {
-      setIndex((position + 1) % count);
+      setIndex(target);
       setLeaving(null);
     }, duration);
   }
@@ -351,6 +352,10 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   // How far the drag has gone, 0 to 1: the cards below move up by as much. While the top card
   // flies out they are already in their new places, so nothing moves back and forth.
   const progress = leaving ? 1 : dragging ? Math.min(1, Math.abs(drag) / ((gesture.current?.width ?? 320) * 0.5)) : 0;
+  // Right under the top card lies the lesson a swipe brings: the next one, or while the top card is
+  // dragged (or thrown) to the right, the one before. The dots follow at once.
+  const backward = leaving ? leaving.direction > 0 : dragging && drag > 0;
+  const shown = leaving?.target ?? position;
 
   return (
     <div className="lesson-deck">
@@ -361,7 +366,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
           {several && (
             <div className="deck-dots">
               {lessons.map((lesson, dot) => (
-                <button key={lesson.id} type="button" className={dot === position ? "active" : ""} aria-label={t("lessons.showLesson", { title: plainLessonTitle(lesson.title) })} aria-current={dot === position} onClick={() => setIndex(dot)} />
+                <button key={lesson.id} type="button" className={dot === shown ? "active" : ""} aria-label={t("lessons.showLesson", { title: plainLessonTitle(lesson.title) })} aria-current={dot === shown} onClick={() => setIndex(dot)} />
               ))}
             </div>
           )}
@@ -370,7 +375,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
       </div>
       <div className={`deck ${several ? "several" : ""} ${dragging ? "dragging" : ""}`}>
         {lessons.map((lesson, card) => {
-          const depth = (card - position + count) % count; // 0 = on top
+          const depth = (backward ? position - card + count : card - position + count) % count; // 0 = on top
           const top = depth === 0;
           const out = leaving?.id === lesson.id ? leaving : null;
           const step = top ? 0 : Math.max(0, depth - progress) * 10;

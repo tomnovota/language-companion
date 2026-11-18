@@ -77,8 +77,32 @@ Practise the situation independently of the original translation. The AI picks t
 
 - How the user answers depends on their level: options to pick from at first, later writing or speaking. The AI suggests the mode.
 
+## Simulation: answers by level (draft, 2026-11-18)
+
+Built so far: the learner is dropped straight into the scene (no briefing), gets one small goal at a time, picks one of three answers, and the partner replies as in a chat. ✦ Help offers "What should I say?", "What does it mean?" and "Read it slowly". Who speaks first depends on the situation.
+
+To make it work for complete beginners as well, every goal can be answered in four ways, from easy to hard (all four built from one AI output, so switching costs no waiting):
+
+1. **Fill in the word:** the sentence is given, only the lesson word is missing (`請問，___在哪裡？` → 圖書館 / 校園 / 豆漿).
+2. **Choose the sentence:** three sentences in the language being learned (what exists now).
+3. **Build the sentence** from word tiles.
+4. **Write or say it yourself**, with "I don't know" (needs an AI call per answer).
+
+No picking in the native language: it does not practise anything.
+
+- **Where a goal starts:** by the level in the profile, then one step up when its main word went right in the warm-up, one step down when it is new or went wrong; after a mistake the next goal is one step easier, after a clean one one step harder.
+- **"I don't know"** always goes one step down and counts as "with help".
+- **Content by level:** shorter, real-life answers for beginners (`大杯，謝謝。` is enough), goals about understanding what the partner said ("What did Wei tell you?"), an unexpected twist for advanced learners ("We have no large cups today.").
+- **Understanding the partner by level:** translation shown at once, slow reading and pinyin for beginners; translation on tap and no pinyin for advanced learners.
+
 ## Future ideas
 
 - **Mini-game priority in the learning settings:** besides switching a mini-game on or off, the user sets how often they want it (e.g. Less · Normal · More, or 1–3 dots on a game tile). Both the AI and the random pick follow it. A quick 👍 More / 👎 Less on the mini-game's intro screen could change the same setting in place.
 - **Streak on the Learn screen:** next to "Your lessons", a small box counting the days in a row with a finished lesson (or a score instead). It can be turned on or off in the learning settings.
 - **Translation only, for long texts:** when a long text such as a whole menu is translated, an optional view shows only the translation; tapping a word reveals it in the original language (its characters). It is a setting, or offered only for long texts.
+- **A word database with scores:** today the AI picks the lesson words from the encounters and up to three review words from "My words" (marked Got it / Again); the results of the mini-games are not stored yet. Instead, every word the learner meets could get two numbers:
+  - **importance** (set by the AI: how often it is needed in daily life and for this learner's stay), and
+  - **memory strength** (computed: rises with right answers, falls with mistakes and with the time since it was last practised, as in spaced repetition such as Leitner or SM-2).
+
+  The words to practise are then picked by plain maths, e.g. *priority = importance × (1 − chance of remembering it)*: a word gone wrong comes back sooner, a well-known one later. The AI only does what maths cannot: it rates importance, suggests new words from encounters, and right after sign-up adds a **starter set** of basic words the learner needs every day but may never "meet" in a translation (I, you, to be, want, have, where, how much, thank you, numbers), chosen from the profile (destination, level, reason).
+  Needs: a words table in Supabase (with Tomáš), storing each answer of the mini-games and the simulation, and a small scoring function; the selection itself needs no AI and costs nothing per lesson.
