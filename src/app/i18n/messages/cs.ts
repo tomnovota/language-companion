@@ -196,13 +196,14 @@ export const cs: Dictionary = {
   "learn.deleteCard": "Smazat kartičku",
 
   // ------------------------------------------------------------ Learn: lekce
-  "lessons.ready": "Připraveno pro vás",
+  "lessons.heading": "Vaše lekce",
   "lessons.sourceNew": "Nové · z vašeho překladu",
   "lessons.sourceReview": "Opakování",
   "lessons.sourceStay": "Pro váš pobyt",
-  "lessons.start_one": "Začít · {count} slovo",
-  "lessons.start_few": "Začít · {count} slova",
-  "lessons.start_other": "Začít · {count} slov",
+  "lessons.startShort": "Začít",
+  "lessons.wordCount_one": "{count} slovo",
+  "lessons.wordCount_few": "{count} slova",
+  "lessons.wordCount_other": "{count} slov",
   "lessons.dismiss": "Odebrat lekci",
   "lessons.showLesson": "Zobrazit lekci {title}",
   "lessons.removed": "Lekce odebrána",
@@ -227,9 +228,10 @@ export const cs: Dictionary = {
   "lessons.example": "Příklad",
   "lessons.listen": "Přehrát {word}",
   "lessons.back": "Zpět na lekce",
-  "lessons.next": "Další lekce",
   "lessons.swipeHint": "Přejeďte pro další lekci",
   "lessons.myWords": "Moje slova",
+  "lessons.knownCount": "{count} umím",
+  "lessons.againCount": "{count} k opakování",
 
   // ------------------------------------------------------------ Learn: rozcvička
   "warmup.preparing": "Připravuji rozcvičku…",

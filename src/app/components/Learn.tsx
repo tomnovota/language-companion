@@ -149,12 +149,14 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} onOpenSettings={() => setSettingsOpen(true)} />}
       {settingsOpen && <LearnSettings practice={practice} onChange={onPracticeChange} onClose={() => setSettingsOpen(false)} />}
 
-      <button className="my-words-link" type="button" onClick={() => setView({ kind: "words" })}>
-        <span className="eyebrow learn-label">{t("lessons.myWords")}</span>
-        <span className="my-words-counts">
-          <span>✓ {gotIt}</span>
-          <span>↻ {again}</span>
+      <button className="my-words-card" type="button" onClick={() => setView({ kind: "words" })}>
+        <span className="my-words-top">
+          <strong><span aria-hidden="true">📚</span> {t("lessons.myWords")}</strong>
           <b aria-hidden="true">›</b>
+        </span>
+        <span className="my-words-counts">
+          <span className="known">✓ {t("lessons.knownCount", { count: gotIt })}</span>
+          <span className="again">↻ {t("lessons.againCount", { count: again })}</span>
         </span>
       </button>
 
@@ -325,12 +327,15 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   return (
     <div className="lesson-deck">
       <div className="deck-heading">
-        <p className="eyebrow learn-label">{t("lessons.ready")}</p>
+        <h1 className="deck-title">{t("lessons.heading")}</h1>
         <div className="deck-actions">
+          {/* One dot per lesson waiting; the current one is a longer green bar. A tap brings that lesson on top. */}
           {several && (
-            <button className="deck-count" type="button" aria-label={t("lessons.next")} onClick={() => flip(-1)}>
-              {position + 1} / {count}<span aria-hidden="true">›</span>
-            </button>
+            <div className="deck-dots">
+              {lessons.map((lesson, dot) => (
+                <button key={lesson.id} type="button" className={dot === position ? "active" : ""} aria-label={t("lessons.showLesson", { title: plainLessonTitle(lesson.title) })} aria-current={dot === position} onClick={() => setIndex(dot)} />
+              ))}
+            </div>
           )}
           <SettingsButton onClick={onOpenSettings} />
         </div>
@@ -361,7 +366,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
               onClickCapture={(event) => onCardClick(event, card, top)}
             >
               <div className="lesson-card-top">
-                <span className="lesson-source">{t(sourceLabels[lesson.source])}</span>
+                <span className={`lesson-source ${lesson.source}`}>✦ {t(sourceLabels[lesson.source])}</span>
                 <button className="lesson-dismiss" type="button" tabIndex={focus} aria-label={t("lessons.dismiss")} onClick={() => onDismiss(lesson, card)}><CloseIcon size={16} /></button>
               </div>
               <div className="lesson-hero">
@@ -370,11 +375,14 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
                 <p className="lesson-why">{lesson.why}</p>
               </div>
               {/* A preview of the words, in the language being learned only: the lesson tells what they mean. */}
-              <ul className="lesson-words" lang={speechCode(language)}>
-                {lesson.words.map((word) => <li key={word.target}>{word.target}</li>)}
-              </ul>
-              <button className="primary-button" type="button" tabIndex={focus} onClick={() => onStart(lesson.id)}>
-                <span>{t("lessons.start", { count: lesson.words.length })}</span>
+              <div className="lesson-preview">
+                <p className="lesson-meta"><span aria-hidden="true">📚</span> {t("lessons.wordCount", { count: lesson.words.length })}</p>
+                <ul className="lesson-words" lang={speechCode(language)}>
+                  {lesson.words.map((word) => <li key={word.target}>{word.target}</li>)}
+                </ul>
+              </div>
+              <button className="primary-button lesson-start" type="button" tabIndex={focus} onClick={() => onStart(lesson.id)}>
+                <span>{t("lessons.startShort")}</span>
                 <span aria-hidden="true">→</span>
               </button>
             </article>
@@ -396,7 +404,7 @@ function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boo
     return (
       <div className="lesson-deck">
         <div className="deck-heading">
-          <p className="eyebrow learn-label">{t("lessons.ready")}</p>
+          <h1 className="deck-title">{t("lessons.heading")}</h1>
           <SettingsButton onClick={onOpenSettings} />
         </div>
         <div className="lesson-card lesson-card-loading" aria-busy="true">
@@ -411,7 +419,10 @@ function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boo
   }
   return (
     <div className="deck-empty">
-      <div className="deck-heading end"><SettingsButton onClick={onOpenSettings} /></div>
+      <div className="deck-heading">
+        <h1 className="deck-title">{t("lessons.heading")}</h1>
+        <SettingsButton onClick={onOpenSettings} />
+      </div>
       {error ? (
         <div className="error-banner">{error}</div>
       ) : (
@@ -983,7 +994,7 @@ const gameInfo = {
 
 function SettingsButton({ onClick }: { onClick: () => void }) {
   const { t } = useI18n();
-  return <button className="settings-button" type="button" aria-label={t("settings.open")} onClick={onClick}><SettingsIcon size={18} /></button>;
+  return <button className="settings-button" type="button" aria-label={t("settings.open")} onClick={onClick}><SettingsIcon size={23} /></button>;
 }
 
 // The learning settings, opened with the ⚙ on the Learn screen: which mini-games may appear in a

@@ -192,11 +192,12 @@ export const zhHant: Dictionary = {
   "learn.deleteCard": "刪除字卡",
 
   // ------------------------------------------------------------ Learn: lessons
-  "lessons.ready": "為你準備好了",
+  "lessons.heading": "你的課程",
   "lessons.sourceNew": "新 · 來自你的翻譯",
   "lessons.sourceReview": "複習",
   "lessons.sourceStay": "為你的旅居生活",
-  "lessons.start_other": "開始 · {count} 個詞",
+  "lessons.startShort": "開始",
+  "lessons.wordCount_other": "{count} 個詞",
   "lessons.dismiss": "移除這堂課",
   "lessons.showLesson": "顯示課程：{title}",
   "lessons.removed": "已移除課程",
@@ -221,9 +222,10 @@ export const zhHant: Dictionary = {
   "lessons.example": "例句",
   "lessons.listen": "播放「{word}」",
   "lessons.back": "返回課程",
-  "lessons.next": "下一堂課",
   "lessons.swipeHint": "滑動查看下一堂課",
   "lessons.myWords": "我的詞彙",
+  "lessons.knownCount": "會了 {count} 個",
+  "lessons.againCount": "{count} 個待複習",
 
   // ------------------------------------------------------------ Learn: warm-up
   "warmup.preparing": "正在準備暖身練習…",

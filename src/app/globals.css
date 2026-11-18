@@ -596,8 +596,6 @@ button.card-toggle { cursor: pointer; }
 .lesson-deck { display: grid; gap: 10px; }
 .lesson-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 10px 24px #25312d14; }
 .deck-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.deck-count { display: flex; align-items: center; gap: 6px; padding: 4px 0 4px 10px; border: 0; background: transparent; color: var(--muted); font: 500 12px "DM Mono", monospace; letter-spacing: .5px; }
-.deck-count span { color: var(--faint); font-size: 16px; line-height: 1; }
 /* The lessons stacked: the ones below peek out 10px up and to the right per card, so the deck
    keeps 20px free at the top and the right for them. */
 .deck { position: relative; min-height: 440px; }
@@ -617,11 +615,14 @@ button.card-toggle { cursor: pointer; }
 @keyframes deck-nudge { 0%, 100% { transform: none; } 30%, 50% { transform: translateX(-56px); } }
 .deck-hint { margin: 0; color: var(--muted); font-size: 13px; text-align: center; animation: fade-in .4s .7s both; }
 .lesson-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.lesson-source { color: var(--green); font: 500 10px "DM Mono", monospace; letter-spacing: 1.4px; text-transform: uppercase; }
+/* Where the lesson comes from, as a pill: green for a new one, warm for a review, quiet for the stay. */
+.lesson-source { padding: 6px 12px; border-radius: 999px; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 700; letter-spacing: -.1px; }
+.lesson-source.review { background: var(--warm-soft); color: var(--ink); }
+.lesson-source.stay { background: var(--surface-muted); color: var(--ink-soft); }
 .lesson-dismiss { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; margin: -4px -4px -4px 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--muted); }
 .lesson-dismiss:active { background: var(--surface-muted); }
 .lesson-hero { flex: 1; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 8px 4px; text-align: center; }
-.lesson-emoji { flex-shrink: 0; width: 96px; height: 96px; margin-bottom: 4px; border-radius: 24px; font-size: 50px; }
+.lesson-emoji { flex-shrink: 0; width: 84px; height: 84px; margin-bottom: 2px; border-radius: 22px; font-size: 44px; }
 .lesson-title { font-size: 32px; line-height: 1.12; letter-spacing: -1px; }
 .lesson-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
 .lesson-why { max-width: 330px; margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
@@ -644,9 +645,6 @@ button.card-toggle { cursor: pointer; }
 .wish-panel textarea { font-size: 14px; }
 
 /* "My words": the cards, one tap away from the deck. */
-.my-words-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 6px; padding: 16px 0 4px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); }
-.my-words-counts { display: flex; align-items: center; gap: 14px; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
-.my-words-counts b { color: var(--faint); font-size: 20px; font-weight: 400; }
 
 /* After ✕: undo, and an optional reason for the AI. Looks like the toast. */
 .dismiss-bar { position: fixed; z-index: 4; bottom: 83px; left: 50%; display: grid; gap: 8px; width: min(440px, calc(100% - 32px)); transform: translateX(-50%); padding: 10px 10px 12px 16px; border-radius: 16px; background: var(--toast-bg); color: var(--toast-ink); font-size: 12px; animation: fade-in .2s ease-out; }
@@ -707,10 +705,9 @@ button.card-toggle { cursor: pointer; }
 .learn-home { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; }
 @media (min-width: 600px) { .learn-home { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
 .learn-home .lesson-deck, .learn-home .deck-empty { flex: 1; display: flex; flex-direction: column; }
-.learn-home .deck { flex: 1; max-height: 720px; }
+.learn-home .deck { flex: 1; }
 .learn-home .lesson-card-loading { flex: 1; }
 .learn-home .deck-done { flex: 1; align-content: center; }
-.learn-home .my-words-link { margin-top: auto; }
 .lesson-card-loading { justify-content: center; }
 
 /* ------------------------------------------------------------ Learn: the warm-up */
@@ -753,8 +750,7 @@ button.card-toggle { cursor: pointer; }
 
 /* ------------------------------------------------------------ Learn: the learning settings */
 .deck-actions { display: flex; align-items: center; gap: 4px; }
-.deck-heading.end { justify-content: flex-end; }
-.settings-button { display: grid; place-items: center; width: 34px; height: 34px; margin-right: -6px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); transition: background .2s, color .2s, transform .3s; }
+.settings-button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); transition: background .2s, color .2s, transform .3s; }
 .settings-button:hover, .settings-button:focus-visible { color: var(--green); }
 .settings-button:active { background: var(--surface-muted); transform: rotate(45deg); }
 
@@ -910,3 +906,34 @@ button.card-toggle { cursor: pointer; }
 .helper-ask input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--cream); font-size: 15px; }
 .helper-ask button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: var(--green-fill); color: #fff; font-size: 16px; }
 .helper-ask button:disabled { opacity: .4; }
+
+/* ------------------------------------------------------------ Learn: the lesson screen, recomposed */
+/* A real heading for the screen; dots for the lessons waiting and the ⚙ on its right. */
+.deck-title { margin: 0; font-size: 27px; line-height: 1.15; letter-spacing: -.8px; }
+.deck-actions { display: flex; align-items: center; gap: 6px; }
+.deck-dots { display: flex; align-items: center; gap: 2px; }
+.deck-dots button { position: relative; width: 22px; height: 30px; padding: 0; border: 0; background: transparent; }
+.deck-dots button::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: 999px; background: var(--track); transform: translate(-50%, -50%); transition: width .25s, background .25s; }
+.deck-dots button.active { width: 30px; }
+.deck-dots button.active::after { width: 22px; background: var(--green-fill); }
+/* The word count above the words, and a large Start. */
+.lesson-preview { display: grid; gap: 10px; }
+.lesson-meta { margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 600; text-align: center; }
+.lesson-start { justify-content: center; gap: 12px; min-height: 60px; border-radius: 14px; font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+/* "My words" as a card of its own, with the two counts as pills. */
+.my-words-card { display: grid; gap: 12px; width: 100%; margin-top: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 6px 16px #25312d0a; transition: transform .1s, background .2s; }
+.my-words-card:active { transform: scale(.99); background: var(--surface-muted); }
+.my-words-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.my-words-top strong { font-size: 18px; letter-spacing: -.3px; }
+.my-words-top b { color: var(--faint); font-size: 24px; font-weight: 400; line-height: 1; }
+.my-words-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+.my-words-counts span { padding: 7px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.my-words-counts .known { background: var(--mint); color: var(--green); }
+.my-words-counts .again { background: var(--warm-soft); color: var(--ink); }
+
+/* The top card sits in the flow and gives the deck its height: it fills the free space, and when
+   its content needs more (a small phone, a long lesson) the deck grows and the page scrolls,
+   instead of the Start button sticking out of the card. The cards below take the same height. */
+.deck { display: flex; flex-direction: column; }
+.deck .deck-card.top { position: relative; inset: auto; flex: 1; }
+.deck.several .deck-card.top { margin: 20px 20px 0 0; }

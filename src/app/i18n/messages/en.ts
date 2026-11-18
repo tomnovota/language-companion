@@ -199,12 +199,13 @@ export const en = {
   "learn.deleteCard": "Delete card",
 
   // ------------------------------------------------------------ Learn: lessons
-  "lessons.ready": "Ready for you",
+  "lessons.heading": "Your lessons",
   "lessons.sourceNew": "New · from your translation",
   "lessons.sourceReview": "Review",
   "lessons.sourceStay": "For your stay",
-  "lessons.start_one": "Start · {count} word",
-  "lessons.start_other": "Start · {count} words",
+  "lessons.startShort": "Start",
+  "lessons.wordCount_one": "{count} word",
+  "lessons.wordCount_other": "{count} words",
   "lessons.dismiss": "Remove this lesson",
   "lessons.showLesson": "Show the lesson {title}",
   "lessons.removed": "Lesson removed",
@@ -229,9 +230,10 @@ export const en = {
   "lessons.example": "Example",
   "lessons.listen": "Listen to {word}",
   "lessons.back": "Back to lessons",
-  "lessons.next": "Next lesson",
   "lessons.swipeHint": "Swipe for the next lesson",
   "lessons.myWords": "My words",
+  "lessons.knownCount": "{count} known",
+  "lessons.againCount": "{count} to review",
 
   // ------------------------------------------------------------ Learn: warm-up
   "warmup.preparing": "Preparing your warm-up…",
