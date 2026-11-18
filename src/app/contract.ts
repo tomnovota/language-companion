@@ -29,13 +29,23 @@ export type MiniGame = typeof miniGames[number];
 export type GamePick = "ai" | "random";
 
 /** The learner's settings for practising, chosen with the ⚙ on the Learn screen. */
+/** The two kinds of simulation: talking with someone, or reading (or operating) something written. */
+export const simulationKinds = ["conversation", "document"] as const;
+export type SimulationKind = typeof simulationKinds[number];
+
+export function isSimulationKind(value: unknown): value is SimulationKind {
+  return typeof value === "string" && (simulationKinds as readonly string[]).includes(value);
+}
+
 export type PracticeSettings = {
   /** The mini-games that may appear in a warm-up; never empty. */
   games: MiniGame[];
   pick: GamePick;
+  /** The kind of simulation: chosen by the AI from the lesson's topic (auto), or always one kind. */
+  simulation: "auto" | SimulationKind;
 };
 
-export const defaultPractice: PracticeSettings = { games: [...miniGames], pick: "ai" };
+export const defaultPractice: PracticeSettings = { games: [...miniGames], pick: "ai", simulation: "auto" };
 
 /** The pair of languages for one translation. */
 export type LanguagePair = { from: string; to: string };
@@ -211,6 +221,8 @@ export type TutorTask = {
   game: MiniGame | "simulation";
   /** Simulation: what the learner must get done now (the word is then ""). */
   goal?: string;
+  /** A document task: the whole document as text, each part with its id. */
+  document?: string;
   /** The word or phrase being practised, in the language being learned. */
   word: string;
   meaning?: string;
@@ -378,6 +390,8 @@ export type WarmupRequest = {
 export type SimulationRequest = {
   action: "simulation";
   lesson: { title: string; words: LessonWord[] };
+  /** Always this kind; without it the AI chooses from the lesson's topic. */
+  kind?: SimulationKind;
   profile: Profile;
 };
 
@@ -502,8 +516,12 @@ export type LessonsModelInput = {
 export type SimulationModelInput = {
   learner?: LearnerInput;
   lesson: SimulationRequest["lesson"];
-  /** How many goals the roleplay has. */
+  /** The kind to write, or "choose" to pick it from the lesson. */
+  kind: SimulationKind | "choose";
+  /** How many goals a conversation has. */
   steps: number;
+  /** How many tasks a document has. */
+  documentTasks: number;
 };
 
 export type WarmupModelInput = {
@@ -566,16 +584,62 @@ export type SimulationOption = SpokenLine & { right: boolean; why: string };
 /** One small goal of the simulation: what to get done, the answers to pick from, and the partner's reply to the right one. */
 export type SimulationStep = { goal: string; options: SimulationOption[]; reply: SpokenLine };
 
+/** How many tasks a document simulation has. */
+export const documentTaskCount = 5;
+
+/** How a document looks: a menu or price list, a notice (lines of information), or the panel of a machine. */
+export const documentStyles = ["menu", "notice", "panel"] as const;
+export type DocumentStyle = typeof documentStyles[number];
+
+/** Something printed, in the language being learned, with its pronunciation and meaning. */
+export type DocumentText = { text: string; pronunciation: string; meaning: string };
+
+/** One part of a document that can be tapped: a line of a menu or notice, a button of a panel. price 0 = none. */
+export type DocumentItem = DocumentText & { id: string; price: number };
+
+export type DocumentSection = { id: string; heading: DocumentText; items: DocumentItem[] };
+
+/** A document the learner reads (or operates), built as parts that can be tapped and checked. */
+export type SimulationDocument = { style: DocumentStyle; title: DocumentText; sections: DocumentSection[] };
+
 /**
- * A guided roleplay of the lesson's situation, written by the AI before it starts: one line about
- * where the learner is, the other person, maybe their first line, and the goals in order.
+ * find: tap the part asked for. read: pick the answer. check: yes or no, then tap where it shows.
+ * decide: tap several items, either one from each section of pickFrom within budget, or exactly targets.
+ */
+export const documentTaskKinds = ["find", "read", "check", "decide"] as const;
+export type DocumentTaskKind = typeof documentTaskKinds[number];
+
+export type DocumentTask = {
+  kind: DocumentTaskKind;
+  /** The task, in the native language. */
+  prompt: string;
+  /** Ids of the items or sections that answer it (find, check, and decide without pickFrom). */
+  targets: string[];
+  /** read: the answers to pick from. */
+  options: string[];
+  /** read: the index of the right option; check: 0 = yes, 1 = no. */
+  answer: number;
+  /** decide on a menu: the money the learner has (0 = no limit) and the sections to take one item from each. */
+  budget: number;
+  pickFrom: string[];
+  /** One sentence explaining the right answer, in the native language. */
+  why: string;
+};
+
+/**
+ * A simulation of the lesson's situation, written by the AI before it starts. A conversation: one
+ * line about where the learner is, the other person, maybe their first line, and the goals in
+ * order. A document: the line about where they are, the document and its tasks from easy to hard.
  */
 export type SimulationResult = {
+  kind: SimulationKind;
   scene: string;
   partner: { name: string; role: string };
   /** The partner's first line, when they naturally speak first (a seller's greeting). */
   opening?: SpokenLine;
   steps: SimulationStep[];
+  document?: SimulationDocument;
+  tasks: DocumentTask[];
 };
 
 export type WarmupResult = {
@@ -736,10 +800,18 @@ const spokenLineSchema = {
   required: ["text", "pronunciation", "translation"]
 } as const;
 
+const documentTextSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: { text: { type: "string" }, pronunciation: { type: "string" }, meaning: { type: "string" } },
+  required: ["text", "pronunciation", "meaning"]
+} as const;
+
 export const simulationJsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
+    kind: { type: "string", enum: [...simulationKinds] },
     scene: { type: "string" },
     partner: {
       type: "object",
@@ -774,9 +846,63 @@ export const simulationJsonSchema = {
         },
         required: ["goal", "options", "reply"]
       }
+    },
+    document: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        style: { type: "string", enum: [...documentStyles] },
+        title: documentTextSchema,
+        sections: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              id: { type: "string" },
+              heading: documentTextSchema,
+              items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  properties: {
+                    id: { type: "string" },
+                    text: { type: "string" },
+                    pronunciation: { type: "string" },
+                    meaning: { type: "string" },
+                    price: { type: "number" }
+                  },
+                  required: ["id", "text", "pronunciation", "meaning", "price"]
+                }
+              }
+            },
+            required: ["id", "heading", "items"]
+          }
+        }
+      },
+      required: ["style", "title", "sections"]
+    },
+    tasks: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          kind: { type: "string", enum: [...documentTaskKinds] },
+          prompt: { type: "string" },
+          targets: { type: "array", items: { type: "string" } },
+          options: { type: "array", items: { type: "string" } },
+          answer: { type: "integer" },
+          budget: { type: "number" },
+          pickFrom: { type: "array", items: { type: "string" } },
+          why: { type: "string" }
+        },
+        required: ["kind", "prompt", "targets", "options", "answer", "budget", "pickFrom", "why"]
+      }
     }
   },
-  required: ["scene", "partner", "opening", "steps"]
+  required: ["kind", "scene", "partner", "opening", "steps", "document", "tasks"]
 } as const;
 
 // ---------------------------------------------------------------- runtime validation of output
@@ -913,13 +1039,60 @@ function parseSpokenLine(value: unknown, label: string): SpokenLine {
   return { text: asText(line, "text").trim(), pronunciation: asText(line, "pronunciation").trim(), translation: asText(line, "translation").trim() };
 }
 
+function parseDocumentText(value: unknown, label: string): DocumentText {
+  const text = asRecord(value, label);
+  return { text: asText(text, "text").trim(), pronunciation: asText(text, "pronunciation").trim(), meaning: asText(text, "meaning").trim() };
+}
+
+function parseDocument(value: unknown): SimulationDocument {
+  const document = asRecord(value, "document");
+  const sections = Array.isArray(document.sections) ? document.sections : [];
+  return {
+    style: (documentStyles as readonly string[]).includes(String(document.style)) ? document.style as DocumentStyle : "notice",
+    title: parseDocumentText(document.title, "document title"),
+    sections: sections.map((item) => {
+      const section = asRecord(item, "section");
+      const items = Array.isArray(section.items) ? section.items : [];
+      return {
+        id: asText(section, "id").trim(),
+        heading: parseDocumentText(section.heading, "section heading"),
+        items: items.map((entry) => {
+          const part = asRecord(entry, "document item");
+          const price = Number(part.price);
+          return { ...parseDocumentText(part, "document item"), id: asText(part, "id").trim(), price: Number.isFinite(price) && price > 0 ? price : 0 };
+        })
+      };
+    })
+  };
+}
+
+function parseDocumentTask(value: unknown): DocumentTask {
+  const task = asRecord(value, "task");
+  const texts = (key: string) => (Array.isArray(task[key]) ? (task[key] as unknown[]).map((item) => String(item).trim()).filter(Boolean) : []);
+  const number = (key: string) => (Number.isFinite(Number(task[key])) ? Number(task[key]) : 0);
+  return {
+    kind: (documentTaskKinds as readonly string[]).includes(String(task.kind)) ? task.kind as DocumentTaskKind : "find",
+    prompt: asText(task, "prompt").trim(),
+    targets: texts("targets"),
+    options: texts("options"),
+    answer: number("answer"),
+    budget: Math.max(0, number("budget")),
+    pickFrom: texts("pickFrom"),
+    why: typeof task.why === "string" ? task.why.trim() : ""
+  };
+}
+
 export function parseSimulationResult(value: unknown): SimulationResult {
   const source = asRecord(value, "simulation");
   const partner = asRecord(source.partner, "partner");
   const steps = source.steps;
   if (!Array.isArray(steps)) throw new Error("The AI response is missing the steps of the simulation.");
   const opening = source.opening ? parseSpokenLine(source.opening, "opening") : undefined;
+  const kind: SimulationKind = source.kind === "document" ? "document" : "conversation";
   return {
+    kind,
+    document: kind === "document" ? parseDocument(source.document) : undefined,
+    tasks: kind === "document" && Array.isArray(source.tasks) ? source.tasks.map(parseDocumentTask) : [],
     scene: asText(source, "scene").trim(),
     partner: { name: asText(partner, "name").trim(), role: asText(partner, "role").trim() },
     opening: opening?.text ? opening : undefined,
@@ -985,7 +1158,8 @@ export function practiceOf(profile?: Profile): PracticeSettings {
   const games = (Array.isArray(saved?.games) ? saved.games : []).filter((game): game is MiniGame => (miniGames as readonly string[]).includes(game));
   return {
     games: games.length > 0 ? miniGames.filter((game) => games.includes(game)) : [...defaultPractice.games],
-    pick: saved?.pick === "random" ? "random" : "ai"
+    pick: saved?.pick === "random" ? "random" : "ai",
+    simulation: isSimulationKind(saved?.simulation) ? saved.simulation : "auto"
   };
 }
 

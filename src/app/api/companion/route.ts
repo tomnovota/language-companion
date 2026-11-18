@@ -30,6 +30,8 @@ import {
   parseSimulationResult,
   simulationJsonSchema,
   simulationSteps,
+  documentTaskCount,
+  isSimulationKind,
   parseInterpretResult,
   parseSummaryResult,
   parseLearnResult,
@@ -51,6 +53,8 @@ import {
   type SimulationModelInput,
   type SimulationResult,
   type SimulationStep,
+  type DocumentTask,
+  type SimulationDocument,
   type MiniGame,
   type WarmupResult,
   type FollowUpModelInput,
@@ -170,7 +174,47 @@ function playableStep(step: SimulationStep): SimulationStep[] {
 const eastAsianScript = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 function simulationInWrongLanguage(result: SimulationResult, profile: Profile) {
   if (/chinese|japanese|korean|中文|日本|한국/i.test(nativeLanguageOf(profile))) return false;
-  return [result.scene, result.partner.role, ...result.steps.map((step) => step.goal)].some((text) => eastAsianScript.test(text));
+  return [result.scene, result.partner.role, ...result.steps.map((step) => step.goal), ...result.tasks.map((task) => task.prompt)].some((text) => eastAsianScript.test(text));
+}
+
+// Keeps the parts of a document that can be shown and tapped: unique ids, text, sections with items.
+function playableDocument(document: SimulationDocument | undefined): SimulationDocument | undefined {
+  if (!document) return undefined;
+  const seen = new Set<string>();
+  const fresh = (id: string) => Boolean(id) && !seen.has(id) && Boolean(seen.add(id));
+  const sections = document.sections
+    .filter((section) => fresh(section.id))
+    .map((section) => ({ ...section, items: section.items.filter((item) => item.text && fresh(item.id)) }))
+    .filter((section) => section.items.length > 0);
+  return sections.length > 0 ? { ...document, sections } : undefined;
+}
+
+// Keeps a task only when the browser can check it against the document: its parts exist, a read
+// task has its right answer among different options (shuffled here), and a decision on a menu can
+// be made within the budget.
+function playableTask(task: DocumentTask, document: SimulationDocument): DocumentTask[] {
+  const sections = new Map(document.sections.map((section) => [section.id, section]));
+  const ids = new Set(document.sections.flatMap((section) => [section.id, ...section.items.map((item) => item.id)]));
+  const items = new Set(document.sections.flatMap((section) => section.items.map((item) => item.id)));
+  const targets = task.targets.filter((id) => ids.has(id));
+  if (!task.prompt) return [];
+  if (task.kind === "find") return targets.length > 0 ? [{ ...task, targets, options: [], pickFrom: [] }] : [];
+  if (task.kind === "check") return targets.length > 0 && (task.answer === 0 || task.answer === 1) ? [{ ...task, targets, options: [], pickFrom: [] }] : [];
+  if (task.kind === "read") {
+    const options = Array.from(new Set(task.options));
+    const right = task.options[task.answer];
+    if (options.length < 2 || !right) return [];
+    const order = shuffled(options);
+    return [{ ...task, options: order, answer: order.indexOf(right), targets: [], pickFrom: [] }];
+  }
+  // decide: one item from each listed section within the budget, or exactly the targets.
+  const pickFrom = Array.from(new Set(task.pickFrom)).filter((id) => sections.get(id)?.items.some((item) => item.price > 0));
+  if (pickFrom.length > 0) {
+    const cheapest = pickFrom.reduce((sum, id) => sum + Math.min(...sections.get(id)!.items.filter((item) => item.price > 0).map((item) => item.price)), 0);
+    return task.budget === 0 || cheapest <= task.budget ? [{ ...task, pickFrom, targets: [], options: [] }] : [];
+  }
+  const exact = Array.from(new Set(targets.filter((id) => items.has(id))));
+  return exact.length > 0 ? [{ ...task, targets: exact, options: [], pickFrom: [], budget: 0 }] : [];
 }
 
 // A photo is sent as the storage path the browser uploaded it to: a JPEG in the user's own folder.
@@ -382,11 +426,14 @@ export async function POST(request: Request) {
       if (!body.profile || words.length === 0) {
         return NextResponse.json({ error: "A profile and the words of the lesson are required." }, { status: 400 });
       }
+      const asked = isSimulationKind(body.kind) ? body.kind : undefined;
       // AI INPUT (simulation): the shape of SimulationModelInput in app/contract.ts.
       const modelInput: SimulationModelInput = {
         learner: learnerForModel(body.profile),
         lesson: { title: String(body.lesson.title ?? ""), words: words.slice(0, 12) },
-        steps: simulationSteps
+        kind: asked ?? "choose",
+        steps: simulationSteps,
+        documentTasks: documentTaskCount
       };
       const write = async () => parseSimulationResult(await createStructuredResponse(
         getClient(),
@@ -394,14 +441,20 @@ export async function POST(request: Request) {
         simulationJsonSchema,
         simulationSystemPrompt(body.profile),
         modelInput,
-        { temperature: 0.7, maxTokens: 3000 }
+        { temperature: 0.7, maxTokens: 5000 }
       ));
       // Written in the wrong language now and then: once more, then it stands.
       let result = await write();
       if (simulationInWrongLanguage(result, body.profile)) result = await write();
+      if (result.kind === "document") {
+        const document = playableDocument(result.document);
+        const tasks = document ? result.tasks.flatMap((task) => playableTask(task, document)).slice(0, documentTaskCount) : [];
+        if (!document || tasks.length < 2) throw new Error("The AI did not write a document that can be played.");
+        return NextResponse.json({ ...result, document, tasks, steps: [], opening: undefined } satisfies SimulationResult);
+      }
       const steps = result.steps.flatMap(playableStep).slice(0, simulationSteps);
       if (steps.length === 0) throw new Error("The AI did not write a conversation that can be played.");
-      return NextResponse.json({ ...result, steps } satisfies SimulationResult);
+      return NextResponse.json({ ...result, steps, document: undefined, tasks: [] } satisfies SimulationResult);
     }
 
     if (body.action === "warmup") {
@@ -463,7 +516,7 @@ export async function POST(request: Request) {
         kind: body.kind as TutorKind,
         question: body.kind === "question" ? question : undefined,
         lessonTitle: String(body.lessonTitle ?? ""),
-        task,
+        task: { ...task, document: typeof task.document === "string" ? task.document.slice(0, 4000) : undefined },
         conversation: (Array.isArray(body.conversation) ? body.conversation : []).slice(-maxTutorContext).map((message) => ({ role: message.role, text: String(message.text ?? "") }))
       };
       // The helper's answer has the same shape as a follow-up answer: {"answer": "…"}.

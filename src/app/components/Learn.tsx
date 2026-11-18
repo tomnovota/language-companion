@@ -3,7 +3,7 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type PracticeSettings, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type SimulationDocument, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
@@ -47,7 +47,7 @@ export type WarmupPlan = { games: MiniGame[]; reason: string; words: WarmupWord[
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "words" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, practice, onPracticeChange, onFocusMode, onAskTutor, words }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, level, practice, onPracticeChange, onFocusMode, onAskTutor, words }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -61,6 +61,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   /** Asks for the warm-up of a lesson unless it is ready or on its way; `again` retries after an error. */
   onPrepareWarmup: (lesson: Lesson, again?: boolean) => void;
   simulations: Record<string, SimulationState>;
+  /** The learner's level from the profile: beginners see the pronunciation in a document. */
+  level: string;
   /** Asks for the simulation of a lesson unless it is ready or on its way; `again` retries after an error. */
   onPrepareSimulation: (lesson: Lesson, again?: boolean) => void;
   practice: PracticeSettings;
@@ -150,6 +152,23 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
     );
   }
   if (opened && view.kind === "simulation") {
+    const prepared = simulations[opened.id];
+    if (prepared?.status === "ready" && prepared.simulation.kind === "document" && prepared.simulation.document) {
+      return (
+        <DocumentView
+          key={opened.id}
+          lesson={opened}
+          scene={prepared.simulation.scene}
+          document={prepared.simulation.document}
+          tasks={prepared.simulation.tasks}
+          language={learningLanguage}
+          level={level}
+          onAskTutor={onAskTutor}
+          onExit={() => setView({ kind: "lesson", id: opened.id })}
+          onDone={back}
+        />
+      );
+    }
     return (
       <SimulationView
         key={opened.id}
@@ -686,7 +705,8 @@ function useTypewriter(text: string, speed = 32) {
     const timer = window.setInterval(() => setCount((current) => Math.min(current + 1, text.length)), speed);
     return () => window.clearInterval(timer);
   }, [text, speed]);
-  return { shown: text.slice(0, count), done: text.length > 0 && count >= text.length };
+  // An empty line counts as written out at once.
+  return { shown: text.slice(0, count), done: count >= text.length };
 }
 
 type ChatLine = { from: "partner" | "you"; line: SpokenLine };
@@ -896,6 +916,369 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
   );
 }
 
+// ---------------------------------------------------------------- one lesson: the document simulation
+
+/** The document as text for the helper: every part with its id, text, pronunciation, meaning and price. */
+function documentAsText(document: SimulationDocument) {
+  const line = (part: DocumentText, id = "", price = 0) => `${id ? `[${id}] ` : ""}${part.text} (${part.pronunciation}) = ${part.meaning}${price ? ` · ${price}` : ""}`;
+  return [line(document.title), ...document.sections.flatMap((section) => [line(section.heading, section.id), ...section.items.map((item) => `  ${line(item, item.id, item.price)}`)])].join("\n");
+}
+
+// Beginners see the pronunciation under every part of a document; from the intermediate level on,
+// only when they hold a part.
+const showsPronunciation = (level: string) => !/intermediate|advanced/i.test(level);
+
+type DocumentPart = { part: DocumentText; price: number; section?: string };
+
+// The document simulation, in focus mode: after the line of the scene the document comes and stays
+// at the top; below it one task after another, from finding a part (tapped right in the document)
+// to reading, a yes/no question with its proof, and a small decision. Holding a part shows what it
+// means (counted as help). A wrong tap says what was tapped; after two misses the right part glows.
+function DocumentView({ lesson, scene: sceneLine, document, tasks, language, level, onAskTutor, onExit, onDone }: {
+  lesson: Lesson;
+  scene: string;
+  document: SimulationDocument;
+  tasks: DocumentTask[];
+  language: string;
+  level: string;
+  onAskTutor: AskTutor;
+  onExit: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useI18n();
+  const scene = useTypewriter(sceneLine);
+  const [shown, setShown] = useState(false); // the document has come
+  const [index, setIndex] = useState(0);
+  const [results, setResults] = useState<boolean[]>([]); // per task: right without help or not
+  const [misses, setMisses] = useState(0);
+  const [helped, setHelped] = useState(false);
+  const [flash, setFlash] = useState<{ id: string; right: boolean } | null>(null);
+  const [note, setNote] = useState("");
+  const [tried, setTried] = useState<number[]>([]); // wrong options of a read or yes/no question
+  const [proving, setProving] = useState(false); // check: answered right, now tap where it shows
+  const [picked, setPicked] = useState<string[]>([]); // decide: the items chosen
+  const [revealed, setRevealed] = useState<string[]>([]); // what glows after two misses
+  const [solved, setSolved] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [peek, setPeek] = useState<string | null>(null); // the part held, with its meaning
+  const pressTimer = useRef<number>();
+  const pressed = useRef(false); // a hold shows the meaning and is not a tap
+  const flashTimer = useRef<number>();
+  const dock = useRef<HTMLDivElement>(null);
+  useEffect(() => () => {
+    window.clearTimeout(pressTimer.current);
+    window.clearTimeout(flashTimer.current);
+  }, []);
+  const lang = speechCode(language);
+  const pronunciation = showsPronunciation(level);
+  const task = shown && !finished ? tasks[index] : undefined;
+
+  const parts = new Map<string, DocumentPart>();
+  document.sections.forEach((section) => {
+    parts.set(section.id, { part: section.heading, price: 0 });
+    section.items.forEach((item) => parts.set(item.id, { part: item, price: item.price, section: section.id }));
+  });
+  const hits = (id: string, targets: string[]) => targets.includes(id) || targets.includes(parts.get(id)?.section ?? "");
+  const total = picked.reduce((sum, id) => sum + (parts.get(id)?.price ?? 0), 0);
+
+  // When the line of the scene is written out, the document comes, and with it the first task.
+  useEffect(() => {
+    if (!scene.done || shown) return;
+    const timer = window.setTimeout(() => setShown(true), 450);
+    return () => window.clearTimeout(timer);
+  }, [scene.done, shown]);
+  // The newest part of the task stays in view.
+  useEffect(() => {
+    dock.current?.scrollTo({ top: dock.current.scrollHeight, behavior: "smooth" });
+  }, [index, solved, proving, note, finished, picked.length]);
+
+  function blink(id: string, right: boolean) {
+    window.clearTimeout(flashTimer.current);
+    setFlash({ id, right });
+    if (!right) flashTimer.current = window.setTimeout(() => setFlash(null), 700);
+  }
+  // One item from each section of pickFrom, the cheapest: a choice that always fits the budget.
+  function solutionOf(current: DocumentTask) {
+    if (current.pickFrom.length === 0) return current.targets;
+    return current.pickFrom.flatMap((id) => {
+      const section = document.sections.find((item) => item.id === id);
+      const priced = section?.items.filter((item) => item.price > 0) ?? [];
+      return priced.length > 0 ? [priced.reduce((low, item) => (item.price < low.price ? item : low)).id] : [];
+    });
+  }
+  function miss(message: string) {
+    if (!task) return;
+    const count = misses + 1;
+    setMisses(count);
+    if (count < 2) {
+      setNote(`${message} ${t("sim.retry")}`.trim());
+      return;
+    }
+    // Two misses: the way is shown, and the task counts as done with help.
+    setHelped(true);
+    const choosing = task.kind === "read" || (task.kind === "check" && !proving);
+    setRevealed(choosing ? [`option:${task.answer}`] : task.kind === "decide" ? solutionOf(task) : task.targets);
+    setNote(`${task.why} ${t(choosing ? "doc.pickHighlighted" : "doc.tapHighlighted")}`.trim());
+  }
+  function solve() {
+    setSolved(true);
+    setResults((list) => [...list, misses === 0 && !helped]);
+    setNote("");
+    setRevealed([]);
+  }
+  function next() {
+    if (index + 1 >= tasks.length) {
+      setFinished(true);
+      return;
+    }
+    setIndex(index + 1);
+    setMisses(0);
+    setHelped(false);
+    setFlash(null);
+    setNote("");
+    setTried([]);
+    setProving(false);
+    setPicked([]);
+    setRevealed([]);
+    setSolved(false);
+  }
+
+  function tapPart(id: string) {
+    if (pressed.current) {
+      pressed.current = false;
+      return;
+    }
+    if (!task || solved) return;
+    const found = parts.get(id);
+    if (!found) return;
+    if (task.kind === "decide") {
+      if (!found.section) return; // a heading is not something to pick
+      setPicked((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+      return;
+    }
+    if (task.kind !== "find" && !(task.kind === "check" && proving)) return;
+    if (hits(id, task.targets)) {
+      blink(id, true);
+      solve();
+    } else {
+      blink(id, false);
+      miss(t("doc.thatIs", { text: found.part.text, meaning: found.part.meaning }));
+    }
+  }
+  function choose(option: number) {
+    if (!task || solved || tried.includes(option)) return;
+    if (option === task.answer) {
+      setTried([]);
+      setRevealed([]);
+      if (task.kind === "check") {
+        setProving(true);
+        setNote("");
+      } else {
+        solve();
+      }
+      return;
+    }
+    setTried((current) => [...current, option]);
+    miss("");
+  }
+  // A decision: one item from each section asked for, within the budget; or exactly the parts asked for.
+  function judge(current: DocumentTask) {
+    if (current.pickFrom.length === 0) {
+      return picked.length === current.targets.length && current.targets.every((id) => picked.includes(id)) ? "" : t("doc.notQuite");
+    }
+    for (const sectionId of current.pickFrom) {
+      const count = picked.filter((id) => parts.get(id)?.section === sectionId).length;
+      const name = parts.get(sectionId)?.part.meaning ?? "";
+      if (count === 0) return t("doc.missing", { what: name });
+      if (count > 1) return t("doc.onlyOne", { what: name });
+    }
+    const extra = picked.find((id) => !current.pickFrom.includes(parts.get(id)?.section ?? ""));
+    if (extra) return t("doc.notNeeded", { what: parts.get(extra)?.part.meaning ?? "" });
+    if (current.budget > 0 && total > current.budget) return t("doc.overBudget", { total, budget: current.budget });
+    return "";
+  }
+  function submit() {
+    if (!task || solved) return;
+    const verdict = judge(task);
+    if (verdict) miss(verdict);
+    else solve();
+  }
+
+  // Holding a part shows its meaning (and pronunciation) for a moment.
+  function pressStart(id: string) {
+    pressed.current = false;
+    window.clearTimeout(pressTimer.current);
+    pressTimer.current = window.setTimeout(() => {
+      pressed.current = true;
+      setPeek(id);
+      if (task && !solved) setHelped(true);
+      window.setTimeout(() => setPeek((current) => (current === id ? null : current)), 2600);
+    }, 450);
+  }
+  const pressEnd = () => window.clearTimeout(pressTimer.current);
+  const partProps = (id: string) => ({
+    type: "button" as const,
+    onPointerDown: () => pressStart(id),
+    onPointerUp: pressEnd,
+    onPointerLeave: pressEnd,
+    onPointerCancel: pressEnd,
+    onContextMenu: (event: MouseEvent) => event.preventDefault(),
+    onClick: () => tapPart(id)
+  });
+  const stateOf = (id: string) => {
+    if (flash?.id === id) return flash.right ? "right" : "miss";
+    if (revealed.includes(id)) return "reveal";
+    if (picked.includes(id)) return solved ? "right" : "picked";
+    return "";
+  };
+  const peekOf = (part: DocumentText) => <span className="doc-peek">{pronunciation ? "" : `${part.pronunciation} · `}{part.meaning}</span>;
+
+  const tutorTask: TutorTask | null = task && !solved ? {
+    game: "simulation",
+    word: "",
+    goal: task.prompt,
+    document: documentAsText(document),
+    options: task.kind === "read" ? task.options : undefined,
+    stage: misses > 0 ? "wrong" : "before"
+  } : null;
+  const hint = !task ? "" : task.kind === "find" ? "doc.tapHint" : task.kind === "read" ? "doc.pickAnswer" : task.kind === "check" ? (proving ? "doc.tapEvidence" : "doc.yesNo") : "doc.pickItems";
+  const helpedCount = results.filter((right) => !right).length;
+
+  return (
+    <section className="learn-screen doc-sim">
+      <div className="warmup-top">
+        <button className="warmup-close" type="button" aria-label={t("sim.exit")} onClick={onExit}><CloseIcon size={26} /></button>
+        <span aria-hidden="true" />
+        {tutorTask ? <Helper key={index} task={tutorTask} lessonTitle={plainLessonTitle(lesson.title)} language={language} onAsk={onAskTutor} onOpenChange={() => undefined} /> : <span aria-hidden="true" />}
+      </div>
+      <div className="step-bar" role="progressbar" aria-label={t("doc.tasks", { count: tasks.length })} aria-valuemin={0} aria-valuemax={tasks.length} aria-valuenow={results.length}>
+        {tasks.map((_, item) => (
+          <span key={item} style={{ "--order": item } as CSSProperties} className={item < results.length ? (results[item] ? "right" : "wrong") : ""} />
+        ))}
+      </div>
+
+      <div className={`doc-scene ${shown ? "small" : ""}`}>
+        {!shown && <span className="encounter-icon sim-emoji" aria-hidden="true">{lesson.emoji}</span>}
+        <p aria-label={sceneLine}>
+          <span aria-hidden="true">{scene.shown}</span>
+          <span className={`sim-caret ${scene.done ? "hidden" : ""}`} aria-hidden="true" />
+        </p>
+      </div>
+
+      {shown && (
+        <div className={`sim-doc ${document.style} ${expanded ? "expanded" : ""}`}>
+          <div className="doc-paper">
+            <div className="doc-title">
+              <strong lang={lang}>{document.title.text}</strong>
+              {pronunciation && <small>{document.title.pronunciation}</small>}
+            </div>
+            {document.sections.map((section) => (
+              <div key={section.id} className={`doc-section ${stateOf(section.id)}`}>
+                <button className="doc-heading" {...partProps(section.id)}>
+                  <span lang={lang}>{section.heading.text}</span>
+                  {pronunciation && <small>{section.heading.pronunciation}</small>}
+                  {peek === section.id && peekOf(section.heading)}
+                </button>
+                <div className="doc-items">
+                  {section.items.map((item) => (
+                    <button key={item.id} className={`doc-item ${stateOf(item.id)}`} {...partProps(item.id)}>
+                      <span className="doc-item-name">
+                        <span lang={lang}>{item.text}</span>
+                        {pronunciation && <small>{item.pronunciation}</small>}
+                      </span>
+                      {document.style === "menu" && <span className="doc-leader" aria-hidden="true" />}
+                      {item.price > 0 && <span className="doc-price">{item.price}</span>}
+                      {peek === item.id && peekOf(item)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="doc-bar">
+            <small>{t("doc.holdHint")}</small>
+            <button type="button" className="doc-expand" onClick={() => setExpanded(!expanded)}>{t(expanded ? "doc.shrink" : "doc.expand")}</button>
+          </div>
+        </div>
+      )}
+
+      <div className="doc-dock" ref={dock}>
+        {task && (
+          <div key={index} className="sim-turn">
+            <div className="sim-goal">
+              <span className="eyebrow learn-label">{t("doc.task", { current: index + 1, total: tasks.length })}</span>
+              <strong>{task.prompt}</strong>
+            </div>
+            {!solved && <p className="sim-prompt">{t(hint as MessageKey)}</p>}
+            {note && !solved && (
+              <p key={`${misses}-${note}`} className="sim-guide" role="status"><span aria-hidden="true">✦</span> {note}</p>
+            )}
+            {!solved && task.kind === "read" && (
+              <div className="sim-options">
+                {task.options.map((option, item) => (
+                  <button key={option} type="button" className={`sim-option doc-option ${tried.includes(item) ? "missed" : ""} ${revealed.includes(`option:${item}`) ? "reveal" : ""}`} disabled={tried.includes(item)} onClick={() => choose(item)}>
+                    <span>{option}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {!solved && task.kind === "check" && !proving && (
+              <div className="doc-yes-no">
+                {[t("doc.yes"), t("doc.no")].map((label, item) => (
+                  <button key={label} type="button" className={`sim-option doc-option ${tried.includes(item) ? "missed" : ""} ${revealed.includes(`option:${item}`) ? "reveal" : ""}`} disabled={tried.includes(item)} onClick={() => choose(item)}>
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {!solved && task.kind === "decide" && (
+              <div className="doc-tray">
+                <span className="eyebrow learn-label">{t("doc.yourPick")}</span>
+                {picked.length === 0
+                  ? <p className="doc-tray-empty">{t("doc.nothingYet")}</p>
+                  : (
+                    <ul>
+                      {picked.map((id) => (
+                        <li key={id}><span lang={lang}>{parts.get(id)?.part.text}</span>{(parts.get(id)?.price ?? 0) > 0 && <b>{parts.get(id)?.price}</b>}</li>
+                      ))}
+                    </ul>
+                  )}
+                {task.budget > 0 && <p className={`doc-total ${total > task.budget ? "over" : ""}`}>{t("doc.total", { total, budget: task.budget })}</p>}
+                <button className="primary-button" type="button" disabled={picked.length === 0} onClick={submit}>
+                  <span>{t("doc.check")}</span>
+                  <span aria-hidden="true">✓</span>
+                </button>
+              </div>
+            )}
+            {solved && (
+              <div className="exercise-feedback right" role="status">
+                <strong>✓ {t("warmup.correct")}</strong>
+                {task.why && <p>{task.why}</p>}
+                <button className="primary-button" type="button" onClick={next} autoFocus>
+                  <span>{t("warmup.next")}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {finished && (
+          <div className="sim-result">
+            <span className="sim-result-seal" aria-hidden="true"><CheckIcon size={28} /></span>
+            <strong>{t("doc.done")}</strong>
+            <small>{t("doc.tasks", { count: tasks.length })} · {helpedCount > 0 ? t("sim.helped", { count: helpedCount }) : t("sim.flawless")}</small>
+            <button className="primary-button" type="button" onClick={onDone}>
+              <span>{t("sim.finish")}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // A line of the partner: who says it, the line, its pronunciation, and on demand its translation.
 function PartnerLine({ line, who, initial, language }: { line: SpokenLine; who: string; initial: string; language: string }) {
   const { t } = useI18n();
@@ -929,6 +1312,7 @@ const hasCharacters = (word: string) => /[\u3400-\u9fff]/.test(word);
 // The actions pinned at the top of the helper: at most three, the ones the learner may need now.
 function helperActions(task: TutorTask): HelperAction[] {
   const remember: HelperAction = { kind: "remember", icon: AnchorIcon, label: "tutor.remember" };
+  if (task.game === "simulation" && task.document) return [{ kind: "hint", icon: BulbIcon, label: "tutor.whereToLook" }];
   if (task.game === "simulation") {
     // What to say, and what the other person just said (when they said something).
     const said: HelperAction[] = task.sentence
@@ -1609,6 +1993,9 @@ function GameIcon({ game, size }: { game: MiniGame; size: number }) {
   return <GameGlyph size={size} />;
 }
 
+const simulationLabels = { auto: "settings.simAuto", conversation: "settings.simConversation", document: "settings.simDocument" } as const satisfies Record<PracticeSettings["simulation"], MessageKey>;
+const simulationHints = { auto: "settings.simAutoHint", conversation: "settings.simConversationHint", document: "settings.simDocumentHint" } as const satisfies Record<PracticeSettings["simulation"], MessageKey>;
+
 function SettingsButton({ onClick }: { onClick: () => void }) {
   const { t } = useI18n();
   return <button className="settings-button" type="button" aria-label={t("settings.open")} onClick={onClick}><SettingsIcon size={23} /></button>;
@@ -1670,6 +2057,18 @@ function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSett
           <button type="button" className={practice.pick === "random" ? "active" : ""} aria-pressed={practice.pick === "random"} onClick={() => onChange({ ...practice, pick: "random" })}><ShuffleIcon size={16} /> {t("settings.pickRandom")}</button>
         </div>
         <small className="settings-explain">{t(practice.pick === "ai" ? "settings.pickAiHint" : "settings.pickRandomHint")}</small>
+
+        <div className="settings-section">
+          <span className="eyebrow learn-label">{t("settings.simulation")}</span>
+        </div>
+        <div className="pick-switch three" role="group" aria-label={t("settings.simulation")}>
+          {(["auto", "conversation", "document"] as const).map((kind) => (
+            <button key={kind} type="button" className={practice.simulation === kind ? "active" : ""} aria-pressed={practice.simulation === kind} onClick={() => onChange({ ...practice, simulation: kind })}>
+              {t(simulationLabels[kind])}
+            </button>
+          ))}
+        </div>
+        <small className="settings-explain">{t(simulationHints[practice.simulation])}</small>
 
         <button className="primary-button" type="button" onClick={onClose}>
           <span>{t("settings.done")}</span>
