@@ -223,6 +223,7 @@ export const en = {
   "lessons.none": "Nothing new this time. Try describing what you'd like to practise.",
   "lessons.arrived": "New lesson: {title}",
   "lessons.open": "Open",
+  "lessons.tapToOpen": "Tap to open",
   "lessons.newBadge": "New lessons",
   "lessons.today": "Today's lesson",
   "lessons.example": "Example",

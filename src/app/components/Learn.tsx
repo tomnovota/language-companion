@@ -416,10 +416,12 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
               onPointerUp={top ? onPointerUp : undefined}
               onPointerCancel={top ? onPointerUp : undefined}
               onClickCapture={(event) => onCardClick(event, card, top)}
+              // The whole top card opens the lesson; a swipe or a tap on a card below does not (onCardClick).
+              onClick={top ? () => onStart(lesson.id) : undefined}
             >
               <div className="lesson-card-top">
                 <span className={`lesson-source ${lesson.source}`}>✦ {t(sourceLabels[lesson.source])}</span>
-                <button className="lesson-dismiss" type="button" tabIndex={focus} aria-label={t("lessons.dismiss")} onClick={() => onDismiss(lesson, card)}><CloseIcon size={16} /></button>
+                <button className="lesson-dismiss" type="button" tabIndex={focus} aria-label={t("lessons.dismiss")} onClick={(event) => { event.stopPropagation(); onDismiss(lesson, card); }}><CloseIcon size={16} /></button>
               </div>
               <div className="lesson-hero">
                 <span className="encounter-icon lesson-emoji" aria-hidden="true">{lesson.emoji}</span>
@@ -433,9 +435,9 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
                   {lesson.phrases.map((phrase) => <li key={phrase.target}>{phrase.target}</li>)}
                 </ul>
               </div>
-              <button className="primary-button lesson-start" type="button" tabIndex={focus} onClick={() => onStart(lesson.id)}>
-                <span>{t("lessons.startShort")}</span>
-                <span aria-hidden="true">→</span>
+              {/* A quiet hint that the card opens; a real button, so the lesson also opens from the keyboard. */}
+              <button className="lesson-open" type="button" tabIndex={focus} onClick={(event) => { event.stopPropagation(); onStart(lesson.id); }}>
+                {t("lessons.tapToOpen")} <span aria-hidden="true">›</span>
               </button>
             </article>
           );

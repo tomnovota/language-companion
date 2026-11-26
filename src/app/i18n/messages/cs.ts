@@ -221,6 +221,7 @@ export const cs: Dictionary = {
   "lessons.none": "Tentokrát nic nového nemám. Zkuste napsat, co chcete procvičit.",
   "lessons.arrived": "Nová lekce: {title}",
   "lessons.open": "Otevřít",
+  "lessons.tapToOpen": "Klepnutím otevřete",
   "lessons.newBadge": "Nové lekce",
   "lessons.today": "Dnešní lekce",
   "lessons.example": "Příklad",

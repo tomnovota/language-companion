@@ -927,7 +927,11 @@ button.card-toggle { cursor: pointer; }
 /* The phrase count above the phrases, and a large Start. */
 .lesson-preview { display: grid; gap: 10px; }
 .lesson-meta { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 1.8px; text-align: center; }
-.lesson-start { justify-content: center; gap: 12px; min-height: 60px; border-radius: 14px; font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+/* The lesson card opens with a tap anywhere; this quiet line only says so. */
+.deck-card.top { cursor: pointer; }
+.deck-card.top:active .lesson-hero { opacity: .75; }
+.lesson-open { align-self: center; display: flex; align-items: center; gap: 6px; margin-top: auto; padding: 8px 12px; border: 0; background: none; color: var(--green); font-size: 15px; font-weight: 700; }
+.lesson-open span { font-size: 20px; line-height: 1; }
 /* "My phrases" as a card of its own, with the two counts as pills. */
 .my-phrases-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 6px 16px #25312d0a; transition: transform .1s, background .2s; }
 .my-phrases-card:active { transform: scale(.99); background: var(--surface-muted); }
