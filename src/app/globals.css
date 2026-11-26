@@ -626,8 +626,8 @@ button.card-toggle { cursor: pointer; }
 .lesson-title { font-size: 32px; line-height: 1.12; letter-spacing: -1px; }
 .lesson-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
 .lesson-why { max-width: 330px; margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
-.lesson-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.lesson-words li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-muted); font: 500 15px/1.3 "Playfair Display", serif; }
+.lesson-phrases { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.lesson-phrases li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-muted); font: 500 15px/1.3 "Playfair Display", serif; }
 
 /* Waiting for the AI: the outline of a card. */
 .lesson-card-loading { gap: 10px; animation: none; }
@@ -644,7 +644,7 @@ button.card-toggle { cursor: pointer; }
 .deck-done small { max-width: 280px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .wish-panel textarea { font-size: 14px; }
 
-/* "My words": the cards, one tap away from the deck. */
+/* "My phrases": the cards, one tap away from the deck. */
 
 /* After ✕: undo, and an optional reason for the AI. Looks like the toast. */
 .dismiss-bar { position: fixed; z-index: 4; bottom: 83px; left: 50%; display: grid; gap: 8px; width: min(440px, calc(100% - 32px)); transform: translateX(-50%); padding: 10px 10px 12px 16px; border-radius: 16px; background: var(--toast-bg); color: var(--toast-ink); font-size: 12px; animation: fade-in .2s ease-out; }
@@ -661,7 +661,7 @@ button.card-toggle { cursor: pointer; }
 .bottom-nav .nav-button > span { position: relative; }
 .nav-dot { position: absolute; top: 3px; right: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--nav-ring); }
 
-/* The intro of a lesson: the topic in large type, today's words floating below it. It fills the
+/* The intro of a lesson: the topic in large type, today's phrases floating below it. It fills the
    screen like the deck (182px = header + bottom bar + the content's padding). */
 .lesson-intro { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; gap: 14px; }
 @media (min-width: 600px) { .lesson-intro { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
@@ -672,36 +672,36 @@ button.card-toggle { cursor: pointer; }
 .intro-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
 @keyframes intro-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
 @keyframes intro-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-/* Each word flies in from its own side, one after another, then keeps floating in its own rhythm. */
-.word-cloud { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px 14px; margin: 0; padding: 18px 0; list-style: none; }
-.word-cloud li { animation: word-fly .7s cubic-bezier(.3, 1.25, .5, 1) calc(.5s + var(--order) * .11s) both; }
-.word-bubble { display: grid; justify-items: center; gap: 3px; max-width: 190px; padding: 11px 18px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 8px 18px #25312d14; animation: word-float var(--float) ease-in-out calc(1.3s + var(--order) * .11s) infinite alternate; }
-.word-bubble strong { font: 500 24px/1.2 "Playfair Display", serif; }
+/* Each phrase flies in from its own side, one after another, then keeps floating in its own rhythm. */
+.phrase-cloud { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px 14px; margin: 0; padding: 18px 0; list-style: none; }
+.phrase-cloud li { animation: phrase-fly .7s cubic-bezier(.3, 1.25, .5, 1) calc(.5s + var(--order) * .11s) both; }
+.phrase-bubble { display: grid; justify-items: center; gap: 3px; max-width: 190px; padding: 11px 18px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 8px 18px #25312d14; animation: phrase-float var(--float) ease-in-out calc(1.3s + var(--order) * .11s) infinite alternate; }
+.phrase-bubble strong { font: 500 24px/1.2 "Playfair Display", serif; }
 .bubble-pronunciation { color: var(--green); font: 12px/1.4 "DM Mono", monospace; }
 .bubble-meaning { color: var(--ink-soft); font-size: 12px; line-height: 1.35; }
-.word-bubble:active { background: var(--mint); border-color: var(--mint); }
-@keyframes word-fly { from { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(.6); } to { opacity: 1; transform: none; } }
-@keyframes word-float { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
+.phrase-bubble:active { background: var(--mint); border-color: var(--mint); }
+@keyframes phrase-fly { from { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes phrase-float { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
 .intro-hint { margin: 0; color: var(--muted); font-size: 13px; text-align: center; animation: fade-in .4s 1.4s both; }
 .intro-continue { animation: intro-rise .45s 1.2s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .intro-emoji, .intro-eyebrow, .intro-title, .word-cloud li, .word-bubble, .intro-hint, .intro-continue { animation: none; }
+  .intro-emoji, .intro-eyebrow, .intro-title, .phrase-cloud li, .phrase-bubble, .intro-hint, .intro-continue { animation: none; }
 }
 
-/* One word up close, in a bottom sheet. */
-.word-sheet { gap: 8px; padding-bottom: 28px; }
-.word-sheet-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-.word-sheet-main strong { font: 500 40px/1.15 "Playfair Display", serif; }
-.word-pronunciation { color: var(--green); font: 13px/1.5 "DM Mono", monospace; }
-.word-meaning { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
-.word-example { display: grid; gap: 4px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
-.word-example p { margin: 4px 0 0; font-size: 17px; line-height: 1.5; }
-.word-example small { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
-.word-speak { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
-.word-speak:active { background: var(--mint); }
+/* One phrase up close, in a bottom sheet. */
+.phrase-sheet { gap: 8px; padding-bottom: 28px; }
+.phrase-sheet-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.phrase-sheet-main strong { font: 500 40px/1.15 "Playfair Display", serif; }
+.phrase-pronunciation { color: var(--green); font: 13px/1.5 "DM Mono", monospace; }
+.phrase-meaning { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
+.phrase-example { display: grid; gap: 4px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.phrase-example p { margin: 4px 0 0; font-size: 17px; line-height: 1.5; }
+.phrase-example small { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+.phrase-speak { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
+.phrase-speak:active { background: var(--mint); }
 
 /* The deck fills the screen between the header and the bottom bar, like a playing card;
-   "My words" stays at the bottom. 182px = header 72 + bottom bar 78 + the content's padding. */
+   "My phrases" stays at the bottom. 182px = header 72 + bottom bar 78 + the content's padding. */
 .learn-home { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; }
 @media (min-width: 600px) { .learn-home { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
 .learn-home .lesson-deck, .learn-home .deck-empty { flex: 1; display: flex; flex-direction: column; }
@@ -870,7 +870,7 @@ button.card-toggle { cursor: pointer; }
 .summary-score b small { color: var(--muted); font-size: 20px; }
 .summary-score > small { margin-top: 3px; color: var(--muted); font-size: 12px; }
 .summary-missed { display: grid; justify-items: center; gap: 10px; animation: fade-in .4s .7s both; }
-.summary-missed .lesson-words li { padding: 8px 15px; font-size: 19px; }
+.summary-missed .lesson-phrases li { padding: 8px 15px; font-size: 19px; }
 .summary-continue { min-height: 58px; font-size: 16px; animation: intro-rise .4s .8s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .summary-seal, .summary-hero h2, .summary-hero p, .summary-games li, .summary-meter span, .summary-missed, .summary-continue { animation: none; }
@@ -917,19 +917,19 @@ button.card-toggle { cursor: pointer; }
 .deck-dots button::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: 999px; background: var(--track); transform: translate(-50%, -50%); transition: width .25s, background .25s; }
 .deck-dots button.active { width: 30px; }
 .deck-dots button.active::after { width: 22px; background: var(--green-fill); }
-/* The word count above the words, and a large Start. */
+/* The phrase count above the phrases, and a large Start. */
 .lesson-preview { display: grid; gap: 10px; }
 .lesson-meta { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 1.8px; text-align: center; }
 .lesson-start { justify-content: center; gap: 12px; min-height: 60px; border-radius: 14px; font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
-/* "My words" as a card of its own, with the two counts as pills. */
-.my-words-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 6px 16px #25312d0a; transition: transform .1s, background .2s; }
-.my-words-card:active { transform: scale(.99); background: var(--surface-muted); }
-.my-words-card .icon-tile { width: 48px; height: 48px; }
-.my-words-copy { flex: 1; display: grid; gap: 3px; min-width: 0; }
-.my-words-copy strong { font-size: 18px; letter-spacing: -.3px; }
-.my-words-counts { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
-.my-words-counts .known { color: var(--green); }
-.my-words-card > b { color: var(--faint); font-size: 24px; font-weight: 400; line-height: 1; }
+/* "My phrases" as a card of its own, with the two counts as pills. */
+.my-phrases-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 6px 16px #25312d0a; transition: transform .1s, background .2s; }
+.my-phrases-card:active { transform: scale(.99); background: var(--surface-muted); }
+.my-phrases-card .icon-tile { width: 48px; height: 48px; }
+.my-phrases-copy { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.my-phrases-copy strong { font-size: 18px; letter-spacing: -.3px; }
+.my-phrases-counts { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.my-phrases-counts .known { color: var(--green); }
+.my-phrases-card > b { color: var(--faint); font-size: 24px; font-weight: 400; line-height: 1; }
 
 /* The top card sits in the flow and gives the deck its height: it fills the free space, and when
    its content needs more (a small phone, a long lesson) the deck grows and the page scrolls,
@@ -938,18 +938,18 @@ button.card-toggle { cursor: pointer; }
 .deck .deck-card.top { position: relative; inset: auto; flex: 1; }
 .deck.several .deck-card.top { margin: 20px 20px 0 0; }
 
-/* A line icon on a soft green tile: My words, the mini-games in the settings and in the summary. */
+/* A line icon on a soft green tile: My phrases, the mini-games in the settings and in the summary. */
 .icon-tile { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--mint); color: var(--green); }
 
-/* Match: the words on the left, their meanings on the right, one row per pair of buttons so the
+/* Match: the phrases on the left, their meanings on the right, one row per pair of buttons so the
    two columns line up. Selected: green ring; matched: green, quiet and locked; wrong: a shake. */
 .match-board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: auto; }
 .match-item { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 72px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 4px 10px #25312d0a; transition: background .2s, border-color .2s, color .2s, opacity .35s, box-shadow .2s, transform .12s; }
 .match-item:active:not(:disabled) { transform: scale(.97); }
 .match-item:disabled { cursor: default; }
-.match-item.word strong { font: 500 24px/1.25 "Playfair Display", serif; }
-.match-item.word small { color: var(--muted); font-size: 12px; font-weight: 500; visibility: hidden; }
-.match-item.word.selected small, .match-item.word.matched small { visibility: visible; }
+.match-item.phrase strong { font: 500 24px/1.25 "Playfair Display", serif; }
+.match-item.phrase small { color: var(--muted); font-size: 12px; font-weight: 500; visibility: hidden; }
+.match-item.phrase.selected small, .match-item.phrase.matched small { visibility: visible; }
 .match-item.selected { border-color: var(--green); background: var(--mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
 .match-item.matched { border-color: transparent; background: var(--mint); color: var(--green); opacity: .55; box-shadow: none; animation: match-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
 .match-item.miss { border-color: var(--orange); background: var(--warm-soft); animation: tile-shake .4s ease-in-out; }

@@ -44,7 +44,7 @@ import {
   gamesPerWarmup,
   gapLength,
   isPlayableGame,
-  maxReviewWords,
+  maxReviewPhrases,
   playableGames,
   maxTutorContext,
   tutorKinds,
@@ -392,7 +392,7 @@ export async function POST(request: Request) {
         waitingLessons: (Array.isArray(body.waiting) ? body.waiting : []).slice(0, maxLessons).map((lesson) => ({
           title: String(lesson?.title ?? ""),
           source: lesson?.source,
-          words: (Array.isArray(lesson?.words) ? lesson.words : []).map(String)
+          phrases: (Array.isArray(lesson?.phrases) ? lesson.phrases : []).map(String)
         })),
         dismissedLessons: (Array.isArray(body.dismissed) ? body.dismissed : []).slice(0, maxDismissed).map((lesson) => ({
           title: String(lesson?.title ?? ""),
@@ -415,22 +415,22 @@ export async function POST(request: Request) {
       // Only ids of encounters that were sent count; anything else becomes "no encounter".
       const knownIds = new Set(history.map((entry) => entry.id).filter(Boolean));
       const lessons = result.lessons
-        .filter((lesson) => lesson.title.trim() && lesson.words.length > 0)
+        .filter((lesson) => lesson.title.trim() && lesson.phrases.length > 0)
         .slice(0, modelInput.maxLessons)
         .map((lesson) => ({ ...lesson, encounterId: knownIds.has(lesson.encounterId) ? lesson.encounterId : "" }));
       return NextResponse.json({ lessons });
     }
 
     if (body.action === "simulation") {
-      const words = Array.isArray(body.lesson?.words) ? body.lesson.words : [];
-      if (!body.profile || words.length === 0) {
-        return NextResponse.json({ error: "A profile and the words of the lesson are required." }, { status: 400 });
+      const phrases = Array.isArray(body.lesson?.phrases) ? body.lesson.phrases : [];
+      if (!body.profile || phrases.length === 0) {
+        return NextResponse.json({ error: "A profile and the phrases of the lesson are required." }, { status: 400 });
       }
       const asked = isSimulationKind(body.kind) ? body.kind : undefined;
       // AI INPUT (simulation): the shape of SimulationModelInput in app/contract.ts.
       const modelInput: SimulationModelInput = {
         learner: learnerForModel(body.profile),
-        lesson: { title: String(body.lesson.title ?? ""), words: words.slice(0, 12) },
+        lesson: { title: String(body.lesson.title ?? ""), phrases: phrases.slice(0, 12) },
         kind: asked ?? "choose",
         steps: simulationSteps,
         documentTasks: documentTaskCount
@@ -458,9 +458,9 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "warmup") {
-      const words = Array.isArray(body.lesson?.words) ? body.lesson.words : [];
-      if (!body.profile || words.length === 0) {
-        return NextResponse.json({ error: "A profile and the words of the lesson are required." }, { status: 400 });
+      const phrases = Array.isArray(body.lesson?.phrases) ? body.lesson.phrases : [];
+      if (!body.profile || phrases.length === 0) {
+        return NextResponse.json({ error: "A profile and the phrases of the lesson are required." }, { status: 400 });
       }
       // Only games that can be played; without any, the ones that can.
       const asked = Array.from(new Set((Array.isArray(body.games) ? body.games : []).filter(isPlayableGame)));
@@ -470,12 +470,12 @@ export async function POST(request: Request) {
       // AI INPUT (warmup): the shape of WarmupModelInput in app/contract.ts.
       const modelInput: WarmupModelInput = {
         learner: learnerForModel(body.profile),
-        lesson: { title: String(body.lesson.title ?? ""), words: words.slice(0, 12) },
-        reviewWords: learned,
+        lesson: { title: String(body.lesson.title ?? ""), phrases: phrases.slice(0, 12) },
+        reviewPhrases: learned,
         games: (fixed ? offered.slice(0, gamesPerWarmup) : offered).map((id) => ({ id, what: miniGameDescriptions[id] })),
         pick: fixed ? "fixed" : "ai",
         maxGames: gamesPerWarmup,
-        maxReviewWords,
+        maxReviewPhrases,
         gapCount: gapLength
       };
       const result = parseWarmupResult(await createStructuredResponse(
@@ -496,7 +496,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         games: games.length > 0 ? games : ["cards"],
         reason: fixed ? "" : result.reason,
-        review: Array.from(new Set(result.review.filter((target) => knownTargets.has(target)))).slice(0, maxReviewWords),
+        review: Array.from(new Set(result.review.filter((target) => knownTargets.has(target)))).slice(0, maxReviewPhrases),
         gaps: games.includes("gap") ? written : []
       } satisfies WarmupResult);
     }
@@ -504,7 +504,7 @@ export async function POST(request: Request) {
     if (body.action === "tutor") {
       const question = body.question?.trim() ?? "";
       const task = body.task;
-      if (!body.profile || !(task?.word || task?.goal) || !(tutorKinds as readonly string[]).includes(body.kind) || (body.kind === "question" && !question)) {
+      if (!body.profile || !(task?.phrase || task?.goal) || !(tutorKinds as readonly string[]).includes(body.kind) || (body.kind === "question" && !question)) {
         return NextResponse.json({ error: "A profile, the task and what the helper should do are required." }, { status: 400 });
       }
       if (question.length > maxCustomPromptLength) {

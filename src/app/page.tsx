@@ -162,7 +162,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   screenRef.current = screen;
   // Focus mode: while a warm-up is played, the header and the bottom bar are hidden.
   const [focusMode, setFocusMode] = useState(false);
-  // The warm-up of each opened lesson, prepared once while the learner looks at the lesson's words.
+  // The warm-up of each opened lesson, prepared once while the learner looks at the lesson's phrases.
   const [warmups, setWarmups] = useState<Record<string, WarmupState>>({});
   const warmupsRef = useRef(warmups); // updated at once, so a second call never asks twice
   function setWarmup(id: string, state: WarmupState) {
@@ -437,7 +437,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         max: free,
         wish: options.wish?.trim() || undefined,
         newEncounterId: encounter?.id,
-        waiting: waiting.map((lesson) => ({ title: plainLessonTitle(lesson.title), source: lesson.source, words: lesson.words.map((word) => word.target) })),
+        waiting: waiting.map((lesson) => ({ title: plainLessonTitle(lesson.title), source: lesson.source, phrases: lesson.phrases.map((phrase) => phrase.target) })),
         dismissed: dismissedRef.current,
         learned: learnedCards(),
         history: historyForAI(material),
@@ -454,7 +454,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         why: lesson.why,
         source: lesson.source,
         encounterId: lesson.encounterId || undefined,
-        words: lesson.words,
+        phrases: lesson.phrases,
         seen: onLearn
       }));
       setLessonStore((store) => ({
@@ -493,19 +493,19 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     try {
       const result = await requestAI<WarmupResult>({
         action: "warmup",
-        lesson: { title: plainLessonTitle(lesson.title), words: lesson.words },
+        lesson: { title: plainLessonTitle(lesson.title), phrases: lesson.phrases },
         learned: learnedCards(),
         games,
         pick: practice.pick,
         profile
       });
-      // The older words the AI brought back, with what the learner's cards say about them.
+      // The older phrases the AI brought back, with what the learner's cards say about them.
       const review = result.review.flatMap((target) => {
         const card = cards.find((item) => item.target === target);
         return card ? [{ target: card.target, meaning: card.meaning, pronunciation: card.pronunciation, isNew: false }] : [];
       });
-      const words = [...lesson.words.map((word) => ({ ...word, isNew: true })), ...review];
-      if (round === practiceRound.current) setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, words, gaps: result.gaps } });
+      const phrases = [...lesson.phrases.map((phrase) => ({ ...phrase, isNew: true })), ...review];
+      if (round === practiceRound.current) setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, phrases, gaps: result.gaps } });
     } catch (reason: unknown) {
       if (round === practiceRound.current) setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
     }
@@ -519,7 +519,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     // A conversation or a document: as set in the learning settings, or chosen by the AI.
     const choice = practiceOf(profile).simulation;
     try {
-      const simulation = await requestAI<SimulationResult>({ action: "simulation", lesson: { title: plainLessonTitle(lesson.title), words: lesson.words }, kind: choice === "auto" ? undefined : choice, profile });
+      const simulation = await requestAI<SimulationResult>({ action: "simulation", lesson: { title: plainLessonTitle(lesson.title), phrases: lesson.phrases }, kind: choice === "auto" ? undefined : choice, profile });
       if (round === practiceRound.current) setSimulation(lesson.id, { status: "ready", simulation });
     } catch (reason: unknown) {
       if (round === practiceRound.current) setSimulation(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
@@ -725,7 +725,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               onPracticeChange={changePractice}
               onFocusMode={setFocusMode}
               onAskTutor={async (request) => (await requestAI<FollowUpResult>({ action: "tutor", ...request, profile })).answer}
-              words={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
+              phrases={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}
           {screen === "profile" && <ProfileScreen profile={profile} setProfile={setProfile} account={{ email, syncStatus, onSignOut: signOut, onDeleteAccount: deleteAccount }} />}

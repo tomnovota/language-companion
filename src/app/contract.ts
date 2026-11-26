@@ -146,12 +146,12 @@ export type Encounter = {
 /** One Anki-style card of the Learn screen. */
 export type Phrase = { id: string; target: string; meaning: string; pronunciation: string; context: string };
 
-/** Why the AI suggested a lesson: a newly saved encounter, words to review, or the learner's stay. */
+/** Why the AI suggested a lesson: a newly saved encounter, phrases to review, or the learner's stay. */
 export const lessonSources = ["new", "review", "stay"] as const;
 export type LessonSource = typeof lessonSources[number];
 
-/** One word or short phrase a lesson teaches, with a sentence from the situation that uses it. */
-export type LessonWord = {
+/** One phrase a lesson teaches, with a sentence from the situation that uses it. */
+export type LessonPhrase = {
   target: string;
   meaning: string;
   pronunciation: string;
@@ -162,7 +162,7 @@ export type LessonWord = {
 };
 
 /**
- * A lesson the AI prepared for the Learn screen: one real-life situation and the words for it.
+ * A lesson the AI prepared for the Learn screen: one real-life situation and the phrases for it.
  * Up to maxLessons wait in the deck; the learner starts one or removes it.
  */
 export type Lesson = {
@@ -176,7 +176,7 @@ export type Lesson = {
   source: LessonSource;
   /** The encounter the lesson is built on; absent for a lesson about the learner's stay. */
   encounterId?: string;
-  words: LessonWord[];
+  phrases: LessonPhrase[];
   /** False until the learner has seen it on the Learn screen; unseen lessons put a dot on the Learn tab. */
   seen: boolean;
 };
@@ -196,15 +196,15 @@ export const gapMark = "___";
  * checks the learner's choice at once, without asking the AI again.
  */
 export type GapExercise = {
-  /** The word or phrase being practised, in the language being learned. */
-  word: string;
-  /** True for a word of this lesson, false for an older word being reviewed. */
+  /** The phrase being practised, in the language being learned. */
+  phrase: string;
+  /** True for a phrase of this lesson, false for an older phrase being reviewed. */
   isNew: boolean;
-  /** A sentence in the language being learned with gapMark where the word goes. */
+  /** A sentence in the language being learned with gapMark where the phrase goes. */
   sentence: string;
   /** The whole sentence in the learner's native language. */
   hint: string;
-  /** Possible words in the language being learned. */
+  /** Possible phrases in the language being learned. */
   options: string[];
   /** The index of the right option. */
   answer: number;
@@ -216,25 +216,25 @@ export type GapExercise = {
 export const tutorKinds = ["hint", "slow", "remember", "characters", "real", "breakdown", "example", "difference", "why", "question"] as const;
 export type TutorKind = typeof tutorKinds[number];
 
-/** The task on screen when the learner asks the helper: a flashcard, a gap sentence, a word to match, a card of the speed round, or a goal of the simulation. */
+/** The task on screen when the learner asks the helper: a flashcard, a gap sentence, a phrase to match, a card of the speed round, or a goal of the simulation. */
 export type TutorTask = {
   game: MiniGame | "simulation";
-  /** Simulation: what the learner must get done now (the word is then ""). */
+  /** Simulation: what the learner must get done now (the phrase is then ""). */
   goal?: string;
   /** A document task: the whole document as text, each part with its id. */
   document?: string;
-  /** The word or phrase being practised, in the language being learned. */
-  word: string;
+  /** The phrase being practised, in the language being learned. */
+  phrase: string;
   meaning?: string;
   pronunciation?: string;
   /** Gap: the sentence with gapMark, and the whole sentence in the native language. Simulation: what the partner said last, and its meaning. */
   sentence?: string;
   translation?: string;
   options?: string[];
-  /** Gap: the right option, and the one the learner chose. Match and speed: chosen is the word whose meaning was wrongly taken for this one. */
+  /** Gap: the right option, and the one the learner chose. Match and speed: chosen is the phrase whose meaning was wrongly taken for this one. */
   right?: string;
   chosen?: string;
-  /** before: card not turned / sentence not answered / word not matched; after: turned, answered or matched right; wrong: answered or matched wrong. */
+  /** before: card not turned / sentence not answered / phrase not matched; after: turned, answered or matched right; wrong: answered or matched wrong. */
   stage: "before" | "after" | "wrong";
 };
 
@@ -289,8 +289,8 @@ export const maxDismissed = 20;
 export const gamesPerWarmup = 2;
 /** How many exercises the "Fill the gap" mini-game has. */
 export const gapLength = 5;
-/** How many older words a warm-up brings back at most. */
-export const maxReviewWords = 3;
+/** How many older phrases a warm-up brings back at most. */
+export const maxReviewPhrases = 3;
 /** How many earlier messages of the helper's conversation are sent as context. */
 export const maxTutorContext = 8;
 
@@ -362,7 +362,7 @@ export type LessonsRequest = {
   /** The encounter that was just saved; only with the encounter trigger. */
   newEncounterId?: string;
   /** The lessons already waiting in the deck, so the new ones do not repeat them. */
-  waiting: { title: string; source: LessonSource; words: string[] }[];
+  waiting: { title: string; source: LessonSource; phrases: string[] }[];
   /** The lessons the learner removed, newest first. */
   dismissed: DismissedLesson[];
   learned: LearnedCard[];
@@ -372,13 +372,13 @@ export type LessonsRequest = {
 };
 
 /**
- * Asks the AI to plan the warm-up of a lesson: its mini-games, the older words to review, and
+ * Asks the AI to plan the warm-up of a lesson: its mini-games, the older phrases to review, and
  * the sentences of "Fill the gap".
  */
 export type WarmupRequest = {
   action: "warmup";
-  lesson: { title: string; words: LessonWord[] };
-  /** The learner's older words, from which a few are reviewed. */
+  lesson: { title: string; phrases: LessonPhrase[] };
+  /** The learner's older phrases, from which a few are reviewed. */
   learned: LearnedCard[];
   /** pick "ai": the games the AI may choose from. pick "random": the games, already chosen, in order. */
   games: MiniGame[];
@@ -389,7 +389,7 @@ export type WarmupRequest = {
 /** Asks for the guided roleplay of a lesson, played after its warm-up. */
 export type SimulationRequest = {
   action: "simulation";
-  lesson: { title: string; words: LessonWord[] };
+  lesson: { title: string; phrases: LessonPhrase[] };
   /** Always this kind; without it the AI chooses from the lesson's topic. */
   kind?: SimulationKind;
   profile: Profile;
@@ -527,12 +527,12 @@ export type SimulationModelInput = {
 export type WarmupModelInput = {
   learner?: LearnerInput;
   lesson: WarmupRequest["lesson"];
-  reviewWords: LearnedCard[];
+  reviewPhrases: LearnedCard[];
   /** The games to choose from (pick "ai") or to keep as they are (pick "fixed"), each with what it does. */
   games: { id: MiniGame; what: string }[];
   pick: "ai" | "fixed";
   maxGames: number;
-  maxReviewWords: number;
+  maxReviewPhrases: number;
   gapCount: number;
 };
 
@@ -565,7 +565,7 @@ export type CardResult = { target: string; meaning: string; pronunciation: strin
 export type LearnResult = { cards: CardResult[] };
 
 /** One lesson as the model returns it; encounterId is "" for a lesson about the learner's stay. */
-export type LessonResult = Pick<Lesson, "title" | "emoji" | "why" | "source" | "words"> & { encounterId: string };
+export type LessonResult = Pick<Lesson, "title" | "emoji" | "why" | "source" | "phrases"> & { encounterId: string };
 
 export type LessonsResult = { lessons: LessonResult[] };
 
@@ -647,7 +647,7 @@ export type WarmupResult = {
   games: MiniGame[];
   /** Why the AI chose these games, in the learner's native language; "" when they came at random. */
   reason: string;
-  /** The targets of the older words to bring back. */
+  /** The targets of the older phrases to bring back. */
   review: string[];
   /** The exercises of "Fill the gap"; empty when it is not played. */
   gaps: GapExercise[];
@@ -742,7 +742,7 @@ export const lessonsJsonSchema = {
           why: { type: "string" },
           source: { type: "string", enum: [...lessonSources] },
           encounterId: { type: "string" },
-          words: {
+          phrases: {
             type: "array",
             items: {
               type: "object",
@@ -758,7 +758,7 @@ export const lessonsJsonSchema = {
             }
           }
         },
-        required: ["title", "emoji", "why", "source", "encounterId", "words"]
+        required: ["title", "emoji", "why", "source", "encounterId", "phrases"]
       }
     }
   },
@@ -778,7 +778,7 @@ export const warmupJsonSchema = {
         type: "object",
         additionalProperties: false,
         properties: {
-          word: { type: "string" },
+          phrase: { type: "string" },
           isNew: { type: "boolean" },
           sentence: { type: "string" },
           hint: { type: "string" },
@@ -786,7 +786,7 @@ export const warmupJsonSchema = {
           answer: { type: "integer" },
           explanation: { type: "string" }
         },
-        required: ["word", "isNew", "sentence", "hint", "options", "answer", "explanation"]
+        required: ["phrase", "isNew", "sentence", "hint", "options", "answer", "explanation"]
       }
     }
   },
@@ -983,8 +983,8 @@ export function parseLessonsResult(value: unknown): LessonsResult {
   return {
     lessons: lessons.map((item) => {
       const lesson = asRecord(item, "lesson");
-      const words = lesson.words;
-      if (!Array.isArray(words)) throw new Error("The AI response is missing the words of a lesson.");
+      const phrases = lesson.phrases;
+      if (!Array.isArray(phrases)) throw new Error("The AI response is missing the phrases of a lesson.");
       const kind = asText(lesson, "source");
       return {
         title: asText(lesson, "title"),
@@ -992,15 +992,15 @@ export function parseLessonsResult(value: unknown): LessonsResult {
         why: asText(lesson, "why"),
         source: (lessonSources as readonly string[]).includes(kind) ? kind as LessonSource : "new",
         encounterId: asText(lesson, "encounterId"),
-        words: words.map((entry) => {
-          const word = asRecord(entry, "word");
-          // The example is a nice-to-have: a word without one is still a word.
-          const example = typeof word.example === "string" ? word.example.trim() : "";
-          const exampleMeaning = typeof word.exampleMeaning === "string" ? word.exampleMeaning.trim() : "";
+        phrases: phrases.map((entry) => {
+          const phrase = asRecord(entry, "phrase");
+          // The example is a nice-to-have: a phrase without one is still a phrase.
+          const example = typeof phrase.example === "string" ? phrase.example.trim() : "";
+          const exampleMeaning = typeof phrase.exampleMeaning === "string" ? phrase.exampleMeaning.trim() : "";
           return {
-            target: asText(word, "target"),
-            meaning: asText(word, "meaning"),
-            pronunciation: asText(word, "pronunciation"),
+            target: asText(phrase, "target"),
+            meaning: asText(phrase, "meaning"),
+            pronunciation: asText(phrase, "pronunciation"),
             ...(example ? { example, exampleMeaning } : {})
           };
         })
@@ -1022,7 +1022,7 @@ export function parseWarmupResult(value: unknown): WarmupResult {
       const options = gap.options;
       if (!Array.isArray(options)) throw new Error("The AI response is missing the options of an exercise.");
       return {
-        word: asText(gap, "word"),
+        phrase: asText(gap, "phrase"),
         isNew: gap.isNew === true,
         sentence: asText(gap, "sentence"),
         hint: asText(gap, "hint"),

@@ -1,9 +1,9 @@
 // Learn screen: the deck of lessons the AI prepared for the learner, the intro of a lesson with
-// its words, the lesson's warm-up, and "My words" with the Anki-style cards (a daily practice bar, the two review
+// its phrases, the lesson's warm-up, and "My phrases" with the Anki-style cards (a daily practice bar, the two review
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonWord, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type SimulationDocument, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type SimulationDocument, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
@@ -14,8 +14,8 @@ import { useI18n } from "../preferences";
 const sourceLabels = { new: "lessons.sourceNew", review: "lessons.sourceReview", stay: "lessons.sourceStay" } as const satisfies Record<LessonSource, MessageKey>;
 const reasonLabels = { known: "lessons.reasonKnown", notNow: "lessons.reasonNotNow", notInterested: "lessons.reasonNotInterested" } as const satisfies Record<DismissReason, MessageKey>;
 
-/** Everything "My words" needs: the cards, their marks and today's practice. */
-export type WordsProps = {
+/** Everything "My phrases" needs: the cards, their marks and today's practice. */
+export type PhrasesProps = {
   cards: Phrase[];
   status: Record<string, CardStatus>;
   markedAt: Record<string, number>;
@@ -39,15 +39,15 @@ export type SimulationState = { status: "loading" } | { status: "ready"; simulat
 /** What the helper of the warm-up is asked: everything of a TutorRequest except what the page adds. */
 export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Promise<string>;
 
-/** A word of the warm-up: one of the lesson's, or an older one brought back for review. */
-export type WarmupWord = LessonWord & { isNew: boolean };
+/** A phrase of the warm-up: one of the lesson's, or an older one brought back for review. */
+export type WarmupPhrase = LessonPhrase & { isNew: boolean };
 
-/** What a warm-up plays: its mini-games in order, why the AI chose them, its words and the gap exercises. */
-export type WarmupPlan = { games: MiniGame[]; reason: string; words: WarmupWord[]; gaps: GapExercise[] };
+/** What a warm-up plays: its mini-games in order, why the AI chose them, its phrases and the gap exercises. */
+export type WarmupPlan = { games: MiniGame[]; reason: string; phrases: WarmupPhrase[]; gaps: GapExercise[] };
 
-type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "words" };
+type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "phrases" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, level, practice, onPracticeChange, onFocusMode, onAskTutor, words }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, level, practice, onPracticeChange, onFocusMode, onAskTutor, phrases }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -71,7 +71,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   onFocusMode: (active: boolean) => void;
   /** Asks the helper of the warm-up; resolves to its answer in Markdown. */
   onAskTutor: AskTutor;
-  words: WordsProps;
+  phrases: PhrasesProps;
 }) {
   const { t } = useI18n();
   const [view, setView] = useState<View>({ kind: "deck" });
@@ -95,7 +95,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => onFocusMode(false), []);
 
-  // The warm-up is prepared as soon as a lesson opens, while the learner looks at its words.
+  // The warm-up is prepared as soon as a lesson opens, while the learner looks at its phrases.
   useEffect(() => {
     if (opened) onPrepareWarmup(opened);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,12 +128,12 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
     showRemoved({ ...removed, reason }, 1800);
   }
 
-  if (view.kind === "words") {
+  if (view.kind === "phrases") {
     return (
       <section className="learn-screen">
         <BackBar label={t("lessons.back")} onBack={back} />
-        <p className="eyebrow learn-label">{t("lessons.myWords")}</p>
-        <MyWords {...words} />
+        <p className="eyebrow learn-label">{t("lessons.myPhrases")}</p>
+        <MyPhrases {...phrases} />
       </section>
     );
   }
@@ -185,8 +185,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   }
   if (opened) return <LessonIntro lesson={opened} language={learningLanguage} onBack={back} onContinue={() => setView({ kind: "warmup", id: opened.id })} />;
 
-  const gotIt = words.cards.filter((card) => words.status[card.id] === "got-it").length;
-  const again = words.cards.filter((card) => words.status[card.id] === "again").length;
+  const gotIt = phrases.cards.filter((card) => phrases.status[card.id] === "got-it").length;
+  const again = phrases.cards.filter((card) => phrases.status[card.id] === "again").length;
   return (
     <section className="learn-screen learn-home">
       {lessons.length > 0
@@ -194,11 +194,11 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} onOpenSettings={() => setSettingsOpen(true)} />}
       {settingsOpen && <LearnSettings practice={practice} onChange={onPracticeChange} onClose={() => setSettingsOpen(false)} />}
 
-      <button className="my-words-card" type="button" onClick={() => setView({ kind: "words" })}>
+      <button className="my-phrases-card" type="button" onClick={() => setView({ kind: "phrases" })}>
         <span className="icon-tile"><BookIcon size={22} /></span>
-        <span className="my-words-copy">
-          <strong>{t("lessons.myWords")}</strong>
-          <span className="my-words-counts">
+        <span className="my-phrases-copy">
+          <strong>{t("lessons.myPhrases")}</strong>
+          <span className="my-phrases-counts">
             <span className="known">{t("lessons.knownCount", { count: gotIt })}</span>
             <span aria-hidden="true">·</span>
             <span>{t("lessons.againCount", { count: again })}</span>
@@ -272,7 +272,7 @@ function rememberSwipe() {
 // the cards settle with a little spring (see .deck-card in globals.css).
 function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, onOpenSettings }: {
   lessons: Lesson[];
-  /** The language being learned, for the words' lang attribute. */
+  /** The language being learned, for the phrases' lang attribute. */
   language: string;
   index: number;
   setIndex: (index: number) => void;
@@ -426,11 +426,11 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
                 <h2 className="lesson-title"><LessonTitle title={lesson.title} /></h2>
                 <p className="lesson-why">{lesson.why}</p>
               </div>
-              {/* A preview of the words, in the language being learned only: the lesson tells what they mean. */}
+              {/* A preview of the phrases, in the language being learned only: the lesson tells what they mean. */}
               <div className="lesson-preview">
-                <p className="eyebrow learn-label lesson-meta">{t("lessons.wordCount", { count: lesson.words.length })}</p>
-                <ul className="lesson-words" lang={speechCode(language)}>
-                  {lesson.words.map((word) => <li key={word.target}>{word.target}</li>)}
+                <p className="eyebrow learn-label lesson-meta">{t("lessons.phraseCount", { count: lesson.phrases.length })}</p>
+                <ul className="lesson-phrases" lang={speechCode(language)}>
+                  {lesson.phrases.map((phrase) => <li key={phrase.target}>{phrase.target}</li>)}
                 </ul>
               </div>
               <button className="primary-button lesson-start" type="button" tabIndex={focus} onClick={() => onStart(lesson.id)}>
@@ -498,26 +498,26 @@ function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boo
 
 // ---------------------------------------------------------------- one lesson: the intro
 
-// Where each word flies in from and how high it sits in the cloud, in turn: the cloud looks
+// Where each phrase flies in from and how high it sits in the cloud, in turn: the cloud looks
 // scattered by hand, yet stays the same every time.
 const flyFrom = [[-140, 70], [150, -40], [-90, 120], [130, 90], [-160, -20], [100, 140]];
 const cloudLift = [0, 18, -8, 12, -14, 6];
 
 // The romanisation without the respelling in brackets ("zhēnzhū (jen-joo)" → "zhēnzhū"), so a
-// word bubble stays small; the word's detail shows all of it.
+// phrase bubble stays small; the phrase's detail shows all of it.
 function shortPronunciation(pronunciation: string) {
   return pronunciation.replace(/\s*\(.*\)\s*$/, "").trim() || pronunciation;
 }
 
-// The intro of a lesson: the topic in large type and today's words floating below it. A tap on
-// a word opens its detail; the warm-up follows.
+// The intro of a lesson: the topic in large type and today's phrases floating below it. A tap on
+// a phrase opens its detail; the warm-up follows.
 function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson; language: string; onBack: () => void; onContinue: () => void }) {
   const { t } = useI18n();
-  const [opened, setOpened] = useState<LessonWord | null>(null);
+  const [opened, setOpened] = useState<LessonPhrase | null>(null);
 
-  function open(word: LessonWord) {
-    setOpened(word);
-    speak(word.target, language);
+  function open(phrase: LessonPhrase) {
+    setOpened(phrase);
+    speak(phrase.target, language);
   }
 
   return (
@@ -528,8 +528,8 @@ function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson;
         <p className="eyebrow learn-label intro-eyebrow">{t("lessons.today")}</p>
         <h1 className="intro-title"><LessonTitle title={lesson.title} /></h1>
       </div>
-      <ul className="word-cloud">
-        {lesson.words.map((word, order) => {
+      <ul className="phrase-cloud">
+        {lesson.phrases.map((phrase, order) => {
           const [x, y] = flyFrom[order % flyFrom.length];
           const style = {
             "--order": order,
@@ -539,49 +539,49 @@ function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson;
             marginTop: `${cloudLift[order % cloudLift.length]}px`
           } as CSSProperties;
           return (
-            <li key={word.target} style={style}>
-              <button className="word-bubble" type="button" onClick={() => open(word)}>
-                <strong lang={speechCode(language)}>{word.target}</strong>
-                <span className="bubble-pronunciation">{shortPronunciation(word.pronunciation)}</span>
-                <span className="bubble-meaning">{word.meaning}</span>
+            <li key={phrase.target} style={style}>
+              <button className="phrase-bubble" type="button" onClick={() => open(phrase)}>
+                <strong lang={speechCode(language)}>{phrase.target}</strong>
+                <span className="bubble-pronunciation">{shortPronunciation(phrase.pronunciation)}</span>
+                <span className="bubble-meaning">{phrase.meaning}</span>
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="intro-hint">{t("lessons.tapWord")}</p>
+      <p className="intro-hint">{t("lessons.tapPhrase")}</p>
       <button className="primary-button intro-continue" type="button" onClick={onContinue}>
         <span>{t("lessons.startWarmup")}</span>
         <span aria-hidden="true">→</span>
       </button>
-      {opened && <WordSheet word={opened} language={language} onClose={() => setOpened(null)} />}
+      {opened && <PhraseSheet phrase={opened} language={language} onClose={() => setOpened(null)} />}
     </section>
   );
 }
 
-// One word up close: pronunciation, meaning, a button that reads it aloud, and its example.
-function WordSheet({ word, language, onClose }: { word: LessonWord; language: string; onClose: () => void }) {
+// One phrase up close: pronunciation, meaning, a button that reads it aloud, and its example.
+function PhraseSheet({ phrase, language, onClose }: { phrase: LessonPhrase; language: string; onClose: () => void }) {
   const { t } = useI18n();
   const lang = speechCode(language);
   return (
     <div className="sheet-overlay" onClick={onClose}>
-      <div className="bottom-sheet word-sheet" role="dialog" aria-label={word.target} onClick={(event) => event.stopPropagation()}>
+      <div className="bottom-sheet phrase-sheet" role="dialog" aria-label={phrase.target} onClick={(event) => event.stopPropagation()}>
         <div className="sheet-header"><span className="sheet-handle" /></div>
-        <div className="word-sheet-main">
-          <strong lang={lang}>{word.target}</strong>
+        <div className="phrase-sheet-main">
+          <strong lang={lang}>{phrase.target}</strong>
           {canSpeak() && (
-            <button className="word-speak" type="button" aria-label={t("lessons.listen", { word: word.target })} onClick={() => speak(word.target, language)}>
+            <button className="phrase-speak" type="button" aria-label={t("lessons.listen", { phrase: phrase.target })} onClick={() => speak(phrase.target, language)}>
               <SpeakerIcon size={20} />
             </button>
           )}
         </div>
-        <span className="word-pronunciation">{word.pronunciation}</span>
-        <p className="word-meaning">{word.meaning}</p>
-        {word.example && (
-          <div className="word-example">
+        <span className="phrase-pronunciation">{phrase.pronunciation}</span>
+        <p className="phrase-meaning">{phrase.meaning}</p>
+        {phrase.example && (
+          <div className="phrase-example">
             <span className="eyebrow learn-label">{t("lessons.example")}</span>
-            <p lang={lang}>{word.example}</p>
-            {word.exampleMeaning && <small>{word.exampleMeaning}</small>}
+            <p lang={lang}>{phrase.example}</p>
+            {phrase.exampleMeaning && <small>{phrase.exampleMeaning}</small>}
           </div>
         )}
       </div>
@@ -591,7 +591,7 @@ function WordSheet({ word, language, onClose }: { word: LessonWord; language: st
 
 // ---------------------------------------------------------------- one lesson: the warm-up
 
-/** How one mini-game went: how many words were right on the first try, and the ones that were not. */
+/** How one mini-game went: how many phrases were right on the first try, and the ones that were not. */
 type GameResult = { game: MiniGame; right: number; total: number; missed: string[] };
 
 // The warm-up, in focus mode: the app's header and bottom bar are hidden (see onFocusMode), and
@@ -625,7 +625,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
   const games = plan?.games ?? [];
   const finished = plan !== null && gameIndex >= games.length;
   const game = plan && !finished ? games[gameIndex] : null;
-  const total = plan && game ? (game === "gap" ? plan.gaps.length : game === "speed" ? speedCount(plan.words.length) : plan.words.length) : 0;
+  const total = plan && game ? (game === "gap" ? plan.gaps.length : game === "speed" ? speedCount(plan.phrases.length) : plan.phrases.length) : 0;
 
   function step(right: boolean) {
     setSteps((current) => [...current, right]);
@@ -654,7 +654,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
         )}
         {/* Keyed by the task, so the helper starts a new conversation (and closes) for the next one. */}
         {game && task ? (
-          <Helper key={`${task.game}|${task.word}|${task.sentence ?? ""}`} task={task} lessonTitle={lessonTitle} language={language} onAsk={onAskTutor} onOpenChange={setHelperOpen} />
+          <Helper key={`${task.game}|${task.phrase}|${task.sentence ?? ""}`} task={task} lessonTitle={lessonTitle} language={language} onAsk={onAskTutor} onOpenChange={setHelperOpen} />
         ) : <span aria-hidden="true" />}
       </div>
       {/* Keyed by the game, so the bar starts empty and its steps pop in again for the next game. */}
@@ -681,10 +681,10 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
           <button className="primary-button" type="button" onClick={onRetry}><span>{t("common.tryAgain")}</span><span aria-hidden="true">↻</span></button>
         </div>
       )}
-      {plan && game === "cards" && <CardsGame key={gameIndex} words={plan.words} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "cards" && <CardsGame key={gameIndex} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "gap" && <GapGame key={gameIndex} exercises={plan.gaps} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
-      {plan && game === "match" && <MatchGame key={gameIndex} words={plan.words} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
-      {plan && game === "speed" && <SpeedGame key={gameIndex} words={plan.words} language={language} paused={helperOpen} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "match" && <MatchGame key={gameIndex} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "speed" && <SpeedGame key={gameIndex} phrases={plan.phrases} language={language} paused={helperOpen} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {finished && <WarmupSummary results={results} onDone={onDone} />}
     </section>
   );
@@ -805,7 +805,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
   const lastPartner = [...chat].reverse().find((item) => item.from === "partner")?.line;
   const task: TutorTask | null = current && !answered && !typing ? {
     game: "simulation",
-    word: "",
+    phrase: "",
     goal: current.goal,
     sentence: lastPartner?.text,
     pronunciation: lastPartner?.pronunciation,
@@ -1136,7 +1136,7 @@ function DocumentView({ lesson, scene: sceneLine, document, tasks, language, lev
 
   const tutorTask: TutorTask | null = task && !solved ? {
     game: "simulation",
-    word: "",
+    phrase: "",
     goal: task.prompt,
     document: documentAsText(document),
     options: task.kind === "read" ? task.options : undefined,
@@ -1289,7 +1289,7 @@ function PartnerLine({ line, who, initial, language }: { line: SpokenLine; who: 
       <div className="sim-bubble">
         <span className="sim-who">{who}</span>
         <span className="sim-line" lang={speechCode(language)}>{line.text}</span>
-        <span className="word-pronunciation">{line.pronunciation}</span>
+        <span className="phrase-pronunciation">{line.pronunciation}</span>
         {translated && <span className="sim-translation">{line.translation}</span>}
         <span className="sim-bubble-actions">
           <button type="button" className="sim-translate" aria-expanded={translated} onClick={() => setTranslated(!translated)}>{t(translated ? "sim.hideTranslation" : "sim.translate")}</button>
@@ -1306,8 +1306,8 @@ function PartnerLine({ line, who, initial, language }: { line: SpokenLine; who: 
 
 type HelperAction = { kind: TutorKind; icon: Icon; label: MessageKey; params?: Record<string, string> };
 
-// Words written with Chinese characters, whose characters can be explained one by one.
-const hasCharacters = (word: string) => /[\u3400-\u9fff]/.test(word);
+// Phrases written with Chinese characters, whose characters can be explained one by one.
+const hasCharacters = (phrase: string) => /[\u3400-\u9fff]/.test(phrase);
 
 // The actions pinned at the top of the helper: at most three, the ones the learner may need now.
 function helperActions(task: TutorTask): HelperAction[] {
@@ -1323,28 +1323,28 @@ function helperActions(task: TutorTask): HelperAction[] {
   if (task.game === "gap") {
     if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slowSentence" }];
     if (task.stage === "wrong") return [
-      { kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen ?? "" } },
+      { kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { phrase: task.chosen ?? "" } },
       { kind: "why", icon: QuestionIcon, label: "tutor.why" },
       remember
     ];
     return [{ kind: "breakdown", icon: BookOpenIcon, label: "tutor.breakdown" }, { kind: "example", icon: PlusIcon, label: "tutor.example" }, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
   }
-  // A flashcard, a word to match or a card of the speed round: one word.
+  // A flashcard, a phrase to match or a card of the speed round: one phrase.
   if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slow" }];
   if (task.stage === "wrong") return task.chosen
-    ? [{ kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { word: task.chosen } }, remember]
+    ? [{ kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { phrase: task.chosen } }, remember]
     : [remember, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
   return [
     remember,
-    ...(hasCharacters(task.word) ? [{ kind: "characters", icon: CharacterGridIcon, label: "tutor.characters" } as HelperAction] : []),
+    ...(hasCharacters(task.phrase) ? [{ kind: "characters", icon: CharacterGridIcon, label: "tutor.characters" } as HelperAction] : []),
     { kind: "real", icon: ChatIcon, label: "tutor.real" }
   ];
 }
 
-// What "slowly" reads aloud: the word, or the sentence with a pause for the blank until it is answered.
+// What "slowly" reads aloud: the phrase, or the sentence with a pause for the blank until it is answered.
 function slowText(task: TutorTask) {
   if (task.game === "simulation") return task.sentence ?? "";
-  if (task.game !== "gap" || !task.sentence) return task.word;
+  if (task.game !== "gap" || !task.sentence) return task.phrase;
   return task.sentence.replace(gapMark, task.stage === "before" ? "，" : task.right ?? "");
 }
 
@@ -1415,7 +1415,7 @@ function Helper({ task, lessonTitle, language, onAsk, onOpenChange }: { task: Tu
           <div className="helper-backdrop" onClick={() => setOpen(false)} />
           <div className="helper-bubble" role="dialog" aria-label={t("tutor.title")}>
             <div className="helper-head">
-              <span className="eyebrow learn-label">✦ {t("tutor.title")} · {task.goal ? <span>{task.goal}</span> : <span lang={lang}>{task.word}</span>}</span>
+              <span className="eyebrow learn-label">✦ {t("tutor.title")} · {task.goal ? <span>{task.goal}</span> : <span lang={lang}>{task.phrase}</span>}</span>
               <button className="helper-close" type="button" aria-label={t("common.close")} onClick={() => setOpen(false)}><CloseIcon size={18} /></button>
             </div>
             <div className="helper-actions">
@@ -1448,26 +1448,26 @@ function Helper({ task, lessonTitle, language, onAsk, onOpenChange }: { task: Tu
   );
 }
 
-// 🃏 Flashcards: a tap flips the card (and reads the word aloud); then "Not yet" or "I know it".
+// 🃏 Flashcards: a tap flips the card (and reads the phrase aloud); then "Not yet" or "I know it".
 // A card marked "Not yet" comes back once at the end, as in Anki. The first answer counts.
-function CardsGame({ words, language, onStep, onTask, onFinish }: { words: WarmupWord[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
+function CardsGame({ phrases, language, onStep, onTask, onFinish }: { phrases: WarmupPhrase[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
   const { t } = useI18n();
-  const [queue, setQueue] = useState(() => words.map((_, index) => index));
+  const [queue, setQueue] = useState(() => phrases.map((_, index) => index));
   const [position, setPosition] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const firstAnswer = useRef<Record<number, boolean>>({});
   const lang = speechCode(language);
   const index = queue[position];
-  const word = words[index];
+  const phrase = phrases[index];
 
   // The helper knows the card on screen and whether it has been turned.
   useEffect(() => {
-    onTask({ game: "cards", word: word.target, meaning: word.meaning, pronunciation: word.pronunciation, stage: flipped ? "after" : "before" });
+    onTask({ game: "cards", phrase: phrase.target, meaning: phrase.meaning, pronunciation: phrase.pronunciation, stage: flipped ? "after" : "before" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [word, flipped]);
+  }, [phrase, flipped]);
 
   function flip() {
-    if (!flipped) speak(word.target, language);
+    if (!flipped) speak(phrase.target, language);
     setFlipped(!flipped);
   }
   function rate(known: boolean) {
@@ -1482,9 +1482,9 @@ function CardsGame({ words, language, onStep, onTask, onFinish }: { words: Warmu
       const answers = firstAnswer.current;
       onFinish({
         game: "cards",
-        right: words.filter((_, item) => answers[item]).length,
-        total: words.length,
-        missed: words.filter((_, item) => answers[item] === false).map((item) => item.target)
+        right: phrases.filter((_, item) => answers[item]).length,
+        total: phrases.length,
+        missed: phrases.filter((_, item) => answers[item] === false).map((item) => item.target)
       });
       return;
     }
@@ -1498,18 +1498,18 @@ function CardsGame({ words, language, onStep, onTask, onFinish }: { words: Warmu
       <button key={position} type="button" className={`flip-card ${position > 0 ? "dealt" : ""} ${flipped ? "flipped" : ""}`} aria-label={flipped ? t("learn.hide") : t("learn.show")} onClick={flip}>
         <span className="flip-inner">
           <span className="flip-face front">
-            {!word.isNew && <span className="flip-tag">↻ {t("warmup.review")}</span>}
-            <strong lang={lang}>{word.target}</strong>
+            {!phrase.isNew && <span className="flip-tag">↻ {t("warmup.review")}</span>}
+            <strong lang={lang}>{phrase.target}</strong>
             <small>{t("cards.tapToFlip")}</small>
           </span>
           <span className="flip-face back">
-            <strong lang={lang}>{word.target}</strong>
-            <span className="word-pronunciation">{word.pronunciation}</span>
-            <span className="flip-meaning">{word.meaning}</span>
-            {word.example && (
+            <strong lang={lang}>{phrase.target}</strong>
+            <span className="phrase-pronunciation">{phrase.pronunciation}</span>
+            <span className="flip-meaning">{phrase.meaning}</span>
+            {phrase.example && (
               <span className="flip-example">
-                <span lang={lang}>{word.example}</span>
-                {word.exampleMeaning && <small>{word.exampleMeaning}</small>}
+                <span lang={lang}>{phrase.example}</span>
+                {phrase.exampleMeaning && <small>{phrase.exampleMeaning}</small>}
               </span>
             )}
           </span>
@@ -1523,7 +1523,7 @@ function CardsGame({ words, language, onStep, onTask, onFinish }: { words: Warmu
   );
 }
 
-// ✏️ Fill the gap: one sentence after another, four words to choose from, and what was right and why.
+// ✏️ Fill the gap: one sentence after another, four phrases to choose from, and what was right and why.
 function GapGame({ exercises, language, onStep, onTask, onFinish }: { exercises: GapExercise[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
   const [step, setStep] = useState(0);
   const answers = useRef<boolean[]>([]);
@@ -1542,7 +1542,7 @@ function GapGame({ exercises, language, onStep, onTask, onFinish }: { exercises:
       game: "gap",
       right: results.filter(Boolean).length,
       total: exercises.length,
-      missed: Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.word)))
+      missed: Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.phrase)))
     });
   }
 
@@ -1550,7 +1550,7 @@ function GapGame({ exercises, language, onStep, onTask, onFinish }: { exercises:
   return <GapView key={step} exercise={exercises[step]} language={language} first={step === 0} onAnswered={answered} onTask={onTask} onNext={next} />;
 }
 
-// One gap exercise: the sentence with its blank, four words, and after the answer what was right and why.
+// One gap exercise: the sentence with its blank, four phrases, and after the answer what was right and why.
 function GapView({ exercise, language, first, onAnswered, onTask, onNext }: { exercise: GapExercise; language: string; first: boolean; onAnswered: (right: boolean) => void; onTask: (task: TutorTask) => void; onNext: () => void }) {
   const { t } = useI18n();
   const [chosen, setChosen] = useState<number | null>(null);
@@ -1564,7 +1564,7 @@ function GapView({ exercise, language, first, onAnswered, onTask, onNext }: { ex
   useEffect(() => {
     onTask({
       game: "gap",
-      word: exercise.word,
+      phrase: exercise.phrase,
       sentence: exercise.sentence,
       translation: exercise.hint,
       options: exercise.options,
@@ -1579,7 +1579,7 @@ function GapView({ exercise, language, first, onAnswered, onTask, onNext }: { ex
     if (answered) return;
     setChosen(option);
     onAnswered(option === exercise.answer);
-    // The completed sentence is read aloud, so the word is heard in its place.
+    // The completed sentence is read aloud, so the phrase is heard in its place.
     speak(`${before}${rightOption}${after}`, language);
   }
 
@@ -1622,10 +1622,10 @@ function GapView({ exercise, language, first, onAnswered, onTask, onNext }: { ex
   );
 }
 
-// Match: the words on the left (each read aloud when tapped, with its pronunciation), their meanings
-// shuffled on the right. A word and then its meaning, or the other way round: a right pair turns
+// Match: the phrases on the left (each read aloud when tapped, with its pronunciation), their meanings
+// shuffled on the right. A phrase and then its meaning, or the other way round: a right pair turns
 // green and stays, a wrong one shakes. No clock. Five pairs at most at a time, in rounds; the first
-// try of each word counts.
+// try of each phrase counts.
 const matchRoundSize = 5;
 
 /** The rounds of the match game: as even as they can be, five pairs at most each. */
@@ -1644,9 +1644,9 @@ function shuffled<T>(items: readonly T[]) {
   return copy;
 }
 
-function MatchGame({ words, language, onStep, onTask, onFinish }: { words: WarmupWord[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
-  // New and review words mixed, so a round is not only the older ones.
-  const [rounds] = useState(() => matchRounds(shuffled(words.map((_, index) => index))));
+function MatchGame({ phrases, language, onStep, onTask, onFinish }: { phrases: WarmupPhrase[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
+  // New and review phrases mixed, so a round is not only the older ones.
+  const [rounds] = useState(() => matchRounds(shuffled(phrases.map((_, index) => index))));
   const [round, setRound] = useState(0);
   const firstTry = useRef<Record<number, boolean>>({});
   const pause = useRef<number>();
@@ -1666,102 +1666,102 @@ function MatchGame({ words, language, onStep, onTask, onFinish }: { words: Warmu
     const tries = firstTry.current;
     onFinish({
       game: "match",
-      right: words.filter((_, index) => tries[index]).length,
-      total: words.length,
-      missed: words.filter((_, index) => tries[index] === false).map((word) => word.target)
+      right: phrases.filter((_, index) => tries[index]).length,
+      total: phrases.length,
+      missed: phrases.filter((_, index) => tries[index] === false).map((phrase) => phrase.target)
     });
   }
 
-  return <MatchRound key={round} words={words} indices={rounds[round]} language={language} onTry={tried} onTask={onTask} onDone={roundDone} />;
+  return <MatchRound key={round} phrases={phrases} indices={rounds[round]} language={language} onTry={tried} onTask={onTask} onDone={roundDone} />;
 }
 
-type MatchPair = { word: number; meaning: number };
+type MatchPair = { phrase: number; meaning: number };
 
-// One round of the match game. Words and meanings are named by the index of their word in the warm-up.
-function MatchRound({ words, indices, language, onTry, onTask, onDone }: { words: WarmupWord[]; indices: number[]; language: string; onTry: (index: number, right: boolean) => void; onTask: (task: TutorTask) => void; onDone: () => void }) {
-  // The meanings never start in the same order as the words.
+// One round of the match game. Phrases and meanings are named by the index of their phrase in the warm-up.
+function MatchRound({ phrases, indices, language, onTry, onTask, onDone }: { phrases: WarmupPhrase[]; indices: number[]; language: string; onTry: (index: number, right: boolean) => void; onTask: (task: TutorTask) => void; onDone: () => void }) {
+  // The meanings never start in the same order as the phrases.
   const [meanings] = useState(() => {
     const order = shuffled(indices);
     return indices.length > 1 && order.every((index, row) => index === indices[row]) ? [...order.slice(1), order[0]] : order;
   });
   const [pairs, setPairs] = useState<MatchPair[]>([]);
-  const [word, setWord] = useState<number | null>(null);
+  const [phrase, setPhrase] = useState<number | null>(null);
   const [meaning, setMeaning] = useState<number | null>(null);
   const [miss, setMiss] = useState<MatchPair | null>(null);
-  // The word the helper is about: the last one tapped (at first the top one).
+  // The phrase the helper is about: the last one tapped (at first the top one).
   const [focus, setFocus] = useState(indices[0]);
-  // Per word, the word whose meaning was wrongly taken for it last.
+  // Per phrase, the phrase whose meaning was wrongly taken for it last.
   const [confused, setConfused] = useState<Record<number, number>>({});
   const missTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(missTimer.current), []);
   const lang = speechCode(language);
-  const wordDone = (index: number) => pairs.some((pair) => pair.word === index);
+  const phraseDone = (index: number) => pairs.some((pair) => pair.phrase === index);
   const meaningDone = (index: number) => pairs.some((pair) => pair.meaning === index);
 
-  // The helper knows the word in focus: not matched yet, wrongly matched, or matched.
+  // The helper knows the phrase in focus: not matched yet, wrongly matched, or matched.
   useEffect(() => {
-    const item = words[focus];
-    const done = wordDone(focus);
+    const item = phrases[focus];
+    const done = phraseDone(focus);
     const other = done ? undefined : confused[focus];
     onTask({
       game: "match",
-      word: item.target,
+      phrase: item.target,
       meaning: item.meaning,
       pronunciation: item.pronunciation,
-      chosen: other === undefined ? undefined : words[other].target,
+      chosen: other === undefined ? undefined : phrases[other].target,
       stage: done ? "after" : other === undefined ? "before" : "wrong"
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus, pairs, confused]);
 
-  function attempt(chosenWord: number, chosenMeaning: number) {
-    setWord(null);
+  function attempt(chosenPhrase: number, chosenMeaning: number) {
+    setPhrase(null);
     setMeaning(null);
-    // Two words may share a meaning: then either of them fits.
-    const right = words[chosenWord].meaning === words[chosenMeaning].meaning;
-    onTry(chosenWord, right);
+    // Two phrases may share a meaning: then either of them fits.
+    const right = phrases[chosenPhrase].meaning === phrases[chosenMeaning].meaning;
+    onTry(chosenPhrase, right);
     if (right) {
       setMiss(null);
-      const next = [...pairs, { word: chosenWord, meaning: chosenMeaning }];
+      const next = [...pairs, { phrase: chosenPhrase, meaning: chosenMeaning }];
       setPairs(next);
       if (next.length === indices.length) onDone();
       return;
     }
-    setConfused((current) => ({ ...current, [chosenWord]: chosenMeaning }));
-    setMiss({ word: chosenWord, meaning: chosenMeaning });
+    setConfused((current) => ({ ...current, [chosenPhrase]: chosenMeaning }));
+    setMiss({ phrase: chosenPhrase, meaning: chosenMeaning });
     window.clearTimeout(missTimer.current);
     missTimer.current = window.setTimeout(() => setMiss(null), 600);
   }
-  function tapWord(index: number) {
-    if (wordDone(index)) return;
-    speak(words[index].target, language);
+  function tapPhrase(index: number) {
+    if (phraseDone(index)) return;
+    speak(phrases[index].target, language);
     setFocus(index);
     if (meaning !== null) attempt(index, meaning);
-    else setWord(word === index ? null : index);
+    else setPhrase(phrase === index ? null : index);
   }
   function tapMeaning(index: number) {
     if (meaningDone(index)) return;
-    if (word !== null) attempt(word, index);
+    if (phrase !== null) attempt(phrase, index);
     else setMeaning(meaning === index ? null : index);
   }
 
-  // One row per word and meaning, so the two columns line up.
+  // One row per phrase and meaning, so the two columns line up.
   return (
     <div className="game-body match-game">
       <div className="match-board">
-        {indices.map((wordIndex, row) => {
+        {indices.map((phraseIndex, row) => {
           const meaningIndex = meanings[row];
-          const wordState = wordDone(wordIndex) ? "matched" : miss?.word === wordIndex ? "miss" : word === wordIndex ? "selected" : "";
+          const phraseState = phraseDone(phraseIndex) ? "matched" : miss?.phrase === phraseIndex ? "miss" : phrase === phraseIndex ? "selected" : "";
           const meaningState = meaningDone(meaningIndex) ? "matched" : miss?.meaning === meaningIndex ? "miss" : meaning === meaningIndex ? "selected" : "";
           return [
-            <button key={`word-${wordIndex}`} type="button" className={`match-item word ${wordState}`} aria-pressed={word === wordIndex} disabled={wordState === "matched"} onClick={() => tapWord(wordIndex)}>
-              {wordState === "matched" && <span className="match-check"><CheckIcon size={14} /></span>}
-              <strong lang={lang}>{words[wordIndex].target}</strong>
-              <small>{words[wordIndex].pronunciation}</small>
+            <button key={`phrase-${phraseIndex}`} type="button" className={`match-item phrase ${phraseState}`} aria-pressed={phrase === phraseIndex} disabled={phraseState === "matched"} onClick={() => tapPhrase(phraseIndex)}>
+              {phraseState === "matched" && <span className="match-check"><CheckIcon size={14} /></span>}
+              <strong lang={lang}>{phrases[phraseIndex].target}</strong>
+              <small>{phrases[phraseIndex].pronunciation}</small>
             </button>,
             <button key={`meaning-${meaningIndex}`} type="button" className={`match-item meaning ${meaningState}`} aria-pressed={meaning === meaningIndex} disabled={meaningState === "matched"} onClick={() => tapMeaning(meaningIndex)}>
               {meaningState === "matched" && <span className="match-check"><CheckIcon size={14} /></span>}
-              {words[meaningIndex].meaning}
+              {phrases[meaningIndex].meaning}
             </button>
           ];
         })}
@@ -1770,24 +1770,24 @@ function MatchRound({ words, indices, language, onTry, onTask, onDone }: { words
   );
 }
 
-// Speed round: a word and a meaning, and a few seconds to say whether they belong together, with
+// Speed round: a phrase and a meaning, and a few seconds to say whether they belong together, with
 // the buttons, a swipe (right: they do) or the arrow keys. About half of the meanings are right;
-// the others belong to another word of the warm-up. Running out of time counts as wrong. After each
+// the others belong to another phrase of the warm-up. Running out of time counts as wrong. After each
 // answer the card shows the right meaning for a moment. Three right in a row show a streak.
 const speedLength = 8;
 const speedSeconds = 6;
 
-/** How many cards a speed round has: eight, or more so that every word comes at least once. */
-function speedCount(words: number) {
-  return Math.max(speedLength, words);
+/** How many cards a speed round has: eight, or more so that every phrase comes at least once. */
+function speedCount(phrases: number) {
+  return Math.max(speedLength, phrases);
 }
 
-type SpeedCard = { word: number; shown: number; match: boolean };
+type SpeedCard = { phrase: number; shown: number; match: boolean };
 
-function speedCards(words: WarmupWord[]): SpeedCard[] {
-  const all = words.map((_, index) => index);
-  const count = speedCount(words.length);
-  // Every word once in random order, then again, never the same word twice in a row.
+function speedCards(phrases: WarmupPhrase[]): SpeedCard[] {
+  const all = phrases.map((_, index) => index);
+  const count = speedCount(phrases.length);
+  // Every phrase once in random order, then again, never the same phrase twice in a row.
   const order: number[] = [];
   while (order.length < count) {
     let next = shuffled(all);
@@ -1795,18 +1795,18 @@ function speedCards(words: WarmupWord[]): SpeedCard[] {
     order.push(...next);
   }
   const matches = shuffled(Array.from({ length: count }, (_, index) => index < Math.ceil(count / 2)));
-  return order.slice(0, count).map((word, index) => {
-    const others = all.filter((other) => words[other].meaning !== words[word].meaning);
-    if (matches[index] || others.length === 0) return { word, shown: word, match: true };
-    return { word, shown: others[Math.floor(Math.random() * others.length)], match: false };
+  return order.slice(0, count).map((phrase, index) => {
+    const others = all.filter((other) => phrases[other].meaning !== phrases[phrase].meaning);
+    if (matches[index] || others.length === 0) return { phrase, shown: phrase, match: true };
+    return { phrase, shown: others[Math.floor(Math.random() * others.length)], match: false };
   });
 }
 
 type SpeedAnswer = { right: boolean; timeUp: boolean };
 
-function SpeedGame({ words, language, paused, onStep, onTask, onFinish }: { words: WarmupWord[]; language: string; paused: boolean; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
+function SpeedGame({ phrases, language, paused, onStep, onTask, onFinish }: { phrases: WarmupPhrase[]; language: string; paused: boolean; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
   const { t } = useI18n();
-  const [cards] = useState(() => speedCards(words));
+  const [cards] = useState(() => speedCards(phrases));
   const [position, setPosition] = useState(0);
   const [answer, setAnswer] = useState<SpeedAnswer | null>(null);
   const [streak, setStreak] = useState(0);
@@ -1815,18 +1815,18 @@ function SpeedGame({ words, language, paused, onStep, onTask, onFinish }: { word
   const results = useRef<boolean[]>([]);
   const lang = speechCode(language);
   const card = cards[position];
-  const word = words[card.word];
-  const shown = words[card.shown].meaning;
+  const phrase = phrases[card.phrase];
+  const shown = phrases[card.shown].meaning;
 
-  // The helper knows the card; after a wrong "they belong", also the word whose meaning it was.
+  // The helper knows the card; after a wrong "they belong", also the phrase whose meaning it was.
   useEffect(() => {
     onTask({
       game: "speed",
-      word: word.target,
-      meaning: word.meaning,
-      pronunciation: word.pronunciation,
+      phrase: phrase.target,
+      meaning: phrase.meaning,
+      pronunciation: phrase.pronunciation,
       options: [shown],
-      chosen: answer && !answer.right && !card.match ? words[card.shown].target : undefined,
+      chosen: answer && !answer.right && !card.match ? phrases[card.shown].target : undefined,
       stage: !answer ? "before" : answer.right ? "after" : "wrong"
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1846,7 +1846,7 @@ function SpeedGame({ words, language, paused, onStep, onTask, onFinish }: { word
         game: "speed",
         right: answers.filter(Boolean).length,
         total: cards.length,
-        missed: Array.from(new Set(cards.filter((_, index) => answers[index] === false).map((item) => words[item.word].target)))
+        missed: Array.from(new Set(cards.filter((_, index) => answers[index] === false).map((item) => phrases[item.phrase].target)))
       });
     }, answer.right ? 650 : 1700);
     return () => window.clearTimeout(timer);
@@ -1906,13 +1906,13 @@ function SpeedGame({ words, language, paused, onStep, onTask, onFinish }: { word
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {!word.isNew && <span className="flip-tag">↻ {t("warmup.review")}</span>}
+        {!phrase.isNew && <span className="flip-tag">↻ {t("warmup.review")}</span>}
         <span className="speed-verdict" role="status">{verdict}</span>
-        <strong lang={lang}>{word.target}</strong>
-        <span className="word-pronunciation">{word.pronunciation}</span>
+        <strong lang={lang}>{phrase.target}</strong>
+        <span className="phrase-pronunciation">{phrase.pronunciation}</span>
         <span className="speed-divider" aria-hidden="true" />
         <span className={`speed-meaning ${answer && !card.match ? "struck" : ""}`}>= {shown}{answer ? "" : " ?"}</span>
-        {answer && !card.match && <span className="speed-real">= {word.meaning}</span>}
+        {answer && !card.match && <span className="speed-real">= {phrase.meaning}</span>}
       </div>
       {/* The clock: a bar that runs out; it stops at an answer and stands still while the helper is open. */}
       <span className="speed-timer" aria-hidden="true">
@@ -1927,7 +1927,7 @@ function SpeedGame({ words, language, paused, onStep, onTask, onFinish }: { word
 }
 
 // The end of the warm-up, over the whole screen: a seal, the overall score, one large card per
-// mini-game with its score and a bar of how it went, and the words worth another look.
+// mini-game with its score and a bar of how it went, and the phrases worth another look.
 function WarmupSummary({ results, onDone }: { results: GameResult[]; onDone: () => void }) {
   const { t } = useI18n();
   const missed = Array.from(new Set(results.flatMap((result) => result.missed)));
@@ -1961,8 +1961,8 @@ function WarmupSummary({ results, onDone }: { results: GameResult[]; onDone: () 
       {missed.length > 0 && (
         <div className="summary-missed">
           <span className="eyebrow learn-label">{t("warmup.toReview")}</span>
-          <ul className="lesson-words">
-            {missed.map((word) => <li key={word}>{word}</li>)}
+          <ul className="lesson-phrases">
+            {missed.map((phrase) => <li key={phrase}>{phrase}</li>)}
           </ul>
         </div>
       )}
@@ -2079,7 +2079,7 @@ function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSett
   );
 }
 
-// ---------------------------------------------------------------- my words (the Anki-style cards)
+// ---------------------------------------------------------------- my phrases (the Anki-style cards)
 
 // One card face: the target phrase, or (when revealed) its meaning and pronunciation.
 function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
@@ -2099,7 +2099,7 @@ function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
   );
 }
 
-function MyWords({ cards, status, markedAt, goal, reviewed, encounterCount, loading, error, onGenerate, onMark, onMove, onDelete }: WordsProps) {
+function MyPhrases({ cards, status, markedAt, goal, reviewed, encounterCount, loading, error, onGenerate, onMark, onMove, onDelete }: PhrasesProps) {
   const { t } = useI18n();
   const [revealed, setRevealed] = useState(false);
   const [tab, setTab] = useState<CardStatus>("got-it");
@@ -2155,7 +2155,7 @@ function MyWords({ cards, status, markedAt, goal, reviewed, encounterCount, load
         </div>
       ) : current ? (
         <>
-          {/* Where this word or phrase is useful, taken from the encounter it comes from. */}
+          {/* Where this phrase is useful, taken from the encounter it comes from. */}
           <p className="card-situation">{current.context}</p>
           <button className={`flash-card ${revealed ? "revealed" : ""}`} type="button" onClick={() => setRevealed(!revealed)} aria-label={revealed ? t("learn.hide") : t("learn.show")}>
             <CardFace card={current} revealed={revealed} />

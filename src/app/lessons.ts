@@ -18,7 +18,15 @@ const storageKey = (userId: string) => `lc-lessons:${userId}`;
 function isLesson(value: unknown): value is Lesson {
   const lesson = value as Partial<Lesson> | null;
   return Boolean(lesson) && typeof lesson?.id === "string" && typeof lesson.title === "string" && typeof lesson.why === "string"
-    && typeof lesson.emoji === "string" && (lessonSources as readonly string[]).includes(String(lesson.source)) && Array.isArray(lesson.words);
+    && typeof lesson.emoji === "string" && (lessonSources as readonly string[]).includes(String(lesson.source)) && Array.isArray(lesson.phrases);
+}
+
+// Lessons saved before they taught phrases keep their items under "words"; they are read as phrases.
+function withPhrases(value: unknown): unknown {
+  const lesson = value as (Partial<Lesson> & { words?: unknown }) | null;
+  if (!lesson || typeof lesson !== "object" || Array.isArray(lesson.phrases) || !Array.isArray(lesson.words)) return value;
+  const { words, ...rest } = lesson;
+  return { ...rest, phrases: words };
 }
 
 function isDismissed(value: unknown): value is DismissedLesson {
@@ -32,7 +40,7 @@ export function readLessonStore(userId: string): LessonStore {
     const saved = JSON.parse(localStorage.getItem(storageKey(userId)) ?? "null") as Partial<LessonStore> | null;
     if (!saved || typeof saved !== "object") return emptyLessonStore;
     return {
-      lessons: (Array.isArray(saved.lessons) ? saved.lessons : []).filter(isLesson).slice(0, maxLessons),
+      lessons: (Array.isArray(saved.lessons) ? saved.lessons : []).map(withPhrases).filter(isLesson).slice(0, maxLessons),
       dismissed: (Array.isArray(saved.dismissed) ? saved.dismissed : []).filter(isDismissed).slice(0, maxDismissed),
       preparedDate: typeof saved.preparedDate === "string" ? saved.preparedDate : ""
     };
