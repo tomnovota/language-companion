@@ -6,7 +6,6 @@ import { createUserClient } from "../../supabaseServer";
 import { translateForRequest } from "../../i18n/server";
 import {
   dailyGoalOf,
-  gapMark,
   followUpJsonSchema,
   interpretJsonSchema,
   isDismissReason,
@@ -42,14 +41,14 @@ import {
   translationJsonSchema,
   warmupJsonSchema,
   gamesPerWarmup,
-  gapLength,
+  buildLength,
   isPlayableGame,
   maxReviewPhrases,
   playableGames,
   maxTutorContext,
   tutorKinds,
   type CompanionRequest,
-  type GapExercise,
+  type BuildExercise,
   type SimulationModelInput,
   type SimulationResult,
   type SimulationStep,
@@ -146,16 +145,17 @@ function shuffled<T>(items: T[]) {
   return copy;
 }
 
-// Keeps only gap exercises the browser can check: a right answer among at least two different
-// options, and a sentence with exactly one blank. The options come back shuffled.
-function checkableGap(exercise: GapExercise): GapExercise[] {
-  const options = exercise.options.map((option) => option.trim()).filter(Boolean);
-  const right = Number.isInteger(exercise.answer) ? exercise.options[exercise.answer]?.trim() : "";
-  const sentence = exercise.sentence.replace(/_{2,}/g, gapMark);
-  const unique = Array.from(new Set(options));
-  if (!right || unique.length < 2 || sentence.split(gapMark).length !== 2) return [];
-  const order = shuffled(unique);
-  return [{ ...exercise, sentence, options: order, answer: order.indexOf(right) }];
+// Compares two texts without spaces and punctuation, so pieces joined with or without spaces
+// still match the phrase ("我 要 這個" = "我要這個。", "can I pay" = "Can I pay?").
+const bare = (text: string) => text.toLowerCase().replace(/[\s.,!?;:'"()\-。，、！？：；（）「」『』《》…·～]/g, "");
+
+// Keeps only build exercises the browser can check: at least two pieces that together give the
+// phrase, and extra pieces that are not pieces of the phrase.
+function checkableBuild(exercise: BuildExercise): BuildExercise[] {
+  const pieces = exercise.pieces.map((piece) => piece.trim()).filter(Boolean);
+  if (pieces.length < 2 || bare(pieces.join("")) !== bare(exercise.phrase)) return [];
+  const extras = Array.from(new Set(exercise.extras.map((piece) => piece.trim()).filter((piece) => piece && !pieces.includes(piece)))).slice(0, 2);
+  return [{ ...exercise, pieces, extras }];
 }
 
 // Keeps only simulation steps the browser can play: a goal, a reply, and among at least two
@@ -476,7 +476,7 @@ export async function POST(request: Request) {
         pick: fixed ? "fixed" : "ai",
         maxGames: gamesPerWarmup,
         maxReviewPhrases,
-        gapCount: gapLength
+        buildCount: buildLength
       };
       const result = parseWarmupResult(await createStructuredResponse(
         getClient(),
@@ -489,15 +489,15 @@ export async function POST(request: Request) {
       // Two games whenever the settings allow two: the AI's choice first (the offered order when
       // fixed), then the other offered games, in case the AI chose only one or a game cannot be played.
       const order = Array.from(new Set([...(fixed ? [] : result.games.filter((game) => offered.includes(game))), ...offered]));
-      const written = result.gaps.flatMap(checkableGap).slice(0, gapLength);
-      // Without sentences there is nothing to fill in; the other games need nothing from the AI.
-      const games = order.filter((game) => game !== "gap" || written.length > 0).slice(0, gamesPerWarmup);
+      const written = result.builds.flatMap(checkableBuild).slice(0, buildLength);
+      // Without exercises there is nothing to build; the other games need nothing from the AI.
+      const games = order.filter((game) => game !== "build" || written.length > 0).slice(0, gamesPerWarmup);
       const knownTargets = new Set(learned.map((card) => card.target));
       return NextResponse.json({
         games: games.length > 0 ? games : ["cards"],
         reason: fixed ? "" : result.reason,
         review: Array.from(new Set(result.review.filter((target) => knownTargets.has(target)))).slice(0, maxReviewPhrases),
-        gaps: games.includes("gap") ? written : []
+        builds: games.includes("build") ? written : []
       } satisfies WarmupResult);
     }
 

@@ -730,16 +730,23 @@ button.card-toggle { cursor: pointer; }
 .exercise.next-step { animation: intro-rise .3s ease-out both; }
 .exercise-question { flex: 1; display: grid; align-content: center; gap: 18px; }
 .exercise-review { color: var(--muted); }
-.exercise-sentence { display: grid; gap: 10px; text-align: center; }
-.exercise-sentence p { margin: 0; font-size: 26px; line-height: 1.6; }
-.exercise-sentence small { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
-.gap-blank { display: inline-block; min-width: 64px; margin: 0 4px; padding: 0 6px; border-bottom: 2px solid var(--green); color: var(--green); font-weight: 600; text-align: center; transition: color .2s, border-color .2s; }
-.gap-blank.wrong { border-color: var(--orange); }
+/* Build the phrase: the meaning, the line being built with an empty slot per missing piece, and
+   the pieces to tap below it. A used piece keeps its place in the bank, so nothing jumps. */
+.build-meaning { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.35; letter-spacing: -.3px; text-align: center; }
+.build-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; min-height: 64px; padding: 10px 4px 14px; border-bottom: 2px solid var(--line); transition: border-color .2s; }
+.build-line.right { border-color: var(--green); }
+.build-line.wrong { border-color: var(--orange); }
+.build-slot { width: 46px; height: 44px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.build-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: auto; }
+.build-piece { min-height: 48px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 500 22px/1.3 "Playfair Display", serif; box-shadow: 0 3px 0 var(--line); }
+.build-piece:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.build-piece.used { visibility: hidden; }
+.build-piece.placed { background: var(--surface-muted); box-shadow: none; animation: intro-rise .2s ease-out both; }
+.build-line.right .build-piece.placed { border-color: var(--green); background: var(--mint); color: var(--ink); }
+.build-line.wrong .build-piece.placed { border-color: var(--orange); background: var(--warm-soft); }
 
 .exercise-options { display: grid; gap: 9px; }
-.exercise-options.gap { grid-template-columns: 1fr 1fr; }
 .answer-option { min-height: 52px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.35; text-align: left; box-shadow: 0 4px 10px #25312d0a; transition: background .2s, border-color .2s, opacity .2s, transform .1s; }
-.exercise-options.gap .answer-option { font: 500 22px/1.3 "Playfair Display", serif; text-align: center; }
 .answer-option:active:not(:disabled) { transform: scale(.98); }
 .answer-option:disabled { cursor: default; }
 .answer-option.right { border-color: var(--green); background: var(--mint); color: var(--ink); }
@@ -849,7 +856,6 @@ button.card-toggle { cursor: pointer; }
 .warmup .card-rating button { min-height: 62px; border-radius: 14px; font-size: 17px; }
 .warmup .exercise-options { gap: 12px; }
 .warmup .answer-option { min-height: 62px; border-radius: 14px; font-size: 17px; }
-.warmup .exercise-options.gap .answer-option { font-size: 26px; }
 .warmup .exercise-feedback .primary-button { min-height: 58px; font-size: 16px; }
 .exercise-question { flex: 1; }
 

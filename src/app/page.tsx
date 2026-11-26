@@ -505,7 +505,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         return card ? [{ target: card.target, meaning: card.meaning, pronunciation: card.pronunciation, isNew: false }] : [];
       });
       const phrases = [...lesson.phrases.map((phrase) => ({ ...phrase, isNew: true })), ...review];
-      if (round === practiceRound.current) setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, phrases, gaps: result.gaps } });
+      if (round === practiceRound.current) setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, phrases, builds: result.builds } });
     } catch (reason: unknown) {
       if (round === practiceRound.current) setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
     }

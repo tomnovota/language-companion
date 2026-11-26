@@ -309,8 +309,8 @@ export const cs: Dictionary = {
   // ------------------------------------------------------------ Learn: minihry a nastavení
   "games.cards": "Kartičky",
   "games.cardsRule": "Otočte kartu a ohodnoťte se",
-  "games.gap": "Doplň",
-  "games.gapRule": "Doplňte větu",
+  "games.build": "Poskládej",
+  "games.buildRule": "Klepejte na dílky ve správném pořadí",
   "games.match": "Spojovačka",
   "games.matchRule": "Spojte frázi s jejím významem",
   "games.speed": "Rychlovka",

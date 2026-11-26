@@ -299,8 +299,8 @@ export const zhHant: Dictionary = {
   // ------------------------------------------------------------ Learn: mini-games and settings
   "games.cards": "字卡",
   "games.cardsRule": "翻開字卡並自我評分",
-  "games.gap": "填空",
-  "games.gapRule": "完成句子",
+  "games.build": "組合句子",
+  "games.buildRule": "依正確順序點選詞塊",
   "games.match": "配對",
   "games.matchRule": "把句子和意思配對",
   "games.speed": "快速判斷",

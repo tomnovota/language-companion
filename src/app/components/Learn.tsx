@@ -3,11 +3,11 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, gapMark, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type GapExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type SimulationDocument, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type SimulationDocument, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
-import { AnchorIcon, BackIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, PencilIcon, PlusIcon, QuestionIcon, SettingsIcon, ShuffleIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
+import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, PlusIcon, QuestionIcon, SettingsIcon, ShuffleIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
 import { Markdown } from "./Markdown";
 import { useI18n } from "../preferences";
 
@@ -42,8 +42,8 @@ export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Pr
 /** A phrase of the warm-up: one of the lesson's, or an older one brought back for review. */
 export type WarmupPhrase = LessonPhrase & { isNew: boolean };
 
-/** What a warm-up plays: its mini-games in order, why the AI chose them, its phrases and the gap exercises. */
-export type WarmupPlan = { games: MiniGame[]; reason: string; phrases: WarmupPhrase[]; gaps: GapExercise[] };
+/** What a warm-up plays: its mini-games in order, why the AI chose them, its phrases and the build exercises. */
+export type WarmupPlan = { games: MiniGame[]; reason: string; phrases: WarmupPhrase[]; builds: BuildExercise[] };
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "phrases" };
 
@@ -625,7 +625,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
   const games = plan?.games ?? [];
   const finished = plan !== null && gameIndex >= games.length;
   const game = plan && !finished ? games[gameIndex] : null;
-  const total = plan && game ? (game === "gap" ? plan.gaps.length : game === "speed" ? speedCount(plan.phrases.length) : plan.phrases.length) : 0;
+  const total = plan && game ? (game === "build" ? plan.builds.length : game === "speed" ? speedCount(plan.phrases.length) : plan.phrases.length) : 0;
 
   function step(right: boolean) {
     setSteps((current) => [...current, right]);
@@ -682,7 +682,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
         </div>
       )}
       {plan && game === "cards" && <CardsGame key={gameIndex} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
-      {plan && game === "gap" && <GapGame key={gameIndex} exercises={plan.gaps} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "build" && <BuildGame key={gameIndex} exercises={plan.builds} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "match" && <MatchGame key={gameIndex} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "speed" && <SpeedGame key={gameIndex} phrases={plan.phrases} language={language} paused={helperOpen} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {finished && <WarmupSummary results={results} onDone={onDone} />}
@@ -1320,13 +1320,10 @@ function helperActions(task: TutorTask): HelperAction[] {
       : [];
     return [{ kind: "hint", icon: BulbIcon, label: "tutor.whatToSay" }, ...said];
   }
-  if (task.game === "gap") {
-    if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }, { kind: "slow", icon: SpeakerIcon, label: "tutor.slowSentence" }];
-    if (task.stage === "wrong") return [
-      { kind: "difference", icon: CompareIcon, label: "tutor.difference", params: { phrase: task.chosen ?? "" } },
-      { kind: "why", icon: QuestionIcon, label: "tutor.why" },
-      remember
-    ];
+  // Build: a hint before (reading the phrase aloud would give it away), the order after a mistake.
+  if (task.game === "build") {
+    if (task.stage === "before") return [{ kind: "hint", icon: BulbIcon, label: "tutor.hint" }];
+    if (task.stage === "wrong") return [{ kind: "why", icon: QuestionIcon, label: "tutor.why" }, remember];
     return [{ kind: "breakdown", icon: BookOpenIcon, label: "tutor.breakdown" }, { kind: "example", icon: PlusIcon, label: "tutor.example" }, { kind: "real", icon: ChatIcon, label: "tutor.real" }];
   }
   // A flashcard, a phrase to match or a card of the speed round: one phrase.
@@ -1341,11 +1338,10 @@ function helperActions(task: TutorTask): HelperAction[] {
   ];
 }
 
-// What "slowly" reads aloud: the phrase, or the sentence with a pause for the blank until it is answered.
+// What "slowly" reads aloud: the phrase, or in the simulation what the other person said.
 function slowText(task: TutorTask) {
   if (task.game === "simulation") return task.sentence ?? "";
-  if (task.game !== "gap" || !task.sentence) return task.phrase;
-  return task.sentence.replace(gapMark, task.stage === "before" ? "，" : task.right ?? "");
+  return task.phrase;
 }
 
 type HelperMessage = { role: "user" | "ai"; text: string; error?: boolean };
@@ -1384,7 +1380,7 @@ function Helper({ task, lessonTitle, language, onAsk, onOpenChange }: { task: Tu
     setMessages((current) => [...current, { role: "user", text: label }]);
     if (kind === "slow") speak(slowText(task), language, 0.6);
     // A sentence read slowly needs nothing from the AI.
-    if (kind === "slow" && (task.game === "gap" || task.game === "simulation")) {
+    if (kind === "slow" && task.game === "simulation") {
       setMessages((current) => [...current, { role: "ai", text: t("tutor.playing") }]);
       return;
     }
@@ -1523,8 +1519,9 @@ function CardsGame({ phrases, language, onStep, onTask, onFinish }: { phrases: W
   );
 }
 
-// ✏️ Fill the gap: one sentence after another, four phrases to choose from, and what was right and why.
-function GapGame({ exercises, language, onStep, onTask, onFinish }: { exercises: GapExercise[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
+// 🧩 Build the phrase: one phrase after another; its meaning is shown and the learner taps its
+// pieces in the right order, then sees whether it was right and why.
+function BuildGame({ exercises, language, onStep, onTask, onFinish }: { exercises: BuildExercise[]; language: string; onStep: (right: boolean) => void; onTask: (task: TutorTask) => void; onFinish: (result: GameResult) => void }) {
   const [step, setStep] = useState(0);
   const answers = useRef<boolean[]>([]);
 
@@ -1539,78 +1536,91 @@ function GapGame({ exercises, language, onStep, onTask, onFinish }: { exercises:
     }
     const results = answers.current;
     onFinish({
-      game: "gap",
+      game: "build",
       right: results.filter(Boolean).length,
       total: exercises.length,
       missed: Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.phrase)))
     });
   }
 
-  // Only the first sentence slides in with the game; the next ones just appear.
-  return <GapView key={step} exercise={exercises[step]} language={language} first={step === 0} onAnswered={answered} onTask={onTask} onNext={next} />;
+  // Only the first phrase slides in with the game; the next ones just appear.
+  return <BuildView key={step} exercise={exercises[step]} language={language} first={step === 0} onAnswered={answered} onTask={onTask} onNext={next} />;
 }
 
-// One gap exercise: the sentence with its blank, four phrases, and after the answer what was right and why.
-function GapView({ exercise, language, first, onAnswered, onTask, onNext }: { exercise: GapExercise; language: string; first: boolean; onAnswered: (right: boolean) => void; onTask: (task: TutorTask) => void; onNext: () => void }) {
+// One build exercise: the meaning, the line the learner builds, and below it the pieces of the
+// phrase with one or two extra ones, shuffled. A tap moves a piece up; a tap on a placed piece
+// puts it back. When all the phrase's pieces are placed, the answer is checked.
+function BuildView({ exercise, language, first, onAnswered, onTask, onNext }: { exercise: BuildExercise; language: string; first: boolean; onAnswered: (right: boolean) => void; onTask: (task: TutorTask) => void; onNext: () => void }) {
   const { t } = useI18n();
-  const [chosen, setChosen] = useState<number | null>(null);
   const lang = speechCode(language);
-  const answered = chosen !== null;
-  const right = chosen === exercise.answer;
-  const rightOption = exercise.options[exercise.answer];
-  const [before, after] = exercise.sentence.split(gapMark);
+  // Every piece keeps its own id, so two pieces with the same text stay apart.
+  const [bank] = useState(() => shuffled([...exercise.pieces, ...exercise.extras].map((text, id) => ({ id, text }))));
+  const [placed, setPlaced] = useState<number[]>([]);
+  const built = placed.map((id) => bank.find((piece) => piece.id === id)?.text ?? "");
+  const answered = placed.length === exercise.pieces.length;
+  const right = answered && built.every((text, index) => text === exercise.pieces[index]);
+  // Languages written with spaces get them between the pieces.
+  const joiner = /\s/.test(exercise.phrase) ? " " : "";
 
-  // The helper knows the sentence on screen, and once answered, what was chosen.
+  // The helper knows the pieces on screen, and once answered, the learner's order.
   useEffect(() => {
     onTask({
-      game: "gap",
+      game: "build",
       phrase: exercise.phrase,
-      sentence: exercise.sentence,
-      translation: exercise.hint,
-      options: exercise.options,
-      right: rightOption,
-      chosen: chosen === null ? undefined : exercise.options[chosen],
-      stage: chosen === null ? "before" : right ? "after" : "wrong"
+      meaning: exercise.meaning,
+      options: bank.map((piece) => piece.text),
+      right: exercise.phrase,
+      chosen: answered && !right ? built.join(joiner) : undefined,
+      stage: !answered ? "before" : right ? "after" : "wrong"
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exercise, chosen]);
+  }, [exercise, answered]);
 
-  function choose(option: number) {
+  // Checked once, when the last piece is placed; the phrase is then read aloud.
+  useEffect(() => {
+    if (!answered) return;
+    onAnswered(right);
+    speak(exercise.phrase, language);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answered]);
+
+  function place(id: number) {
+    if (answered || placed.includes(id)) return;
+    setPlaced([...placed, id]);
+  }
+  function takeBack(id: number) {
     if (answered) return;
-    setChosen(option);
-    onAnswered(option === exercise.answer);
-    // The completed sentence is read aloud, so the phrase is heard in its place.
-    speak(`${before}${rightOption}${after}`, language);
+    setPlaced(placed.filter((item) => item !== id));
   }
 
   return (
     <div className={`game-body exercise ${first ? "" : "next-step"}`}>
       <div className="exercise-question">
         {!exercise.isNew && <p className="eyebrow learn-label exercise-review">↻ {t("warmup.review")}</p>}
-        <div className="exercise-sentence">
-          <p lang={lang}>
-            {before}
-            <span className={`gap-blank ${answered ? (right ? "right" : "wrong") : ""}`}>{answered ? rightOption : "\u00a0"}</span>
-            {after}
-          </p>
-          <small>{exercise.hint}</small>
+        <p className="build-meaning">{exercise.meaning}</p>
+        <div className={`build-line ${answered ? (right ? "right" : "wrong") : ""}`} lang={lang}>
+          {placed.map((id) => (
+            <button key={id} type="button" className="build-piece placed" disabled={answered} onClick={() => takeBack(id)}>
+              {bank.find((piece) => piece.id === id)?.text}
+            </button>
+          ))}
+          {Array.from({ length: exercise.pieces.length - placed.length }, (_, index) => <span key={`slot-${index}`} className="build-slot" aria-hidden="true" />)}
         </div>
       </div>
 
-      <div className="exercise-options gap">
-        {exercise.options.map((option, index) => {
-          const state = !answered ? "" : index === exercise.answer ? "right" : index === chosen ? "wrong" : "faded";
-          return (
-            <button key={option} type="button" className={`answer-option ${state}`} lang={lang} disabled={answered} onClick={() => choose(index)}>
-              {option}
+      {!answered && (
+        <div className="build-bank" lang={lang}>
+          {bank.map((piece) => (
+            <button key={piece.id} type="button" className={`build-piece ${placed.includes(piece.id) ? "used" : ""}`} disabled={placed.includes(piece.id)} onClick={() => place(piece.id)}>
+              {piece.text}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
       {answered && (
         <div className={`exercise-feedback ${right ? "right" : "wrong"}`} role="status">
-          <strong>{right ? `✓ ${t("warmup.correct")}` : `✗ ${t("warmup.wrong", { answer: rightOption })}`}</strong>
+          <strong>{right ? `✓ ${t("warmup.correct")}` : `✗ ${t("warmup.wrong", { answer: exercise.phrase })}`}</strong>
           {exercise.explanation && <p>{exercise.explanation}</p>}
           <button className="primary-button" type="button" onClick={onNext} autoFocus>
             <span>{t("warmup.next")}</span>
@@ -1983,7 +1993,7 @@ type Icon = ComponentType<{ size?: number }>;
 
 const gameInfo = {
   cards: { icon: CardsIcon, name: "games.cards", rule: "games.cardsRule" },
-  gap: { icon: PencilIcon, name: "games.gap", rule: "games.gapRule" },
+  build: { icon: BlocksIcon, name: "games.build", rule: "games.buildRule" },
   match: { icon: LinkIcon, name: "games.match", rule: "games.matchRule" },
   speed: { icon: BoltIcon, name: "games.speed", rule: "games.speedRule" }
 } as const satisfies Record<MiniGame, { icon: Icon; name: MessageKey; rule: MessageKey }>;

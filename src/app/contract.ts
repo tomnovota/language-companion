@@ -22,7 +22,7 @@ export function isScenario(value: unknown): value is Scenario {
 }
 
 /** The mini-games a warm-up is made of. */
-export const miniGames = ["cards", "gap", "match", "speed"] as const;
+export const miniGames = ["cards", "build", "match", "speed"] as const;
 export type MiniGame = typeof miniGames[number];
 
 /** How the mini-games of a warm-up are chosen: by the AI for the lesson, or at random. */
@@ -182,33 +182,29 @@ export type Lesson = {
 };
 
 /** The mini-games that can be played already; the others wait in the settings until they are built. */
-export const playableGames = ["cards", "gap", "match", "speed"] as const satisfies readonly MiniGame[];
+export const playableGames = ["cards", "build", "match", "speed"] as const satisfies readonly MiniGame[];
 
 export function isPlayableGame(value: unknown): value is MiniGame {
   return typeof value === "string" && (playableGames as readonly string[]).includes(value);
 }
 
-/** The blank in the sentence of a gap exercise. */
-export const gapMark = "___";
-
 /**
- * One exercise of the "Fill the gap" mini-game. The right answer comes with it, so the browser
- * checks the learner's choice at once, without asking the AI again.
+ * One exercise of the "Build the phrase" mini-game: the meaning is shown and the learner taps the
+ * pieces of the phrase in the right order. The right order comes with it, so the browser checks
+ * the answer at once, without asking the AI again.
  */
-export type GapExercise = {
+export type BuildExercise = {
   /** The phrase being practised, in the language being learned. */
   phrase: string;
   /** True for a phrase of this lesson, false for an older phrase being reviewed. */
   isNew: boolean;
-  /** A sentence in the language being learned with gapMark where the phrase goes. */
-  sentence: string;
-  /** The whole sentence in the learner's native language. */
-  hint: string;
-  /** Possible phrases in the language being learned. */
-  options: string[];
-  /** The index of the right option. */
-  answer: number;
-  /** One short sentence in the native language: why the answer is right, or a tip to remember it. */
+  /** What the learner has to build: the phrase in their native language. */
+  meaning: string;
+  /** The pieces of the phrase in the right order; joined together they give the phrase. */
+  pieces: string[];
+  /** One or two pieces that look plausible but do not belong to the phrase. */
+  extras: string[];
+  /** One short sentence in the native language: how the phrase is built, or a tip to remember it. */
   explanation: string;
 };
 
@@ -216,7 +212,7 @@ export type GapExercise = {
 export const tutorKinds = ["hint", "slow", "remember", "characters", "real", "breakdown", "example", "difference", "why", "question"] as const;
 export type TutorKind = typeof tutorKinds[number];
 
-/** The task on screen when the learner asks the helper: a flashcard, a gap sentence, a phrase to match, a card of the speed round, or a goal of the simulation. */
+/** The task on screen when the learner asks the helper: a flashcard, a phrase to build, a phrase to match, a card of the speed round, or a goal of the simulation. */
 export type TutorTask = {
   game: MiniGame | "simulation";
   /** Simulation: what the learner must get done now (the phrase is then ""). */
@@ -227,11 +223,11 @@ export type TutorTask = {
   phrase: string;
   meaning?: string;
   pronunciation?: string;
-  /** Gap: the sentence with gapMark, and the whole sentence in the native language. Simulation: what the partner said last, and its meaning. */
+  /** Simulation: what the partner said last, and its meaning. */
   sentence?: string;
   translation?: string;
   options?: string[];
-  /** Gap: the right option, and the one the learner chose. Match and speed: chosen is the phrase whose meaning was wrongly taken for this one. */
+  /** Build: options are the pieces on screen, right is the phrase and chosen the learner's wrong order. Match and speed: chosen is the phrase whose meaning was wrongly taken for this one. */
   right?: string;
   chosen?: string;
   /** before: card not turned / sentence not answered / phrase not matched; after: turned, answered or matched right; wrong: answered or matched wrong. */
@@ -287,8 +283,8 @@ export const maxLessons = 3;
 export const maxDismissed = 20;
 /** How many mini-games one warm-up has at most. */
 export const gamesPerWarmup = 2;
-/** How many exercises the "Fill the gap" mini-game has. */
-export const gapLength = 5;
+/** How many exercises the "Build the phrase" mini-game has. */
+export const buildLength = 5;
 /** How many older phrases a warm-up brings back at most. */
 export const maxReviewPhrases = 3;
 /** How many earlier messages of the helper's conversation are sent as context. */
@@ -373,7 +369,7 @@ export type LessonsRequest = {
 
 /**
  * Asks the AI to plan the warm-up of a lesson: its mini-games, the older phrases to review, and
- * the sentences of "Fill the gap".
+ * the exercises of "Build the phrase".
  */
 export type WarmupRequest = {
   action: "warmup";
@@ -533,7 +529,7 @@ export type WarmupModelInput = {
   pick: "ai" | "fixed";
   maxGames: number;
   maxReviewPhrases: number;
-  gapCount: number;
+  buildCount: number;
 };
 
 export type TutorModelInput = {
@@ -649,8 +645,8 @@ export type WarmupResult = {
   reason: string;
   /** The targets of the older phrases to bring back. */
   review: string[];
-  /** The exercises of "Fill the gap"; empty when it is not played. */
-  gaps: GapExercise[];
+  /** The exercises of "Build the phrase"; empty when it is not played. */
+  builds: BuildExercise[];
 };
 
 // ---------------------------------------------------------------- JSON schemas (OpenAI strict mode)
@@ -772,7 +768,7 @@ export const warmupJsonSchema = {
     games: { type: "array", items: { type: "string", enum: [...miniGames] } },
     reason: { type: "string" },
     review: { type: "array", items: { type: "string" } },
-    gaps: {
+    builds: {
       type: "array",
       items: {
         type: "object",
@@ -780,17 +776,16 @@ export const warmupJsonSchema = {
         properties: {
           phrase: { type: "string" },
           isNew: { type: "boolean" },
-          sentence: { type: "string" },
-          hint: { type: "string" },
-          options: { type: "array", items: { type: "string" } },
-          answer: { type: "integer" },
+          meaning: { type: "string" },
+          pieces: { type: "array", items: { type: "string" } },
+          extras: { type: "array", items: { type: "string" } },
           explanation: { type: "string" }
         },
-        required: ["phrase", "isNew", "sentence", "hint", "options", "answer", "explanation"]
+        required: ["phrase", "isNew", "meaning", "pieces", "extras", "explanation"]
       }
     }
   },
-  required: ["games", "reason", "review", "gaps"]
+  required: ["games", "reason", "review", "builds"]
 } as const;
 
 const spokenLineSchema = {
@@ -1011,24 +1006,23 @@ export function parseLessonsResult(value: unknown): LessonsResult {
 
 export function parseWarmupResult(value: unknown): WarmupResult {
   const source = asRecord(value, "warm-up");
-  const { games, review, gaps } = source;
-  if (!Array.isArray(games) || !Array.isArray(review) || !Array.isArray(gaps)) throw new Error("The AI response is missing the plan of the warm-up.");
+  const { games, review, builds } = source;
+  if (!Array.isArray(games) || !Array.isArray(review) || !Array.isArray(builds)) throw new Error("The AI response is missing the plan of the warm-up.");
   return {
     games: games.filter((game): game is MiniGame => (miniGames as readonly string[]).includes(String(game))),
     reason: typeof source.reason === "string" ? source.reason.trim() : "",
     review: review.map((target) => String(target)),
-    gaps: gaps.map((item) => {
-      const gap = asRecord(item, "gap exercise");
-      const options = gap.options;
-      if (!Array.isArray(options)) throw new Error("The AI response is missing the options of an exercise.");
+    builds: builds.map((item) => {
+      const build = asRecord(item, "build exercise");
+      const { pieces, extras } = build;
+      if (!Array.isArray(pieces) || !Array.isArray(extras)) throw new Error("The AI response is missing the pieces of an exercise.");
       return {
-        phrase: asText(gap, "phrase"),
-        isNew: gap.isNew === true,
-        sentence: asText(gap, "sentence"),
-        hint: asText(gap, "hint"),
-        options: options.map((option) => String(option)),
-        answer: Number(gap.answer),
-        explanation: asText(gap, "explanation")
+        phrase: asText(build, "phrase"),
+        isNew: build.isNew === true,
+        meaning: asText(build, "meaning"),
+        pieces: pieces.map((piece) => String(piece)),
+        extras: extras.map((piece) => String(piece)),
+        explanation: asText(build, "explanation")
       };
     })
   };
@@ -1155,7 +1149,10 @@ export function learnerForModel(profile?: Profile): LearnerInput | undefined {
 /** The practice settings of the profile, with the defaults for anything missing or unknown. */
 export function practiceOf(profile?: Profile): PracticeSettings {
   const saved = profile?.practice;
-  const games = (Array.isArray(saved?.games) ? saved.games : []).filter((game): game is MiniGame => (miniGames as readonly string[]).includes(game));
+  // "gap" (Fill the gap) was replaced by "build" (Build the phrase): a saved "gap" turns it on.
+  const games = (Array.isArray(saved?.games) ? saved.games as string[] : [])
+    .map((game) => (game === "gap" ? "build" : game))
+    .filter((game): game is MiniGame => (miniGames as readonly string[]).includes(game));
   return {
     games: games.length > 0 ? miniGames.filter((game) => games.includes(game)) : [...defaultPractice.games],
     pick: saved?.pick === "random" ? "random" : "ai",

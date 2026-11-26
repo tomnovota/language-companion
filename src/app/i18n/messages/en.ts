@@ -309,8 +309,8 @@ export const en = {
   // ------------------------------------------------------------ Learn: mini-games and settings
   "games.cards": "Flashcards",
   "games.cardsRule": "Flip the card and rate yourself",
-  "games.gap": "Fill the gap",
-  "games.gapRule": "Complete the sentence",
+  "games.build": "Build the phrase",
+  "games.buildRule": "Tap the pieces in the right order",
   "games.match": "Match",
   "games.matchRule": "Match each phrase to its meaning",
   "games.speed": "Speed round",

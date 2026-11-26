@@ -176,6 +176,17 @@ export function PencilIcon({ size = 18 }: { size?: number }) {
   );
 }
 
+// Pieces fitted together: the "Build the phrase" mini-game.
+export function BlocksIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...iconProps}>
+      <rect x="3" y="13" width="8" height="8" rx="1.5" />
+      <rect x="13" y="13" width="8" height="8" rx="1.5" />
+      <rect x="8" y="3" width="8" height="8" rx="1.5" />
+    </svg>
+  );
+}
+
 export function LinkIcon({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" {...iconProps}>
