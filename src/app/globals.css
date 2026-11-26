@@ -664,6 +664,14 @@ button.card-toggle { cursor: pointer; }
 /* The intro of a lesson: the topic in large type, today's phrases floating below it. It fills the
    screen like the deck (182px = header + bottom bar + the content's padding). */
 .lesson-intro { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; gap: 14px; }
+/* The heading of the lesson moves up to the row of the back arrow (40px button + 6px margin + 14px gap),
+   so the phrases below get that room. The arrow stays above it, so it can still be tapped. */
+.lesson-intro > .result-toolbar { position: relative; z-index: 1; }
+.lesson-intro > .intro-hero { margin-top: -60px; }
+/* The phrases no longer fill all the free height, so Start comes right after them. */
+.lesson-intro > .phrase-cloud { flex: 0 1 auto; }
+/* Start: one word, centred and bold, larger than a usual button. */
+.intro-start { justify-content: center; padding: 18px; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
 @media (min-width: 600px) { .lesson-intro { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
 .intro-hero { display: grid; justify-items: center; gap: 8px; text-align: center; }
 .intro-emoji { width: 84px; height: 84px; margin-bottom: 6px; border-radius: 22px; font-size: 44px; animation: intro-pop .55s cubic-bezier(.3, 1.5, .5, 1) both; }
@@ -682,10 +690,9 @@ button.card-toggle { cursor: pointer; }
 .phrase-bubble:active { background: var(--mint); border-color: var(--mint); }
 @keyframes phrase-fly { from { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes phrase-float { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
-.intro-hint { margin: 0; color: var(--muted); font-size: 13px; text-align: center; animation: fade-in .4s 1.4s both; }
 .intro-continue { animation: intro-rise .45s 1.2s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .intro-emoji, .intro-eyebrow, .intro-title, .phrase-cloud li, .phrase-bubble, .intro-hint, .intro-continue { animation: none; }
+  .intro-emoji, .intro-eyebrow, .intro-title, .phrase-cloud li, .phrase-bubble, .intro-continue { animation: none; }
 }
 
 /* One phrase up close, in a bottom sheet. */

@@ -217,8 +217,6 @@ export const zhHant: Dictionary = {
   "lessons.open": "開啟",
   "lessons.newBadge": "新課程",
   "lessons.today": "今天的課程",
-  "lessons.tapPhrase": "點一下句子查看詳情",
-  "lessons.startWarmup": "開始暖身",
   "lessons.example": "例句",
   "lessons.listen": "播放「{phrase}」",
   "lessons.back": "返回課程",

@@ -223,8 +223,6 @@ export const cs: Dictionary = {
   "lessons.open": "Otevřít",
   "lessons.newBadge": "Nové lekce",
   "lessons.today": "Dnešní lekce",
-  "lessons.tapPhrase": "Klepněte na frázi pro detail",
-  "lessons.startWarmup": "Začít rozcvičku",
   "lessons.example": "Příklad",
   "lessons.listen": "Přehrát {phrase}",
   "lessons.back": "Zpět na lekce",

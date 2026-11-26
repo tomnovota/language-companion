@@ -225,8 +225,6 @@ export const en = {
   "lessons.open": "Open",
   "lessons.newBadge": "New lessons",
   "lessons.today": "Today's lesson",
-  "lessons.tapPhrase": "Tap a phrase to see it up close",
-  "lessons.startWarmup": "Start the warm-up",
   "lessons.example": "Example",
   "lessons.listen": "Listen to {phrase}",
   "lessons.back": "Back to lessons",

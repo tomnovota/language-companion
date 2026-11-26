@@ -549,10 +549,8 @@ function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson;
           );
         })}
       </ul>
-      <p className="intro-hint">{t("lessons.tapPhrase")}</p>
-      <button className="primary-button intro-continue" type="button" onClick={onContinue}>
-        <span>{t("lessons.startWarmup")}</span>
-        <span aria-hidden="true">→</span>
+      <button className="primary-button intro-continue intro-start" type="button" onClick={onContinue}>
+        {t("lessons.startShort")}
       </button>
       {opened && <PhraseSheet phrase={opened} language={language} onClose={() => setOpened(null)} />}
     </section>
