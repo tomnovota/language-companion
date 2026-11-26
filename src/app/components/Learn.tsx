@@ -7,7 +7,7 @@ import { dismissReasons, maxCustomPromptLength, miniGames, plainLessonTitle, typ
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canSpeak, speak, speechCode } from "../speech";
-import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, PlusIcon, QuestionIcon, SettingsIcon, ShuffleIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
+import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, PlusIcon, QuestionIcon, SettingsIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
 import { Markdown } from "./Markdown";
 import { useI18n } from "../preferences";
 
@@ -42,8 +42,8 @@ export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Pr
 /** A phrase of the warm-up: one of the lesson's, or an older one brought back for review. */
 export type WarmupPhrase = LessonPhrase & { isNew: boolean };
 
-/** What a warm-up plays: its mini-games in order, why the AI chose them, its phrases and the build exercises. */
-export type WarmupPlan = { games: MiniGame[]; reason: string; phrases: WarmupPhrase[]; builds: BuildExercise[] };
+/** What a warm-up plays: its mini-games in order, its phrases and the build exercises. */
+export type WarmupPlan = { games: MiniGame[]; phrases: WarmupPhrase[]; builds: BuildExercise[] };
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "phrases" };
 
@@ -101,11 +101,15 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openedId]);
 
-  // The simulation is prepared while the warm-up is played, so it can start right after it.
+  // With the warm-up turned off in the settings, START goes straight to the simulation.
+  const warmupOff = practice.warmupGames === 0;
+
+  // The simulation is prepared while the warm-up is played, so it can start right after it; without
+  // a warm-up, as soon as the lesson opens.
   useEffect(() => {
-    if (opened && (view.kind === "warmup" || view.kind === "simulation")) onPrepareSimulation(opened);
+    if (opened && (warmupOff || view.kind === "warmup" || view.kind === "simulation")) onPrepareSimulation(opened);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openedId, view.kind]);
+  }, [openedId, view.kind, warmupOff]);
 
   function showRemoved(value: typeof removed, duration: number) {
     window.clearTimeout(removedTimer.current);
@@ -183,7 +187,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
       />
     );
   }
-  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} onBack={back} onContinue={() => setView({ kind: "warmup", id: opened.id })} />;
+  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} onBack={back} onContinue={() => setView({ kind: warmupOff ? "simulation" : "warmup", id: opened.id })} />;
 
   const gotIt = phrases.cards.filter((card) => phrases.status[card.id] === "got-it").length;
   const again = phrases.cards.filter((card) => phrases.status[card.id] === "again").length;
@@ -2011,6 +2015,34 @@ function SettingsButton({ onClick }: { onClick: () => void }) {
   return <button className="settings-button" type="button" aria-label={t("settings.open")} onClick={onClick}><SettingsIcon size={23} /></button>;
 }
 
+// How many games a warm-up plays, as an axis like the language level in the profile: Off, then 1
+// to all games. The checkpoints can be tapped, and the range input makes the axis draggable.
+function WarmupCountAxis({ value, gamesOn, onChange }: { value: number; gamesOn: number; onChange: (value: number) => void }) {
+  const { t } = useI18n();
+  const last = miniGames.length;
+  const steps = Array.from({ length: last + 1 }, (_, step) => step);
+  const percent = (step: number) => `${(step / last) * 100}%`;
+  const label = (step: number) => (step === 0 ? t("settings.warmupOff") : String(step));
+  const hint = value === 0 ? t("settings.warmupOffHint") : value > gamesOn ? t("settings.warmupFewOn") : t("settings.warmupCountHint", { count: value });
+  return (
+    <div className="warmup-count">
+      <div className="level-axis">
+        <div className="level-track" aria-hidden="true">
+          <div className="level-fill" style={{ width: percent(value) }} />
+          {steps.map((step) => <span key={step} className={`level-dot ${step <= value ? "reached" : ""} ${step === value ? "current" : ""}`} style={{ left: percent(step) }} />)}
+        </div>
+        <input className="level-range" type="range" min={0} max={last} step={1} value={value} onChange={(event) => onChange(Number(event.target.value))} aria-label={t("settings.warmupCount")} aria-valuetext={label(value)} />
+        <div className="level-labels">
+          {steps.map((step) => (
+            <button key={step} className={`level-label ${step === value ? "current" : ""}`} type="button" tabIndex={-1} style={{ left: percent(step) }} onClick={() => onChange(step)}>{label(step)}</button>
+          ))}
+        </div>
+      </div>
+      <small className="settings-explain">{hint}</small>
+    </div>
+  );
+}
+
 // The learning settings, opened with the ⚙ on the Learn screen: which mini-games may appear in a
 // warm-up (a tap on a tile turns it on or off; one always stays on), and whether the AI picks
 // them for the lesson or they come at random. Every change is saved at once.
@@ -2041,6 +2073,11 @@ function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSett
         </div>
 
         <div className="settings-section">
+          <span className="eyebrow learn-label">{t("settings.warmupCount")}</span>
+        </div>
+        <WarmupCountAxis value={practice.warmupGames} gamesOn={practice.games.length} onChange={(warmupGames) => onChange({ ...practice, warmupGames })} />
+
+        <div className="settings-section">
           <span className="eyebrow learn-label">{t("settings.games")}</span>
         </div>
         <div className="game-tiles">
@@ -2058,15 +2095,6 @@ function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSett
           })}
         </div>
         {refused && <p className="settings-note" role="status">{t("settings.keepOne")}</p>}
-
-        <div className="settings-section">
-          <span className="eyebrow learn-label">{t("settings.pick")}</span>
-        </div>
-        <div className="pick-switch" role="group" aria-label={t("settings.pick")}>
-          <button type="button" className={practice.pick === "ai" ? "active" : ""} aria-pressed={practice.pick === "ai"} onClick={() => onChange({ ...practice, pick: "ai" })}>✦ {t("settings.pickAi")}</button>
-          <button type="button" className={practice.pick === "random" ? "active" : ""} aria-pressed={practice.pick === "random"} onClick={() => onChange({ ...practice, pick: "random" })}><ShuffleIcon size={16} /> {t("settings.pickRandom")}</button>
-        </div>
-        <small className="settings-explain">{t(practice.pick === "ai" ? "settings.pickAiHint" : "settings.pickRandomHint")}</small>
 
         <div className="settings-section">
           <span className="eyebrow learn-label">{t("settings.simulation")}</span>

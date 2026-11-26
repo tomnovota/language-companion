@@ -25,9 +25,6 @@ export function isScenario(value: unknown): value is Scenario {
 export const miniGames = ["cards", "build", "match", "speed"] as const;
 export type MiniGame = typeof miniGames[number];
 
-/** How the mini-games of a warm-up are chosen: by the AI for the lesson, or at random. */
-export type GamePick = "ai" | "random";
-
 /** The learner's settings for practising, chosen with the ⚙ on the Learn screen. */
 /** The two kinds of simulation: talking with someone, or reading (or operating) something written. */
 export const simulationKinds = ["conversation", "document"] as const;
@@ -38,14 +35,15 @@ export function isSimulationKind(value: unknown): value is SimulationKind {
 }
 
 export type PracticeSettings = {
-  /** The mini-games that may appear in a warm-up; never empty. */
+  /** The pool the games of a warm-up are drawn from at random; never empty. */
   games: MiniGame[];
-  pick: GamePick;
+  /** How many games a warm-up plays (fewer when fewer are on); 0 = no warm-up. */
+  warmupGames: number;
   /** The kind of simulation: chosen by the AI from the lesson's topic (auto), or always one kind. */
   simulation: "auto" | SimulationKind;
 };
 
-export const defaultPractice: PracticeSettings = { games: [...miniGames], pick: "ai", simulation: "auto" };
+export const defaultPractice: PracticeSettings = { games: [...miniGames], warmupGames: 2, simulation: "auto" };
 
 /** The pair of languages for one translation. */
 export type LanguagePair = { from: string; to: string };
@@ -281,8 +279,6 @@ export const maxCards = 30;
 export const maxLessons = 3;
 /** How many removed lessons are remembered and sent to the AI. */
 export const maxDismissed = 20;
-/** How many mini-games one warm-up has at most. */
-export const gamesPerWarmup = 2;
 /** How many exercises the "Build the phrase" mini-game has. */
 export const buildLength = 5;
 /** How many older phrases a warm-up brings back at most. */
@@ -368,17 +364,18 @@ export type LessonsRequest = {
 };
 
 /**
- * Asks the AI to plan the warm-up of a lesson: its mini-games, the older phrases to review, and
- * the exercises of "Build the phrase".
+ * Asks the AI to prepare the warm-up of a lesson: the older phrases to review, and the exercises
+ * of "Build the phrase" when it is played. The games themselves are drawn at random in the browser.
  */
 export type WarmupRequest = {
   action: "warmup";
   lesson: { title: string; phrases: LessonPhrase[] };
   /** The learner's older phrases, from which a few are reviewed. */
   learned: LearnedCard[];
-  /** pick "ai": the games the AI may choose from. pick "random": the games, already chosen, in order. */
+  /** The games that are on, in random order; the first `count` playable ones are played. */
   games: MiniGame[];
-  pick: GamePick;
+  /** How many games the warm-up plays. */
+  count: number;
   profile: Profile;
 };
 
@@ -524,10 +521,8 @@ export type WarmupModelInput = {
   learner?: LearnerInput;
   lesson: WarmupRequest["lesson"];
   reviewPhrases: LearnedCard[];
-  /** The games to choose from (pick "ai") or to keep as they are (pick "fixed"), each with what it does. */
+  /** The games of this warm-up, each with what it does. */
   games: { id: MiniGame; what: string }[];
-  pick: "ai" | "fixed";
-  maxGames: number;
   maxReviewPhrases: number;
   buildCount: number;
 };
@@ -638,16 +633,16 @@ export type SimulationResult = {
   tasks: DocumentTask[];
 };
 
-export type WarmupResult = {
-  /** The mini-games, in the order they are played. */
-  games: MiniGame[];
-  /** Why the AI chose these games, in the learner's native language; "" when they came at random. */
-  reason: string;
+/** What the AI prepares for a warm-up. */
+export type WarmupExercises = {
   /** The targets of the older phrases to bring back. */
   review: string[];
   /** The exercises of "Build the phrase"; empty when it is not played. */
   builds: BuildExercise[];
 };
+
+/** The warm-up as the browser gets it: the games in the order they are played, and what the AI prepared. */
+export type WarmupResult = WarmupExercises & { games: MiniGame[] };
 
 // ---------------------------------------------------------------- JSON schemas (OpenAI strict mode)
 
@@ -765,8 +760,6 @@ export const warmupJsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    games: { type: "array", items: { type: "string", enum: [...miniGames] } },
-    reason: { type: "string" },
     review: { type: "array", items: { type: "string" } },
     builds: {
       type: "array",
@@ -785,7 +778,7 @@ export const warmupJsonSchema = {
       }
     }
   },
-  required: ["games", "reason", "review", "builds"]
+  required: ["review", "builds"]
 } as const;
 
 const spokenLineSchema = {
@@ -1004,13 +997,11 @@ export function parseLessonsResult(value: unknown): LessonsResult {
   };
 }
 
-export function parseWarmupResult(value: unknown): WarmupResult {
+export function parseWarmupResult(value: unknown): WarmupExercises {
   const source = asRecord(value, "warm-up");
-  const { games, review, builds } = source;
-  if (!Array.isArray(games) || !Array.isArray(review) || !Array.isArray(builds)) throw new Error("The AI response is missing the plan of the warm-up.");
+  const { review, builds } = source;
+  if (!Array.isArray(review) || !Array.isArray(builds)) throw new Error("The AI response is missing the plan of the warm-up.");
   return {
-    games: games.filter((game): game is MiniGame => (miniGames as readonly string[]).includes(String(game))),
-    reason: typeof source.reason === "string" ? source.reason.trim() : "",
     review: review.map((target) => String(target)),
     builds: builds.map((item) => {
       const build = asRecord(item, "build exercise");
@@ -1155,7 +1146,7 @@ export function practiceOf(profile?: Profile): PracticeSettings {
     .filter((game): game is MiniGame => (miniGames as readonly string[]).includes(game));
   return {
     games: games.length > 0 ? miniGames.filter((game) => games.includes(game)) : [...defaultPractice.games],
-    pick: saved?.pick === "random" ? "random" : "ai",
+    warmupGames: typeof saved?.warmupGames === "number" ? Math.min(miniGames.length, Math.max(0, Math.round(saved.warmupGames))) : defaultPractice.warmupGames,
     simulation: isSimulationKind(saved?.simulation) ? saved.simulation : "auto"
   };
 }

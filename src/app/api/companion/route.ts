@@ -40,7 +40,6 @@ import {
   summaryJsonSchema,
   translationJsonSchema,
   warmupJsonSchema,
-  gamesPerWarmup,
   buildLength,
   isPlayableGame,
   maxReviewPhrases,
@@ -462,19 +461,19 @@ export async function POST(request: Request) {
       if (!body.profile || phrases.length === 0) {
         return NextResponse.json({ error: "A profile and the phrases of the lesson are required." }, { status: 400 });
       }
-      // Only games that can be played; without any, the ones that can.
+      // The games that are on, in the random order the browser drew; without any, the playable ones.
       const asked = Array.from(new Set((Array.isArray(body.games) ? body.games : []).filter(isPlayableGame)));
       const offered: MiniGame[] = asked.length > 0 ? asked : [...playableGames];
-      const fixed = body.pick === "random";
+      // Exactly as many games as set, when that many are on.
+      const count = Math.min(offered.length, Math.max(1, Math.round(Number(body.count) || 1)));
+      const chosen = offered.slice(0, count);
       const learned = (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 2);
       // AI INPUT (warmup): the shape of WarmupModelInput in app/contract.ts.
       const modelInput: WarmupModelInput = {
         learner: learnerForModel(body.profile),
         lesson: { title: String(body.lesson.title ?? ""), phrases: phrases.slice(0, 12) },
         reviewPhrases: learned,
-        games: (fixed ? offered.slice(0, gamesPerWarmup) : offered).map((id) => ({ id, what: miniGameDescriptions[id] })),
-        pick: fixed ? "fixed" : "ai",
-        maxGames: gamesPerWarmup,
+        games: chosen.map((id) => ({ id, what: miniGameDescriptions[id] })),
         maxReviewPhrases,
         buildCount: buildLength
       };
@@ -486,16 +485,13 @@ export async function POST(request: Request) {
         modelInput,
         { temperature: 0.6, maxTokens: 3500 }
       ));
-      // Two games whenever the settings allow two: the AI's choice first (the offered order when
-      // fixed), then the other offered games, in case the AI chose only one or a game cannot be played.
-      const order = Array.from(new Set([...(fixed ? [] : result.games.filter((game) => offered.includes(game))), ...offered]));
-      const written = result.builds.flatMap(checkableBuild).slice(0, buildLength);
-      // Without exercises there is nothing to build; the other games need nothing from the AI.
-      const games = order.filter((game) => game !== "build" || written.length > 0).slice(0, gamesPerWarmup);
+      const written = chosen.includes("build") ? result.builds.flatMap(checkableBuild).slice(0, buildLength) : [];
+      // Without exercises there is nothing to build: the next game that is on takes its place. The
+      // other games need nothing from the AI.
+      const games = offered.filter((game) => game !== "build" || written.length > 0).slice(0, count);
       const knownTargets = new Set(learned.map((card) => card.target));
       return NextResponse.json({
         games: games.length > 0 ? games : ["cards"],
-        reason: fixed ? "" : result.reason,
         review: Array.from(new Set(result.review.filter((target) => knownTargets.has(target)))).slice(0, maxReviewPhrases),
         builds: games.includes("build") ? written : []
       } satisfies WarmupResult);

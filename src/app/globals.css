@@ -772,6 +772,8 @@ button.card-toggle { cursor: pointer; }
 .learn-settings .sheet-header h2 { font-size: 20px; letter-spacing: -.4px; }
 .settings-section { display: grid; gap: 3px; margin-top: 6px; }
 .settings-section small, .settings-explain { color: var(--muted); font-size: 13px; line-height: 1.45; }
+/* How many games the warm-up plays: the same axis as the language level in the profile. */
+.warmup-count { display: grid; gap: 4px; margin-bottom: 6px; }
 /* The mini-games as tiles: on = green frame and ✓, off = grey. */
 .game-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .game-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 128px; padding: 16px 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface-muted); color: var(--muted); text-align: center; transition: border-color .2s, background .2s, color .2s, transform .12s, box-shadow .2s; }

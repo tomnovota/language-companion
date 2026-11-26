@@ -479,24 +479,24 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   }
   // Asks the AI for the warm-up of a lesson, unless it is ready or on its way (or `again`, after an error).
   async function prepareWarmup(lesson: Lesson, again = false) {
+    const practice = practiceOf(profile);
+    // The warm-up is turned off in the settings: nothing to prepare.
+    if (practice.warmupGames === 0) return;
     const known = warmupsRef.current[lesson.id];
     if (known && (known.status !== "error" || !again)) return;
     const round = practiceRound.current;
     setWarmup(lesson.id, { status: "loading" });
-    // The games that are on and can be played (all playable ones if none is on). At random they
-    // are shuffled here and the first two are played (a later one stands in for one that cannot
-    // be); otherwise the AI picks from them.
-    const practice = practiceOf(profile);
+    // The games that are on and can be played (all playable ones if none is on), shuffled: the
+    // first warmupGames of them are played, and a later one stands in for one that cannot be.
     const on = practice.games.filter(isPlayableGame);
     const offered: MiniGame[] = on.length > 0 ? on : [...playableGames];
-    const games = practice.pick === "random" ? shuffled(offered) : offered;
     try {
       const result = await requestAI<WarmupResult>({
         action: "warmup",
         lesson: { title: plainLessonTitle(lesson.title), phrases: lesson.phrases },
         learned: learnedCards(),
-        games,
-        pick: practice.pick,
+        games: shuffled(offered),
+        count: practice.warmupGames,
         profile
       });
       // The older phrases the AI brought back, with what the learner's cards say about them.
@@ -505,7 +505,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         return card ? [{ target: card.target, meaning: card.meaning, pronunciation: card.pronunciation, isNew: false }] : [];
       });
       const phrases = [...lesson.phrases.map((phrase) => ({ ...phrase, isNew: true })), ...review];
-      if (round === practiceRound.current) setWarmup(lesson.id, { status: "ready", plan: { games: result.games, reason: result.reason, phrases, builds: result.builds } });
+      if (round === practiceRound.current) setWarmup(lesson.id, { status: "ready", plan: { games: result.games, phrases, builds: result.builds } });
     } catch (reason: unknown) {
       if (round === practiceRound.current) setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
     }
