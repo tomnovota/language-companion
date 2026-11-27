@@ -251,6 +251,10 @@ async function readPhoto(supabase: SupabaseClient, path: string) {
 }
 
 export async function POST(request: Request) {
+  // In development, each request logs its action and how long it took, and how much of it was memory.
+  const started = Date.now();
+  let action = "?";
+  let memoryTime = 0;
   try {
     // Only signed-in users may use the AI, and only so many times a day.
     const supabase = createUserClient();
@@ -265,9 +269,17 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json() as CompanionRequest;
+    action = String(body.action);
     // What the app remembers about the learner, for the request's model input (context builder).
     const store = supabaseStore(supabase, user.id);
-    const remembered = (query?: string) => memoryFor(store, query);
+    const remembered = async (query?: string) => {
+      const start = Date.now();
+      try {
+        return await memoryFor(store, query);
+      } finally {
+        memoryTime += Date.now() - start;
+      }
+    };
 
     if (body.action === "translate") {
       const text = body.input?.text?.trim() ?? "";
@@ -619,5 +631,9 @@ export async function POST(request: Request) {
     const message = error instanceof Error ? error.message : "The AI request failed.";
     console.error("Companion AI request failed:", message);
     return NextResponse.json({ error: message }, { status: 500 });
+  } finally {
+    if (process.env.NODE_ENV !== "production") {
+      console.info(`[companion] ${action} ${((Date.now() - started) / 1000).toFixed(1)}s, memory ${(memoryTime / 1000).toFixed(1)}s`);
+    }
   }
 }

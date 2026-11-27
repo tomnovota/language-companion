@@ -119,12 +119,12 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   // With the warm-up turned off in the settings, START goes straight to the simulation.
   const warmupOff = practice.warmupGames === 0;
 
-  // The simulation is prepared while the warm-up is played, so it can start right after it; without
-  // a warm-up, as soon as the lesson opens.
+  // The simulation is prepared as soon as the lesson opens, next to the warm-up: it takes longer to
+  // write, so it is ready when the warm-up ends.
   useEffect(() => {
-    if (opened && (warmupOff || view.kind === "warmup" || view.kind === "simulation")) onPrepareSimulation(opened);
+    if (opened) onPrepareSimulation(opened);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openedId, view.kind, warmupOff]);
+  }, [openedId, view.kind]);
 
   function showRemoved(value: typeof removed, duration: number) {
     window.clearTimeout(removedTimer.current);
