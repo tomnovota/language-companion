@@ -5,7 +5,7 @@
 // readable together. Help-mode texts are a Record<Scenario, …>, so adding a mode to the
 // contract fails to compile until it has instructions here.
 
-import { learningLanguageOf, nativeLanguageOf, type LanguagePair, type MiniGame, type Profile, type Scenario, type TutorKind } from "../../contract";
+import { learningLanguageOf, nativeLanguageOf, needsPronunciation, type LanguagePair, type MiniGame, type Profile, type Scenario, type TutorKind } from "../../contract";
 
 /**
  * A titled section of a system prompt. Square brackets keep the instructions apart from the
@@ -253,7 +253,14 @@ function phraseRule(profile?: Profile) {
 
 // How the pronunciation of a phrase to learn is written. Shared by cards and lessons.
 function pronunciationRule(native: string) {
-  return `how a ${native} speaker can say it. Give the standard romanisation for non-Latin scripts and add a simple phonetic respelling, for example \"wǒ yào (wor yow)\". Mark tones or stress where the language needs them; for a language written in the Latin alphabet, add a respelling only when the spelling misleads.`;
+  return `how a ${native} speaker can say it. Give the standard romanisation for non-Latin scripts and add a simple phonetic respelling, for example \"wǒ yào (wor yow)\". Mark tones or stress where the language needs them.`;
+}
+
+// A language in Latin letters is read as it is written, so its pronunciations stay empty.
+function pronunciationBlock(learning: string) {
+  return needsPronunciation(learning) ? [] : [block("Pronunciation", [
+    `${learning} is written in Latin letters and the learner can read it, so every pronunciation field is an empty string "". Do not add pronunciations in brackets anywhere either.`
+  ])];
 }
 
 export function learnSystemPrompt(profile?: Profile) {
@@ -291,7 +298,8 @@ export function learnSystemPrompt(profile?: Profile) {
     block("Rules", [
       "Never invent personal facts, and never put sensitive details from the profile into a card.",
       "Every card is in the language being learned, with a pronunciation and a meaning."
-    ])
+    ]),
+    ...pronunciationBlock(learning)
   ].join("\n\n");
 }
 
@@ -345,7 +353,8 @@ export function lessonsSystemPrompt(profile?: Profile) {
     ]),
     block("Rules", [
       "Never invent personal facts, and never put sensitive details from the profile into a lesson."
-    ])
+    ]),
+    ...pronunciationBlock(learning)
   ].join("\n\n");
 }
 
@@ -394,7 +403,8 @@ export function warmupSystemPrompt(profile?: Profile) {
     ]),
     block("Language and script", [
       `Write meanings and explanations in ${native}. Write every phrase and sentence in ${learning} in the script and regional variant of that language${country ? ` as used in ${country}` : ""}. For Traditional Chinese this means Traditional characters and Taiwan usage only: never mix in Simplified characters or Mainland vocabulary.`
-    ])
+    ]),
+    ...pronunciationBlock(learning)
   ].join("\n\n");
 }
 
@@ -468,7 +478,8 @@ export function simulationSystemPrompt(profile?: Profile) {
       "pronunciation: the standard romanisation with tones (pinyin with tone marks for Chinese), without a respelling.",
       `Speak to the learner in ${native} politely, using the formal "you" where the language has one (in Czech: vy, never ty).`,
       `Write scene, role, goals, prompts, meanings, translations and why in ${native}. Write every line, heading and item in ${learning} in the script and regional variant of that language${country ? ` as used in ${country}` : ""}. For Traditional Chinese this means Traditional characters and Taiwan usage only: never mix in Simplified characters or Mainland vocabulary.`
-    ])
+    ]),
+    ...pronunciationBlock(learning)
   ].join("\n\n");
 }
 
@@ -515,7 +526,8 @@ export function tutorSystemPrompt(profile?: Profile) {
     ]),
     block("Language and script", [
       `Write every word in ${learning} in the script and regional variant of that language${country ? ` as used in ${country}` : ""}. For Traditional Chinese this means Traditional characters and Taiwan usage only: never mix in Simplified characters or Mainland vocabulary.`
-    ])
+    ]),
+    ...pronunciationBlock(learning)
   ].join("\n\n");
 }
 
@@ -537,7 +549,7 @@ export function pronunciationSystemPrompt(profile?: Profile) {
       "- target: the line they tried to say (text) and how it is pronounced (pronunciation)."
     ]),
     block("How to judge", [
-      "1. Listen first. Write down only what you really hear, in the same writing as target.pronunciation (for Chinese: pinyin with tone marks), as it was actually said, not as it should be. Do not fill it in from the target. Mark a syllable or tone you are not sure about with ?.",
+      "1. Listen first. Write down only what you really hear, in the same writing as target.pronunciation (for Chinese: pinyin with tone marks; when it is empty, in the normal spelling of the language), as it was actually said, not as it should be. Do not fill it in from the target. Mark a syllable or tone you are not sure about with ?.",
       "2. If there is no speech, or it is too unclear to follow, heard is \"\" and the grade is wrong.",
       "3. Then compare what you heard with the target, syllable by syllable. In a tonal language check every tone: learners often say a tone flat or mix up the 2nd and 3rd tone, so listen for it and do not let it pass.",
       "Grades: good = all words and sounds right and easy to understand (a small accent is fine); almost = understandable, but one or two sounds or tones are off; wrong = other or missing words, or hard to understand."

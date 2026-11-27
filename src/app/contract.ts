@@ -1150,6 +1150,16 @@ export function nativeLanguageOf(profile?: Profile): string {
  * usually the language of the text, but the translation side when they translate *into* the
  * language they are learning.
  */
+// Languages of app/places.ts written in Latin letters: the learner can read their phrases as they
+// are, so they come without a pronunciation. Every other language (Chinese, Japanese, Thai, Russian…)
+// gets one, and so does a language not in this list.
+const latinLanguages = ["Czech", "Danish", "Dutch", "English", "Filipino", "Finnish", "French", "German", "Hungarian", "Indonesian", "Italian", "Malay", "Norwegian", "Polish", "Portuguese", "Romanian", "Slovak", "Spanish", "Swedish", "Turkish", "Vietnamese"];
+
+/** Whether phrases of this language are shown with a pronunciation (not for Latin letters). */
+export function needsPronunciation(language: string) {
+  return !latinLanguages.includes(language.trim());
+}
+
 export function learningLanguageOf(profile?: Profile, languages?: LanguagePair): string {
   const from = languages?.from?.trim();
   const to = languages?.to?.trim();

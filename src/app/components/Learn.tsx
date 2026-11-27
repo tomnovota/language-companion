@@ -3,11 +3,11 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, maxCustomPromptLength, miniGames, needsPronunciation, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canRecord, canSpeak, speak, speechCode, useRecorder } from "../speech";
-import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, MicIcon, PlusIcon, QuestionIcon, SettingsIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
+import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, MicIcon, MicOffIcon, MoreIcon, PlusIcon, QuestionIcon, SettingsIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
 import { Markdown } from "./Markdown";
 import { useI18n } from "../preferences";
 
@@ -81,6 +81,10 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   phrases: PhrasesProps;
 }) {
   const { t } = useI18n();
+  // Lessons in which the learner turned speaking off (on the lesson screen or in the conversation).
+  // Kept for this visit only.
+  const [quietLessons, setQuietLessons] = useState<string[]>([]);
+  const setSpeaking = (id: string, on: boolean) => setQuietLessons((list) => (on ? list.filter((item) => item !== id) : [...list.filter((item) => item !== id), id]));
   const [view, setView] = useState<View>({ kind: "deck" });
   const [deckIndex, setDeckIndex] = useState(0); // the lesson on top of the deck
   // The lesson just removed, until its bar (undo and an optional reason) goes away. Kept here, not
@@ -189,13 +193,15 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         onRetry={() => onPrepareSimulation(opened, true)}
         onAskTutor={onAskTutor}
         onCheckSpeech={onCheckSpeech}
+        speaking={!quietLessons.includes(opened.id)}
+        onSpeakingOff={() => setSpeaking(opened.id, false)}
         onExit={() => setView({ kind: "lesson", id: opened.id })}
         // The end of the lesson comes later; until then, the end of the simulation goes back to the lessons.
         onDone={back}
       />
     );
   }
-  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} onBack={back} onContinue={() => setView({ kind: warmupOff ? "simulation" : "warmup", id: opened.id })} />;
+  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} speaking={!quietLessons.includes(opened.id)} onSpeakingChange={(on) => setSpeaking(opened.id, on)} onBack={back} onContinue={() => setView({ kind: warmupOff ? "simulation" : "warmup", id: opened.id })} />;
 
   const gotIt = phrases.cards.filter((card) => phrases.status[card.id] === "got-it").length;
   const again = phrases.cards.filter((card) => phrases.status[card.id] === "again").length;
@@ -517,15 +523,27 @@ function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boo
 const flyFrom = [[-140, 70], [150, -40], [-90, 120], [130, 90], [-160, -20], [100, 140]];
 const cloudLift = [0, 18, -8, 12, -14, 6];
 
+// The pronunciation to show: none for a language in Latin letters, which the learner reads as it is.
+const readAs = (language: string, pronunciation: string) => (needsPronunciation(language) ? pronunciation : "");
+
 // The romanisation without the respelling in brackets ("zhēnzhū (jen-joo)" → "zhēnzhū"), so a
 // phrase bubble stays small; the phrase's detail shows all of it.
 function shortPronunciation(pronunciation: string) {
+  if (!pronunciation) return "";
   return pronunciation.replace(/\s*\(.*\)\s*$/, "").trim() || pronunciation;
 }
 
 // The intro of a lesson: the topic in large type and today's phrases floating below it. A tap on
 // a phrase opens its detail; the warm-up follows.
-function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson; language: string; onBack: () => void; onContinue: () => void }) {
+function LessonIntro({ lesson, language, speaking, onSpeakingChange, onBack, onContinue }: {
+  lesson: Lesson;
+  language: string;
+  /** Whether the lesson asks the learner to say lines aloud. */
+  speaking: boolean;
+  onSpeakingChange: (on: boolean) => void;
+  onBack: () => void;
+  onContinue: () => void;
+}) {
   const { t } = useI18n();
   const [opened, setOpened] = useState<LessonPhrase | null>(null);
 
@@ -536,7 +554,13 @@ function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson;
 
   return (
     <section className="learn-screen lesson-intro">
-      <BackBar label={t("lessons.back")} onBack={onBack} />
+      <div className="result-toolbar">
+        <button className="back-icon-button" type="button" aria-label={t("lessons.back")} onClick={onBack}><BackIcon /></button>
+        {/* Speaking on or off for this lesson: a round icon like the back button; crossed out and grey when off. */}
+        <button className={`back-icon-button speak-toggle ${speaking ? "" : "off"}`} type="button" aria-pressed={speaking} aria-label={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} title={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} onClick={() => onSpeakingChange(!speaking)}>
+          {speaking ? <MicIcon size={19} /> : <MicOffIcon size={19} />}
+        </button>
+      </div>
       <div className="intro-hero">
         <span className="encounter-icon intro-emoji" aria-hidden="true">{lesson.emoji}</span>
         <p className="eyebrow learn-label intro-eyebrow">{t("lessons.today")}</p>
@@ -556,7 +580,7 @@ function LessonIntro({ lesson, language, onBack, onContinue }: { lesson: Lesson;
             <li key={phrase.target} style={style}>
               <button className="phrase-bubble" type="button" onClick={() => open(phrase)}>
                 <strong lang={speechCode(language)}>{phrase.target}</strong>
-                <span className="bubble-pronunciation">{shortPronunciation(phrase.pronunciation)}</span>
+                <span className="bubble-pronunciation">{shortPronunciation(readAs(language, phrase.pronunciation))}</span>
                 <span className="bubble-meaning">{phrase.meaning}</span>
               </button>
             </li>
@@ -587,7 +611,7 @@ function PhraseSheet({ phrase, language, onClose }: { phrase: LessonPhrase; lang
             </button>
           )}
         </div>
-        <span className="phrase-pronunciation">{phrase.pronunciation}</span>
+        <span className="phrase-pronunciation">{readAs(language, phrase.pronunciation)}</span>
         <p className="phrase-meaning">{phrase.meaning}</p>
         {phrase.example && (
           <div className="phrase-example">
@@ -728,13 +752,17 @@ type ChatLine = { from: "partner" | "you"; line: SpokenLine };
 // answers to pick from (each can be heard first), and after the right one the learner says it aloud
 // and the AI says how it sounded (this can be skipped), then the partner's reply, as in a chat. A wrong
 // answer shakes and a short line says why, until the right one is found. The end shows in the chat.
-function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckSpeech, onExit, onDone }: {
+function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckSpeech, speaking, onSpeakingOff, onExit, onDone }: {
   lesson: Lesson;
   state: SimulationState;
   language: string;
   onRetry: () => void;
   onAskTutor: AskTutor;
   onCheckSpeech: CheckSpeech;
+  /** Whether the learner says the chosen line aloud; off skips that part. */
+  speaking: boolean;
+  /** Turns speaking off for the rest of this lesson. */
+  onSpeakingOff: () => void;
   onExit: () => void;
   onDone: () => void;
 }) {
@@ -752,6 +780,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
   const [results, setResults] = useState<boolean[]>([]); // per goal reached: right at the first try or not
   const [answered, setAnswered] = useState(false); // the right answer is given; the reply is on its way
   const [saying, setSaying] = useState<SpokenLine | null>(null); // the right answer, to be said aloud
+  const [confirmOff, setConfirmOff] = useState(false); // the "turn speaking off?" question is open
   const [check, setCheck] = useState<{ status: "checking" } | { status: "done"; result: PronunciationResult } | { status: "error"; error: string } | null>(null);
   const timers = useRef<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
@@ -813,7 +842,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
     speak(option.text, language);
     setResults((list) => [...list, missed.length === 0]);
     // Your line is heard first; then you say it yourself, or (without a microphone) the partner answers.
-    if (canRecord()) later(900, () => setSaying(option));
+    if (speaking && canRecord()) later(900, () => setSaying(option));
     else later(1100, () => partnerReplies(current));
   }
 
@@ -828,6 +857,13 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
         setPhase("done");
       }
     });
+  }
+
+  // Speaking off for the whole lesson, after the learner confirmed it.
+  function turnSpeakingOff() {
+    setConfirmOff(false);
+    onSpeakingOff();
+    finishSaying();
   }
 
   // Done with saying the line (or skipped): the conversation goes on.
@@ -903,7 +939,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
               <div key={index} className="sim-row you">
                 <div className="sim-bubble">
                   <span className="sim-line" lang={lang}>{item.line.text}</span>
-                  <span className="sim-pronunciation">{item.line.pronunciation}</span>
+                  <span className="sim-pronunciation">{readAs(language, item.line.pronunciation)}</span>
                 </div>
               </div>
             )))}
@@ -916,6 +952,9 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
 
           {saying && (
             <div className="sim-say" role="group" aria-label={t("sim.sayIt")}>
+              <button type="button" className="sim-say-off" aria-label={t("sim.turnOff")} onClick={() => { recorder.cancel(); setConfirmOff(true); }}>
+                <MoreIcon size={18} />
+              </button>
               <span className="eyebrow learn-label">{t("sim.sayIt")}</span>
               {check?.status === "done" ? (
                 <div className={`sim-check ${check.result.grade}`} role="status">
@@ -951,6 +990,19 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
             </div>
           )}
 
+          {confirmOff && (
+            <div className="info-overlay" onClick={() => setConfirmOff(false)}>
+              <div className="info-dialog speak-off-dialog" role="alertdialog" aria-modal="true" aria-labelledby="speak-off-title" onClick={(event) => event.stopPropagation()}>
+                <h2 id="speak-off-title">{t("sim.offTitle")}</h2>
+                <p>{t("sim.offText")}</p>
+                <div className="speak-off-actions">
+                  <button type="button" className="sim-say-again" onClick={() => setConfirmOff(false)}>{t("sim.offCancel")}</button>
+                  <button type="button" className="primary-button" onClick={turnSpeakingOff}>{t("sim.offConfirm")}</button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {current && !answered && !typing && (
             <div key={step} className="sim-turn">
               <div className="sim-goal">
@@ -969,7 +1021,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
                   <div key={option.text} className="sim-option-row">
                     <button type="button" className={`sim-option ${missed.includes(index) ? "missed" : ""}`} disabled={missed.includes(index)} onClick={() => choose(index)}>
                       <span lang={lang}>{option.text}</span>
-                      <small>{option.pronunciation}</small>
+                      <small>{readAs(language, option.pronunciation)}</small>
                     </button>
                     {canSpeak() && (
                       <button type="button" className="sim-option-listen" aria-label={t("sim.listenOption", { line: option.text })} onClick={() => speak(option.text, language)}>
@@ -1055,7 +1107,8 @@ function DocumentView({ lesson, scene: sceneLine, document, tasks, language, lev
     window.clearTimeout(flashTimer.current);
   }, []);
   const lang = speechCode(language);
-  const pronunciation = showsPronunciation(level);
+  const romanised = needsPronunciation(language);
+  const pronunciation = romanised && showsPronunciation(level);
   const task = shown && !finished ? tasks[index] : undefined;
 
   const parts = new Map<string, DocumentPart>();
@@ -1216,7 +1269,7 @@ function DocumentView({ lesson, scene: sceneLine, document, tasks, language, lev
     if (picked.includes(id)) return solved ? "right" : "picked";
     return "";
   };
-  const peekOf = (part: DocumentText) => <span className="doc-peek">{pronunciation ? "" : `${part.pronunciation} · `}{part.meaning}</span>;
+  const peekOf = (part: DocumentText) => <span className="doc-peek">{pronunciation || !romanised ? "" : `${part.pronunciation} · `}{part.meaning}</span>;
 
   const tutorTask: TutorTask | null = task && !solved ? {
     game: "simulation",
@@ -1373,7 +1426,7 @@ function PartnerLine({ line, who, initial, language }: { line: SpokenLine; who: 
       <div className="sim-bubble">
         <span className="sim-who">{who}</span>
         <span className="sim-line" lang={speechCode(language)}>{line.text}</span>
-        <span className="phrase-pronunciation">{line.pronunciation}</span>
+        <span className="phrase-pronunciation">{readAs(language, line.pronunciation)}</span>
         {translated && <span className="sim-translation">{line.translation}</span>}
         <span className="sim-bubble-actions">
           <button type="button" className="sim-translate" aria-expanded={translated} onClick={() => setTranslated(!translated)}>{t(translated ? "sim.hideTranslation" : "sim.translate")}</button>
@@ -1584,7 +1637,7 @@ function CardsGame({ phrases, language, onStep, onTask, onFinish }: { phrases: W
           </span>
           <span className="flip-face back">
             <strong lang={lang}>{phrase.target}</strong>
-            <span className="phrase-pronunciation">{phrase.pronunciation}</span>
+            <span className="phrase-pronunciation">{readAs(language, phrase.pronunciation)}</span>
             <span className="flip-meaning">{phrase.meaning}</span>
             {phrase.example && (
               <span className="flip-example">
@@ -1851,7 +1904,7 @@ function MatchRound({ phrases, indices, language, onTry, onTask, onDone }: { phr
             <button key={`phrase-${phraseIndex}`} type="button" className={`match-item phrase ${phraseState}`} aria-pressed={phrase === phraseIndex} disabled={phraseState === "matched"} onClick={() => tapPhrase(phraseIndex)}>
               {phraseState === "matched" && <span className="match-check"><CheckIcon size={14} /></span>}
               <strong lang={lang}>{phrases[phraseIndex].target}</strong>
-              <small>{phrases[phraseIndex].pronunciation}</small>
+              <small>{readAs(language, phrases[phraseIndex].pronunciation)}</small>
             </button>,
             <button key={`meaning-${meaningIndex}`} type="button" className={`match-item meaning ${meaningState}`} aria-pressed={meaning === meaningIndex} disabled={meaningState === "matched"} onClick={() => tapMeaning(meaningIndex)}>
               {meaningState === "matched" && <span className="match-check"><CheckIcon size={14} /></span>}
@@ -2003,7 +2056,7 @@ function SpeedGame({ phrases, language, paused, onStep, onTask, onFinish }: { ph
         {!phrase.isNew && <span className="flip-tag">↻ {t("warmup.review")}</span>}
         <span className="speed-verdict" role="status">{verdict}</span>
         <strong lang={lang}>{phrase.target}</strong>
-        <span className="phrase-pronunciation">{phrase.pronunciation}</span>
+        <span className="phrase-pronunciation">{readAs(language, phrase.pronunciation)}</span>
         <span className="speed-divider" aria-hidden="true" />
         <span className={`speed-meaning ${answer && !card.match ? "struck" : ""}`}>= {shown}{answer ? "" : " ?"}</span>
         {answer && !card.match && <span className="speed-real">= {phrase.meaning}</span>}
@@ -2208,7 +2261,7 @@ function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
       {revealed ? (
         <>
           <span className="card-meaning">{card.meaning}</span>
-          <span className="pronunciation">{card.pronunciation}</span>
+          {card.pronunciation && <span className="pronunciation">{card.pronunciation}</span>}
         </>
       ) : (
         <span className="tap-hint">{t("learn.tapToReveal")}</span>
