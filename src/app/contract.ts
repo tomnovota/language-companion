@@ -426,6 +426,8 @@ export type PronunciationRequest = {
 /** What the model gets as text, after the recording. */
 export type PronunciationModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   language: string;
   target: { text: string; pronunciation: string };
 };
@@ -571,6 +573,12 @@ export type HistoryEntry = {
 /** The profile as the model sees it: every field of Profile, with blank values left out. */
 export type LearnerInput = Partial<Record<keyof Profile, string>>;
 
+/**
+ * What the app remembers about the learner, sent with every AI request: the agent's notebook and
+ * the memories that fit the request best (app/api/agent/context.ts).
+ */
+export type MemoryInput = { notebook: string; memories: string[] };
+
 export type TranslateModelInput = {
   /** from = the language of the text, to = the language of the translation. */
   languagePair: LanguagePair;
@@ -582,6 +590,8 @@ export type TranslateModelInput = {
   /** How many photos are attached, in order. Absent for typed text. */
   photoCount?: number;
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   context?: { localTime?: string };
 };
 
@@ -596,6 +606,8 @@ export type SummaryModelInput = {
 
 export type FollowUpModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   encounter: {
     /** The language pair of the translation being discussed, so phrases match it. */
     languages: LanguagePair;
@@ -613,6 +625,8 @@ export type FollowUpModelInput = {
 
 export type InterpretModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   speaker: Speaker;
   /** The language of the utterance, and the language to translate it into. */
   spokenIn: string;
@@ -625,6 +639,8 @@ export type InterpretModelInput = {
 
 export type LearnModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   count: number;
   alreadyLearned: LearnedCard[];
   encounters: HistoryEntry[];
@@ -632,6 +648,8 @@ export type LearnModelInput = {
 
 export type LessonsModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   trigger: LessonTrigger;
   /** The fewest and the most lessons to return. */
   minLessons: number;
@@ -647,6 +665,8 @@ export type LessonsModelInput = {
 
 export type SimulationModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   lesson: SimulationRequest["lesson"];
   /** The kind to write, or "choose" to pick it from the lesson. */
   kind: SimulationKind | "choose";
@@ -658,6 +678,8 @@ export type SimulationModelInput = {
 
 export type WarmupModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   lesson: WarmupRequest["lesson"];
   reviewPhrases: LearnedCard[];
   /** The games of this warm-up, each with what it does. */
@@ -668,6 +690,8 @@ export type WarmupModelInput = {
 
 export type TutorModelInput = {
   learner?: LearnerInput;
+  /** What the app remembers about the learner; absent while it knows nothing. */
+  memory?: MemoryInput;
   kind: TutorKind;
   question?: string;
   lessonTitle: string;

@@ -1,6 +1,8 @@
 import type OpenAI from "openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getClient } from "../openai";
+import { memoryFor } from "../agent/context";
+import { supabaseStore } from "../agent/memory";
 import { NextResponse } from "next/server";
 import { photoBucket } from "../../supabaseClient";
 import { createUserClient } from "../../supabaseServer";
@@ -73,7 +75,7 @@ import {
   type TutorModelInput,
   type WarmupModelInput
 } from "../../contract";
-import { pronunciationSystemPrompt, simulationSystemPrompt, followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
+import { withMemory, pronunciationSystemPrompt, simulationSystemPrompt, followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
 
 // Several photos are read one request each, at the same time; a long menu can take a while.
 export const maxDuration = 60;
@@ -138,6 +140,11 @@ const maxTranslationTokens = 32768;
 const pronunciationModel = "gpt-audio-1.5";
 
 // The JSON object in a model answer that may have text or a code fence around it.
+/** What a lesson is about, as a query for its memories: the title and the phrases. */
+function lessonQuery(title: unknown, phrases: { target?: unknown; meaning?: unknown }[]) {
+  return [String(title ?? ""), ...phrases.slice(0, 12).map((phrase) => `${String(phrase?.target ?? "")} ${String(phrase?.meaning ?? "")}`)].join("\n");
+}
+
 function looseJson(content: string | null | undefined): unknown {
   const start = content?.indexOf("{") ?? -1;
   const end = content?.lastIndexOf("}") ?? -1;
@@ -258,6 +265,9 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json() as CompanionRequest;
+    // What the app remembers about the learner, for the request's model input (context builder).
+    const store = supabaseStore(supabase, user.id);
+    const remembered = (query?: string) => memoryFor(store, query);
 
     if (body.action === "translate") {
       const text = body.input?.text?.trim() ?? "";
@@ -297,8 +307,10 @@ export async function POST(request: Request) {
         context: body.context?.localTime?.trim() ? { localTime: body.context.localTime.trim() } : undefined
       };
       const client = getClient();
-      const photoUrls = await Promise.all(images.map((path) => readPhoto(supabase, path)));
-      const systemPrompt = translateSystemPrompt(helpMode, languages, body.profile);
+      // Only the notebook: what the photo says is known only after the translation.
+      const [photoUrls, memory] = await Promise.all([Promise.all(images.map((path) => readPhoto(supabase, path))), remembered()]);
+      modelInput.memory = memory;
+      const systemPrompt = withMemory(translateSystemPrompt(helpMode, languages, body.profile), modelInput);
       // One request per photo (or one for the text), all at the same time. Each answer covers one
       // photo only, so it stays well below the output limit and comes back sooner.
       // A translation must be faithful, not creative, and must fit a long menu.
@@ -342,13 +354,14 @@ export async function POST(request: Request) {
         // Only the texts: photo previews of earlier questions are not sent again.
         conversation: (Array.isArray(body.encounter.messages) ? body.encounter.messages : []).map((message) => ({ role: message.role, text: message.text })),
         question,
-        photoAttached: image ? true : undefined
+        photoAttached: image ? true : undefined,
+        memory: await remembered(question)
       };
       const result = await createStructuredResponse(
         getClient(),
         "follow_up",
         followUpJsonSchema,
-        followUpSystemPrompt(body.profile, encounterLanguages),
+        withMemory(followUpSystemPrompt(body.profile, encounterLanguages), modelInput),
         modelInput,
         { images: photoUrl ? [photoUrl] : [], temperature: 0.3, maxTokens: 1500 }
       );
@@ -365,13 +378,14 @@ export async function POST(request: Request) {
         learner: learnerForModel(body.profile),
         count,
         alreadyLearned: (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 4),
-        encounters: (Array.isArray(body.history) ? body.history : []).slice(0, maxHistoryEntries)
+        encounters: (Array.isArray(body.history) ? body.history : []).slice(0, maxHistoryEntries),
+        memory: await remembered()
       };
       const result = await createStructuredResponse(
         getClient(),
         "flashcards",
         learnJsonSchema,
-        learnSystemPrompt(body.profile),
+        withMemory(learnSystemPrompt(body.profile), modelInput),
         modelInput,
         // Higher temperature: the cards should not repeat the same wording every time.
         { temperature: 0.8, maxTokens: 2500 }
@@ -391,6 +405,9 @@ export async function POST(request: Request) {
       const history = (Array.isArray(body.history) ? body.history : []).slice(0, maxHistoryEntries);
       // After a new encounter the AI may decide that it is not worth a lesson; otherwise it must suggest one.
       const minLessons = body.trigger === "encounter" ? 0 : 1;
+      // Memories that fit the wish or the new encounter; on opening the app only the notebook.
+      const newEncounter = body.trigger === "encounter" ? history.find((entry) => entry.id === body.newEncounterId) : undefined;
+      const lessonsQuery = body.trigger === "request" ? wish : newEncounter ? [newEncounter.title, newEncounter.situation, newEncounter.original].filter(Boolean).join("\n") : undefined;
       // AI INPUT (lessons): the shape of LessonsModelInput in app/contract.ts.
       const modelInput: LessonsModelInput = {
         learner: learnerForModel(body.profile),
@@ -411,13 +428,14 @@ export async function POST(request: Request) {
         })),
         alreadyLearned: (Array.isArray(body.learned) ? body.learned : []).slice(0, maxCards * 4),
         encounters: history,
-        context: body.context?.localTime?.trim() ? { localTime: body.context.localTime.trim() } : undefined
+        context: body.context?.localTime?.trim() ? { localTime: body.context.localTime.trim() } : undefined,
+        memory: await remembered(lessonsQuery)
       };
       const result = parseLessonsResult(await createStructuredResponse(
         getClient(),
         "lessons",
         lessonsJsonSchema,
-        lessonsSystemPrompt(body.profile),
+        withMemory(lessonsSystemPrompt(body.profile), modelInput),
         modelInput,
         // Some variety, so a lesson asked for again is not the same one.
         { temperature: 0.7, maxTokens: 3000 }
@@ -443,13 +461,14 @@ export async function POST(request: Request) {
         lesson: { title: String(body.lesson.title ?? ""), phrases: phrases.slice(0, 12) },
         kind: asked ?? "choose",
         steps: simulationSteps,
-        documentTasks: documentTaskCount
+        documentTasks: documentTaskCount,
+        memory: await remembered(lessonQuery(body.lesson.title, phrases))
       };
       const write = async () => parseSimulationResult(await createStructuredResponse(
         getClient(),
         "simulation",
         simulationJsonSchema,
-        simulationSystemPrompt(body.profile),
+        withMemory(simulationSystemPrompt(body.profile), modelInput),
         modelInput,
         { temperature: 0.7, maxTokens: 5000 }
       ));
@@ -486,13 +505,14 @@ export async function POST(request: Request) {
         reviewPhrases: learned,
         games: chosen.map((id) => ({ id, what: miniGameDescriptions[id] })),
         maxReviewPhrases,
-        buildCount: buildLength
+        buildCount: buildLength,
+        memory: await remembered(lessonQuery(body.lesson.title, phrases))
       };
       const result = parseWarmupResult(await createStructuredResponse(
         getClient(),
         "warmup",
         warmupJsonSchema,
-        warmupSystemPrompt(body.profile),
+        withMemory(warmupSystemPrompt(body.profile), modelInput),
         modelInput,
         { temperature: 0.6, maxTokens: 3500 }
       ));
@@ -524,10 +544,11 @@ export async function POST(request: Request) {
         question: body.kind === "question" ? question : undefined,
         lessonTitle: String(body.lessonTitle ?? ""),
         task: { ...task, document: typeof task.document === "string" ? task.document.slice(0, 4000) : undefined },
-        conversation: (Array.isArray(body.conversation) ? body.conversation : []).slice(-maxTutorContext).map((message) => ({ role: message.role, text: String(message.text ?? "") }))
+        conversation: (Array.isArray(body.conversation) ? body.conversation : []).slice(-maxTutorContext).map((message) => ({ role: message.role, text: String(message.text ?? "") })),
+        memory: await remembered(question || task.phrase || task.goal)
       };
       // The helper's answer has the same shape as a follow-up answer: {"answer": "…"}.
-      const result = await createStructuredResponse(getClient(), "tutor", followUpJsonSchema, tutorSystemPrompt(body.profile), modelInput, { temperature: 0.5, maxTokens: 700 });
+      const result = await createStructuredResponse(getClient(), "tutor", followUpJsonSchema, withMemory(tutorSystemPrompt(body.profile), modelInput), modelInput, { temperature: 0.5, maxTokens: 700 });
       return NextResponse.json(parseFollowUpResult(result));
     }
 
@@ -544,14 +565,15 @@ export async function POST(request: Request) {
       const modelInput: PronunciationModelInput = {
         learner: learnerForModel(body.profile),
         language: String(body.language ?? "").trim().slice(0, 40) || learningLanguageOf(body.profile),
-        target: { text, pronunciation: String(body.line.pronunciation ?? "").slice(0, maxUtteranceLength) }
+        target: { text, pronunciation: String(body.line.pronunciation ?? "").slice(0, maxUtteranceLength) },
+        memory: await remembered(text)
       };
       const response = await getClient().chat.completions.create({
         model: pronunciationModel,
         modalities: ["text"],
         max_tokens: 400,
         messages: [
-          { role: "system", content: pronunciationSystemPrompt(body.profile) },
+          { role: "system", content: withMemory(pronunciationSystemPrompt(body.profile), modelInput) },
           { role: "user", content: [{ type: "input_audio", input_audio: { data: audio, format: "wav" } }, { type: "text", text: JSON.stringify(modelInput) }] }
         ]
       });
@@ -577,13 +599,14 @@ export async function POST(request: Request) {
         translateInto: fromMe ? theirs : mine,
         learning: theirs,
         conversation: (Array.isArray(body.conversation) ? body.conversation : []).slice(-maxDialogueContext).map((turn) => ({ speaker: turn.speaker, said: String(turn.said ?? ""), translation: String(turn.translation ?? "") })),
-        utterance
+        utterance,
+        memory: await remembered()
       };
       const result = await createStructuredResponse(
         getClient(),
         "interpretation",
         interpretJsonSchema,
-        interpretSystemPrompt(body.speaker, mine, theirs, body.profile),
+        withMemory(interpretSystemPrompt(body.speaker, mine, theirs, body.profile), modelInput),
         modelInput,
         // Spoken lines are short; a low temperature keeps the interpreting faithful.
         { temperature: 0.2, maxTokens: 800 }
