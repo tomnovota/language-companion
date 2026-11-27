@@ -664,19 +664,23 @@ button.card-toggle { cursor: pointer; }
 /* The intro of a lesson: the topic in large type, today's phrases floating below it. It fills the
    screen like the deck (182px = header + bottom bar + the content's padding). */
 .lesson-intro { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; gap: 14px; }
-/* The heading of the lesson moves up to the row of the back arrow (40px button + 6px margin + 14px gap),
-   so the phrases below get that room. The arrow stays above it, so it can still be tapped. */
-.lesson-intro > .result-toolbar { position: relative; z-index: 1; }
-.lesson-intro > .intro-hero { margin-top: -60px; }
-/* The phrases no longer fill all the free height, so Start comes right after them. */
-.lesson-intro > .phrase-cloud { flex: 0 1 auto; }
+/* The top row: back on the left, the speaking switch on the right, both large and easy to tap. */
+.lesson-intro > .result-toolbar { justify-content: space-between; margin: 0; }
+.lesson-intro .back-icon-button { width: 52px; height: 52px; margin: 0; }
+/* The phrases take the free height between the heading and Start, centred in it. */
+.lesson-intro > .phrase-cloud { flex: 1; gap: 18px 14px; }
+.lesson-intro .phrase-bubble { max-width: 200px; padding: 14px 18px; }
+.lesson-intro .phrase-bubble strong { font-size: 26px; }
+.lesson-intro .bubble-meaning { font-size: 13px; }
+/* Start always sits at the bottom of the screen, where the thumb is, even when the phrases scroll. */
+.lesson-intro > .intro-start { position: sticky; bottom: 18px; z-index: 1; margin-top: auto; box-shadow: 0 10px 24px #25312d33; }
 /* Start: one word, centred and bold, larger than a usual button. */
 .intro-start { justify-content: center; padding: 18px; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
 @media (min-width: 600px) { .lesson-intro { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
 .intro-hero { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.intro-emoji { width: 84px; height: 84px; margin-bottom: 6px; border-radius: 22px; font-size: 44px; animation: intro-pop .55s cubic-bezier(.3, 1.5, .5, 1) both; }
+.intro-emoji { width: 96px; height: 96px; margin-bottom: 8px; border-radius: 26px; font-size: 52px; animation: intro-pop .55s cubic-bezier(.3, 1.5, .5, 1) both; }
 .intro-eyebrow { animation: intro-rise .5s .15s ease-out both; }
-.intro-title { margin: 0; font-size: 38px; line-height: 1.08; letter-spacing: -1.4px; animation: intro-rise .55s .22s cubic-bezier(.22, .8, .3, 1) both; }
+.intro-title { margin: 0; font-size: 40px; line-height: 1.08; letter-spacing: -1.4px; animation: intro-rise .55s .22s cubic-bezier(.22, .8, .3, 1) both; }
 .intro-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
 @keyframes intro-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
 @keyframes intro-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -841,13 +845,16 @@ button.card-toggle { cursor: pointer; }
   .game-name, .step-bar span, .flip-card, .game-body, .exercise.next-step { animation: none; }
 }
 
-/* ------------------------------------------------------------ focus mode (the warm-up) */
+/* ------------------------------------------------------------ focus mode (an opened lesson) */
 /* The app's header and bottom bar step aside; the warm-up fills the screen from edge to edge. */
 .phone-frame.focus { padding-bottom: 0; }
 .phone-frame.focus .topbar, .phone-frame.focus .bottom-nav { display: none; }
-.content:has(.warmup) { padding: 14px 20px 18px; }
+.content:has(.warmup), .content:has(.lesson-intro) { padding: 14px 20px 18px; }
 .warmup { min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); gap: 16px; }
 @media (min-width: 600px) { .warmup { min-height: calc(100vh - 92px); min-height: calc(100dvh - 92px); } }
+/* The lesson's overview is in focus mode too: only the lesson, from edge to edge. */
+.lesson-intro { min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); }
+@media (min-width: 600px) { .lesson-intro { min-height: calc(100vh - 92px); min-height: calc(100dvh - 92px); } }
 /* ✕ on the left, the game's name in the middle, ✦ Help on the right. */
 .warmup-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; min-height: 44px; }
 .warmup-close { justify-self: start; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }

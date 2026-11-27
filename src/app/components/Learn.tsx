@@ -97,8 +97,9 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   const opened = openedId ? lessons.find((lesson) => lesson.id === openedId) : undefined;
   const back = () => setView({ kind: "deck" });
 
-  // The warm-up and the simulation take the whole screen; leaving them (or the Learn screen) brings the app's bars back.
-  const focused = (view.kind === "warmup" || view.kind === "simulation") && Boolean(opened);
+  // An opened lesson (its overview, warm-up and simulation) takes the whole screen; going back to
+  // the deck (or leaving the Learn screen) brings the app's bars back.
+  const focused = (view.kind === "lesson" || view.kind === "warmup" || view.kind === "simulation") && Boolean(opened);
   useEffect(() => {
     onFocusMode(focused);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -555,10 +556,10 @@ function LessonIntro({ lesson, language, speaking, onSpeakingChange, onBack, onC
   return (
     <section className="learn-screen lesson-intro">
       <div className="result-toolbar">
-        <button className="back-icon-button" type="button" aria-label={t("lessons.back")} onClick={onBack}><BackIcon /></button>
+        <button className="back-icon-button" type="button" aria-label={t("lessons.back")} onClick={onBack}><BackIcon size={25} /></button>
         {/* Speaking on or off for this lesson: a round icon like the back button; crossed out and grey when off. */}
         <button className={`back-icon-button speak-toggle ${speaking ? "" : "off"}`} type="button" aria-pressed={speaking} aria-label={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} title={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} onClick={() => onSpeakingChange(!speaking)}>
-          {speaking ? <MicIcon size={19} /> : <MicOffIcon size={19} />}
+          {speaking ? <MicIcon size={24} /> : <MicOffIcon size={24} />}
         </button>
       </div>
       <div className="intro-hero">
