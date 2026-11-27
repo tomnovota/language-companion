@@ -893,10 +893,18 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
               )}
               <div className="sim-options">
                 {current.options.map((option, index) => (
-                  <button key={option.text} type="button" className={`sim-option ${missed.includes(index) ? "missed" : ""}`} disabled={missed.includes(index)} onClick={() => choose(index)}>
-                    <span lang={lang}>{option.text}</span>
-                    <small>{option.pronunciation}</small>
-                  </button>
+                  // Each answer can be heard before it is chosen; playing it does not choose it.
+                  <div key={option.text} className="sim-option-row">
+                    <button type="button" className={`sim-option ${missed.includes(index) ? "missed" : ""}`} disabled={missed.includes(index)} onClick={() => choose(index)}>
+                      <span lang={lang}>{option.text}</span>
+                      <small>{option.pronunciation}</small>
+                    </button>
+                    {canSpeak() && (
+                      <button type="button" className="sim-option-listen" aria-label={t("sim.listenOption", { line: option.text })} onClick={() => speak(option.text, language)}>
+                        <SpeakerIcon size={20} />
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
             </div>

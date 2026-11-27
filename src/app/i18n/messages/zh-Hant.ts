@@ -256,6 +256,7 @@ export const zhHant: Dictionary = {
   "sim.translate": "翻譯",
   "sim.hideTranslation": "隱藏翻譯",
   "sim.listen": "播放",
+  "sim.listenOption": "播放「{line}」",
   "sim.typing": "{name} 正在輸入…",
   "sim.done": "對話完成",
   "sim.goals_other": "{count} 個目標",

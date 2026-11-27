@@ -264,6 +264,7 @@ export const en = {
   "sim.translate": "Translate",
   "sim.hideTranslation": "Hide translation",
   "sim.listen": "Play",
+  "sim.listenOption": "Listen to {line}",
   "sim.typing": "{name} is typing…",
   "sim.done": "Conversation done",
   "sim.goals_one": "{count} goal",

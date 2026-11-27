@@ -1045,6 +1045,11 @@ button.card-toggle { cursor: pointer; }
 .sim-guide { margin: 0; padding: 11px 14px; border-radius: 12px; background: var(--warm-soft); color: var(--ink); font-size: 14px; line-height: 1.45; animation: intro-rise .25s ease-out both; }
 .sim-guide span { color: var(--orange); }
 .sim-options { display: grid; gap: 10px; }
+/* A conversation answer with its play button beside it. */
+.sim-option-row { display: flex; align-items: stretch; gap: 8px; }
+.sim-option-row .sim-option { flex: 1; min-width: 0; }
+.sim-option-listen { display: grid; flex: none; place-items: center; width: 48px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--green); }
+.sim-option-listen:active { background: var(--mint); }
 .sim-option { display: grid; gap: 2px; min-height: 62px; padding: 11px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 4px 10px #25312d0a; transition: transform .1s, opacity .3s, background .2s, border-color .2s; }
 .sim-option span { font: 500 22px/1.3 "Playfair Display", serif; }
 .sim-option small { color: var(--muted); font: 12px/1.4 "DM Mono", monospace; }

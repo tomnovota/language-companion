@@ -262,6 +262,7 @@ export const cs: Dictionary = {
   "sim.translate": "Přeložit",
   "sim.hideTranslation": "Skrýt překlad",
   "sim.listen": "Přehrát",
+  "sim.listenOption": "Přehrát {line}",
   "sim.typing": "{name} píše…",
   "sim.done": "Rozhovor zvládnutý",
   "sim.goals_one": "{count} cíl",
