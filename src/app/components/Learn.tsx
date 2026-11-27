@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { dismissReasons, maxCustomPromptLength, maxLessons, miniGames, needsPronunciation, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { logActivity, quoted } from "../activity";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canRecord, canSpeak, speak, speechCode, useRecorder } from "../speech";
@@ -43,6 +44,8 @@ export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Pr
 export type CheckSpeech = (request: Omit<PronunciationRequest, "action" | "profile">) => Promise<PronunciationResult>;
 
 const gradeLabels = { good: "sim.gradeGood", almost: "sim.gradeAlmost", wrong: "sim.gradeWrong" } as const satisfies Record<PronunciationGrade, MessageKey>;
+// Why a lesson was removed, as a fact for the activity log.
+const dismissReasonFacts: Record<DismissReason, string> = { known: "already knows it", notNow: "not now", notInterested: "not interested" };
 
 /** A phrase of the warm-up: one of the lesson's, or an older one brought back for review. */
 export type WarmupPhrase = LessonPhrase & { isNew: boolean };
@@ -129,10 +132,12 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
     removedTimer.current = window.setTimeout(() => setRemoved(null), duration);
   }
   function dismiss(lesson: Lesson, index: number) {
+    logActivity("deck", `Lesson ${quoted(plainLessonTitle(lesson.title))} removed from the deck`);
     showRemoved({ lesson, index, at: onDismissLesson(lesson) }, 7000);
   }
   function undo() {
     if (!removed) return;
+    logActivity("deck", `Lesson ${quoted(plainLessonTitle(removed.lesson.title))} put back into the deck`);
     onRestoreLesson(removed.lesson, removed.index, removed.at);
     setDeckIndex(removed.index);
     window.clearTimeout(removedTimer.current);
@@ -140,6 +145,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   }
   function giveReason(reason: DismissReason) {
     if (!removed) return;
+    logActivity("deck", `Reason for removing ${quoted(plainLessonTitle(removed.lesson.title))}: ${dismissReasonFacts[reason]}`);
     onDismissReason(removed.at, reason);
     showRemoved({ ...removed, reason }, 1800);
   }
@@ -731,6 +737,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
   function finishGame(result: GameResult) {
     if (closing) return;
     setClosing(true);
+    logActivity("warmup", `${quoted(lessonTitle)}, game ${result.game}: ${result.right}/${result.total} right${result.missed.length > 0 ? `; wrong: ${result.missed.join(", ")}` : ""}`);
     setResults((current) => [...current, result]);
     closeTimer.current = window.setTimeout(() => {
       setGameIndex((current) => current + 1);
@@ -757,7 +764,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
       </div>
       {/* Keyed by the game, so the bar starts empty and its steps pop in again for the next game. */}
       {game && (
-        <div key={gameIndex} className="step-bar" role="progressbar" aria-label={t(gameInfo[game].name)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={steps.length}>
+        <div key={`bar-${gameIndex}`} className="step-bar" role="progressbar" aria-label={t(gameInfo[game].name)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={steps.length}>
           {Array.from({ length: total }, (_, index) => (
             <span key={index} style={{ "--order": index } as CSSProperties} className={index < steps.length ? (steps[index] ? "right" : "wrong") : ""} />
           ))}
@@ -779,10 +786,10 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
           <button className="primary-button" type="button" onClick={onRetry}><span>{t("common.tryAgain")}</span><span aria-hidden="true">↻</span></button>
         </div>
       )}
-      {plan && game === "cards" && <CardsGame key={gameIndex} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
-      {plan && game === "build" && <BuildGame key={gameIndex} exercises={plan.builds} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
-      {plan && game === "match" && <MatchGame key={gameIndex} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
-      {plan && game === "speed" && <SpeedGame key={gameIndex} phrases={plan.phrases} language={language} paused={helperOpen} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "cards" && <CardsGame key={`game-${gameIndex}`} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "build" && <BuildGame key={`game-${gameIndex}`} exercises={plan.builds} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "match" && <MatchGame key={`game-${gameIndex}`} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
+      {plan && game === "speed" && <SpeedGame key={`game-${gameIndex}`} phrases={plan.phrases} language={language} paused={helperOpen} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {finished && <WarmupSummary results={results} onDone={onDone} />}
     </section>
   );
@@ -840,6 +847,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
   const [step, setStep] = useState(0);
   const [missed, setMissed] = useState<number[]>([]); // the wrong answers tried at this goal
   const [results, setResults] = useState<boolean[]>([]); // per goal reached: right at the first try or not
+  const wrongTried = useRef<string[]>([]); // every wrong answer tried, for the activity log
   const [answered, setAnswered] = useState(false); // the right answer is given; the reply is on its way
   const [saying, setSaying] = useState<SpokenLine | null>(null); // the right answer, to be said aloud
   const [confirmOff, setConfirmOff] = useState(false); // the "turn speaking off?" question is open
@@ -886,7 +894,10 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
     if (!saying) return;
     setCheck({ status: "checking" });
     onCheckSpeech({ audio, line: { text: saying.text, pronunciation: saying.pronunciation }, language })
-      .then((result) => setCheck({ status: "done", result }))
+      .then((result) => {
+        logActivity("simulation", `Said ${quoted(saying.text)} aloud: ${result.grade}; heard ${quoted(result.heard)}`);
+        setCheck({ status: "done", result });
+      })
       .catch((problem: unknown) => setCheck({ status: "error", error: problem instanceof Error ? problem.message : t("errors.aiFailed") }));
   });
 
@@ -895,6 +906,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
     if (!current || answered || missed.includes(index)) return;
     const option = current.options[index];
     if (!option.right) {
+      wrongTried.current.push(option.text);
       setMissed((tried) => [...tried, index]);
       return;
     }
@@ -934,6 +946,17 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
     setCheck(null);
     if (current) later(250, () => partnerReplies(current));
   }
+
+  // At the end: how the conversation went, and that the lesson is done.
+  useEffect(() => {
+    if (phase !== "done") return;
+    const title = quoted(plainLessonTitle(lesson.title));
+    const firstTry = results.filter(Boolean).length;
+    const wrong = wrongTried.current.length > 0 ? `; wrong answers tried: ${wrongTried.current.map((text) => quoted(text, 40)).join(", ")}` : "";
+    logActivity("simulation", `Conversation ${title}: ${firstTry}/${results.length} goals right at the first try${wrong}`);
+    logActivity("lesson", `Lesson ${title} finished`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   const lastMiss = current && missed.length > 0 ? current.options[missed[missed.length - 1]] : undefined;
   const helped = results.filter((right) => !right).length;
@@ -1227,6 +1250,9 @@ function DocumentView({ lesson, scene: sceneLine, document, tasks, language, lev
   }
   function next() {
     if (index + 1 >= tasks.length) {
+      const title = quoted(plainLessonTitle(lesson.title));
+      logActivity("simulation", `Document ${title}: ${results.filter(Boolean).length}/${tasks.length} tasks right without help`);
+      logActivity("lesson", `Lesson ${title} finished`);
       setFinished(true);
       return;
     }

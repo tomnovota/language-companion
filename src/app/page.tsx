@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { logActivity, quoted } from "./activity";
 import { requestAI } from "./client";
 import { History } from "./components/History";
 import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
@@ -375,6 +376,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   // A Talk conversation is saved after every line: the first time as a new encounter, then as an
   // update that keeps what the learner added (questions, category).
   function saveDialogue(encounter: Encounter) {
+    if (!encounters.some((item) => item.id === encounter.id)) logActivity("talk", `Started a Talk conversation ${quoted(encounter.title)}`);
     setEncounters((items) => {
       const existing = items.find((item) => item.id === encounter.id);
       if (!existing) return [encounter, ...items];
@@ -630,6 +632,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         messages: []
       };
       setEncounters((items) => [created, ...items]);
+      logActivity("translate", `Translated ${photos.length > 0 ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "a text"}: ${quoted(result.title)}, ${result.situation}`);
       setActive(created);
       setInput("");
       setScreen("translate");
@@ -664,6 +667,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       const updated = { ...active, messages: [...active.messages, { role: "user" as const, text: asked, image: thumbnail || undefined, photo: path || undefined }, { role: "ai" as const, text: result.answer }] };
       setActive(updated);
       setEncounters((items) => items.map((item) => item.id === updated.id ? updated : item));
+      logActivity("translate", `Asked about ${quoted(title)}: ${quoted(asked || "(a photo)", 200)}`);
     } catch (reason: unknown) {
       if (path) void deletePhotos(supabase, [path]).catch(() => undefined);
       setQuestion(asked);
@@ -716,7 +720,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               lessonsLoading={lessonsLoading}
               lessonsError={lessonsError}
               learningLanguage={profile.learning}
-              onRequestLesson={(wish) => void requestLessons("request", { wish })}
+              onRequestLesson={(wish) => {
+                logActivity("wish", `Asked for a lesson: ${quoted(wish, 200)}`);
+                void requestLessons("request", { wish });
+              }}
               onDismissLesson={dismissLesson}
               onRestoreLesson={restoreLesson}
               onDismissReason={setDismissReason}
@@ -728,7 +735,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               practice={practiceOf(profile)}
               onPracticeChange={changePractice}
               onFocusMode={setFocusMode}
-              onAskTutor={async (request) => (await requestAI<FollowUpResult>({ action: "tutor", ...request, profile })).answer}
+              onAskTutor={async (request) => {
+                logActivity("tutor", `Asked the helper (${request.kind}) about ${quoted(request.task.phrase || request.task.goal || request.lessonTitle)}${request.question ? `: ${quoted(request.question, 200)}` : ""}`);
+                return (await requestAI<FollowUpResult>({ action: "tutor", ...request, profile })).answer;
+              }}
               onCheckSpeech={(request) => requestAI<PronunciationResult>({ action: "pronunciation", ...request, profile })}
               phrases={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
