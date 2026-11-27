@@ -55,7 +55,7 @@ export type WarmupPlan = { games: MiniGame[]; phrases: WarmupPhrase[]; builds: B
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "phrases" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, level, practice, onPracticeChange, onFocusMode, onAskTutor, onCheckSpeech, phrases }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, level, practice, onPracticeChange, onFocusMode, onAskTutor, onCheckSpeech, onLessonDone, phrases }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -63,6 +63,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   onRequestLesson: (wish: string) => void;
   /** Removes the lesson and returns the time it was removed, which identifies it for undo and the reason. */
   onDismissLesson: (lesson: Lesson) => number;
+  /** The learner finished a lesson (its conversation or document): the agent looks at how it went. */
+  onLessonDone: (lesson: Lesson) => void;
   onRestoreLesson: (lesson: Lesson, index: number, at: number) => void;
   onDismissReason: (at: number, reason: DismissReason) => void;
   warmups: Record<string, WarmupState>;
@@ -187,6 +189,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
           level={level}
           onAskTutor={onAskTutor}
           onExit={() => setView({ kind: "lesson", id: opened.id })}
+          onFinished={() => onLessonDone(opened)}
           onDone={back}
         />
       );
@@ -203,6 +206,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         speaking={!quietLessons.includes(opened.id)}
         onSpeakingOff={() => setSpeaking(opened.id, false)}
         onExit={() => setView({ kind: "lesson", id: opened.id })}
+        onFinished={() => onLessonDone(opened)}
         // The end of the lesson comes later; until then, the end of the simulation goes back to the lessons.
         onDone={back}
       />
@@ -821,7 +825,7 @@ type ChatLine = { from: "partner" | "you"; line: SpokenLine };
 // answers to pick from (each can be heard first), and after the right one the learner says it aloud
 // and the AI says how it sounded (this can be skipped), then the partner's reply, as in a chat. A wrong
 // answer shakes and a short line says why, until the right one is found. The end shows in the chat.
-function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckSpeech, speaking, onSpeakingOff, onExit, onDone }: {
+function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckSpeech, speaking, onSpeakingOff, onExit, onFinished, onDone }: {
   lesson: Lesson;
   state: SimulationState;
   language: string;
@@ -833,6 +837,8 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
   /** Turns speaking off for the rest of this lesson. */
   onSpeakingOff: () => void;
   onExit: () => void;
+  /** The conversation or document is done: the lesson counts as finished. */
+  onFinished: () => void;
   onDone: () => void;
 }) {
   const { t } = useI18n();
@@ -955,6 +961,7 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
     const wrong = wrongTried.current.length > 0 ? `; wrong answers tried: ${wrongTried.current.map((text) => quoted(text, 40)).join(", ")}` : "";
     logActivity("simulation", `Conversation ${title}: ${firstTry}/${results.length} goals right at the first try${wrong}`);
     logActivity("lesson", `Lesson ${title} finished`);
+    onFinished();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
@@ -1154,7 +1161,7 @@ type DocumentPart = { part: DocumentText; price: number; section?: string };
 // at the top; below it one task after another, from finding a part (tapped right in the document)
 // to reading, a yes/no question with its proof, and a small decision. Holding a part shows what it
 // means (counted as help). A wrong tap says what was tapped; after two misses the right part glows.
-function DocumentView({ lesson, scene: sceneLine, document, tasks, language, level, onAskTutor, onExit, onDone }: {
+function DocumentView({ lesson, scene: sceneLine, document, tasks, language, level, onAskTutor, onExit, onFinished, onDone }: {
   lesson: Lesson;
   scene: string;
   document: SimulationDocument;
@@ -1163,6 +1170,8 @@ function DocumentView({ lesson, scene: sceneLine, document, tasks, language, lev
   level: string;
   onAskTutor: AskTutor;
   onExit: () => void;
+  /** The conversation or document is done: the lesson counts as finished. */
+  onFinished: () => void;
   onDone: () => void;
 }) {
   const { t } = useI18n();
@@ -1253,6 +1262,7 @@ function DocumentView({ lesson, scene: sceneLine, document, tasks, language, lev
       const title = quoted(plainLessonTitle(lesson.title));
       logActivity("simulation", `Document ${title}: ${results.filter(Boolean).length}/${tasks.length} tasks right without help`);
       logActivity("lesson", `Lesson ${title} finished`);
+      onFinished();
       setFinished(true);
       return;
     }

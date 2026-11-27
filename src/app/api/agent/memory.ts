@@ -8,6 +8,9 @@ import type { Activity, Memory, NewMemory } from "../../contract";
 export interface MemoryStore {
   readNotebook(): Promise<string>;
   writeNotebook(text: string): Promise<void>;
+  /** The day (YYYY-MM-DD) of the last daily run, or null. */
+  lastDaily(): Promise<string | null>;
+  markDaily(day: string): Promise<void>;
 
   /** The activity rows the agent has not handled yet, oldest first. */
   activity(): Promise<Activity[]>;
@@ -26,6 +29,7 @@ export interface MemoryStore {
 /** Keeps everything in variables, for test scripts. Gone when the process ends. */
 export function testStore(seed: { notebook?: string; activity?: Omit<Activity, "id">[]; memories?: NewMemory[] } = {}): MemoryStore {
   let notebook = seed.notebook ?? "";
+  let daily: string | null = null;
   let nextActivity = 1;
   let nextMemory = 1;
   let activity: Activity[] = (seed.activity ?? []).map((item) => ({ ...item, id: nextActivity++ }));
@@ -35,6 +39,10 @@ export function testStore(seed: { notebook?: string; activity?: Omit<Activity, "
     readNotebook: async () => notebook,
     writeNotebook: async (text) => {
       notebook = text;
+    },
+    lastDaily: async () => daily,
+    markDaily: async (day) => {
+      daily = day;
     },
     activity: async () => activity.slice(),
     clearActivity: async (ids) => {
@@ -87,6 +95,15 @@ export function supabaseStore(client: SupabaseClient, userId: string): MemorySto
     },
     writeNotebook: async (text) => {
       const { error } = await client.from("notebook").upsert({ user_id: userId, text, updated_at: new Date().toISOString() });
+      fail("Writing the notebook", error);
+    },
+    lastDaily: async () => {
+      const { data, error } = await client.from("notebook").select("consolidated_on").eq("user_id", userId).maybeSingle();
+      fail("Reading the notebook", error);
+      return (data as { consolidated_on: string | null } | null)?.consolidated_on ?? null;
+    },
+    markDaily: async (day) => {
+      const { error } = await client.from("notebook").upsert({ user_id: userId, consolidated_on: day });
       fail("Writing the notebook", error);
     },
     activity: async () => {

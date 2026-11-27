@@ -6,11 +6,19 @@
 import { activityMaxLength, type ActivityKind } from "./contract";
 import { getSupabase } from "./supabaseClient";
 
+// Writes still on their way, so the agent can wait for them (activitySettled).
+const pending = new Set<Promise<void>>();
+
+/** Resolves when every activity line logged so far is saved (or failed). */
+export async function activitySettled() {
+  await Promise.all(Array.from(pending));
+}
+
 export function logActivity(kind: ActivityKind, text: string) {
   const line = text.replace(/\s+/g, " ").trim().slice(0, activityMaxLength);
   if (!line) return;
   if (process.env.NODE_ENV !== "production") console.info(`[activity] ${kind}: ${line}`);
-  void (async () => {
+  const write = (async () => {
     try {
       const supabase = getSupabase();
       const { data } = await supabase.auth.getSession();
@@ -22,6 +30,8 @@ export function logActivity(kind: ActivityKind, text: string) {
       console.warn("Activity not saved:", problem instanceof Error ? problem.message : problem);
     }
   })();
+  pending.add(write);
+  void write.finally(() => pending.delete(write));
 }
 
 /** A text in quotes, shortened, for an activity line. */

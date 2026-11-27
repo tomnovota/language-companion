@@ -414,20 +414,35 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "The wish is too long." }, { status: 400 });
       }
       const max = Math.min(maxLessons, Math.max(1, Number(body.max) || 1));
+      // The agent's plans: one lesson each, at most as many as fit.
+      const plans = body.trigger === "plan" ? (Array.isArray(body.plans) ? body.plans : []).slice(0, max).map((plan) => ({
+        topic: String(plan?.topic ?? "").slice(0, 80),
+        focus: String(plan?.focus ?? "").slice(0, 200),
+        why: String(plan?.why ?? "").slice(0, 200),
+        ...(typeof plan?.encounterId === "string" && plan.encounterId ? { encounterId: plan.encounterId } : {})
+      })).filter((plan) => plan.topic) : [];
+      if (body.trigger === "plan" && plans.length === 0) {
+        return NextResponse.json({ error: "The plan trigger needs at least one plan." }, { status: 400 });
+      }
       const history = (Array.isArray(body.history) ? body.history : []).slice(0, maxHistoryEntries);
       // After a new encounter the AI may decide that it is not worth a lesson; otherwise it must suggest one.
       const minLessons = body.trigger === "encounter" ? 0 : 1;
       // Memories that fit the wish or the new encounter; on opening the app only the notebook.
       const newEncounter = body.trigger === "encounter" ? history.find((entry) => entry.id === body.newEncounterId) : undefined;
-      const lessonsQuery = body.trigger === "request" ? wish : newEncounter ? [newEncounter.title, newEncounter.situation, newEncounter.original].filter(Boolean).join("\n") : undefined;
+      const lessonsQuery = body.trigger === "request"
+        ? wish
+        : body.trigger === "plan"
+          ? plans.map((plan) => `${plan.topic}: ${plan.focus}`).join("\n")
+          : newEncounter ? [newEncounter.title, newEncounter.situation, newEncounter.original].filter(Boolean).join("\n") : undefined;
       // AI INPUT (lessons): the shape of LessonsModelInput in app/contract.ts.
       const modelInput: LessonsModelInput = {
         learner: learnerForModel(body.profile),
         trigger: body.trigger,
         minLessons,
-        maxLessons: body.trigger === "request" ? 1 : max,
+        maxLessons: body.trigger === "request" ? 1 : body.trigger === "plan" ? plans.length : max,
         wish: body.trigger === "request" && wish ? wish : undefined,
         newEncounterId: body.trigger === "encounter" ? String(body.newEncounterId ?? "") : undefined,
+        plans: body.trigger === "plan" ? plans : undefined,
         waitingLessons: (Array.isArray(body.waiting) ? body.waiting : []).slice(0, maxLessons).map((lesson) => ({
           title: String(lesson?.title ?? ""),
           source: lesson?.source,

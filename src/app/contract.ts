@@ -254,7 +254,7 @@ export type DismissedLesson = { title: string; reason?: DismissReason; at: numbe
  * What made the app ask for lessons: the deck is empty for today (open), an encounter was just
  * saved (encounter: the AI may decide that it is not worth a lesson), or the learner asked (request).
  */
-export const lessonTriggers = ["open", "encounter", "request"] as const;
+export const lessonTriggers = ["open", "encounter", "request", "plan"] as const;
 export type LessonTrigger = typeof lessonTriggers[number];
 
 export function isDismissReason(value: unknown): value is DismissReason {
@@ -387,6 +387,17 @@ export type LessonPlan = { topic: string; focus: string; why: string; encounterI
 /** One tool call of a run, for the developer trace. */
 export type AgentStep = { tool: string; args: Record<string, unknown>; result: string; error?: boolean };
 
+/** `POST /api/agent` body. `today` is the learner's local date (YYYY-MM-DD), for the daily run. */
+export type AgentRequest = { trigger: AgentTrigger; profile: Profile; lessonSlots: number; today: string };
+
+/** The reply of `POST /api/agent`; the trace only in development. skipped: the daily run was done already. */
+export type AgentResponse = Omit<AgentResult, "trace"> & { trace?: AgentStep[]; skipped?: boolean };
+
+/** How many agent runs one learner may start per day. */
+export const maxAgentRunsPerDay = 20;
+/** The longest trigger text. */
+export const maxAgentTriggerLength = 1500;
+
 export type AgentResult = {
   /** One sentence for developers: what the run did. */
   summary: string;
@@ -494,6 +505,8 @@ export type LessonsRequest = {
   wish?: string;
   /** The encounter that was just saved; only with the encounter trigger. */
   newEncounterId?: string;
+  /** The lessons the agent planned, one lesson each; only with the plan trigger. */
+  plans?: LessonPlan[];
   /** The lessons already waiting in the deck, so the new ones do not repeat them. */
   waiting: { title: string; source: LessonSource; phrases: string[] }[];
   /** The lessons the learner removed, newest first. */
@@ -656,6 +669,7 @@ export type LessonsModelInput = {
   maxLessons: number;
   wish?: string;
   newEncounterId?: string;
+  plans?: LessonPlan[];
   waitingLessons: LessonsRequest["waiting"];
   dismissedLessons: { title: string; reason?: DismissReason; dismissedAt: string }[];
   alreadyLearned: LearnedCard[];

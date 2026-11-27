@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { logActivity, quoted } from "./activity";
-import { requestAI } from "./client";
+import { activitySettled, logActivity, quoted } from "./activity";
+import { requestAgent, requestAI } from "./client";
 import { History } from "./components/History";
 import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
 import { Learn, type SimulationState, type WarmupState } from "./components/Learn";
@@ -31,6 +31,9 @@ import {
   maxLessons,
   plainLessonTitle,
   simulationKindFor,
+  type AgentResponse,
+  type AgentTrigger,
+  type LessonPlan,
   type CardStatus,
   type DismissReason,
   type Encounter,
@@ -72,6 +75,12 @@ function shuffled<T>(items: readonly T[]) {
 }
 
 // The saved translations, newest first, as learning material for cards and lessons.
+/** A new encounter in a few lines, for the agent: title, situation and the start of the text. */
+function encounterFact(encounter: Encounter) {
+  const text = encounter.pages.map((page) => page.original).join("\n").replace(/\s+/g, " ").trim();
+  return `New translation "${encounter.title}": ${encounter.situation}\nText: ${text.slice(0, 1000)}`;
+}
+
 function historyForAI(items: Encounter[]): HistoryEntry[] {
   return items.slice(0, maxHistoryEntries).map((item) => ({
     id: item.id,
@@ -156,6 +165,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   const [lessonsError, setLessonsError] = useState("");
   const lessonsBusy = useRef(false); // one lesson request at a time
   const autoPrepared = useRef(""); // the day the deck was filled by itself in this visit
+  const agentQueue = useRef<Promise<unknown>>(Promise.resolve()); // agent runs, one after another
+  const dailyRun = useRef<Promise<number> | null>(null); // this visit's daily agent run: lessons added
   // Read by requests that finish later, when the state they started with may be out of date.
   const lessonsRef = useRef(lessonStore.lessons);
   lessonsRef.current = lessonStore.lessons;
@@ -273,13 +284,24 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     writeLessonStore(userId, lessonStore);
   }, [userId, lessonStore]);
 
-  // Daily minimum: when no lesson is waiting and none was prepared today, the AI prepares some by itself.
+  // The daily agent run, once per visit: the server lets it work only on the first visit of the day,
+  // when it tidies the notebook and may plan lessons for the day.
+  useEffect(() => {
+    if (!loaded || profile.onboarded === false || dailyRun.current) return;
+    dailyRun.current = askAgent({ kind: "daily", text: "The learner opened the app." }).then((result) => lessonsFromAgent(result));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, profile.onboarded]);
+
+  // Daily minimum: when no lesson is waiting and none was prepared today, the AI prepares some by
+  // itself, after the daily agent run, unless that run brought lessons already.
   useEffect(() => {
     if (!loaded || profile.onboarded === false || lessonStore.lessons.length > 0) return;
     const today = todayKey();
     if (lessonStore.preparedDate === today || autoPrepared.current === today) return;
     autoPrepared.current = today;
-    void requestLessons("open");
+    void (dailyRun.current ?? Promise.resolve(0)).then((added) => {
+      if (added === 0) void requestLessons("open");
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, profile.onboarded, lessonStore.lessons.length, lessonStore.preparedDate]);
 
@@ -419,15 +441,38 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       setLearnLoading(false);
     }
   }
+  // One agent run (app/api/agent), after the previous one and after the activity it should see is
+  // saved. Null when it could not run; the caller then falls back to the plain lesson request.
+  function askAgent(trigger: AgentTrigger): Promise<AgentResponse | null> {
+    const run = agentQueue.current.then(async () => {
+      try {
+        await activitySettled();
+        const result = await requestAgent({ trigger, profile, lessonSlots: maxLessons - lessonsRef.current.length, today: todayKey() });
+        if (result.trace) console.info(`[agent] ${trigger.kind}: ${result.summary}`, result.trace);
+        return result;
+      } catch (reason: unknown) {
+        console.warn("Agent run failed:", reason);
+        return null;
+      }
+    });
+    agentQueue.current = run;
+    return run;
+  }
+  // The lessons the agent planned, written by the "lessons" action; how many were added.
+  async function lessonsFromAgent(result: AgentResponse | null, encounter?: Encounter) {
+    if (!result || result.lessons.length === 0) return 0;
+    return requestLessons("plan", { plans: result.lessons, encounter });
+  }
   // Asks the AI for lessons for the free places in the deck. After a new encounter (passed in, as
   // the state may not have it yet) the AI decides itself whether it is worth a lesson, and the
   // request runs in the background: no spinner, no error on screen, a toast when a lesson arrives.
-  async function requestLessons(trigger: LessonTrigger, options: { wish?: string; encounter?: Encounter } = {}) {
+  async function requestLessons(trigger: LessonTrigger, options: { wish?: string; encounter?: Encounter; plans?: LessonPlan[] } = {}): Promise<number> {
     const waiting = lessonsRef.current;
     const free = maxLessons - waiting.length;
-    if (free <= 0 || lessonsBusy.current) return;
+    if (free <= 0 || lessonsBusy.current) return 0;
     lessonsBusy.current = true;
-    const quiet = trigger === "encounter";
+    // Lessons the learner did not ask for come in the background: no spinner, no error on screen.
+    const quiet = trigger === "encounter" || trigger === "plan";
     if (!quiet) {
       setLessonsLoading(true);
       setLessonsError("");
@@ -441,6 +486,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         max: free,
         wish: options.wish?.trim() || undefined,
         newEncounterId: encounter?.id,
+        plans: options.plans,
         waiting: waiting.map((lesson) => ({ title: plainLessonTitle(lesson.title), source: lesson.source, phrases: lesson.phrases.map((phrase) => phrase.target) })),
         dismissed: dismissedRef.current,
         learned: learnedCards(),
@@ -473,9 +519,11 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       if (quiet && arrived && !onLearn) {
         showToast(`${arrived.emoji} ${t("lessons.arrived", { title: plainLessonTitle(arrived.title) })}`, { label: t("lessons.open"), run: () => setScreen("learn") });
       }
+      return added.length;
     } catch (reason: unknown) {
       if (quiet) console.warn("Could not prepare a lesson:", reason);
       else setLessonsError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
+      return 0;
     } finally {
       lessonsBusy.current = false;
       if (!quiet) setLessonsLoading(false);
@@ -636,8 +684,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       setActive(created);
       setInput("");
       setScreen("translate");
-      // In the background, the AI considers whether the new encounter is worth a lesson.
-      void requestLessons("encounter", { encounter: created });
+      // In the background, the agent remembers the new encounter and decides whether it is worth a
+      // lesson; when it cannot run, the plain lesson request decides.
+      void askAgent({ kind: "encounter", encounterId: created.id, text: encounterFact(created) }).then((result) =>
+        result ? lessonsFromAgent(result, created) : requestLessons("encounter", { encounter: created }));
     } catch (reason: unknown) {
       void deletePhotos(supabase, uploaded).catch(() => undefined);
       setError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
@@ -725,6 +775,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
                 void requestLessons("request", { wish });
               }}
               onDismissLesson={dismissLesson}
+              onLessonDone={(lesson) => {
+                void askAgent({ kind: "lessonDone", text: `Lesson "${plainLessonTitle(lesson.title)}" finished`, ...(lesson.encounterId ? { encounterId: lesson.encounterId } : {}) })
+                  .then((result) => lessonsFromAgent(result));
+              }}
               onRestoreLesson={restoreLesson}
               onDismissReason={setDismissReason}
               warmups={warmups}

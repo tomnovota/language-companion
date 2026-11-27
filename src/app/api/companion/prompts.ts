@@ -318,7 +318,8 @@ export function lessonsSystemPrompt(profile?: Profile) {
     block("Input", [
       "One JSON object:",
       "- learner: the learner's full profile (native language, learning language, destination, reason for staying, level, nationality, age, occupation, personal notes, personalisation request). Blanks are left out.",
-      "- trigger: why you are asked. \"open\": the learner has no lesson waiting today. \"encounter\": the learner just saved the encounter newEncounterId. \"request\": the learner asked for a lesson, maybe with a wish.",
+      "- trigger: why you are asked. \"open\": the learner has no lesson waiting today. \"encounter\": the learner just saved the encounter newEncounterId. \"request\": the learner asked for a lesson, maybe with a wish. \"plan\": the app's planner chose the lessons; write the ones in plans.",
+      "- plans: only with trigger \"plan\": each with topic (the situation), focus (what to train), why (the reason, written for the learner) and maybe encounterId.",
       "- minLessons, maxLessons: return at least minLessons and at most maxLessons lessons.",
       "- wish: what the learner wants to practise, in their own words (only with trigger \"request\").",
       "- newEncounterId: the id of the encounter just saved (only with trigger \"encounter\").",
@@ -342,6 +343,7 @@ export function lessonsSystemPrompt(profile?: Profile) {
       "trigger \"encounter\": look at the encounter newEncounterId. Return one lesson only when it is a situation the learner will likely meet again and that is worth practising. Return an empty list when it is a one-off, when it has too little language in it (a single word, a logo, a number), when a waiting lesson already covers the situation, or when it resembles a dismissed lesson. An empty list is a normal, good answer.",
       "trigger \"open\": return the best lessons for today, between minLessons and maxLessons. Do not add weak lessons just to reach maxLessons.",
       "trigger \"request\": return exactly maxLessons lessons. With a wish, build the lesson around the wish and connect it to the learner's encounters when one fits.",
+      "trigger \"plan\": return exactly one lesson per plan, in the same order. The situation is the plan's topic, the phrases train its focus, why keeps the plan's reason (you may shorten it), and encounterId is the plan's encounterId when it has one.",
       "There is no fixed mix of sources. Prefer recent encounters that no waiting lesson covers yet. Choose review when several phrases marked again belong to one situation. Choose stay only when the encounters cannot give a good lesson, using the destination, the reason for staying and the time of day.",
       "Never repeat the situation of a waiting lesson, and never return two lessons about the same situation.",
       "Dismissed lessons: never suggest a topic marked known or notInterested again, nor a close variant of a notInterested one. A topic marked notNow, or removed without a reason, may come back after a few days, not on the same day.",
