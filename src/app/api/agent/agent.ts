@@ -44,6 +44,7 @@ export function agentSystemPrompt(profile?: Profile) {
       "- who: life, situation, interests, upcoming events with dates.",
       "- skills: what goes well and what keeps going wrong, with short examples.",
       "- plan: what to practise next, and when.",
+      "Write short, note-like lines (\"- 3rd tone: 少, 買 wrong, again and again\"), no full sentences, no explanations why something matters, no filler like \"as soon as possible\".",
       `The whole notebook has at most ${notebookMaxLength} characters. Merge, shorten and remove old or done things instead of only adding. edit_notebook replaces a whole section, so write the complete section.`
     ]),
     block("Memories", [
