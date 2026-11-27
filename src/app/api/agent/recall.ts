@@ -35,16 +35,26 @@ export function similarity(a: number[], b: number[]): number {
   return lengthA && lengthB ? dot / Math.sqrt(lengthA * lengthB) : 0;
 }
 
-/** Saves a memory with its embedding. Throws when the text is empty or too long. */
+/** Above this similarity two memories say the same thing. */
+const duplicateSimilarity = 0.9;
+
+/**
+ * Saves a memory with its embedding. Throws when the text is empty or too long, and with
+ * `unique` also when an almost identical memory exists.
+ */
 export async function remember(
   store: MemoryStore,
   memory: { kind: MemoryKind; text: string; sourceId?: string },
-  client?: OpenAI
+  options: { client?: OpenAI; unique?: boolean } = {}
 ): Promise<Memory> {
   const text = memory.text.trim();
   if (!text) throw new Error("The memory is empty.");
-  if (text.length > memoryMaxLength) throw new Error(`The memory has ${text.length} characters; at most ${memoryMaxLength}.`);
-  const [embedding] = await embed([text], client);
+  if (text.length > memoryMaxLength) throw new Error(`The memory has ${text.length} characters; at most ${memoryMaxLength}. Make it shorter.`);
+  const [embedding] = await embed([text], options.client);
+  if (options.unique) {
+    const twin = (await store.memories()).find((item) => similarity(item.embedding, embedding) >= duplicateSimilarity);
+    if (twin) throw new Error(`An almost identical memory exists (id ${twin.id}): "${twin.text}". Keep it, or forget it and save a better one.`);
+  }
   return store.addMemory({ kind: memory.kind, text, embedding, ...(memory.sourceId ? { sourceId: memory.sourceId } : {}) });
 }
 

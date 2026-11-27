@@ -341,6 +341,61 @@ export const notebookMaxLength = 2000;
 export const memoryMaxLength = 500;
 export const activityMaxLength = 500;
 
+/**
+ * The notebook is Markdown with up to three sections, each under a fixed heading: who the learner
+ * is, what goes well and what keeps going wrong, and what to practise next. The headings stay in
+ * English so the app can find the sections; the text is in the learner's native language.
+ */
+export const notebookSections = ["who", "skills", "plan"] as const;
+export type NotebookSection = (typeof notebookSections)[number];
+export type Notebook = Record<NotebookSection, string>;
+
+const notebookHeadings: Record<NotebookSection, string> = { who: "## Who", skills: "## Skills", plan: "## Plan" };
+
+export function parseNotebook(text: string): Notebook {
+  const notebook: Notebook = { who: "", skills: "", plan: "" };
+  let section: NotebookSection = "who";
+  for (const line of text.split("\n")) {
+    const heading = notebookSections.find((name) => line.trim() === notebookHeadings[name]);
+    if (heading) section = heading;
+    else notebook[section] += `${line}\n`;
+  }
+  notebookSections.forEach((name) => (notebook[name] = notebook[name].trim()));
+  return notebook;
+}
+
+export function formatNotebook(notebook: Notebook): string {
+  return notebookSections
+    .filter((name) => notebook[name].trim())
+    .map((name) => `${notebookHeadings[name]}\n${notebook[name].trim()}`)
+    .join("\n\n");
+}
+
+// ---------------------------------------------------------------- agent
+
+/**
+ * What starts an agent run: a finished lesson, a new translation, the first app open of the day
+ * or a lesson wish typed under +. `text` says what happened, in a few words.
+ */
+export const agentTriggerKinds = ["lessonDone", "encounter", "daily", "wish"] as const;
+export type AgentTriggerKind = (typeof agentTriggerKinds)[number];
+export type AgentTrigger = { kind: AgentTriggerKind; text: string; encounterId?: string };
+
+/** A lesson the agent wants; the "lessons" action then writes it. `why` is shown to the learner. */
+export type LessonPlan = { topic: string; focus: string; why: string; encounterId?: string };
+
+/** One tool call of a run, for the developer trace. */
+export type AgentStep = { tool: string; args: Record<string, unknown>; result: string; error?: boolean };
+
+export type AgentResult = {
+  /** One sentence for developers: what the run did. */
+  summary: string;
+  lessons: LessonPlan[];
+  trace: AgentStep[];
+  /** false when the run stopped on an error before finish. */
+  finished: boolean;
+};
+
 // ---------------------------------------------------------------- request: browser → server
 
 /**
