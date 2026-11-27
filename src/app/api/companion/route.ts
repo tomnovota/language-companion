@@ -1,5 +1,6 @@
-import OpenAI from "openai";
+import type OpenAI from "openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getClient } from "../openai";
 import { NextResponse } from "next/server";
 import { photoBucket } from "../../supabaseClient";
 import { createUserClient } from "../../supabaseServer";
@@ -83,12 +84,6 @@ const dailyRequestLimit = Number(process.env.DAILY_REQUEST_LIMIT) || 100;
 // One strict JSON schema per action; the matching parser turns the model answer into a typed result.
 type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema | typeof lessonsJsonSchema | typeof warmupJsonSchema | typeof simulationJsonSchema;
 
-function getClient() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error("OPENAI_API_KEY is not configured. Add it to milestone2/dev/.env.local (locally) or to the Vercel environment variables.");
-  }
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-}
 
 type CallOptions = {
   /** The photos to attach, in order, when the learner sent photos. */
