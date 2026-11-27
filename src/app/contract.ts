@@ -297,6 +297,50 @@ export const maxReviewPhrases = 3;
 /** How many earlier messages of the helper's conversation are sent as context. */
 export const maxTutorContext = 8;
 
+// ---------------------------------------------------------------- agent memory
+
+/**
+ * The agent's memory of one learner, in three parts (supabase tables activity, notebook,
+ * memories). Activity is a queue of plain facts from the app, the notebook a short summary sent
+ * with every AI request, and memories the things worth keeping, found again by meaning.
+ */
+
+/** Where in the app an activity row comes from. */
+export const activityKinds = ["lesson", "warmup", "simulation", "translate", "talk", "tutor", "wish", "deck"] as const;
+export type ActivityKind = (typeof activityKinds)[number];
+
+/** One thing the learner did, as a short fact: "Build: 多少錢 wrong twice". */
+export type Activity = {
+  id: number;
+  kind: ActivityKind;
+  text: string;
+  /** Milliseconds since 1970. */
+  createdAt: number;
+};
+
+/** note: written by the agent; encounter: a saved translation; lesson: how a lesson went. */
+export const memoryKinds = ["note", "encounter", "lesson"] as const;
+export type MemoryKind = (typeof memoryKinds)[number];
+
+export type Memory = {
+  id: string;
+  kind: MemoryKind;
+  text: string;
+  /** The text-embedding-3-small vector of `text`, compared on the server. */
+  embedding: number[];
+  /** The encounter this memory is about, if any. */
+  sourceId?: string;
+  /** Milliseconds since 1970. */
+  createdAt: number;
+};
+
+export type NewMemory = Omit<Memory, "id" | "createdAt">;
+
+/** The longest notebook and memory text; the database checks the same limits. */
+export const notebookMaxLength = 2000;
+export const memoryMaxLength = 500;
+export const activityMaxLength = 500;
+
 // ---------------------------------------------------------------- request: browser → server
 
 /**
