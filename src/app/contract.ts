@@ -30,6 +30,17 @@ export type MiniGame = typeof miniGames[number];
 export const simulationKinds = ["conversation", "document"] as const;
 export type SimulationKind = typeof simulationKinds[number];
 
+/**
+ * The simulation that fits where a lesson comes from: a photo (a menu, a notice, a machine) is
+ * read as a document; typed text and a spoken conversation (Text and Talk, to become one part,
+ * Translate) are played as a conversation. Without an encounter (a review or stay lesson) it is
+ * undefined and the AI chooses from the lesson's topic.
+ */
+export function simulationKindFor(encounter?: Encounter): SimulationKind | undefined {
+  if (!encounter) return undefined;
+  return encounter.pages.some((page) => page.photo || page.thumbnail) ? "document" : "conversation";
+}
+
 export function isSimulationKind(value: unknown): value is SimulationKind {
   return typeof value === "string" && (simulationKinds as readonly string[]).includes(value);
 }

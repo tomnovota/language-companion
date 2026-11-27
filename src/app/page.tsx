@@ -29,6 +29,7 @@ import {
   maxHistoryEntries,
   maxLessons,
   plainLessonTitle,
+  simulationKindFor,
   type CardStatus,
   type DismissReason,
   type Encounter,
@@ -517,10 +518,12 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     if (known && (known.status !== "error" || !again)) return;
     const round = practiceRound.current;
     setSimulation(lesson.id, { status: "loading" });
-    // A conversation or a document: as set in the learning settings, or chosen by the AI.
+    // A conversation or a document: as set in the learning settings; on "auto" by where the lesson
+    // comes from (photo → document, text or talk → conversation), or chosen by the AI.
     const choice = practiceOf(profile).simulation;
+    const kind = choice === "auto" ? simulationKindFor(encounters.find((item) => item.id === lesson.encounterId)) : choice;
     try {
-      const simulation = await requestAI<SimulationResult>({ action: "simulation", lesson: { title: plainLessonTitle(lesson.title), phrases: lesson.phrases }, kind: choice === "auto" ? undefined : choice, profile });
+      const simulation = await requestAI<SimulationResult>({ action: "simulation", lesson: { title: plainLessonTitle(lesson.title), phrases: lesson.phrases }, kind, profile });
       if (round === practiceRound.current) setSimulation(lesson.id, { status: "ready", simulation });
     } catch (reason: unknown) {
       if (round === practiceRound.current) setSimulation(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });

@@ -643,6 +643,28 @@ button.card-toggle { cursor: pointer; }
 .deck-done p { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
 .deck-done small { max-width: 280px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .wish-panel textarea { font-size: 14px; }
+/* "+" by the deck's heading and the bubble that comes out of it. */
+.wish-anchor { position: relative; }
+.wish-button { margin-right: 0; }
+.wish-backdrop { position: fixed; inset: 0; z-index: 30; }
+.wish-button.full { color: var(--faint); }
+.wish-bubble { position: absolute; top: calc(100% + 10px); right: -6px; z-index: 31; display: grid; grid-template-columns: 1fr auto; gap: 8px; width: min(340px, calc(100vw - 40px)); margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 14px 34px #25312d2e; transform-origin: top right; animation: dialog-in .18s ease-out; }
+.wish-bubble::before { content: ""; position: absolute; top: -7px; right: 21px; width: 12px; height: 12px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); transform: rotate(45deg); }
+.wish-bubble input { min-width: 0; min-height: 52px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--cream); color: var(--ink); font: inherit; font-size: 16px; }
+.wish-bubble input:focus { border-color: var(--green); outline: none; }
+.wish-bubble input:disabled { color: var(--muted); }
+.wish-send { display: grid; place-items: center; width: 52px; border: 0; border-radius: 14px; background: var(--green-fill); color: #fff; }
+.wish-send:disabled:not([aria-busy="true"]) { opacity: .45; }
+/* Three dots bouncing one after another while the lesson is prepared. */
+.wish-dots { display: flex; gap: 4px; }
+.wish-dots span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: wish-bounce 1s ease-in-out infinite; }
+.wish-dots span:nth-child(2) { animation-delay: .15s; }
+.wish-dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes wish-bounce { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
+.wish-error { grid-column: 1 / -1; color: var(--danger); font-size: 13px; line-height: 1.4; }
+/* Full deck: the bubble only says so. */
+.wish-full { display: block; color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .wish-bubble, .wish-dots span { animation: none; } }
 
 /* "My phrases": the cards, one tap away from the deck. */
 

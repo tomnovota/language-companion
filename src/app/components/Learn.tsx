@@ -3,11 +3,11 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, maxCustomPromptLength, miniGames, needsPronunciation, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, maxCustomPromptLength, maxLessons, miniGames, needsPronunciation, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
 import { canRecord, canSpeak, speak, speechCode, useRecorder } from "../speech";
-import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, MicIcon, MicOffIcon, MoreIcon, PlusIcon, QuestionIcon, SettingsIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
+import { AnchorIcon, ArrowIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, MicIcon, MicOffIcon, MoreIcon, PlusIcon, QuestionIcon, SettingsIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
 import { Markdown } from "./Markdown";
 import { useI18n } from "../preferences";
 
@@ -209,7 +209,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   return (
     <section className="learn-screen learn-home">
       {lessons.length > 0
-        ? <LessonDeck lessons={lessons} language={learningLanguage} index={deckIndex} setIndex={setDeckIndex} onStart={(id) => setView({ kind: "lesson", id })} onDismiss={dismiss} onOpenSettings={() => setSettingsOpen(true)} />
+        ? <LessonDeck lessons={lessons} language={learningLanguage} index={deckIndex} setIndex={setDeckIndex} onStart={(id) => setView({ kind: "lesson", id })} onDismiss={dismiss} onOpenSettings={() => setSettingsOpen(true)} wish={{ loading: lessonsLoading, error: lessonsError, onRequest: onRequestLesson }} />
         : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} onOpenSettings={() => setSettingsOpen(true)} />}
       {settingsOpen && <LearnSettings practice={practice} onChange={onPracticeChange} onClose={() => setSettingsOpen(false)} />}
 
@@ -289,7 +289,7 @@ function rememberSwipe() {
 // The swipe follows the finger like a real card: the card below already moves up while the top
 // one is dragged, a quick flick is enough to flip, the card leaves as fast as it was thrown, and
 // the cards settle with a little spring (see .deck-card in globals.css).
-function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, onOpenSettings }: {
+function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, onOpenSettings, wish }: {
   lessons: Lesson[];
   /** The language being learned, for the phrases' lang attribute. */
   language: string;
@@ -298,6 +298,8 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   onStart: (id: string) => void;
   onDismiss: (lesson: Lesson, index: number) => void;
   onOpenSettings: () => void;
+  /** Asking for a lesson of one's own, with the "+" by the heading. */
+  wish: { loading: boolean; error: string; onRequest: (wish: string) => void };
 }) {
   const { t } = useI18n();
   const [drag, setDrag] = useState(0);
@@ -408,6 +410,8 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
               ))}
             </div>
           )}
+          {/* The lesson asked for comes on top of the deck. */}
+          <LessonWish {...wish} full={lessons.length >= maxLessons} onAdded={() => setIndex(0)} />
           <SettingsButton onClick={onOpenSettings} />
         </div>
       </div>
@@ -469,6 +473,63 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
 
 // No lesson waiting: the AI is preparing some, or the learner is done for today and may ask for
 // one, optionally saying what they want to practise.
+// "+" by the deck's heading: a small bubble comes out of it, where the learner says in a few words
+// what lesson they want. It stays open while the lesson is prepared and closes when it has come.
+// With a full deck the "+" is greyed out and its bubble only says that there can be at most maxLessons.
+function LessonWish({ loading, error, full, onRequest, onAdded }: { loading: boolean; error: string; full: boolean; onRequest: (wish: string) => void; onAdded: () => void }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [wish, setWish] = useState("");
+  const [sent, setSent] = useState(false); // asked, and the answer has not come yet
+  const [tried, setTried] = useState(false); // asked since the bubble opened, so an error is about this wish
+
+  useEffect(() => {
+    if (!sent || loading) return;
+    setSent(false);
+    if (error) return;
+    setOpen(false);
+    setWish("");
+    onAdded();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sent, loading, error]);
+
+  function toggle() {
+    setOpen(!open);
+    setTried(false);
+  }
+  function send() {
+    if (!wish.trim() || loading) return;
+    setSent(true);
+    setTried(true);
+    onRequest(wish);
+  }
+
+  return (
+    <div className="wish-anchor">
+      <button className={`settings-button wish-button ${full ? "full" : ""}`} type="button" aria-label={t("lessons.askTitle")} aria-expanded={open} onClick={toggle}>
+        <PlusIcon size={24} />
+      </button>
+      {open && (
+        <>
+          <div className="wish-backdrop" onClick={() => setOpen(false)} />
+          {full ? (
+            <p className="wish-bubble wish-full" role="status">{t("lessons.full", { count: maxLessons })}</p>
+          ) : (
+            <form className="wish-bubble" onSubmit={(event) => { event.preventDefault(); send(); }} onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
+              <input autoFocus maxLength={maxCustomPromptLength} value={wish} disabled={loading} onChange={(event) => setWish(event.target.value)} placeholder={t("lessons.wishPlaceholder")} aria-label={t("lessons.askTitle")} />
+              {/* While the lesson is prepared, the arrow turns into three bouncing dots. */}
+              <button className="wish-send" type="submit" disabled={!wish.trim() || loading} aria-label={loading && sent ? t("lessons.preparing") : t("lessons.suggest")} aria-busy={loading && sent}>
+                {loading && sent ? <span className="wish-dots" aria-hidden="true"><span /><span /><span /></span> : <ArrowIcon size={20} />}
+              </button>
+              {tried && !loading && error && <small className="wish-error" role="alert">{error}</small>}
+            </form>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boolean; error: string; onRequest: (wish: string) => void; onOpenSettings: () => void }) {
   const { t } = useI18n();
   const [wish, setWish] = useState("");
@@ -798,7 +859,6 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
     later(1000, () => {
       setTyping(false);
       setChat((current) => [...current, { from: "partner", line }]);
-      speak(line.text, language);
       later(500, then);
     });
   }
@@ -840,10 +900,10 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckS
     }
     setAnswered(true);
     setChat((list) => [...list, { from: "you", line: option }]);
-    speak(option.text, language);
     setResults((list) => [...list, missed.length === 0]);
-    // Your line is heard first; then you say it yourself, or (without a microphone) the partner answers.
-    if (speaking && canRecord()) later(900, () => setSaying(option));
+    // Nothing is read aloud by itself (only with the play buttons). Now you say it yourself, or
+    // (with speaking off or without a microphone) the partner answers.
+    if (speaking && canRecord()) later(600, () => setSaying(option));
     else later(1100, () => partnerReplies(current));
   }
 
