@@ -26,6 +26,10 @@ import {
   maxImages,
   maxUtteranceLength,
   parseFollowUpResult,
+  parsePronunciationResult,
+  learningLanguageOf,
+  maxAudioLength,
+  type PronunciationModelInput,
   parseSimulationResult,
   simulationJsonSchema,
   simulationSteps,
@@ -68,7 +72,7 @@ import {
   type TutorModelInput,
   type WarmupModelInput
 } from "../../contract";
-import { simulationSystemPrompt, followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
+import { pronunciationSystemPrompt, simulationSystemPrompt, followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
 
 // Several photos are read one request each, at the same time; a long menu can take a while.
 export const maxDuration = 60;
@@ -133,6 +137,18 @@ async function createStructuredResponse(
 
 // The most gpt-4.1-mini can write in one answer. Only the tokens actually written are paid for.
 const maxTranslationTokens = 32768;
+
+// The audio model that listens to a spoken try. gpt-audio-1.5 judged our test recordings better
+// than gpt-audio-mini. It cannot be held to a JSON schema, so its answer is read with looseJson.
+const pronunciationModel = "gpt-audio-1.5";
+
+// The JSON object in a model answer that may have text or a code fence around it.
+function looseJson(content: string | null | undefined): unknown {
+  const start = content?.indexOf("{") ?? -1;
+  const end = content?.lastIndexOf("}") ?? -1;
+  if (!content || start < 0 || end < start) throw new Error("The AI returned no answer to the recording.");
+  return JSON.parse(content.slice(start, end + 1)) as unknown;
+}
 
 // The options in random order: the model tends to put the right answer first.
 function shuffled<T>(items: T[]) {
@@ -518,6 +534,33 @@ export async function POST(request: Request) {
       // The helper's answer has the same shape as a follow-up answer: {"answer": "…"}.
       const result = await createStructuredResponse(getClient(), "tutor", followUpJsonSchema, tutorSystemPrompt(body.profile), modelInput, { temperature: 0.5, maxTokens: 700 });
       return NextResponse.json(parseFollowUpResult(result));
+    }
+
+    if (body.action === "pronunciation") {
+      const audio = typeof body.audio === "string" ? body.audio : "";
+      const text = body.line?.text?.trim() ?? "";
+      if (!body.profile || !audio || !text) {
+        return NextResponse.json({ error: "A recording, the line and a profile are required." }, { status: 400 });
+      }
+      if (audio.length > maxAudioLength || text.length > maxUtteranceLength || !/^[A-Za-z0-9+/]+=*$/.test(audio)) {
+        return NextResponse.json({ error: "The recording is too long or is not a sound file." }, { status: 400 });
+      }
+      // AI INPUT (pronunciation): the recording, then the shape of PronunciationModelInput in app/contract.ts.
+      const modelInput: PronunciationModelInput = {
+        learner: learnerForModel(body.profile),
+        language: String(body.language ?? "").trim().slice(0, 40) || learningLanguageOf(body.profile),
+        target: { text, pronunciation: String(body.line.pronunciation ?? "").slice(0, maxUtteranceLength) }
+      };
+      const response = await getClient().chat.completions.create({
+        model: pronunciationModel,
+        modalities: ["text"],
+        max_tokens: 400,
+        messages: [
+          { role: "system", content: pronunciationSystemPrompt(body.profile) },
+          { role: "user", content: [{ type: "input_audio", input_audio: { data: audio, format: "wav" } }, { type: "text", text: JSON.stringify(modelInput) }] }
+        ]
+      });
+      return NextResponse.json(parsePronunciationResult(looseJson(response.choices[0]?.message.content)));
     }
 
     if (body.action === "interpret") {

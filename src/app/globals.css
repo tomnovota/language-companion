@@ -1055,13 +1055,31 @@ button.card-toggle { cursor: pointer; }
 .sim-option small { color: var(--muted); font: 12px/1.4 "DM Mono", monospace; }
 .sim-option:active:not(:disabled) { transform: scale(.98); }
 .sim-option.missed { border-color: var(--orange); background: var(--warm-soft); opacity: .55; cursor: default; animation: tile-shake .4s ease-in-out; }
+/* Saying the chosen line aloud, and how it sounded. */
+.sim-say { display: grid; justify-items: center; gap: 10px; margin-top: 4px; padding: 16px 16px 12px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--paper); text-align: center; animation: intro-rise .35s ease-out both; }
+.sim-mic { display: grid; place-items: center; width: 72px; height: 72px; border: 0; border-radius: 50%; background: var(--green-fill); color: #fff; box-shadow: 0 6px 16px #3b755b40; }
+.sim-mic:active { transform: scale(.95); }
+.sim-mic.recording { background: var(--danger); animation: listening-glow 1.2s ease-in-out infinite; }
+.sim-say-hint { margin: 0; color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+.sim-say-hint[aria-busy="true"] { animation: pulse 1.2s ease-in-out infinite; }
+.sim-say-error { margin: 0; color: var(--danger); font-size: 14px; line-height: 1.4; }
+.sim-check { display: grid; gap: 6px; width: 100%; padding: 12px 14px; border-radius: 14px; background: var(--mint); text-align: left; animation: intro-rise .25s ease-out both; }
+.sim-check.almost { background: var(--warm-soft); }
+.sim-check.wrong { background: var(--danger-soft); }
+.sim-check strong { font-size: 18px; letter-spacing: -.3px; }
+.sim-check small { color: var(--ink-soft); font: 13px/1.4 "DM Mono", monospace; }
+.sim-check p { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
+.sim-say-actions { display: flex; justify-content: center; gap: 10px; width: 100%; }
+.sim-say-actions .primary-button { flex: 1; }
+.sim-say-again { flex: 1; min-height: 48px; border: 1.5px solid var(--green); border-radius: 14px; background: var(--paper); color: var(--green); font-weight: 700; }
+.sim-skip { padding: 6px 12px; border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 700; }
 .sim-result { display: grid; justify-items: center; gap: 6px; margin-top: 8px; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); text-align: center; box-shadow: 0 8px 20px #25312d0d; animation: intro-rise .45s ease-out both; }
 .sim-result-seal { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 50%; background: var(--mint); color: var(--green); animation: seal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
 .sim-result strong { font-size: 22px; letter-spacing: -.5px; }
 .sim-result small { color: var(--ink-soft); font-size: 15px; }
 .sim-result .primary-button { width: 100%; margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) {
-  .sim-emoji, .sim-partner, .sim-row, .sim-turn, .sim-goal, .sim-guide, .sim-option.missed, .sim-result, .sim-result-seal, .sim-translation, .sim-bubble.typing span, .sim-caret { animation: none; }
+  .sim-emoji, .sim-partner, .sim-row, .sim-turn, .sim-goal, .sim-guide, .sim-option.missed, .sim-result, .sim-result-seal, .sim-translation, .sim-bubble.typing span, .sim-caret, .sim-say, .sim-check, .sim-mic.recording, .sim-say-hint[aria-busy="true"] { animation: none; }
 }
 
 /* Document simulation: a fixed column, so the document stays at the top on every screen. The

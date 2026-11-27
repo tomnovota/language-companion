@@ -195,17 +195,173 @@ export function canSpeak() {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
+// Chrome loads its voices only when they are first asked for, so they are asked for right away.
+if (canSpeak()) window.speechSynthesis.getVoices();
+
+// The line being read. It is kept here because Chrome can drop a line nothing refers to any more.
+let reading: SpeechSynthesisUtterance | null = null;
+
 /** Reads a line aloud in the given language, interrupting anything still being read. */
 export function speak(text: string, language: string, rate = 0.95) {
   if (!canSpeak() || !text.trim()) return;
+  const synth = window.speechSynthesis;
   const code = speechCode(language);
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = code;
   // Prefer an installed voice of the same language; the browser picks one otherwise.
-  const voices = window.speechSynthesis.getVoices();
-  const voice = voices.find((item) => item.lang === code) ?? voices.find((item) => item.lang.split("-")[0] === code.split("-")[0]);
+  const voices = synth.getVoices();
+  const voice = voices.find((item) => item.lang.replace("_", "-") === code) ?? voices.find((item) => item.lang.split(/[-_]/)[0] === code.split("-")[0]);
   if (voice) utterance.voice = voice;
   utterance.rate = rate;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+  const done = () => { if (reading === utterance) reading = null; };
+  utterance.onend = done;
+  utterance.onerror = done;
+  reading = utterance;
+  if (synth.speaking || synth.pending) {
+    // Chrome can swallow a line spoken right after cancel(), so the new line waits a moment.
+    synth.cancel();
+    window.setTimeout(() => { if (reading === utterance) synth.speak(utterance); }, 80);
+  } else {
+    synth.resume(); // Chrome sometimes stays paused after the tab was in the background
+    synth.speak(utterance);
+  }
+}
+
+// ---------------------------------------------------------------- recording a spoken try
+
+/** Whether this browser can record the microphone (it needs https or localhost). */
+export function canRecord() {
+  return typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
+}
+
+// The AI takes WAV or MP3, but browsers record WebM or MP4. So the recording is decoded and written
+// again as a small WAV: one channel, 16 000 samples a second, 16 bits (about 32 kB a second).
+const wavRate = 16000;
+async function recordingToWav(blob: Blob): Promise<string | null> {
+  const AudioContextClass = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const context = new AudioContextClass();
+  let decoded: AudioBuffer;
+  try {
+    decoded = await context.decodeAudioData(await blob.arrayBuffer());
+  } finally {
+    void context.close();
+  }
+  const length = Math.ceil(decoded.duration * wavRate);
+  if (length < wavRate * 0.3) return null; // shorter than one syllable
+  const offline = new OfflineAudioContext(1, length, wavRate);
+  const source = offline.createBufferSource();
+  source.buffer = decoded;
+  source.connect(offline.destination);
+  source.start();
+  const samples = (await offline.startRendering()).getChannelData(0);
+  let peak = 0;
+  for (let index = 0; index < samples.length; index++) peak = Math.max(peak, Math.abs(samples[index]));
+  // Silence or quiet noise is not sent: the AI could "hear" the line in it.
+  if (peak < 0.04) return null;
+  const bytes = new Uint8Array(44 + samples.length * 2);
+  const view = new DataView(bytes.buffer);
+  const write = (offset: number, text: string) => { for (let index = 0; index < text.length; index++) view.setUint8(offset + index, text.charCodeAt(index)); };
+  write(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  write(8, "WAVE");
+  write(12, "fmt ");
+  view.setUint32(16, 16, true); // size of the format part
+  view.setUint16(20, 1, true); // plain PCM
+  view.setUint16(22, 1, true); // one channel
+  view.setUint32(24, wavRate, true);
+  view.setUint32(28, wavRate * 2, true); // bytes a second
+  view.setUint16(32, 2, true); // bytes a sample
+  view.setUint16(34, 16, true); // bits a sample
+  write(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  for (let index = 0; index < samples.length; index++) view.setInt16(44 + index * 2, Math.max(-1, Math.min(1, samples[index])) * 0x7fff, true);
+  // To base64 in pieces, as one huge string of characters would be too much for the browser.
+  let binary = "";
+  for (let index = 0; index < bytes.length; index += 0x8000) {
+    binary += String.fromCharCode.apply(null, Array.prototype.slice.call(bytes.subarray(index, index + 0x8000)) as number[]);
+  }
+  return btoa(binary);
+}
+
+/**
+ * Records one spoken try: start(), then stop(), or it stops by itself after maxSeconds. onDone
+ * gets the recording as a base64 WAV. Too short or too quiet recordings end with an error instead.
+ */
+export function useRecorder(onDone: (audio: string) => void, maxSeconds = 8) {
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const startingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const timerRef = useRef<number>();
+  const onDoneRef = useRef(onDone);
+  const [recording, setRecording] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
+
+  async function start() {
+    if (recorderRef.current || startingRef.current) return;
+    startingRef.current = true;
+    setError("");
+    window.speechSynthesis?.cancel(); // the recording must not hear the app's own voice
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (problem) {
+      startingRef.current = false;
+      setError(translateNow(problem instanceof DOMException && problem.name === "NotFoundError" ? "speech.audioCapture" : "speech.notAllowed"));
+      return;
+    }
+    startingRef.current = false;
+    if (!mountedRef.current) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    const recorder = new MediaRecorder(stream);
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) chunks.push(event.data);
+    };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop()); // the microphone is off again
+      window.clearTimeout(timerRef.current);
+      if (recorderRef.current !== recorder) return; // cancelled: the recording is thrown away
+      recorderRef.current = null;
+      setRecording(false);
+      recordingToWav(new Blob(chunks, { type: recorder.mimeType }))
+        .then((audio) => (audio ? onDoneRef.current(audio) : setError(translateNow("speech.heardNothing"))))
+        .catch(() => setError(translateNow("speech.recordFailed")));
+    };
+    recorderRef.current = recorder;
+    setRecording(true);
+    recorder.start();
+    timerRef.current = window.setTimeout(() => {
+      if (recorder.state === "recording") recorder.stop();
+    }, maxSeconds * 1000);
+  }
+  /** Ends the recording and hands it over. */
+  function stop() {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+  }
+  /** Ends the recording and throws it away. */
+  function cancel() {
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    setRecording(false);
+    setError("");
+    if (recorder?.state === "recording") recorder.stop();
+  }
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const recorder = recorderRef.current;
+      recorderRef.current = null;
+      if (recorder?.state === "recording") recorder.stop();
+    };
+  }, []);
+
+  return { recording, error, start, stop, cancel };
 }

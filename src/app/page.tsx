@@ -33,6 +33,7 @@ import {
   type DismissReason,
   type Encounter,
   type FollowUpResult,
+  type PronunciationResult,
   type HistoryEntry,
   type LanguagePair,
   type LearnResult,
@@ -725,6 +726,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               onPracticeChange={changePractice}
               onFocusMode={setFocusMode}
               onAskTutor={async (request) => (await requestAI<FollowUpResult>({ action: "tutor", ...request, profile })).answer}
+              onCheckSpeech={(request) => requestAI<PronunciationResult>({ action: "pronunciation", ...request, profile })}
               phrases={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}

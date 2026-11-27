@@ -292,7 +292,36 @@ export const maxTutorContext = 8;
  * `POST /api/companion` body. The union is discriminated by `action`, which is what the route
  * switches on.
  */
-export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest | TutorRequest | SimulationRequest;
+export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest | TutorRequest | SimulationRequest | PronunciationRequest;
+
+/** How a spoken try went: right, understandable with a slip, or not the line. */
+export const pronunciationGrades = ["good", "almost", "wrong"] as const;
+export type PronunciationGrade = (typeof pronunciationGrades)[number];
+
+/** The longest recording the route takes, as base64 WAV: about 20 seconds. */
+export const maxAudioLength = 900000;
+
+/** The learner said a line aloud; the AI listens to the recording and says how it went. */
+export type PronunciationRequest = {
+  action: "pronunciation";
+  /** The recording: a WAV file as base64, made in the browser (app/speech.ts). */
+  audio: string;
+  /** The line the learner tried to say, with its pronunciation. */
+  line: { text: string; pronunciation: string };
+  /** The language of the line. */
+  language: string;
+  profile: Profile;
+};
+
+/** What the model gets as text, after the recording. */
+export type PronunciationModelInput = {
+  learner?: LearnerInput;
+  language: string;
+  target: { text: string; pronunciation: string };
+};
+
+/** heard: what the AI really heard (in the pronunciation writing); feedback: in the learner's native language. */
+export type PronunciationResult = { heard: string; grade: PronunciationGrade; feedback: string };
 
 export type TranslateRequest = {
   action: "translate";
@@ -940,6 +969,13 @@ export function parseInterpretResult(value: unknown): InterpretResult {
     note: asText(source, "note"),
     title: asText(source, "title")
   };
+}
+
+export function parsePronunciationResult(value: unknown): PronunciationResult {
+  const source = asRecord(value, "pronunciation");
+  const grade = source.grade;
+  if (!(pronunciationGrades as readonly unknown[]).includes(grade)) throw new Error('The AI response has no valid "grade".');
+  return { heard: typeof source.heard === "string" ? source.heard.trim() : "", grade: grade as PronunciationGrade, feedback: asText(source, "feedback") };
 }
 
 export function parseFollowUpResult(value: unknown): FollowUpResult {

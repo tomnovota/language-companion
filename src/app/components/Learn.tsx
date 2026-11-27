@@ -3,11 +3,11 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type SimulationDocument, type SimulationResult, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, maxCustomPromptLength, miniGames, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
-import { canSpeak, speak, speechCode } from "../speech";
-import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, PlusIcon, QuestionIcon, SettingsIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
+import { canRecord, canSpeak, speak, speechCode, useRecorder } from "../speech";
+import { AnchorIcon, BackIcon, BlocksIcon, BoltIcon, BookIcon, BookOpenIcon, BulbIcon, CardsIcon, CharacterGridIcon, ChatIcon, CheckIcon, CloseIcon, CompareIcon, LinkIcon, MicIcon, PlusIcon, QuestionIcon, SettingsIcon, SpeakerIcon, StarIcon, TrashIcon } from "./Icons";
 import { Markdown } from "./Markdown";
 import { useI18n } from "../preferences";
 
@@ -39,6 +39,11 @@ export type SimulationState = { status: "loading" } | { status: "ready"; simulat
 /** What the helper of the warm-up is asked: everything of a TutorRequest except what the page adds. */
 export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Promise<string>;
 
+/** Sends a spoken try to the AI: everything of a PronunciationRequest except what the page adds. */
+export type CheckSpeech = (request: Omit<PronunciationRequest, "action" | "profile">) => Promise<PronunciationResult>;
+
+const gradeLabels = { good: "sim.gradeGood", almost: "sim.gradeAlmost", wrong: "sim.gradeWrong" } as const satisfies Record<PronunciationGrade, MessageKey>;
+
 /** A phrase of the warm-up: one of the lesson's, or an older one brought back for review. */
 export type WarmupPhrase = LessonPhrase & { isNew: boolean };
 
@@ -47,7 +52,7 @@ export type WarmupPlan = { games: MiniGame[]; phrases: WarmupPhrase[]; builds: B
 
 type View = { kind: "deck" } | { kind: "lesson"; id: string } | { kind: "warmup"; id: string } | { kind: "simulation"; id: string } | { kind: "phrases" };
 
-export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, level, practice, onPracticeChange, onFocusMode, onAskTutor, phrases }: {
+export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage, onRequestLesson, onDismissLesson, onRestoreLesson, onDismissReason, warmups, onPrepareWarmup, simulations, onPrepareSimulation, level, practice, onPracticeChange, onFocusMode, onAskTutor, onCheckSpeech, phrases }: {
   lessons: Lesson[];
   lessonsLoading: boolean;
   lessonsError: string;
@@ -71,6 +76,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   onFocusMode: (active: boolean) => void;
   /** Asks the helper of the warm-up; resolves to its answer in Markdown. */
   onAskTutor: AskTutor;
+  /** Checks how the learner said a line of the conversation. */
+  onCheckSpeech: CheckSpeech;
   phrases: PhrasesProps;
 }) {
   const { t } = useI18n();
@@ -181,6 +188,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         language={learningLanguage}
         onRetry={() => onPrepareSimulation(opened, true)}
         onAskTutor={onAskTutor}
+        onCheckSpeech={onCheckSpeech}
         onExit={() => setView({ kind: "lesson", id: opened.id })}
         // The end of the lesson comes later; until then, the end of the simulation goes back to the lessons.
         onDone={back}
@@ -716,15 +724,17 @@ function useTypewriter(text: string, speed = 32) {
 type ChatLine = { from: "partner" | "you"; line: SpokenLine };
 
 // The simulation, in focus mode: no briefing, the learner is dropped straight into the scene. Its
-// line is written out, the other person comes, and then one small goal at a time: the goal, three
-// answers to pick from, and after the right one the partner's reply, as in a chat. A wrong answer
-// shakes and a short line says why, until the right one is found. The end shows in the chat.
-function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, onDone }: {
+// line is written out, the other person comes, and then one small goal at a time: the goal, four
+// answers to pick from (each can be heard first), and after the right one the learner says it aloud
+// and the AI says how it sounded (this can be skipped), then the partner's reply, as in a chat. A wrong
+// answer shakes and a short line says why, until the right one is found. The end shows in the chat.
+function SimulationView({ lesson, state, language, onRetry, onAskTutor, onCheckSpeech, onExit, onDone }: {
   lesson: Lesson;
   state: SimulationState;
   language: string;
   onRetry: () => void;
   onAskTutor: AskTutor;
+  onCheckSpeech: CheckSpeech;
   onExit: () => void;
   onDone: () => void;
 }) {
@@ -741,6 +751,8 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
   const [missed, setMissed] = useState<number[]>([]); // the wrong answers tried at this goal
   const [results, setResults] = useState<boolean[]>([]); // per goal reached: right at the first try or not
   const [answered, setAnswered] = useState(false); // the right answer is given; the reply is on its way
+  const [saying, setSaying] = useState<SpokenLine | null>(null); // the right answer, to be said aloud
+  const [check, setCheck] = useState<{ status: "checking" } | { status: "done"; result: PronunciationResult } | { status: "error"; error: string } | null>(null);
   const timers = useRef<number[]>([]);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
@@ -777,7 +789,16 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
   // The newest line, or the goal under it, stays in view.
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [chat, typing, phase, step, partnerShown, missed]);
+  }, [chat, typing, phase, step, partnerShown, missed, saying, check]);
+
+  // The spoken try goes to the AI, which says how it sounded.
+  const recorder = useRecorder((audio) => {
+    if (!saying) return;
+    setCheck({ status: "checking" });
+    onCheckSpeech({ audio, line: { text: saying.text, pronunciation: saying.pronunciation }, language })
+      .then((result) => setCheck({ status: "done", result }))
+      .catch((problem: unknown) => setCheck({ status: "error", error: problem instanceof Error ? problem.message : t("errors.aiFailed") }));
+  });
 
   const current = phase === "play" ? steps[step] : undefined;
   function choose(index: number) {
@@ -791,8 +812,14 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
     setChat((list) => [...list, { from: "you", line: option }]);
     speak(option.text, language);
     setResults((list) => [...list, missed.length === 0]);
-    // Your line is heard first, then the partner answers.
-    later(1100, () => partnerSays(current.reply, () => {
+    // Your line is heard first; then you say it yourself, or (without a microphone) the partner answers.
+    if (canRecord()) later(900, () => setSaying(option));
+    else later(1100, () => partnerReplies(current));
+  }
+
+  // The partner answers the goal just reached, then the next goal comes, or the end.
+  function partnerReplies(goal: SimulationStep) {
+    partnerSays(goal.reply, () => {
       if (step + 1 < steps.length) {
         setStep(step + 1);
         setMissed([]);
@@ -800,7 +827,15 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
       } else {
         setPhase("done");
       }
-    }));
+    });
+  }
+
+  // Done with saying the line (or skipped): the conversation goes on.
+  function finishSaying() {
+    recorder.cancel();
+    setSaying(null);
+    setCheck(null);
+    if (current) later(250, () => partnerReplies(current));
   }
 
   const lastMiss = current && missed.length > 0 ? current.options[missed[missed.length - 1]] : undefined;
@@ -876,6 +911,43 @@ function SimulationView({ lesson, state, language, onRetry, onAskTutor, onExit, 
             <div className="sim-row partner">
               <span className="sim-avatar" aria-hidden="true">{initial}</span>
               <span className="sim-bubble typing" role="status" aria-label={t("sim.typing", { name: partner.name })}><span /><span /><span /></span>
+            </div>
+          )}
+
+          {saying && (
+            <div className="sim-say" role="group" aria-label={t("sim.sayIt")}>
+              <span className="eyebrow learn-label">{t("sim.sayIt")}</span>
+              {check?.status === "done" ? (
+                <div className={`sim-check ${check.result.grade}`} role="status">
+                  <strong>{t(gradeLabels[check.result.grade])}</strong>
+                  {check.result.heard && <small>{t("sim.heard")} <span lang={lang}>{check.result.heard}</span></small>}
+                  <p>{check.result.feedback}</p>
+                </div>
+              ) : check?.status === "checking" ? (
+                <p className="sim-say-hint" role="status" aria-busy="true">{t("sim.checking")}</p>
+              ) : (
+                <>
+                  <button type="button" className={`sim-mic ${recorder.recording ? "recording" : ""}`} aria-label={recorder.recording ? t("sim.stopRecording") : t("sim.record")} onClick={() => (recorder.recording ? recorder.stop() : void recorder.start())}>
+                    <MicIcon size={30} />
+                  </button>
+                  <p className="sim-say-hint">{recorder.recording ? t("sim.recording") : t("sim.tapToSpeak")}</p>
+                  {(recorder.error || check?.status === "error") && (
+                    <p className="sim-say-error" role="alert">{recorder.error || (check?.status === "error" ? check.error : "")}</p>
+                  )}
+                </>
+              )}
+              {check?.status !== "checking" && (
+                <div className="sim-say-actions">
+                  {check?.status === "done" ? (
+                    <>
+                      <button type="button" className="sim-say-again" onClick={() => setCheck(null)}>{t("common.tryAgain")}</button>
+                      <button type="button" className="primary-button" onClick={finishSaying}><span>{t("sim.continue")}</span><span aria-hidden="true">→</span></button>
+                    </>
+                  ) : (
+                    <button type="button" className="sim-skip" onClick={finishSaying}>{t("sim.skip")}</button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
