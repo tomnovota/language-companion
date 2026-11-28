@@ -44,6 +44,7 @@ export const cs: Dictionary = {
   "errors.sessionExpired": "Vaše přihlášení vypršelo. Přihlaste se prosím znovu.",
   "errors.signInAgain": "Přihlaste se prosím znovu.",
   "errors.dailyLimit": "Dosáhli jste dnešního limitu {limit} požadavků na AI. Zkuste to prosím zítra.",
+  "errors.textRefused": "Tento text nelze poslat AI. Napište ho prosím jinak.",
   "speech.failed": "Hlasový vstup se zastavil kvůli chybě ({code}). Zkuste to prosím znovu.",
   "speech.unsupported": "Hlasový vstup není v tomto prohlížeči podporován. Zkuste Chrome nebo Safari.",
   "speech.notAllowed": "Přístup k mikrofonu je zablokován. Povolte ho v nastavení prohlížeče.",

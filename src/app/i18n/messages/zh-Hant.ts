@@ -44,6 +44,7 @@ export const zhHant: Dictionary = {
   "errors.sessionExpired": "你的登入已過期，請重新登入。",
   "errors.signInAgain": "請重新登入。",
   "errors.dailyLimit": "你已達到今天 {limit} 次 AI 請求的上限，請明天再試。",
+  "errors.textRefused": "這段文字無法傳送給 AI，請換個方式寫。",
   "speech.failed": "語音輸入因錯誤（{code}）而停止，請再試一次。",
   "speech.unsupported": "此瀏覽器不支援語音輸入。請改用 Chrome 或 Safari。",
   "speech.notAllowed": "麥克風權限已被封鎖。請在瀏覽器設定中允許使用。",

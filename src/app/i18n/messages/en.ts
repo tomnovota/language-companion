@@ -49,6 +49,7 @@ export const en = {
   "errors.sessionExpired": "Your session has expired. Please sign in again.",
   "errors.signInAgain": "Please sign in again.",
   "errors.dailyLimit": "You have reached today's limit of {limit} AI requests. Please try again tomorrow.",
+  "errors.textRefused": "This text cannot be sent to the AI. Please write it differently.",
   "speech.failed": "Voice input stopped because of an error ({code}). Please try again.",
   "speech.unsupported": "Voice input is not supported in this browser. Try Chrome or Safari.",
   "speech.notAllowed": "Microphone access is blocked. Allow it in the browser settings.",

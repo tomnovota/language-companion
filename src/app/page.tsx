@@ -771,8 +771,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               lessonsError={lessonsError}
               learningLanguage={profile.learning}
               onRequestLesson={(wish) => {
-                logActivity("wish", `Asked for a lesson: ${quoted(wish, 200)}`);
-                void requestLessons("request", { wish });
+                // Logged only after it worked, so a wish that moderation stopped never reaches the agent.
+                void requestLessons("request", { wish }).then((added) => {
+                  if (added > 0) logActivity("wish", `Asked for a lesson: ${quoted(wish, 200)}`);
+                });
               }}
               onDismissLesson={dismissLesson}
               onLessonDone={(lesson) => {
@@ -790,8 +792,9 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               onPracticeChange={changePractice}
               onFocusMode={setFocusMode}
               onAskTutor={async (request) => {
+                const { answer } = await requestAI<FollowUpResult>({ action: "tutor", ...request, profile });
                 logActivity("tutor", `Asked the helper (${request.kind}) about ${quoted(request.task.phrase || request.task.goal || request.lessonTitle)}${request.question ? `: ${quoted(request.question, 200)}` : ""}`);
-                return (await requestAI<FollowUpResult>({ action: "tutor", ...request, profile })).answer;
+                return answer;
               }}
               onCheckSpeech={(request) => requestAI<PronunciationResult>({ action: "pronunciation", ...request, profile })}
               phrases={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}

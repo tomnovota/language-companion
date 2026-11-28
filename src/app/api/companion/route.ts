@@ -1,6 +1,7 @@
 import type OpenAI from "openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getClient } from "../openai";
+import { moderate } from "../moderation";
 import { memoryFor } from "../agent/context";
 import { supabaseStore } from "../agent/memory";
 import { NextResponse } from "next/server";
@@ -280,6 +281,14 @@ export async function POST(request: Request) {
         memoryTime += Date.now() - start;
       }
     };
+    // Guardrail: what the learner writes in their own words is checked before it reaches the
+    // model. Only the categories are logged, never the text.
+    const refused = async (text: string) => {
+      const flagged = await moderate(getClient(), text);
+      if (flagged.length === 0) return null;
+      console.warn(`Moderation stopped a ${action} text: ${flagged.join(", ")}`);
+      return NextResponse.json({ error: translateForRequest("errors.textRefused") }, { status: 400 });
+    };
 
     if (body.action === "translate") {
       const text = body.input?.text?.trim() ?? "";
@@ -353,6 +362,8 @@ export async function POST(request: Request) {
       if (!question || !body.encounter) {
         return NextResponse.json({ error: "Question and encounter context are required." }, { status: 400 });
       }
+      const questionRefused = await refused(question);
+      if (questionRefused) return questionRefused;
       const image = body.image?.trim() ?? "";
       const badPhoto = image ? photoProblem(image, user.id) : "";
       if (badPhoto) return NextResponse.json({ error: badPhoto }, { status: 400 });
@@ -413,6 +424,8 @@ export async function POST(request: Request) {
       if (wish.length > maxCustomPromptLength || (body.context?.localTime?.length ?? 0) > 80) {
         return NextResponse.json({ error: "The wish is too long." }, { status: 400 });
       }
+      const wishRefused = body.trigger === "request" ? await refused(wish) : null;
+      if (wishRefused) return wishRefused;
       const max = Math.min(maxLessons, Math.max(1, Number(body.max) || 1));
       // The agent's plans: one lesson each, at most as many as fit.
       const plans = body.trigger === "plan" ? (Array.isArray(body.plans) ? body.plans : []).slice(0, max).map((plan) => ({
@@ -564,6 +577,8 @@ export async function POST(request: Request) {
       if (question.length > maxCustomPromptLength) {
         return NextResponse.json({ error: "The question is too long." }, { status: 400 });
       }
+      const tutorRefused = body.kind === "question" ? await refused(question) : null;
+      if (tutorRefused) return tutorRefused;
       // AI INPUT (tutor): the shape of TutorModelInput in app/contract.ts.
       const modelInput: TutorModelInput = {
         learner: learnerForModel(body.profile),
