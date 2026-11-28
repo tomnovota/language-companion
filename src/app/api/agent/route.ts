@@ -7,6 +7,8 @@ import { NextResponse } from "next/server";
 import { agentTriggerKinds, maxAgentRunsPerDay, maxAgentTriggerLength, maxLessons, type AgentRequest, type AgentResponse, type AgentTrigger } from "../../contract";
 import { translateForRequest } from "../../i18n/server";
 import { createUserClient } from "../../supabaseServer";
+import { getClient } from "../openai";
+import { moderate } from "../moderation";
 import { runAgent } from "./agent";
 import { supabaseStore } from "./memory";
 
@@ -41,6 +43,16 @@ export async function POST(request: Request) {
     // The daily run tidies the memory once a day; any later app open that day does nothing.
     if (trigger.kind === "daily" && (await store.lastDaily()) === today) {
       return NextResponse.json({ summary: "The daily run was done already today.", lessons: [], finished: true, skipped: true } satisfies AgentResponse);
+    }
+
+    // A translation of something serious (a threat, self-harm) is still shown and kept in the
+    // history, but it is not remembered and no lesson is planned from it. Only the categories are logged.
+    if (trigger.kind === "encounter") {
+      const flagged = await moderate(getClient(), trigger.text);
+      if (flagged.length > 0) {
+        console.warn(`Moderation kept a translation away from the agent: ${flagged.join(", ")}`);
+        return NextResponse.json({ summary: "Moderation kept this translation out of the memory.", lessons: [], finished: true, skipped: true } satisfies AgentResponse);
+      }
     }
 
     const { data: runsToday, error: countError } = await supabase.rpc("count_agent_run");

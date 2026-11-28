@@ -2138,11 +2138,11 @@ function SpeedGame({ phrases, language, paused, onStep, onTask, onFinish }: { ph
   return (
     <div className="game-body speed-game">
       {/* Keyed by the streak, so it pops at every new right answer in a row. */}
-      <span key={streak >= 3 ? streak : 0} className={`speed-streak ${streak >= 3 ? "shown" : ""}`} aria-hidden={streak < 3}>
+      <span key={`streak-${streak >= 3 ? streak : 0}`} className={`speed-streak ${streak >= 3 ? "shown" : ""}`} aria-hidden={streak < 3}>
         <BoltIcon size={16} /> {t("speed.streak", { count: streak })}
       </span>
       <div
-        key={position}
+        key={`card-${position}`}
         className={`speed-card ${position > 0 ? "dealt" : ""} ${dragStart.current !== null ? "dragging" : ""} ${answer ? (answer.right ? "right" : "wrong") : ""}`}
         style={drag ? { transform: `translateX(${drag}px)` } : undefined}
         onPointerDown={onPointerDown}

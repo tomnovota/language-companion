@@ -442,6 +442,9 @@ export async function POST(request: Request) {
       const minLessons = body.trigger === "encounter" ? 0 : 1;
       // Memories that fit the wish or the new encounter; on opening the app only the notebook.
       const newEncounter = body.trigger === "encounter" ? history.find((entry) => entry.id === body.newEncounterId) : undefined;
+      // A new translation of something serious gets no lesson (the same check as in /api/agent).
+      const encounterRefused = newEncounter ? await refused(`${newEncounter.title}: ${newEncounter.situation}\n${newEncounter.original}`) : null;
+      if (encounterRefused) return encounterRefused;
       const lessonsQuery = body.trigger === "request"
         ? wish
         : body.trigger === "plan"

@@ -390,7 +390,7 @@ export type AgentStep = { tool: string; args: Record<string, unknown>; result: s
 /** `POST /api/agent` body. `today` is the learner's local date (YYYY-MM-DD), for the daily run. */
 export type AgentRequest = { trigger: AgentTrigger; profile: Profile; lessonSlots: number; today: string };
 
-/** The reply of `POST /api/agent`; the trace only in development. skipped: the daily run was done already. */
+/** The reply of `POST /api/agent`; the trace only in development. skipped: the daily run was done already, or moderation stopped a new translation. */
 export type AgentResponse = Omit<AgentResult, "trace"> & { trace?: AgentStep[]; skipped?: boolean };
 
 /** How many agent runs one learner may start per day. */

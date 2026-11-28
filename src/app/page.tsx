@@ -680,14 +680,18 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         messages: []
       };
       setEncounters((items) => [created, ...items]);
-      logActivity("translate", `Translated ${photos.length > 0 ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "a text"}: ${quoted(result.title)}, ${result.situation}`);
       setActive(created);
       setInput("");
       setScreen("translate");
       // In the background, the agent remembers the new encounter and decides whether it is worth a
-      // lesson; when it cannot run, the plain lesson request decides.
-      void askAgent({ kind: "encounter", encounterId: created.id, text: encounterFact(created) }).then((result) =>
-        result ? lessonsFromAgent(result, created) : requestLessons("encounter", { encounter: created }));
+      // lesson. When it cannot run, the plain lesson request decides and the activity log keeps the
+      // translation for the next run. A translation that moderation kept from the agent (skipped)
+      // is not logged at all, so no later run sees it.
+      void askAgent({ kind: "encounter", encounterId: created.id, text: encounterFact(created) }).then((agent) => {
+        if (agent) return lessonsFromAgent(agent, created);
+        logActivity("translate", `Translated ${photos.length > 0 ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "a text"}: ${quoted(result.title)}, ${result.situation}`);
+        return requestLessons("encounter", { encounter: created });
+      });
     } catch (reason: unknown) {
       void deletePhotos(supabase, uploaded).catch(() => undefined);
       setError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
