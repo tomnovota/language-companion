@@ -561,6 +561,37 @@ button.card-toggle { cursor: pointer; }
 .account-button.danger { color: var(--danger); }
 .account-button:disabled { opacity: .5; }
 .account-link { padding: 10px 0; font-size: 14px; }
+/* What the app knows about you (AgentMemory): notebook cards, memories by day, agent runs in development. */
+.memory-intro { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.memory-heading-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 2px 10px; color: var(--faint); font-size: 11px; }
+.memory-heading-row .too-long { color: var(--danger); }
+.memory-heading { margin: 0; color: var(--green); font-size: 15px; font-weight: 600; }
+.memory-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.notebook-card + .notebook-card { margin-top: 10px; }
+.notebook-card .result-label { align-items: center; }
+.notebook-edit { padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; letter-spacing: inherit; }
+.notebook-edit:disabled { opacity: .4; }
+.notebook-points { margin: 10px 0 0; padding-left: 18px; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.notebook-points li { margin: 4px 0; overflow-wrap: anywhere; }
+.memory-screen .growing-text { width: 100%; min-height: 0; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font-size: 14px; line-height: 1.45; resize: none; overflow: hidden; }
+.memory-actions { display: flex; justify-content: flex-end; gap: 18px; }
+.account-button.primary { color: var(--green); font-weight: 600; }
+/* .segmented comes later in this file with 3 columns, so this one needs the extra class. */
+.segmented.memory-filter { grid-template-columns: repeat(4, 1fr); }
+.segmented.memory-filter .segmented-option { padding: 7px 2px; font-size: 12px; }
+.memory-day { margin: 18px 2px 2px; }
+.memory-list { margin: 0; padding: 0; list-style: none; }
+.memory-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.memory-kind { font-size: 15px; line-height: 1.3; }
+.memory-text { color: var(--ink); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.memory-forget { display: grid; place-items: center; width: 28px; height: 28px; margin-top: -4px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.memory-more { display: block; margin: 12px auto 0; font-size: 12px; }
+.memory-forget-all { display: block; margin-top: 14px; }
+.agent-run { padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
+.agent-run summary { cursor: pointer; }
+.agent-run ol { margin: 6px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.agent-run li { margin: 3px 0; }
+.agent-run li.failed { color: var(--danger); }
 .autosave-note.offline { color: var(--danger); }
 .privacy-page { font-size: 14px; line-height: 1.55; }
 .privacy-page h2 { margin: 8px 0 12px; font-size: 22px; }

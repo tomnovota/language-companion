@@ -2,10 +2,12 @@
 
 // Profile screen in groups: the main settings every answer depends on (the native language is
 // also the language of the app, see page.tsx), the app's appearance, personal details that let
-// the AI tailor its help, and settings of the Learn screen.
+// the AI tailor its help, settings of the Learn screen and what the app remembers about the
+// learner (AgentMemory).
 
 import { useMemo, useState, type ReactNode } from "react";
 import { SelectField, type SelectOption } from "./SelectSheet";
+import { AgentMemory, type AgentRun } from "./AgentMemory";
 import type { Profile } from "../contract";
 import type { SyncStatus } from "../sync";
 import { countryList, flagOf, languageLevels, languageList } from "../places";
@@ -94,11 +96,13 @@ export type AccountActions = { email: string; syncStatus: SyncStatus; onSignOut:
 
 // Every change is stored right away (page.tsx keeps it on the phone and sends it to the account),
 // so the screen has no save button.
-export function ProfileScreen({ profile, setProfile, account }: { profile: Profile; setProfile: (profile: Profile) => void; account: AccountActions }) {
+export function ProfileScreen({ profile, setProfile, account, agentRuns }: { profile: Profile; setProfile: (profile: Profile) => void; account: AccountActions; agentRuns: AgentRun[] }) {
   const i18n = useI18n();
   const { t } = i18n;
   const options = useProfileOptions(i18n);
   const [busy, setBusy] = useState(false);
+  // "What the app knows about you" opens as a screen of its own, with a way back here.
+  const [memoryOpen, setMemoryOpen] = useState(false);
   const run = (action: () => Promise<void>) => {
     setBusy(true);
     void action().finally(() => setBusy(false));
@@ -106,6 +110,8 @@ export function ProfileScreen({ profile, setProfile, account }: { profile: Profi
   const update = (key: keyof Profile, value: string) => setProfile({ ...profile, [key]: value });
   // The learner's two languages are suggested at the top of both language lists.
   const pinnedLanguages = [profile.learning, profile.native].filter(Boolean);
+
+  if (memoryOpen) return <AgentMemory runs={agentRuns} onBack={() => setMemoryOpen(false)} />;
 
   return (
     <section className="profile-screen">
@@ -132,6 +138,13 @@ export function ProfileScreen({ profile, setProfile, account }: { profile: Profi
       <SettingsGroup title={t("profile.learningGroup")} hint={t("profile.learningHint")} collapsible>
         <label>{t("profile.dailyGoal")}<input value={profile.dailyGoal} onChange={(event) => update("dailyGoal", event.target.value)} inputMode="numeric" placeholder="10" /></label>
       </SettingsGroup>
+
+      <section className="settings-group">
+        <button className="optional-toggle" type="button" onClick={() => setMemoryOpen(true)}>
+          <span className="settings-group-title">{t("memory.group")}<small>{t("memory.hint")}</small></span>
+          <span className="optional-toggle-icon" aria-hidden="true">›</span>
+        </button>
+      </section>
 
       <SettingsGroup title={t("profile.account")} hint={account.email} collapsible>
         <div className="account-actions">

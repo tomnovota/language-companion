@@ -9,6 +9,7 @@ import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./c
 import { Learn, type SimulationState, type WarmupState } from "./components/Learn";
 import { Login } from "./components/Login";
 import { ProfileScreen } from "./components/ProfileScreen";
+import type { AgentRun } from "./components/AgentMemory";
 import { TranslateHome } from "./components/TranslateHome";
 import { TranslateResult } from "./components/TranslateResult";
 import { makeThumbnail } from "./photos";
@@ -166,6 +167,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   const lessonsBusy = useRef(false); // one lesson request at a time
   const autoPrepared = useRef(""); // the day the deck was filled by itself in this visit
   const agentQueue = useRef<Promise<unknown>>(Promise.resolve()); // agent runs, one after another
+  const [agentRuns, setAgentRuns] = useState<AgentRun[]>([]); // the last runs with their steps, development only
   const dailyRun = useRef<Promise<number> | null>(null); // this visit's daily agent run: lessons added
   // Read by requests that finish later, when the state they started with may be out of date.
   const lessonsRef = useRef(lessonStore.lessons);
@@ -448,7 +450,11 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       try {
         await activitySettled();
         const result = await requestAgent({ trigger, profile, lessonSlots: maxLessons - lessonsRef.current.length, today: todayKey() });
-        if (result.trace) console.info(`[agent] ${trigger.kind}: ${result.summary}`, result.trace);
+        if (process.env.NODE_ENV !== "production") {
+          // Every run, also one that was skipped (the daily run done already, a translation stopped by moderation).
+          console.info(`[agent] ${trigger.kind}: ${result.summary}`, result.trace ?? []);
+          setAgentRuns((runs) => [{ at: Date.now(), trigger: trigger.kind, summary: result.summary, steps: result.trace ?? [] }, ...runs].slice(0, 5));
+        }
         return result;
       } catch (reason: unknown) {
         console.warn("Agent run failed:", reason);
@@ -804,7 +810,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
               phrases={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}
-          {screen === "profile" && <ProfileScreen profile={profile} setProfile={setProfile} account={{ email, syncStatus, onSignOut: signOut, onDeleteAccount: deleteAccount }} />}
+          {screen === "profile" && <ProfileScreen profile={profile} setProfile={setProfile} account={{ email, syncStatus, onSignOut: signOut, onDeleteAccount: deleteAccount }} agentRuns={agentRuns} />}
         </div>
 
         <nav className="bottom-nav" aria-label={t("nav.main")}>
