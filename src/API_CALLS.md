@@ -1,19 +1,27 @@
 # API calls
 
-All AI calls go to `POST /api/companion`. The field `action` says which call it is.
-All shapes are defined in `app/contract.ts`. Parts used by several calls (profile, learned card,
-history entry, lesson word) are described once at the end, in **Shared parts**.
+All AI calls of the app go to `POST /api/companion`. The field `action` says which call it is.
+The agent, which keeps the app's memory of the learner, has its own endpoint `POST /api/agent`.
+All shapes are defined in `app/contract.ts`. Parts used by several calls (profile, memory,
+learned card, history entry, lesson phrase) are described once at the end, in **Shared parts**.
 
-| Part of the app | Action | What it does |
+Every AI action gets the learner's **memory** (the agent's notebook and the memories that fit the
+request, see Memory) as `memory` in its input. Text the learner writes in their own words (a
+lesson wish, a question to the helper, a question about a translation) is first checked by the
+Moderation API; a serious problem (threats, violence, self-harm) is refused with status 400.
+
+| Part of the app | Call | What it does |
 |---|---|---|
 | Learn | `lessons` | prepares new lessons for the deck |
-| Learn | `warmup` | plans the mini-games of a lesson |
+| Learn | `warmup` | prepares the mini-games of a lesson |
 | Learn | `simulation` | writes the simulation of a lesson (a conversation or a document) |
 | Learn | `tutor` | the helper answers a question about the task on screen |
+| Learn | `pronunciation` | listens to the learner saying a line and grades it |
 | Learn | `learn` | makes new flashcards |
 | Translate | `translate` | translates text or photos and gives tips |
 | Translate (result) | `followUp` | answers a question about a translation |
 | Talk | `interpret` | translates one spoken line of a conversation |
+| Background | `POST /api/agent` | the agent updates the memory and plans lessons |
 | Profile | `DELETE /api/account` | deletes the account (no AI) |
 
 ---
@@ -22,7 +30,7 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 
 ## 1. ACTION `lessons`
 
-**What it does:** prepares new lessons for the Learn deck (one real situation + the words for it). Called when the deck is empty for today, after a new encounter is saved, or when the user asks for a lesson.
+**What it does:** prepares new lessons for the Learn deck (one real situation + the phrases for it). Called when the deck is empty for today, when the user asks for a lesson, and to write the lessons the agent planned. After a new translation it is called only when the agent could not run.
 
 ### INPUT
 
@@ -31,11 +39,12 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 ```json
 {
   "action": "lessons",
-  "trigger": "open",
-  "max": 3,
+  "trigger": "plan",
+  "max": 1,
   "wish": null,
   "newEncounterId": null,
-  "waiting": [{ "title": "Ordering breakfast", "source": "new", "words": ["蛋餅", "豆漿"] }],
+  "plans": [{ "topic": "Noodle shop", "focus": "3rd tone: 少, 少一點", "why": "You will order with the right tone.", "encounterId": "1764240000000" }],
+  "waiting": [{ "title": "Ordering breakfast", "source": "new", "phrases": ["我要一份蛋餅", "多少錢？"] }],
   "dismissed": [{ "title": "Taking the bus", "reason": "notNow", "at": 1761200000000 }],
   "learned": [{ "...": "see Learned card" }],
   "history": [{ "...": "see History entry" }],
@@ -47,28 +56,31 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 | Field | Description |
 |---|---|
 | `action` | always `"lessons"` |
-| `trigger` | why: `open` (deck empty today), `encounter` (new encounter saved), `request` (the user asked) |
+| `trigger` | why: `open` (deck empty today), `encounter` (new translation, only when the agent could not run), `request` (the user asked), `plan` (lessons the agent planned) |
 | `max` | how many lessons fit into the deck now (1–3) |
-| `wish` | what the user wants to practise, only with `request` |
-| `newEncounterId` | id of the new encounter, only with `encounter` |
-| `waiting[]` | lessons already in the deck: `title`, `source`, `words` |
+| `wish` | what the user wants to practise, only with `request` (checked by moderation) |
+| `newEncounterId` | id of the new encounter, only with `encounter` (checked by moderation) |
+| `plans[]` | only with `plan`: the agent's plans, one lesson each: `topic`, `focus`, `why`, `encounterId` |
+| `waiting[]` | lessons already in the deck: `title`, `source`, `phrases` |
 | `dismissed[]` | lessons the user removed: `title`, `reason` (`known`, `notNow`, `notInterested`), `at` (time) |
 | `learned` | see Learned card |
 | `history` | see History entry |
 | `profile` | see Profile |
 | `context.localTime` | the user's local date and time |
 
-**To the AI:** system prompt `lessonsSystemPrompt` + this data (`LessonsModelInput`).
+**To the AI:** system prompt `lessonsSystemPrompt` + Memory block + this data (`LessonsModelInput`).
 
 ```json
 {
   "learner": { "...": "see Profile" },
-  "trigger": "open",
+  "memory": { "...": "see Memory" },
+  "trigger": "plan",
   "minLessons": 1,
-  "maxLessons": 3,
+  "maxLessons": 1,
   "wish": null,
   "newEncounterId": null,
-  "waitingLessons": [{ "title": "…", "source": "new", "words": ["…"] }],
+  "plans": [{ "topic": "…", "focus": "…", "why": "…", "encounterId": "…" }],
+  "waitingLessons": [{ "title": "…", "source": "new", "phrases": ["…"] }],
   "dismissedLessons": [{ "title": "…", "reason": "notNow", "dismissedAt": "…" }],
   "alreadyLearned": [{ "...": "see Learned card" }],
   "encounters": [{ "...": "see History entry" }],
@@ -79,11 +91,13 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 | Field | Description |
 |---|---|
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; the memories are searched by the wish, the plans or the new encounter |
 | `trigger` | why the lessons are asked for |
 | `minLessons` | fewest lessons to return (0 after a new encounter: it may not be worth a lesson) |
-| `maxLessons` | most lessons to return (1 when the user asked) |
+| `maxLessons` | most lessons to return (1 when the user asked, the number of plans with `plan`) |
 | `wish` | what the user wants to practise |
 | `newEncounterId` | id of the new encounter |
+| `plans` | the agent's plans; the AI writes exactly one lesson per plan, in the same order, and keeps its `why` |
 | `waitingLessons` | lessons already in the deck |
 | `dismissedLessons` | lessons the user removed, with the reason and time |
 | `alreadyLearned` | see Learned card |
@@ -103,7 +117,7 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
       "why": "From the breakfast menu you saved. You will be able to order an egg crêpe.",
       "source": "new",
       "encounterId": "1761200000000",
-      "words": [{ "target": "蛋餅", "meaning": "egg crêpe", "pronunciation": "dànbǐng", "example": "我要一份蛋餅。", "exampleMeaning": "One egg crêpe, please." }]
+      "phrases": [{ "target": "我要一份蛋餅", "meaning": "One egg crêpe, please", "pronunciation": "wǒ yào yí fèn dànbǐng", "example": "老闆，我要一份蛋餅。", "exampleMeaning": "Boss, one egg crêpe, please." }]
     }
   ]
 }
@@ -113,16 +127,16 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 |---|---|
 | `lessons[].title` | lesson name in the native language, key words in `*asterisks*` |
 | `lessons[].emoji` | an emoji for the lesson |
-| `lessons[].why` | where the lesson comes from and what the user will be able to do |
-| `lessons[].source` | `new` (new encounter), `review` (words to review), `stay` (the user's stay) |
+| `lessons[].why` | why this lesson and what the user will be able to do (shown on the lesson card) |
+| `lessons[].source` | `new` (new encounter), `review` (phrases to review), `stay` (the user's stay) |
 | `lessons[].encounterId` | the encounter it is built on, `""` for a lesson about the stay |
-| `lessons[].words[]` | see Lesson word |
+| `lessons[].phrases[]` | see Lesson phrase |
 
 ---
 
 ## 2. ACTION `warmup`
 
-**What it does:** plans the warm-up of a lesson: which mini-games to play, which older words to review, and the sentences for "Fill the gap".
+**What it does:** prepares the warm-up of a lesson: which older phrases to review, and the exercises of "Build the phrase" when it is played. The games are drawn at random in the browser.
 
 ### INPUT
 
@@ -131,10 +145,10 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 ```json
 {
   "action": "warmup",
-  "lesson": { "title": "Ordering breakfast", "words": [{ "...": "see Lesson word" }] },
+  "lesson": { "title": "Ordering breakfast", "phrases": [{ "...": "see Lesson phrase" }] },
   "learned": [{ "...": "see Learned card" }],
-  "games": ["cards", "gap", "match", "speed"],
-  "pick": "ai",
+  "games": ["build", "speed", "cards", "match"],
+  "count": 2,
   "profile": { "...": "see Profile" }
 }
 ```
@@ -143,37 +157,35 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 |---|---|
 | `action` | always `"warmup"` |
 | `lesson.title` | lesson name |
-| `lesson.words` | see Lesson word |
-| `learned` | the user's older words (see Learned card) |
-| `games` | mini-games turned on: `cards`, `gap`, `match`, `speed` |
-| `pick` | `ai` (the AI picks the games) or `random` (games already chosen, in order) |
+| `lesson.phrases` | see Lesson phrase |
+| `learned` | the user's older phrases (see Learned card) |
+| `games` | mini-games turned on, in random order: `cards`, `build`, `match`, `speed` |
+| `count` | how many games the warm-up plays (the first `count` of `games`) |
 | `profile` | see Profile |
 
-**To the AI:** system prompt `warmupSystemPrompt` + this data (`WarmupModelInput`).
+**To the AI:** system prompt `warmupSystemPrompt` + Memory block + this data (`WarmupModelInput`).
 
 ```json
 {
   "learner": { "...": "see Profile" },
-  "lesson": { "title": "…", "words": [{ "...": "see Lesson word" }] },
-  "reviewWords": [{ "...": "see Learned card" }],
-  "games": [{ "id": "gap", "what": "…" }],
-  "pick": "ai",
-  "maxGames": 2,
-  "maxReviewWords": 3,
-  "gapCount": 5
+  "memory": { "...": "see Memory" },
+  "lesson": { "title": "…", "phrases": [{ "...": "see Lesson phrase" }] },
+  "reviewPhrases": [{ "...": "see Learned card" }],
+  "games": [{ "id": "build", "what": "…" }],
+  "maxReviewPhrases": 3,
+  "buildCount": 5
 }
 ```
 
 | Field | Description |
 |---|---|
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; the memories are searched by the lesson title and phrases |
 | `lesson` | the lesson |
-| `reviewWords` | older words to choose the review from |
-| `games[]` | games to choose from (or to keep), each with `id` and `what` (what the game does) |
-| `pick` | `ai` (choose) or `fixed` (keep as they are) |
-| `maxGames` | most games in a warm-up (2) |
-| `maxReviewWords` | most older words to review (3) |
-| `gapCount` | how many "Fill the gap" sentences (5) |
+| `reviewPhrases` | older phrases to choose the review from |
+| `games[]` | the games of this warm-up, each with `id` and `what` (what the game does) |
+| `maxReviewPhrases` | most older phrases to review (3) |
+| `buildCount` | how many "Build the phrase" exercises (5) |
 
 ### OUTPUT
 
@@ -181,18 +193,16 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 
 ```json
 {
-  "games": ["cards", "gap"],
-  "reason": "Cards first to meet the words, then sentences to use them.",
-  "review": ["豆漿"],
-  "gaps": [
+  "games": ["build", "speed"],
+  "review": ["多少錢？"],
+  "builds": [
     {
-      "word": "蛋餅",
+      "phrase": "我要一份蛋餅",
       "isNew": true,
-      "sentence": "我要一份___。",
-      "hint": "One egg crêpe, please.",
-      "options": ["蛋餅", "豆漿", "紅茶"],
-      "answer": 0,
-      "explanation": "蛋餅 is the egg crêpe."
+      "meaning": "One egg crêpe, please",
+      "pieces": ["我要", "一份", "蛋餅"],
+      "extras": ["一杯"],
+      "explanation": "一份 is a portion of food; a drink takes 一杯."
     }
   ]
 }
@@ -200,24 +210,22 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 
 | Field | Description |
 |---|---|
-| `games` | the mini-games, in the order they are played |
-| `reason` | why the AI chose them (`""` when random) |
-| `review` | older words to bring back |
-| `gaps[].word` | the word being practised |
-| `gaps[].isNew` | `true` for a word of this lesson, `false` for an older word |
-| `gaps[].sentence` | a sentence in the learning language with `___` for the word |
-| `gaps[].hint` | the whole sentence in the native language |
-| `gaps[].options` | words to choose from |
-| `gaps[].answer` | index of the right option |
-| `gaps[].explanation` | why the answer is right, or a tip |
+| `games` | the mini-games, in the order they are played (without exercises, `build` is replaced by the next game) |
+| `review` | older phrases to bring back |
+| `builds[].phrase` | the phrase to build, in the learning language |
+| `builds[].isNew` | `true` for a phrase of this lesson, `false` for an older phrase |
+| `builds[].meaning` | the phrase in the native language (what the user sees) |
+| `builds[].pieces` | the pieces of the phrase in the right order |
+| `builds[].extras` | one or two pieces that do not belong to the phrase |
+| `builds[].explanation` | how the phrase is built, or a tip |
 
-`gaps` is empty when "Fill the gap" is not played.
+`builds` is empty when "Build the phrase" is not played.
 
 ---
 
 ## 3. ACTION `simulation`
 
-**What it does:** writes the simulation played after the warm-up: either a **conversation** (pick the right answer for each goal) or a **document** (a menu, notice or machine panel with tap tasks).
+**What it does:** writes the simulation played after the warm-up: either a **conversation** (pick the right answer for each goal) or a **document** (a menu, notice or machine panel with tap tasks). The app asks for it as soon as the lesson opens, so it is ready after the warm-up.
 
 ### INPUT
 
@@ -226,7 +234,7 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 ```json
 {
   "action": "simulation",
-  "lesson": { "title": "Ordering breakfast", "words": [{ "...": "see Lesson word" }] },
+  "lesson": { "title": "Ordering breakfast", "phrases": [{ "...": "see Lesson phrase" }] },
   "kind": null,
   "profile": { "...": "see Profile" }
 }
@@ -236,16 +244,17 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 |---|---|
 | `action` | always `"simulation"` |
 | `lesson.title` | lesson name |
-| `lesson.words` | see Lesson word |
+| `lesson.phrases` | see Lesson phrase |
 | `kind` | `conversation` or `document`; missing = the AI chooses from the lesson topic |
 | `profile` | see Profile |
 
-**To the AI:** system prompt `simulationSystemPrompt` + this data (`SimulationModelInput`).
+**To the AI:** system prompt `simulationSystemPrompt` + Memory block + this data (`SimulationModelInput`).
 
 ```json
 {
   "learner": { "...": "see Profile" },
-  "lesson": { "title": "…", "words": [{ "...": "see Lesson word" }] },
+  "memory": { "...": "see Memory" },
+  "lesson": { "title": "…", "phrases": [{ "...": "see Lesson phrase" }] },
   "kind": "choose",
   "steps": 3,
   "documentTasks": 5
@@ -255,6 +264,7 @@ history entry, lesson word) are described once at the end, in **Shared parts**.
 | Field | Description |
 |---|---|
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; the memories are searched by the lesson title and phrases |
 | `lesson` | the lesson |
 | `kind` | `conversation`, `document` or `choose` |
 | `steps` | how many goals a conversation has (3) |
@@ -299,7 +309,7 @@ A "spoken line" (`SpokenLine`) has `text` (in the learning language), `pronuncia
 |---|---|
 | `opening` | the other person's first line, when they speak first (optional) |
 | `steps[].goal` | what the user must get done, in the native language |
-| `steps[].options[]` | answers to pick from: a spoken line + `right` + `why` (what a wrong answer says instead) |
+| `steps[].options[]` | 4 answers to pick from: a spoken line + `right` + `why` (what a wrong answer says instead) |
 | `steps[].reply` | the other person's reply to the right answer |
 | `tasks` | empty |
 
@@ -374,15 +384,13 @@ A "spoken line" (`SpokenLine`) has `text` (in the learning language), `pronuncia
   "question": null,
   "lessonTitle": "Ordering breakfast",
   "task": {
-    "game": "gap",
-    "word": "蛋餅",
-    "meaning": "egg crêpe",
-    "pronunciation": "dànbǐng",
-    "sentence": "我要一份___。",
-    "translation": "One egg crêpe, please.",
-    "options": ["蛋餅", "豆漿", "紅茶"],
-    "right": "蛋餅",
-    "chosen": "豆漿",
+    "game": "build",
+    "phrase": "我要一份蛋餅",
+    "meaning": "One egg crêpe, please",
+    "pronunciation": "wǒ yào yí fèn dànbǐng",
+    "options": ["蛋餅", "我要", "一杯", "一份"],
+    "right": "我要一份蛋餅",
+    "chosen": "我要一杯蛋餅",
     "stage": "wrong"
   },
   "conversation": [{ "role": "user", "text": "…" }, { "role": "ai", "text": "…" }],
@@ -394,28 +402,29 @@ A "spoken line" (`SpokenLine`) has `text` (in the learning language), `pronuncia
 |---|---|
 | `action` | always `"tutor"` |
 | `kind` | what the helper should do: `hint`, `slow`, `remember`, `characters`, `real`, `breakdown`, `example`, `difference`, `why`, `question` |
-| `question` | the user's own question, only with `question` |
+| `question` | the user's own question, only with `question` (checked by moderation) |
 | `lessonTitle` | lesson name |
-| `task.game` | where the user is: `cards`, `gap`, `match`, `speed` or `simulation` |
+| `task.game` | where the user is: `cards`, `build`, `match`, `speed` or `simulation` |
 | `task.goal` | simulation: what the user must get done now |
 | `task.document` | document task: the whole document as text, each part with its id |
-| `task.word` | the word being practised |
+| `task.phrase` | the phrase being practised (`""` in a simulation) |
 | `task.meaning` | its meaning |
 | `task.pronunciation` | its pronunciation |
-| `task.sentence` | gap: the sentence with `___`; simulation: what the other person said last |
-| `task.translation` | the sentence in the native language |
-| `task.options` | the options on screen |
-| `task.right` | gap: the right option |
-| `task.chosen` | gap: the option the user chose; match / speed: the word that was mixed up with this one |
+| `task.sentence` | simulation: what the other person said last |
+| `task.translation` | that sentence in the native language |
+| `task.options` | the options on screen (build: the pieces) |
+| `task.right` | build: the right phrase |
+| `task.chosen` | build: the user's wrong order; match / speed: the phrase that was mixed up with this one |
 | `task.stage` | `before` (not answered yet), `after` (answered right), `wrong` (answered wrong) |
 | `conversation` | the helper conversation about this task so far |
 | `profile` | see Profile |
 
-**To the AI:** system prompt `tutorSystemPrompt` + this data (`TutorModelInput`).
+**To the AI:** system prompt `tutorSystemPrompt` + Memory block + this data (`TutorModelInput`).
 
 ```json
 {
   "learner": { "...": "see Profile" },
+  "memory": { "...": "see Memory" },
   "kind": "hint",
   "question": null,
   "lessonTitle": "Ordering breakfast",
@@ -427,6 +436,7 @@ A "spoken line" (`SpokenLine`) has `text` (in the learning language), `pronuncia
 | Field | Description |
 |---|---|
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; the memories are searched by the question, the phrase or the goal |
 | `kind` | what the helper should do |
 | `question` | the user's own question |
 | `lessonTitle` | lesson name |
@@ -438,7 +448,7 @@ A "spoken line" (`SpokenLine`) has `text` (in the learning language), `pronuncia
 Same shape as `followUp`:
 
 ```json
-{ "answer": "Look at the word for the food, not the drink: **蛋** means egg." }
+{ "answer": "Look at the measure word: food takes **一份**, a drink **一杯**." }
 ```
 
 | Field | Description |
@@ -447,7 +457,68 @@ Same shape as `followUp`:
 
 ---
 
-## 5. ACTION `learn`
+## 5. ACTION `pronunciation`
+
+**What it does:** "Say it aloud" in the conversation simulation. The user records the right answer; the recording goes straight to an audio model (`gpt-audio-1.5`), which says what it heard and grades it. Only for languages without the Latin script.
+
+### INPUT
+
+**From the app** (`PronunciationRequest`):
+
+```json
+{
+  "action": "pronunciation",
+  "audio": "<WAV as base64>",
+  "line": { "text": "我要一份蛋餅。", "pronunciation": "wǒ yào yí fèn dànbǐng" },
+  "language": "Chinese (Traditional)",
+  "profile": { "...": "see Profile" }
+}
+```
+
+| Field | Description |
+|---|---|
+| `action` | always `"pronunciation"` |
+| `audio` | the recording, a WAV file as base64 (about 20 seconds at most) |
+| `line.text` | the line the user tried to say |
+| `line.pronunciation` | its pronunciation |
+| `language` | language of the line |
+| `profile` | see Profile |
+
+**To the AI:** system prompt `pronunciationSystemPrompt` + Memory block, then the recording + this data (`PronunciationModelInput`).
+
+```json
+{
+  "learner": { "...": "see Profile" },
+  "memory": { "...": "see Memory" },
+  "language": "Chinese (Traditional)",
+  "target": { "text": "我要一份蛋餅。", "pronunciation": "wǒ yào yí fèn dànbǐng" }
+}
+```
+
+| Field | Description |
+|---|---|
+| `learner` | the profile without empty fields |
+| `memory` | see Memory; the memories are searched by the line |
+| `language` | language of the line |
+| `target` | the line the user should have said |
+
+### OUTPUT
+
+`PronunciationResult`:
+
+```json
+{ "heard": "wǒ yào yí fèn dànbǐng", "grade": "almost", "feedback": "Good! Make the 3rd tone of 我 lower." }
+```
+
+| Field | Description |
+|---|---|
+| `heard` | what the AI really heard, in the pronunciation writing |
+| `grade` | `good` (right), `almost` (understandable with a slip), `wrong` (not the line) |
+| `feedback` | one tip in the native language |
+
+---
+
+## 6. ACTION `learn`
 
 **What it does:** makes new flashcards from the user's saved translations.
 
@@ -473,11 +544,12 @@ Same shape as `followUp`:
 | `history` | see History entry |
 | `profile` | see Profile |
 
-**To the AI:** system prompt `learnSystemPrompt` + this data (`LearnModelInput`).
+**To the AI:** system prompt `learnSystemPrompt` + Memory block + this data (`LearnModelInput`).
 
 ```json
 {
   "learner": { "...": "see Profile" },
+  "memory": { "...": "see Memory" },
   "count": 10,
   "alreadyLearned": [{ "...": "see Learned card" }],
   "encounters": [{ "...": "see History entry" }]
@@ -487,6 +559,7 @@ Same shape as `followUp`:
 | Field | Description |
 |---|---|
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; only the notebook |
 | `count` | how many cards to make |
 | `alreadyLearned` | see Learned card |
 | `encounters` | see History entry |
@@ -514,9 +587,9 @@ Same shape as `followUp`:
 
 # TRANSLATE
 
-## 6. ACTION `translate`
+## 7. ACTION `translate`
 
-**What it does:** translates typed text or 1–5 photos and gives tips for the chosen help mode.
+**What it does:** translates typed text or 1–5 photos and gives tips for the chosen help mode. The translation itself is not moderated: a threatening message must be understandable. After it is saved, the app starts the agent in the background (see `POST /api/agent`).
 
 ### INPUT
 
@@ -545,7 +618,7 @@ Same shape as `followUp`:
 | `profile` | see Profile |
 | `context.localTime` | the user's local date and time |
 
-**To the AI** (one call per photo, or one call for the text): system prompt `translateSystemPrompt` + this data (`TranslateModelInput`) + the photo.
+**To the AI** (one call per photo, or one call for the text): system prompt `translateSystemPrompt` + Memory block + this data (`TranslateModelInput`) + the photo.
 
 ```json
 {
@@ -555,6 +628,7 @@ Same shape as `followUp`:
   "text": null,
   "photoCount": 1,
   "learner": { "...": "see Profile" },
+  "memory": { "...": "see Memory" },
   "context": { "localTime": "Friday, 23 Oct 2026, 08:15" }
 }
 ```
@@ -567,6 +641,7 @@ Same shape as `followUp`:
 | `text` | the text to translate (missing with a photo) |
 | `photoCount` | 1 when a photo is attached (missing with text) |
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; only the notebook (the text is not known before the call) |
 | `context.localTime` | the user's local date and time |
 
 **To the AI, second call** (only with 2 or more photos): system prompt `summarySystemPrompt` + this data (`SummaryModelInput`). It writes one title and one set of tips for all photos.
@@ -618,7 +693,7 @@ Same shape as `followUp`:
 
 ---
 
-## 7. ACTION `followUp`
+## 8. ACTION `followUp`
 
 **What it does:** answers a question about a translation the user already has. A photo can be attached to the question.
 
@@ -646,7 +721,7 @@ Same shape as `followUp`:
 | Field | Description |
 |---|---|
 | `action` | always `"followUp"` |
-| `question` | the user's question |
+| `question` | the user's question (checked by moderation) |
 | `image` | a photo attached to the question, as a path in the user's photo storage (optional) |
 | `encounter.languages` | language pair of the translation |
 | `encounter.title` | name of the encounter |
@@ -656,11 +731,12 @@ Same shape as `followUp`:
 | `encounter.messages` | earlier questions (`user`) and answers (`ai`) |
 | `profile` | see Profile |
 
-**To the AI:** system prompt `followUpSystemPrompt` + this data (`FollowUpModelInput`) + the photo, if there is one.
+**To the AI:** system prompt `followUpSystemPrompt` + Memory block + this data (`FollowUpModelInput`) + the photo, if there is one.
 
 ```json
 {
   "learner": { "...": "see Profile" },
+  "memory": { "...": "see Memory" },
   "encounter": { "languages": {}, "title": "…", "situation": "…", "pages": [{ "original": "…", "translation": "…" }], "whatToDo": "…" },
   "conversation": [{ "role": "user", "text": "…" }, { "role": "ai", "text": "…" }],
   "question": "Is the egg crêpe vegetarian?",
@@ -671,6 +747,7 @@ Same shape as `followUp`:
 | Field | Description |
 |---|---|
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; the memories are searched by the question |
 | `encounter` | the translation the question is about (without `messages`) |
 | `conversation` | earlier questions and answers (text only) |
 | `question` | the user's question |
@@ -692,7 +769,7 @@ Same shape as `followUp`:
 
 # TALK
 
-## 8. ACTION `interpret`
+## 9. ACTION `interpret`
 
 **What it does:** Talk mode. Translates one spoken line for the other person in the conversation.
 
@@ -721,11 +798,12 @@ Same shape as `followUp`:
 | `conversation[]` | the conversation so far, oldest first: `speaker`, `said`, `translation` |
 | `profile` | see Profile |
 
-**To the AI:** system prompt `interpretSystemPrompt` + this data (`InterpretModelInput`).
+**To the AI:** system prompt `interpretSystemPrompt` + Memory block + this data (`InterpretModelInput`).
 
 ```json
 {
   "learner": { "...": "see Profile" },
+  "memory": { "...": "see Memory" },
   "speaker": "me",
   "spokenIn": "English",
   "translateInto": "Chinese (Traditional)",
@@ -738,6 +816,7 @@ Same shape as `followUp`:
 | Field | Description |
 |---|---|
 | `learner` | the profile without empty fields |
+| `memory` | see Memory; only the notebook |
 | `speaker` | `me` or `them` |
 | `spokenIn` | language of the line |
 | `translateInto` | language to translate it into |
@@ -767,11 +846,110 @@ Same shape as `followUp`:
 
 ---
 
+# AGENT
+
+## 10. `POST /api/agent`
+
+**What it does:** one run of the agent (`app/api/agent/agent.ts`). After something happens, the agent reads the notebook and the new activity, and keeps the memory up to date: it rewrites notebook sections, saves or removes memories, and may plan lessons. The app then writes the planned lessons with the `lessons` action (trigger `plan`). When the run fails, the app falls back to the plain `lessons` call.
+
+The browser calls it in the background, one run at a time:
+
+| Trigger | When |
+|---|---|
+| `lessonDone` | a lesson ended |
+| `encounter` | a new translation was saved (the translation is always saved as a memory, by the code) |
+| `daily` | the first app open of the day: tidy the notebook, check the plan (once a day, `notebook.consolidated_on`) |
+| `wish` | a lesson wish (prepared; the wish under + goes straight to `lessons` for speed) |
+
+### INPUT
+
+**From the app** (`AgentRequest`):
+
+```json
+{
+  "trigger": { "kind": "encounter", "text": "New translation \"Noodle shop menu\": menu\nText: 牛肉麵 120 元 …", "encounterId": "1764240000000" },
+  "profile": { "...": "see Profile" },
+  "lessonSlots": 2,
+  "today": "2026-11-28"
+}
+```
+
+| Field | Description |
+|---|---|
+| `trigger.kind` | `lessonDone`, `encounter`, `daily` or `wish` |
+| `trigger.text` | what happened, in a few words (max. 1500 characters) |
+| `trigger.encounterId` | the encounter, with `encounter` (and `lessonDone` of a lesson built on one) |
+| `profile` | see Profile |
+| `lessonSlots` | free places in the deck (0–3): how many lessons the agent may plan |
+| `today` | the user's local date (YYYY-MM-DD), for the daily run |
+
+Checks before the run: a `daily` run already done today is skipped; a new translation with a serious problem (Moderation API) is skipped, so it is not remembered and gets no lesson; at most 20 runs per user and day (`count_agent_run()`).
+
+**To the AI** (`gpt-4.1-mini`, function calling, at most 8 steps): system prompt `agentSystemPrompt` + this data. Every step is exactly one tool call; the last step is forced to `finish`.
+
+```json
+{
+  "learner": { "...": "see Profile" },
+  "trigger": { "kind": "lessonDone", "text": "Lesson \"Noodle shop\" finished" },
+  "today": "2026-11-28 (Saturday)",
+  "notebook": "## Who\n- student in Taipei, vegetarian\n\n## Skills\n- 3rd tone: mixes up 少 and 小",
+  "activity": [{ "kind": "warmup", "text": "Build: 2/4 right; wrong: 少一點", "when": "2026-11-28 10:12" }],
+  "lessonSlots": 2
+}
+```
+
+| Field | Description |
+|---|---|
+| `learner` | the profile without empty fields |
+| `trigger` | what happened |
+| `today` | date and weekday |
+| `notebook` | the current notebook (see Memory) |
+| `activity[]` | plain facts from the app since the last run, oldest first: `kind`, `text`, `when` |
+| `lessonSlots` | how many lessons the agent may plan |
+
+**Tools** (strict JSON schemas; the code checks every call and sends an error back to the model, which then corrects it):
+
+| Tool | Arguments | What it does |
+|---|---|---|
+| `think` | `thought` | reasoning before acting (chain of thought), changes nothing |
+| `edit_notebook` | `section` (`who`, `skills`, `plan`), `text` | replaces one section; the notebook stays under 2000 characters |
+| `remember` | `kind` (`note`, `encounter`, `lesson`), `text`, `sourceId` | saves a memory with its embedding; a near duplicate is refused |
+| `search_memory` | `query`, `kind` | the 5 memories closest in meaning (RAG) |
+| `forget` | `id` | removes a wrong or outdated memory |
+| `create_lesson` | `topic`, `focus`, `why`, `encounterId` | plans a lesson (at most `lessonSlots`) |
+| `finish` | `summary` | ends the run |
+
+### OUTPUT
+
+`AgentResponse`:
+
+```json
+{
+  "summary": "Saved the tone mistake, updated skills, planned a lesson on the 3rd tone.",
+  "lessons": [{ "topic": "3rd tone: 少 and similar words", "focus": "少, 少一點, 小", "why": "You will practise the tone of the words that trouble you." }],
+  "finished": true,
+  "skipped": false,
+  "trace": [{ "tool": "think", "args": { "thought": "…" }, "result": "ok" }]
+}
+```
+
+| Field | Description |
+|---|---|
+| `summary` | one sentence for developers: what the run did |
+| `lessons[]` | the planned lessons (`LessonPlan`): `topic`, `focus`, `why` (shown to the user), `encounterId` (only when the lesson builds on an encounter) |
+| `finished` | `false` when the run stopped before `finish`; the activity is then kept for the next run |
+| `skipped` | `true` when nothing ran (daily run done already, translation stopped by moderation) |
+| `trace[]` | only in development: every step with `tool`, `args`, `result`, `error` |
+
+Errors: `401` not signed in, `400` unknown trigger / missing profile or date, `429` daily limit of runs reached, `500` the run failed.
+
+---
+
 # PROFILE
 
-## 9. `DELETE /api/account`
+## 11. `DELETE /api/account`
 
-**What it does:** deletes the signed-in user's photos and account (no AI).
+**What it does:** deletes the signed-in user's photos and account (no AI). The database rows (profile, encounters, cards, usage, and the agent's activity, notebook and memories) go with the account (on delete cascade).
 
 ### INPUT
 
@@ -786,6 +964,8 @@ No body. The user comes from the sign-in session.
 | Field | Description |
 |---|---|
 | `deleted` | `true` when the account was deleted |
+
+**"What the app knows about you"** on the Profile screen uses no API route: the browser reads and changes the notebook and the memories directly in Supabase (`app/agentMemory.ts`); row level security keeps it to the user's own rows.
 
 ---
 
@@ -825,9 +1005,25 @@ Part of the input of every AI action. The AI gets it as `learner`: the same text
 | `feedback` | the user's request for how the AI should answer (optional) |
 | `dailyGoal` | cards to practise per day |
 
+## Memory (`MemoryInput`)
+
+What the app remembers about the learner, added by the server (context builder, `app/api/agent/context.ts`) to the input of every AI action except the multi-photo summary. Missing while the app knows nothing; when reading it fails, the action runs without it. The system prompt then gets a `[Memory]` block that says how to use it.
+
+```json
+{
+  "notebook": "## Who\n- student in Taipei, vegetarian\n\n## Skills\n- 3rd tone: mixes up 少 and 小\n\n## Plan\n- ordering food politely",
+  "memories": ["2026-11-27, noodle shop: mixed up the tone of 少"]
+}
+```
+
+| Field | Description |
+|---|---|
+| `notebook` | the agent's notebook: Markdown with the sections `## Who`, `## Skills`, `## Plan`, at most 2000 characters, written in the native language |
+| `memories` | up to 3 memories closest in meaning to the request (embeddings `text-embedding-3-small`, similarity at least 0.3); each action says above what it searches by |
+
 ## Learned card (`LearnedCard`)
 
-Used in `learned` / `alreadyLearned` / `reviewWords`.
+Used in `learned` / `alreadyLearned` / `reviewPhrases`.
 
 | Field | Description |
 |---|---|
@@ -850,12 +1046,12 @@ A saved translation used as learning material. Used in `history` / `encounters`.
 | `translation` | the translation |
 | `questions` | the user's questions about it |
 
-## Lesson word (`LessonWord`)
+## Lesson phrase (`LessonPhrase`)
 
 | Field | Description |
 |---|---|
-| `target` | word or phrase in the learning language |
+| `target` | short phrase in the learning language (its length fits the user's level) |
 | `meaning` | meaning in the native language |
 | `pronunciation` | how to say it |
-| `example` | a short example sentence in the learning language |
-| `exampleMeaning` | the example in the native language |
+| `example` | a short sentence from the situation that uses it (optional) |
+| `exampleMeaning` | the example in the native language (optional) |
