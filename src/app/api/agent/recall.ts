@@ -1,10 +1,10 @@
 // Finding memories by meaning (the retrieval part of RAG). Every memory is saved with an
 // embedding: a list of numbers that stands for what the text means. To find the memories that fit
-// a task, the task gets an embedding too and the closest memories win. A learner has only tens of
-// memories, so they are compared here on the server; the database needs no vector extension.
+// a task, the task gets an embedding too and the closest memories win. A learner keeps at most
+// maxMemories, so they are compared here on the server; the database needs no vector extension.
 
 import type OpenAI from "openai";
-import { memoryMaxLength, type Memory, type MemoryKind } from "../../contract";
+import { maxMemories, memoryMaxLength, type Memory, type MemoryKind } from "../../contract";
 import { getClient } from "../openai";
 import type { MemoryStore } from "./memory";
 
@@ -55,7 +55,34 @@ export async function remember(
     const twin = (await store.memories()).find((item) => similarity(item.embedding, embedding) >= duplicateSimilarity);
     if (twin) throw new Error(`An almost identical memory exists (id ${twin.id}): "${twin.text}". Keep it, or forget it and save a better one.`);
   }
-  return store.addMemory({ kind: memory.kind, text, embedding, ...(memory.sourceId ? { sourceId: memory.sourceId } : {}) });
+  const saved = await store.addMemory({ kind: memory.kind, text, embedding, ...(memory.sourceId ? { sourceId: memory.sourceId } : {}) });
+  await pruneMemories(store);
+  return saved;
+}
+
+// What goes first when there are too many memories: saved translations (the history keeps them
+// anyway), then lesson results, and the agent's own notes about the learner last.
+const pruneOrder: MemoryKind[] = ["encounter", "lesson", "note"];
+
+/**
+ * Keeps at most `max` memories: removes the oldest ones of the kind that matters least. Returns
+ * how many were removed.
+ */
+export async function pruneMemories(store: MemoryStore, max = maxMemories): Promise<number> {
+  const all = await store.memories(); // newest first
+  let extra = all.length - max;
+  if (extra <= 0) return 0;
+  const doomed: string[] = [];
+  for (const kind of pruneOrder) {
+    const oldestFirst = all.filter((memory) => memory.kind === kind).reverse();
+    for (const memory of oldestFirst) {
+      if (extra === 0) break;
+      doomed.push(memory.id);
+      extra--;
+    }
+  }
+  for (const id of doomed) await store.removeMemory(id);
+  return doomed.length;
 }
 
 export type Recalled = Memory & { similarity: number };

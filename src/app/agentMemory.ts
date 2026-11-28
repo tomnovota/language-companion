@@ -42,6 +42,16 @@ export async function saveNotebook(text: string) {
   fail(error);
 }
 
+/**
+ * Deletes the memory of a saved translation (kind "encounter") when the translation itself is
+ * deleted. The agent's notes about the learner stay, even when they came from that translation.
+ */
+export async function forgetEncounter(encounterId: string) {
+  const { supabase, userId } = await signedIn();
+  const { error } = await supabase.from("memories").delete().eq("user_id", userId).eq("kind", "encounter").eq("source_id", encounterId);
+  fail(error);
+}
+
 /** Deletes one memory, or all of them without an id. */
 export async function forgetMemories(id?: string) {
   const { supabase, userId } = await signedIn();

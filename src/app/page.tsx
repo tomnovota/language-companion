@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { activitySettled, logActivity, quoted } from "./activity";
+import { forgetEncounter } from "./agentMemory";
 import { requestAgent, requestAI } from "./client";
 import { History } from "./components/History";
 import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
@@ -372,14 +373,21 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     if (!removed) return;
     setEncounters((items) => items.filter((item) => item.id !== id));
     setActive((current) => (current?.id === id ? null : current));
+    // Its memory goes too, once the time for undo is over (the toast stays 6 s).
+    const forgetLater = window.setTimeout(() => {
+      void forgetEncounter(id).catch((reason: unknown) => console.warn("The memory of the deleted translation stayed:", reason));
+    }, 7000);
     showToast(t("toast.encounterDeleted"), {
       label: t("common.undo"),
-      run: () => setEncounters((items) => {
-        if (items.some((item) => item.id === removed.id)) return items;
-        const restored = [...items];
-        restored.splice(Math.min(index, restored.length), 0, removed);
-        return restored;
-      })
+      run: () => {
+        window.clearTimeout(forgetLater);
+        setEncounters((items) => {
+          if (items.some((item) => item.id === removed.id)) return items;
+          const restored = [...items];
+          restored.splice(Math.min(index, restored.length), 0, removed);
+          return restored;
+        });
+      }
     });
   }
   // History categories. An encounter without a category is uncategorized.

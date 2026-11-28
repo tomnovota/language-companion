@@ -338,6 +338,11 @@ export type NewMemory = Omit<Memory, "id" | "createdAt">;
 
 /** The longest notebook and memory text; the database checks the same limits. */
 export const notebookMaxLength = 2000;
+/**
+ * The most memories one learner keeps. Every AI request reads them all with their embeddings, so
+ * past this the oldest translations go first (see pruneMemories in app/api/agent/recall.ts).
+ */
+export const maxMemories = 200;
 export const memoryMaxLength = 500;
 export const activityMaxLength = 500;
 
