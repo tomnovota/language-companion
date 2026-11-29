@@ -293,3 +293,36 @@ export function CheckIcon({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
+
+/** A graduation cap: the Learn button of the bottom navigation. */
+export function LearnIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...iconProps}>
+      <path d="M2 9.5 12 5l10 4.5-10 4.5z" />
+      <path d="M6 11.3V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.7" />
+      <path d="M22 9.5V15" />
+    </svg>
+  );
+}
+
+/** "文A": translating between languages (the Translate button of the bottom navigation). */
+export function TranslateIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...iconProps}>
+      <path d="M3 5h9M7.5 3v2" />
+      <path d="M10 5c-.7 3.2-2.8 5.9-6 7.5" />
+      <path d="M5.5 8.5c1.1 1.6 2.7 2.8 4.5 3.5" />
+      <path d="M12.5 21l4-9 4 9M13.8 18h5.4" />
+    </svg>
+  );
+}
+
+/** Two speech bubbles: the Conversate mode of the Translate screen. */
+export function ConversationIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...iconProps}>
+      <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h7A2.5 2.5 0 0 1 15 6.5v4a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3.2A2.5 2.5 0 0 1 3 10.5z" />
+      <path d="M18 8.5h.5A2.5 2.5 0 0 1 21 11v4a2.5 2.5 0 0 1-1.5 2.3V20l-3-2.5H13a2.5 2.5 0 0 1-2.4-1.8" />
+    </svg>
+  );
+}

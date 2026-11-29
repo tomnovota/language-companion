@@ -319,7 +319,7 @@ export function lessonsSystemPrompt(profile?: Profile) {
       "One JSON object:",
       "- learner: the learner's full profile (native language, learning language, destination, reason for staying, level, nationality, age, occupation, personal notes, personalisation request). Blanks are left out.",
       "- trigger: why you are asked. \"open\": the learner has no lesson waiting today. \"encounter\": the learner just saved the encounter newEncounterId. \"request\": the learner asked for a lesson, maybe with a wish. \"plan\": the app's planner chose the lessons; write the ones in plans.",
-      "- plans: only with trigger \"plan\": each with topic (the situation), focus (what to train), why (the reason, written for the learner) and maybe encounterId.",
+      "- plans: only with trigger \"plan\": each with topic (the situation), focus (what to train) and maybe encounterId.",
       "- minLessons, maxLessons: return at least minLessons and at most maxLessons lessons.",
       "- wish: what the learner wants to practise, in their own words (only with trigger \"request\").",
       "- newEncounterId: the id of the encounter just saved (only with trigger \"encounter\").",
@@ -334,7 +334,6 @@ export function lessonsSystemPrompt(profile?: Profile) {
       "One JSON object: {\"lessons\": […]}. Each lesson has:",
       `- title: at most 5 words in ${native}, naming the situation as an action, with the 1 to 3 key words wrapped in single asterisks, for example "Ordering *bubble tea*". Exactly one pair of asterisks.`,
       "- emoji: one emoji that pictures the situation.",
-      `- why: one or two short sentences in ${native}, at most 30 words, speaking to the learner as \"you\": where the lesson comes from (the encounter, the phrases they struggled with, or their stay) and what they will be able to do after it. Never mention ids.`,
       "- source: \"new\" when the lesson is built on a saved encounter, \"review\" when it mainly brings back alreadyLearned phrases marked again, \"stay\" when it comes from the learner's destination and reason for staying rather than from an encounter.",
       "- encounterId: the id of the encounter the lesson is built on, copied exactly from encounters; \"\" for a stay lesson.",
       `- phrases: 3 to 6 phrases the learner needs in this situation. target only in ${learning}, without translation or brackets; each one is ${phraseRule(profile)}. meaning: a short, natural translation into ${native}. pronunciation: ${pronunciationRule(native)} example: one short, natural sentence in ${learning} that uses the phrase exactly as written, something the learner could say or hear in this very situation, simple enough for their level. exampleMeaning: that sentence in ${native}.`
@@ -343,7 +342,7 @@ export function lessonsSystemPrompt(profile?: Profile) {
       "trigger \"encounter\": look at the encounter newEncounterId. Return one lesson only when it is a situation the learner will likely meet again and that is worth practising. Return an empty list when it is a one-off, when it has too little language in it (a single word, a logo, a number), when a waiting lesson already covers the situation, or when it resembles a dismissed lesson. An empty list is a normal, good answer.",
       "trigger \"open\": return the best lessons for today, between minLessons and maxLessons. Do not add weak lessons just to reach maxLessons.",
       "trigger \"request\": return exactly maxLessons lessons. With a wish, build the lesson around the wish and connect it to the learner's encounters when one fits.",
-      "trigger \"plan\": return exactly one lesson per plan, in the same order. The situation is the plan's topic, the phrases train its focus, why keeps the plan's reason (you may shorten it), and encounterId is the plan's encounterId when it has one.",
+      "trigger \"plan\": return exactly one lesson per plan, in the same order. The situation is the plan's topic, the phrases train its focus, and encounterId is the plan's encounterId when it has one.",
       "There is no fixed mix of sources. Prefer recent encounters that no waiting lesson covers yet. Choose review when several phrases marked again belong to one situation. Choose stay only when the encounters cannot give a good lesson, using the destination, the reason for staying and the time of day.",
       "Never repeat the situation of a waiting lesson, and never return two lessons about the same situation.",
       "Dismissed lessons: never suggest a topic marked known or notInterested again, nor a close variant of a notInterested one. A topic marked notNow, or removed without a reason, may come back after a few days, not on the same day.",
@@ -351,7 +350,7 @@ export function lessonsSystemPrompt(profile?: Profile) {
       "Follow the personalisation request in learner.feedback when it applies, and stay within the learner's level."
     ]),
     block("Language and script", [
-      `Write title and why in ${native}. Write every target in ${learning} in the script and regional variant of that language${country ? ` as used in ${country}` : ""}. For Traditional Chinese this means Traditional characters and Taiwan usage only: never mix in Simplified characters or Mainland vocabulary.`
+      `Write title in ${native}. Write every target in ${learning} in the script and regional variant of that language${country ? ` as used in ${country}` : ""}. For Traditional Chinese this means Traditional characters and Taiwan usage only: never mix in Simplified characters or Mainland vocabulary.`
     ]),
     block("Rules", [
       "Never invent personal facts, and never put sensitive details from the profile into a lesson."

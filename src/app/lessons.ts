@@ -17,7 +17,7 @@ const storageKey = (userId: string) => `lc-lessons:${userId}`;
 
 function isLesson(value: unknown): value is Lesson {
   const lesson = value as Partial<Lesson> | null;
-  return Boolean(lesson) && typeof lesson?.id === "string" && typeof lesson.title === "string" && typeof lesson.why === "string"
+  return Boolean(lesson) && typeof lesson?.id === "string" && typeof lesson.title === "string"
     && typeof lesson.emoji === "string" && (lessonSources as readonly string[]).includes(String(lesson.source)) && Array.isArray(lesson.phrases);
 }
 

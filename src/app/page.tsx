@@ -6,8 +6,8 @@ import { activitySettled, logActivity, quoted } from "./activity";
 import { forgetEncounter } from "./agentMemory";
 import { requestAgent, requestAI } from "./client";
 import { History } from "./components/History";
-import { BookmarkIcon, CameraIcon, CardsIcon, CloseIcon, ProfileIcon } from "./components/Icons";
-import { Learn, type SimulationState, type WarmupState } from "./components/Learn";
+import { BookmarkIcon, CloseIcon, LearnIcon, ProfileIcon, TranslateIcon } from "./components/Icons";
+import { Learn, type SimulationState, type WarmupOutcome, type WarmupState } from "./components/Learn";
 import { Login } from "./components/Login";
 import { ProfileScreen } from "./components/ProfileScreen";
 import type { AgentRun } from "./components/AgentMemory";
@@ -27,6 +27,7 @@ import {
   joinPages,
   playableGames,
   practiceOf,
+  favoritesCategory,
   uncategorized,
   maxDismissed,
   maxHistoryEntries,
@@ -51,7 +52,9 @@ import {
   type Phrase,
   type PracticeSettings,
   type Profile,
+  type SavedPrompt,
   type Scenario,
+  type SimulationKind,
   type SimulationResult,
   type TranslationResult,
   type WarmupResult
@@ -189,17 +192,18 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   // Bumped when the learning settings change: warm-ups and simulations prepared for the old
   // settings are dropped, and one still on its way for them is ignored when it arrives.
   const practiceRound = useRef(0);
+  // The settings are only about the warm-up, so a simulation already prepared (or its kind the
+  // learner picked) stays.
   function changePractice(practice: PracticeSettings) {
     setProfile((current) => ({ ...current, practice }));
     practiceRound.current += 1;
     warmupsRef.current = {};
     setWarmups({});
-    simulationsRef.current = {};
-    setSimulations({});
   }
   // The simulation of each lesson, asked for while its warm-up is played.
   const [simulations, setSimulations] = useState<Record<string, SimulationState>>({});
   const simulationsRef = useRef(simulations); // updated at once, so a second call never asks twice
+  const simulationRequests = useRef<Record<string, number>>({}); // the latest simulation request of each lesson
   function setSimulation(id: string, state: SimulationState) {
     simulationsRef.current = { ...simulationsRef.current, [id]: state };
     setSimulations(simulationsRef.current);
@@ -399,10 +403,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   function createCategory(name: string) {
     setCategories((items) => (items.includes(name) ? items : [...items, name]));
   }
-  // Deleting a category keeps its encounters: they become uncategorized.
+  // Deleting a category keeps its encounters, and they stay starred: they go back to the plain star.
   function deleteCategory(name: string) {
     setCategories((items) => items.filter((item) => item !== name));
-    setEncounters((items) => items.map((item) => (item.category === name ? { ...item, category: undefined } : item)));
+    setEncounters((items) => items.map((item) => (item.category === name ? { ...item, category: favoritesCategory } : item)));
     showToast(t("toast.categoryDeleted", { name }));
   }
   // A Talk conversation is saved after every line: the first time as a new encounter, then as an
@@ -515,7 +519,6 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         createdAt: now,
         title: lesson.title,
         emoji: lesson.emoji,
-        why: lesson.why,
         source: lesson.source,
         encounterId: lesson.encounterId || undefined,
         phrases: lesson.phrases,
@@ -576,21 +579,31 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       if (round === practiceRound.current) setWarmup(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
     }
   }
-  // Asks the AI for the simulation of a lesson, unless it is ready or on its way (or `again`, after an error).
-  async function prepareSimulation(lesson: Lesson, again = false) {
+  // Asks the AI for the simulation of a lesson, unless it is ready or on its way (or `again`, after
+  // an error). Without `chosen` the kind is automatic: by where the lesson comes from (photo →
+  // document, text or talk → conversation), or else chosen by the AI. `chosen` is the kind the learner
+  // picked on the lesson's screen: a simulation of the other kind is dropped and asked for again.
+  async function prepareSimulation(lesson: Lesson, again = false, chosen?: SimulationKind) {
     const known = simulationsRef.current[lesson.id];
-    if (known && (known.status !== "error" || !again)) return;
-    const round = practiceRound.current;
-    setSimulation(lesson.id, { status: "loading" });
-    // A conversation or a document: as set in the learning settings; on "auto" by where the lesson
-    // comes from (photo → document, text or talk → conversation), or chosen by the AI.
-    const choice = practiceOf(profile).simulation;
-    const kind = choice === "auto" ? simulationKindFor(encounters.find((item) => item.id === lesson.encounterId)) : choice;
+    const knownKind = known?.status === "ready" ? known.simulation.kind : known?.kind;
+    if (chosen) {
+      if (known && known.status !== "error" && knownKind === chosen) return;
+    } else if (known && (known.status !== "error" || !again)) {
+      return;
+    }
+    // Always a concrete kind, so the lesson's screen shows it selected at once: without an encounter
+    // (a review or stay lesson) the automatic kind is a conversation.
+    const kind = chosen ?? knownKind ?? simulationKindFor(encounters.find((item) => item.id === lesson.encounterId)) ?? "conversation";
+    const request = (simulationRequests.current[lesson.id] ?? 0) + 1;
+    simulationRequests.current[lesson.id] = request;
+    // Only the latest request of the lesson counts: an answer for a kind switched away from is ignored.
+    const current = () => simulationRequests.current[lesson.id] === request;
+    setSimulation(lesson.id, { status: "loading", kind });
     try {
       const simulation = await requestAI<SimulationResult>({ action: "simulation", lesson: { title: plainLessonTitle(lesson.title), phrases: lesson.phrases }, kind, profile });
-      if (round === practiceRound.current) setSimulation(lesson.id, { status: "ready", simulation });
+      if (current()) setSimulation(lesson.id, { status: "ready", simulation });
     } catch (reason: unknown) {
-      if (round === practiceRound.current) setSimulation(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed") });
+      if (current()) setSimulation(lesson.id, { status: "error", error: reason instanceof Error ? reason.message : t("errors.aiFailed"), kind });
     }
   }
   // Removing a lesson remembers it (with a reason, if the learner gives one), so the AI does not
@@ -622,6 +635,40 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     const today = todayKey();
     setReviewed((count) => (reviewedDate === today ? count : 0) + 1);
     setReviewedDate(today);
+  }
+  // A finished lesson puts its phrases into My phrases. Each one the warm-up tested and the learner
+  // got right at the first try is marked Got it; every other one (missed, not tested, or no warm-up)
+  // is marked Again, to review. A phrase already in My phrases is not added twice: if the warm-up
+  // tested it, its mark is updated instead (this also covers the older phrases a warm-up reviews).
+  // These marks do not count toward today's practice, which counts cards marked in My phrases.
+  function addLessonPhrases(lesson: Lesson, warmup?: WarmupOutcome) {
+    const practised = new Set(warmup?.practised ?? []);
+    const missed = new Set(warmup?.missed ?? []);
+    const statusOf = (target: string): CardStatus => (practised.has(target) && !missed.has(target) ? "got-it" : "again");
+    const now = Date.now();
+    const byTarget = new Map(cards.map((card) => [card.target, card]));
+    const added: Phrase[] = [];
+    const marks: Record<string, CardStatus> = {};
+    lesson.phrases.forEach((phrase, index) => {
+      const existing = byTarget.get(phrase.target);
+      if (existing) {
+        if (practised.has(phrase.target)) marks[existing.id] = statusOf(phrase.target);
+        return;
+      }
+      const card: Phrase = { id: `${now}-${index}`, target: phrase.target, meaning: phrase.meaning, pronunciation: phrase.pronunciation, context: plainLessonTitle(lesson.title) };
+      byTarget.set(card.target, card);
+      added.push(card);
+      marks[card.id] = statusOf(phrase.target);
+    });
+    // Older phrases the warm-up reviewed, which are not phrases of this lesson.
+    for (const target of Array.from(practised)) {
+      const existing = byTarget.get(target);
+      if (existing && !(existing.id in marks)) marks[existing.id] = statusOf(target);
+    }
+    if (added.length > 0) setCards((items) => [...items, ...added.filter((card) => !items.some((item) => item.target === card.target))]);
+    if (Object.keys(marks).length === 0) return;
+    setCardStatus((current) => ({ ...current, ...marks }));
+    setCardMarkedAt((current) => ({ ...current, ...Object.fromEntries(Object.keys(marks).map((id) => [id, now])) }));
   }
   function deleteCard(id: string) {
     setCards((items) => items.filter((card) => card.id !== id));
@@ -780,7 +827,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         </header>
 
         <div className="content">
-          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setChosenLanguagePair} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} newLessons={newLessons} onSaveDialogue={saveDialogue} onOpenEncounter={openEncounterById} />}
+          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setChosenLanguagePair} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} newLessons={newLessons} onSaveDialogue={saveDialogue} onOpenEncounter={openEncounterById} onSavePrompts={(prompts) => setProfile((current) => ({ ...current, prompts }))} />}
           {screen === "history" && <History encounters={encounters} categories={categories} onOpen={openEncounter} onDelete={deleteEncounter} onSetCategory={setEncounterCategory} onCreateCategory={createCategory} onDeleteCategory={deleteCategory} />}
           {screen === "learn" && (
             <Learn
@@ -795,7 +842,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
                 });
               }}
               onDismissLesson={dismissLesson}
-              onLessonDone={(lesson) => {
+              onLessonDone={(lesson, warmup) => {
+                addLessonPhrases(lesson, warmup);
                 void askAgent({ kind: "lessonDone", text: `Lesson "${plainLessonTitle(lesson.title)}" finished`, ...(lesson.encounterId ? { encounterId: lesson.encounterId } : {}) })
                   .then((result) => lessonsFromAgent(result));
               }}
@@ -825,10 +873,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
           {/* On the camera screen this bar is hidden; TranslateHome shows its own copy with the shutter in the middle. */}
           <NavButton className="nav-saved" icon={<BookmarkIcon size={26} />} label={t("nav.saved")} active={screen === "history"} onClick={() => setScreen("history")} />
           <button className={`nav-center ${screen === "translate" ? "active" : ""}`} type="button" onClick={startNewTranslation}>
-            <span className="nav-center-circle"><CameraIcon size={28} /></span>
+            <span className="nav-center-circle"><TranslateIcon size={30} /></span>
             <span className="nav-center-label">{t("nav.translate")}</span>
           </button>
-          <NavButton className="nav-learn" icon={<CardsIcon size={26} />} label={t("nav.learn")} active={screen === "learn"} onClick={() => setScreen("learn")} dot={newLessons ? t("lessons.newBadge") : undefined} />
+          <NavButton className="nav-learn" icon={<LearnIcon size={26} />} label={t("nav.learn")} active={screen === "learn"} onClick={() => setScreen("learn")} dot={newLessons ? t("lessons.newBadge") : undefined} />
         </nav>
         {toast && (
           <div className="toast" role="status">
@@ -849,7 +897,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
 function NavButton({ className, icon, label, active, onClick, dot }: { className: string; icon: React.ReactNode; label: string; active: boolean; onClick: () => void; dot?: string }) {
   return <button className={`nav-button ${className} ${active ? "active" : ""}`} onClick={onClick}><span>{icon}{dot && <i className="nav-dot" role="img" aria-label={dot} />}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, question, setQuestion, onAsk, onBack, error, profile, onOpenProfile, onOpenLearn, newLessons, onSaveDialogue, onOpenEncounter }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void; newLessons: boolean; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void }) {
-  if (!active) return <TranslateHome input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setLanguagePair} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} newLessons={newLessons} onSaveDialogue={onSaveDialogue} onOpenEncounter={onOpenEncounter} />;
+function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, question, setQuestion, onAsk, onBack, error, profile, onOpenProfile, onOpenLearn, newLessons, onSaveDialogue, onOpenEncounter, onSavePrompts }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void; newLessons: boolean; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void; onSavePrompts: (prompts: SavedPrompt[]) => void }) {
+  if (!active) return <TranslateHome scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setLanguagePair} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} newLessons={newLessons} onSaveDialogue={onSaveDialogue} onOpenEncounter={onOpenEncounter} onSavePrompts={onSavePrompts} />;
   return <TranslateResult key={active.id} active={active} question={question} setQuestion={setQuestion} onAsk={onAsk} onBack={onBack} error={error} nativeLanguage={profile.native} />;
 }

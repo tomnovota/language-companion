@@ -112,9 +112,10 @@ async function createStructuredResponse(
     max_tokens: maxTokens,
     messages: [
       { role: "system", content: system },
-      // With photos: the JSON payload and the images, in order, in one user message.
+      // With photos: the JSON payload and the images, in order, in one user message. "high" detail
+      // makes the model read the photo at full resolution (up to 2048 px), which small menu text needs.
       images.length > 0
-        ? { role: "user", content: [{ type: "text", text: JSON.stringify(user) }, ...images.map((url) => ({ type: "image_url" as const, image_url: { url } }))] }
+        ? { role: "user", content: [{ type: "text", text: JSON.stringify(user) }, ...images.map((url) => ({ type: "image_url" as const, image_url: { url, detail: "high" as const } }))] }
         : { role: "user", content: JSON.stringify(user) }
     ],
     response_format: {
@@ -431,7 +432,6 @@ export async function POST(request: Request) {
       const plans = body.trigger === "plan" ? (Array.isArray(body.plans) ? body.plans : []).slice(0, max).map((plan) => ({
         topic: String(plan?.topic ?? "").slice(0, 80),
         focus: String(plan?.focus ?? "").slice(0, 200),
-        why: String(plan?.why ?? "").slice(0, 200),
         ...(typeof plan?.encounterId === "string" && plan.encounterId ? { encounterId: plan.encounterId } : {})
       })).filter((plan) => plan.topic) : [];
       if (body.trigger === "plan" && plans.length === 0) {

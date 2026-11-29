@@ -20,7 +20,7 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
 | Learn | `learn` | makes new flashcards |
 | Translate | `translate` | translates text or photos and gives tips |
 | Translate (result) | `followUp` | answers a question about a translation |
-| Talk | `interpret` | translates one spoken line of a conversation |
+| Conversate (Talk in the code) | `interpret` | translates one spoken or typed line of a conversation |
 | Background | `POST /api/agent` | the agent updates the memory and plans lessons |
 | Profile | `DELETE /api/account` | deletes the account (no AI) |
 
@@ -43,7 +43,7 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
   "max": 1,
   "wish": null,
   "newEncounterId": null,
-  "plans": [{ "topic": "Noodle shop", "focus": "3rd tone: 少, 少一點", "why": "You will order with the right tone.", "encounterId": "1764240000000" }],
+  "plans": [{ "topic": "Noodle shop", "focus": "3rd tone: 少, 少一點", "encounterId": "1764240000000" }],
   "waiting": [{ "title": "Ordering breakfast", "source": "new", "phrases": ["我要一份蛋餅", "多少錢？"] }],
   "dismissed": [{ "title": "Taking the bus", "reason": "notNow", "at": 1761200000000 }],
   "learned": [{ "...": "see Learned card" }],
@@ -60,7 +60,7 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
 | `max` | how many lessons fit into the deck now (1–3) |
 | `wish` | what the user wants to practise, only with `request` (checked by moderation) |
 | `newEncounterId` | id of the new encounter, only with `encounter` (checked by moderation) |
-| `plans[]` | only with `plan`: the agent's plans, one lesson each: `topic`, `focus`, `why`, `encounterId` |
+| `plans[]` | only with `plan`: the agent's plans, one lesson each: `topic`, `focus`, `encounterId` |
 | `waiting[]` | lessons already in the deck: `title`, `source`, `phrases` |
 | `dismissed[]` | lessons the user removed: `title`, `reason` (`known`, `notNow`, `notInterested`), `at` (time) |
 | `learned` | see Learned card |
@@ -79,7 +79,7 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
   "maxLessons": 1,
   "wish": null,
   "newEncounterId": null,
-  "plans": [{ "topic": "…", "focus": "…", "why": "…", "encounterId": "…" }],
+  "plans": [{ "topic": "…", "focus": "…", "encounterId": "…" }],
   "waitingLessons": [{ "title": "…", "source": "new", "phrases": ["…"] }],
   "dismissedLessons": [{ "title": "…", "reason": "notNow", "dismissedAt": "…" }],
   "alreadyLearned": [{ "...": "see Learned card" }],
@@ -97,7 +97,7 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
 | `maxLessons` | most lessons to return (1 when the user asked, the number of plans with `plan`) |
 | `wish` | what the user wants to practise |
 | `newEncounterId` | id of the new encounter |
-| `plans` | the agent's plans; the AI writes exactly one lesson per plan, in the same order, and keeps its `why` |
+| `plans` | the agent's plans; the AI writes exactly one lesson per plan, in the same order |
 | `waitingLessons` | lessons already in the deck |
 | `dismissedLessons` | lessons the user removed, with the reason and time |
 | `alreadyLearned` | see Learned card |
@@ -114,7 +114,6 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
     {
       "title": "Ordering *breakfast*",
       "emoji": "🥞",
-      "why": "From the breakfast menu you saved. You will be able to order an egg crêpe.",
       "source": "new",
       "encounterId": "1761200000000",
       "phrases": [{ "target": "我要一份蛋餅", "meaning": "One egg crêpe, please", "pronunciation": "wǒ yào yí fèn dànbǐng", "example": "老闆，我要一份蛋餅。", "exampleMeaning": "Boss, one egg crêpe, please." }]
@@ -127,7 +126,6 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
 |---|---|
 | `lessons[].title` | lesson name in the native language, key words in `*asterisks*` |
 | `lessons[].emoji` | an emoji for the lesson |
-| `lessons[].why` | why this lesson and what the user will be able to do (shown on the lesson card) |
 | `lessons[].source` | `new` (new encounter), `review` (phrases to review), `stay` (the user's stay) |
 | `lessons[].encounterId` | the encounter it is built on, `""` for a lesson about the stay |
 | `lessons[].phrases[]` | see Lesson phrase |
@@ -245,7 +243,7 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
 | `action` | always `"simulation"` |
 | `lesson.title` | lesson name |
 | `lesson.phrases` | see Lesson phrase |
-| `kind` | `conversation` or `document`; missing = the AI chooses from the lesson topic |
+| `kind` | `conversation` or `document`: by where the lesson comes from (a photo → document, otherwise conversation), or the one the learner picked on the lesson screen. The app always sends it; missing = the AI chooses from the lesson topic |
 | `profile` | see Profile |
 
 **To the AI:** system prompt `simulationSystemPrompt` + Memory block + this data (`SimulationModelInput`).
@@ -771,7 +769,7 @@ Same shape as `followUp`:
 
 ## 9. ACTION `interpret`
 
-**What it does:** Talk mode. Translates one spoken line for the other person in the conversation.
+**What it does:** Conversate mode (`Talk.tsx`). Translates one spoken or typed line for the other person in the conversation.
 
 ### INPUT
 
@@ -916,7 +914,7 @@ Checks before the run: a `daily` run already done today is skipped; a new transl
 | `remember` | `kind` (`note`, `encounter`, `lesson`), `text`, `sourceId` | saves a memory with its embedding; a near duplicate is refused |
 | `search_memory` | `query`, `kind` | the 5 memories closest in meaning (RAG) |
 | `forget` | `id` | removes a wrong or outdated memory |
-| `create_lesson` | `topic`, `focus`, `why`, `encounterId` | plans a lesson (at most `lessonSlots`) |
+| `create_lesson` | `topic`, `focus`, `encounterId` | plans a lesson (at most `lessonSlots`) |
 | `finish` | `summary` | ends the run |
 
 ### OUTPUT
@@ -926,7 +924,7 @@ Checks before the run: a `daily` run already done today is skipped; a new transl
 ```json
 {
   "summary": "Saved the tone mistake, updated skills, planned a lesson on the 3rd tone.",
-  "lessons": [{ "topic": "3rd tone: 少 and similar words", "focus": "少, 少一點, 小", "why": "You will practise the tone of the words that trouble you." }],
+  "lessons": [{ "topic": "3rd tone: 少 and similar words", "focus": "少, 少一點, 小" }],
   "finished": true,
   "skipped": false,
   "trace": [{ "tool": "think", "args": { "thought": "…" }, "result": "ok" }]
@@ -936,7 +934,7 @@ Checks before the run: a `daily` run already done today is skipped; a new transl
 | Field | Description |
 |---|---|
 | `summary` | one sentence for developers: what the run did |
-| `lessons[]` | the planned lessons (`LessonPlan`): `topic`, `focus`, `why` (shown to the user), `encounterId` (only when the lesson builds on an encounter) |
+| `lessons[]` | the planned lessons (`LessonPlan`): `topic`, `focus`, `encounterId` (only when the lesson builds on an encounter) |
 | `finished` | `false` when the run stopped before `finish`; the activity is then kept for the next run |
 | `skipped` | `true` when nothing ran (daily run done already, translation stopped by moderation) |
 | `trace[]` | only in development: every step with `tool`, `args`, `result`, `error` |

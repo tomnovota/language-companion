@@ -56,8 +56,7 @@ export function agentSystemPrompt(profile?: Profile) {
       "One mistake is a memory. A mistake that comes back (search shows it before) belongs in skills."
     ]),
     block("Lessons", [
-      "Plan a lesson only for a reason: a mistake that comes back, an upcoming event, a new situation worth practising, or a wish.",
-      `why is one sentence to the learner in ${native}, using the formal "you" where ${native} has one (in Czech: vy).`
+      "Plan a lesson only for a reason: a mistake that comes back, an upcoming event, a new situation worth practising, or a wish."
     ]),
     block("Language", [
       `Write the notebook and memories in ${native}. Words in ${learning} stay as they are, with their pronunciation in brackets where it has one.`,

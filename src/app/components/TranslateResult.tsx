@@ -206,8 +206,8 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
       {/* The most useful tips for the chosen mode, at most three; empty in "Just translate" when there is no tip. */}
       {tips.trim() && (
         <div className={`tips ${tipsOpen ? "open" : ""}`}>
-          <button className="tips-toggle" type="button" aria-expanded={tipsOpen} onClick={() => setTipsOpen((open) => !open)}>
-            <span className="tips-toggle-label">{t("result.whatToDo")}</span>
+          <button className="tips-toggle" type="button" aria-label={t("result.whatToDo")} aria-expanded={tipsOpen} onClick={() => setTipsOpen((open) => !open)}>
+            <span className="tips-toggle-label" aria-hidden="true">💡</span>
             <span className="tips-chevron">{tipsOpen ? "▴" : "▾"}</span>
           </button>
           {tipsOpen && (

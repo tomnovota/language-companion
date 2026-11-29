@@ -50,11 +50,11 @@ export type PracticeSettings = {
   games: MiniGame[];
   /** How many games a warm-up plays (fewer when fewer are on); 0 = no warm-up. */
   warmupGames: number;
-  /** The kind of simulation: chosen by the AI from the lesson's topic (auto), or always one kind. */
-  simulation: "auto" | SimulationKind;
+  // The kind of simulation is not a setting: it is chosen automatically for each lesson, and the
+  // learner can switch it on the lesson's screen (see prepareSimulation in app/page.tsx).
 };
 
-export const defaultPractice: PracticeSettings = { games: [...miniGames], warmupGames: 2, simulation: "auto" };
+export const defaultPractice: PracticeSettings = { games: [...miniGames], warmupGames: 2 };
 
 /** The pair of languages for one translation. */
 export type LanguagePair = { from: string; to: string };
@@ -99,7 +99,15 @@ export type Profile = {
   onboarded?: boolean;
   /** Practice settings; absent until the learner changes them. Not a string, so never sent to the model as part of the learner. */
   practice?: PracticeSettings;
+  /** Custom prompts the learner saved under a name on the Translate screen. Not a string, so never sent to the model as part of the learner. */
+  prompts?: SavedPrompt[];
 };
+
+/** A custom prompt of the Translate screen, saved under the learner's own name for later use. */
+export type SavedPrompt = { id: string; name: string; text: string };
+/** At most this many saved prompts, and names up to this long. */
+export const maxSavedPrompts = 20;
+export const maxPromptNameLength = 40;
 
 /** One translated photo (or the typed text): the text as met and its translation. */
 export type EncounterPage = {
@@ -129,7 +137,10 @@ export type DialogueTurn = {
   note: string;
 };
 
-/** The built-in category of starred encounters. Encounters without a category are uncategorized. */
+/**
+ * The built-in category of an encounter that is starred without a category of its own. Every
+ * encounter with any category counts as starred; encounters without a category are uncategorized.
+ */
 export const favoritesCategory = "Favorites";
 export const uncategorized = "Uncategorized";
 
@@ -180,8 +191,6 @@ export type Lesson = {
   /** In the learner's native language; the key words are wrapped in *asterisks* for emphasis. */
   title: string;
   emoji: string;
-  /** One or two sentences: where the lesson comes from and what the learner will be able to do. */
-  why: string;
   source: LessonSource;
   /** The encounter the lesson is built on; absent for a lesson about the learner's stay. */
   encounterId?: string;
@@ -386,8 +395,8 @@ export const agentTriggerKinds = ["lessonDone", "encounter", "daily", "wish"] as
 export type AgentTriggerKind = (typeof agentTriggerKinds)[number];
 export type AgentTrigger = { kind: AgentTriggerKind; text: string; encounterId?: string };
 
-/** A lesson the agent wants; the "lessons" action then writes it. `why` is shown to the learner. */
-export type LessonPlan = { topic: string; focus: string; why: string; encounterId?: string };
+/** A lesson the agent wants; the "lessons" action then writes it. */
+export type LessonPlan = { topic: string; focus: string; encounterId?: string };
 
 /** One tool call of a run, for the developer trace. */
 export type AgentStep = { tool: string; args: Record<string, unknown>; result: string; error?: boolean };
@@ -738,7 +747,7 @@ export type CardResult = { target: string; meaning: string; pronunciation: strin
 export type LearnResult = { cards: CardResult[] };
 
 /** One lesson as the model returns it; encounterId is "" for a lesson about the learner's stay. */
-export type LessonResult = Pick<Lesson, "title" | "emoji" | "why" | "source" | "phrases"> & { encounterId: string };
+export type LessonResult = Pick<Lesson, "title" | "emoji" | "source" | "phrases"> & { encounterId: string };
 
 export type LessonsResult = { lessons: LessonResult[] };
 
@@ -912,7 +921,6 @@ export const lessonsJsonSchema = {
         properties: {
           title: { type: "string" },
           emoji: { type: "string" },
-          why: { type: "string" },
           source: { type: "string", enum: [...lessonSources] },
           encounterId: { type: "string" },
           phrases: {
@@ -931,7 +939,7 @@ export const lessonsJsonSchema = {
             }
           }
         },
-        required: ["title", "emoji", "why", "source", "encounterId", "phrases"]
+        required: ["title", "emoji", "source", "encounterId", "phrases"]
       }
     }
   },
@@ -1166,7 +1174,6 @@ export function parseLessonsResult(value: unknown): LessonsResult {
       return {
         title: asText(lesson, "title"),
         emoji: asText(lesson, "emoji"),
-        why: asText(lesson, "why"),
         source: (lessonSources as readonly string[]).includes(kind) ? kind as LessonSource : "new",
         encounterId: asText(lesson, "encounterId"),
         phrases: phrases.map((entry) => {
@@ -1345,8 +1352,7 @@ export function practiceOf(profile?: Profile): PracticeSettings {
     .filter((game): game is MiniGame => (miniGames as readonly string[]).includes(game));
   return {
     games: games.length > 0 ? miniGames.filter((game) => games.includes(game)) : [...defaultPractice.games],
-    warmupGames: typeof saved?.warmupGames === "number" ? Math.min(miniGames.length, Math.max(0, Math.round(saved.warmupGames))) : defaultPractice.warmupGames,
-    simulation: isSimulationKind(saved?.simulation) ? saved.simulation : "auto"
+    warmupGames: typeof saved?.warmupGames === "number" ? Math.min(miniGames.length, Math.max(0, Math.round(saved.warmupGames))) : defaultPractice.warmupGames
   };
 }
 

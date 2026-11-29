@@ -3,7 +3,7 @@
 // buttons, and the lists of cards marked "Got it" or "Again").
 
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { dismissReasons, maxCustomPromptLength, maxLessons, miniGames, needsPronunciation, plainLessonTitle, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
+import { dismissReasons, maxCustomPromptLength, maxLessons, miniGames, needsPronunciation, plainLessonTitle, simulationKinds, type CardStatus, type DismissReason, type BuildExercise, type Lesson, type LessonSource, type LessonPhrase, type MiniGame, type Phrase, type DocumentTask, type DocumentText, type PracticeSettings, type PronunciationGrade, type PronunciationRequest, type PronunciationResult, type SimulationDocument, type SimulationKind, type SimulationResult, type SimulationStep, type SpokenLine, type TutorKind, type TutorRequest, type TutorTask } from "../contract";
 import { logActivity, quoted } from "../activity";
 import { formatDate } from "../format";
 import type { MessageKey } from "../i18n";
@@ -35,7 +35,8 @@ export type PhrasesProps = {
 export type WarmupState = { status: "loading" } | { status: "ready"; plan: WarmupPlan } | { status: "error"; error: string };
 
 /** The simulation of a lesson: on its way from the AI, ready, or failed. */
-export type SimulationState = { status: "loading" } | { status: "ready"; simulation: SimulationResult } | { status: "error"; error: string };
+/** `kind` is the kind asked for; absent while the AI chooses it. */
+export type SimulationState = { status: "loading"; kind?: SimulationKind } | { status: "ready"; simulation: SimulationResult } | { status: "error"; error: string; kind?: SimulationKind };
 
 /** What the helper of the warm-up is asked: everything of a TutorRequest except what the page adds. */
 export type AskTutor = (request: Omit<TutorRequest, "action" | "profile">) => Promise<string>;
@@ -64,7 +65,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   /** Removes the lesson and returns the time it was removed, which identifies it for undo and the reason. */
   onDismissLesson: (lesson: Lesson) => number;
   /** The learner finished a lesson (its conversation or document): the agent looks at how it went. */
-  onLessonDone: (lesson: Lesson) => void;
+  /** A lesson's simulation is finished; `warmup` is how its warm-up went, absent when there was none. */
+  onLessonDone: (lesson: Lesson, warmup?: WarmupOutcome) => void;
   onRestoreLesson: (lesson: Lesson, index: number, at: number) => void;
   onDismissReason: (at: number, reason: DismissReason) => void;
   warmups: Record<string, WarmupState>;
@@ -74,7 +76,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   /** The learner's level from the profile: beginners see the pronunciation in a document. */
   level: string;
   /** Asks for the simulation of a lesson unless it is ready or on its way; `again` retries after an error. */
-  onPrepareSimulation: (lesson: Lesson, again?: boolean) => void;
+  /** `kind`: the kind the learner picked on the lesson's screen; without it the kind is automatic. */
+  onPrepareSimulation: (lesson: Lesson, again?: boolean, kind?: SimulationKind) => void;
   practice: PracticeSettings;
   onPracticeChange: (practice: PracticeSettings) => void;
   /** True while the warm-up is open: the app hides its header and bottom bar for it. */
@@ -95,6 +98,8 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   // The lesson just removed, until its bar (undo and an optional reason) goes away. Kept here, not
   // in the deck, so the bar stays when the last lesson is removed and the deck is gone.
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // How the warm-up of each lesson went in this visit, handed on when the lesson is finished.
+  const warmupOutcomes = useRef<Record<string, WarmupOutcome>>({});
   const [removed, setRemoved] = useState<{ lesson: Lesson; index: number; at: number; reason?: DismissReason } | null>(null);
   const removedTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(removedTimer.current), []);
@@ -112,11 +117,13 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => onFocusMode(false), []);
 
-  // The warm-up is prepared as soon as a lesson opens, while the learner looks at its phrases.
+  // The warm-up is prepared as soon as a lesson opens, while the learner looks at its phrases, and
+  // again when its settings are changed on the lesson's screen (the old one is dropped then).
+  const practiceKey = JSON.stringify(practice);
   useEffect(() => {
     if (opened) onPrepareWarmup(opened);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openedId]);
+  }, [openedId, practiceKey]);
 
   // With the warm-up turned off in the settings, START goes straight to the simulation.
   const warmupOff = practice.warmupGames === 0;
@@ -171,7 +178,10 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         onAskTutor={onAskTutor}
         onRetry={() => onPrepareWarmup(opened, true)}
         onExit={() => setView({ kind: "lesson", id: opened.id })}
-        onDone={() => setView({ kind: "simulation", id: opened.id })}
+        onDone={(outcome) => {
+          warmupOutcomes.current[opened.id] = outcome;
+          setView({ kind: "simulation", id: opened.id });
+        }}
       />
     );
   }
@@ -189,7 +199,7 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
           level={level}
           onAskTutor={onAskTutor}
           onExit={() => setView({ kind: "lesson", id: opened.id })}
-          onFinished={() => onLessonDone(opened)}
+          onFinished={() => onLessonDone(opened, warmupOutcomes.current[opened.id])}
           onDone={back}
         />
       );
@@ -206,22 +216,31 @@ export function Learn({ lessons, lessonsLoading, lessonsError, learningLanguage,
         speaking={!quietLessons.includes(opened.id)}
         onSpeakingOff={() => setSpeaking(opened.id, false)}
         onExit={() => setView({ kind: "lesson", id: opened.id })}
-        onFinished={() => onLessonDone(opened)}
+        onFinished={() => onLessonDone(opened, warmupOutcomes.current[opened.id])}
         // The end of the lesson comes later; until then, the end of the simulation goes back to the lessons.
         onDone={back}
       />
     );
   }
-  if (opened) return <LessonIntro lesson={opened} language={learningLanguage} speaking={!quietLessons.includes(opened.id)} onSpeakingChange={(on) => setSpeaking(opened.id, on)} onBack={back} onContinue={() => setView({ kind: warmupOff ? "simulation" : "warmup", id: opened.id })} />;
+  if (opened) {
+    const prepared = simulations[opened.id];
+    const simulationKind = prepared?.status === "ready" ? prepared.simulation.kind : prepared?.kind;
+    return (
+      <>
+        <LessonIntro lesson={opened} language={learningLanguage} speaking={!quietLessons.includes(opened.id)} onSpeakingChange={(on) => setSpeaking(opened.id, on)} simulationKind={simulationKind} onSimulationKind={(kind) => onPrepareSimulation(opened, false, kind)} onOpenSettings={() => setSettingsOpen(true)} onBack={back} onContinue={() => setView({ kind: warmupOff ? "simulation" : "warmup", id: opened.id })} />
+        {/* The warm-up settings belong to the lesson about to start; changing them prepares its warm-up again. */}
+        {settingsOpen && <LearnSettings practice={practice} onChange={onPracticeChange} onClose={() => setSettingsOpen(false)} />}
+      </>
+    );
+  }
 
   const gotIt = phrases.cards.filter((card) => phrases.status[card.id] === "got-it").length;
   const again = phrases.cards.filter((card) => phrases.status[card.id] === "again").length;
   return (
     <section className="learn-screen learn-home">
       {lessons.length > 0
-        ? <LessonDeck lessons={lessons} language={learningLanguage} index={deckIndex} setIndex={setDeckIndex} onStart={(id) => setView({ kind: "lesson", id })} onDismiss={dismiss} onOpenSettings={() => setSettingsOpen(true)} wish={{ loading: lessonsLoading, error: lessonsError, onRequest: onRequestLesson }} />
-        : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} onOpenSettings={() => setSettingsOpen(true)} />}
-      {settingsOpen && <LearnSettings practice={practice} onChange={onPracticeChange} onClose={() => setSettingsOpen(false)} />}
+        ? <LessonDeck lessons={lessons} language={learningLanguage} index={deckIndex} setIndex={setDeckIndex} onStart={(id) => setView({ kind: "lesson", id })} onDismiss={dismiss} wish={{ loading: lessonsLoading, error: lessonsError, onRequest: onRequestLesson }} />
+        : <EmptyDeck loading={lessonsLoading} error={lessonsError} onRequest={onRequestLesson} />}
 
       <button className="my-phrases-card" type="button" onClick={() => setView({ kind: "phrases" })}>
         <span className="icon-tile"><BookIcon size={22} /></span>
@@ -294,12 +313,13 @@ function rememberSwipe() {
 // The lessons stacked on top of each other, the ones below peeking out up and to the right.
 // Swiping the top card either way (or tapping the counter) slides it out and back under the
 // deck, so the learner flips through the lessons in a loop; a tap on a peeking card brings it to
-// the top. Only ✕ removes a lesson.
+// the top. Only ✕ removes a lesson. The last card is not a lesson but the "+" card, where the
+// learner asks for a new lesson of their own (NewLessonCard).
 //
 // The swipe follows the finger like a real card: the card below already moves up while the top
 // one is dragged, a quick flick is enough to flip, the card leaves as fast as it was thrown, and
 // the cards settle with a little spring (see .deck-card in globals.css).
-function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, onOpenSettings, wish }: {
+function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, wish }: {
   lessons: Lesson[];
   /** The language being learned, for the phrases' lang attribute. */
   language: string;
@@ -307,8 +327,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   setIndex: (index: number) => void;
   onStart: (id: string) => void;
   onDismiss: (lesson: Lesson, index: number) => void;
-  onOpenSettings: () => void;
-  /** Asking for a lesson of one's own, with the "+" by the heading. */
+  /** Asking for a lesson of one's own, on the "+" card at the end of the deck. */
   wish: { loading: boolean; error: string; onRequest: (wish: string) => void };
 }) {
   const { t } = useI18n();
@@ -322,7 +341,9 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   const leaveTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
-  const count = lessons.length;
+  // The lessons, then the "+" card.
+  const cards: { id: string; lesson?: Lesson }[] = [...lessons.map((lesson) => ({ id: lesson.id, lesson })), { id: newLessonCardId }];
+  const count = cards.length;
   const several = count > 1;
   // A removed lesson or a new arrival changes the deck: stay within it.
   const position = Math.max(0, Math.min(index, count - 1));
@@ -338,7 +359,7 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
     // The ease-out curve starts about 1.7 times faster than its average speed.
     const duration = Math.round(Math.min(340, Math.max(140, (remaining / Math.max(speed, 1.1)) * 1.7)));
     const target = direction < 0 ? (position + 1) % count : (position - 1 + count) % count;
-    setLeaving({ id: lessons[position].id, direction, duration, target });
+    setLeaving({ id: cards[position].id, direction, duration, target });
     if (showHint) {
       setShowHint(false);
       rememberSwipe();
@@ -350,6 +371,8 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
   }
 
   function onPointerDown(event: PointerEvent<HTMLElement>) {
+    // Typing in the "+" card's field (or selecting its text) must not move the card.
+    if ((event.target as HTMLElement).closest("textarea, input")) return;
     gesture.current = { x: event.clientX, y: event.clientY, offset: 0, width: event.currentTarget.offsetWidth, samples: [] };
     dragged.current = false;
   }
@@ -411,25 +434,12 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
     <div className="lesson-deck">
       <div className="deck-heading">
         <h1 className="deck-title">{t("lessons.heading")}</h1>
-        <div className="deck-actions">
-          {/* One dot per lesson waiting; the current one is a longer green bar. A tap brings that lesson on top. */}
-          {several && (
-            <div className="deck-dots">
-              {lessons.map((lesson, dot) => (
-                <button key={lesson.id} type="button" className={dot === shown ? "active" : ""} aria-label={t("lessons.showLesson", { title: plainLessonTitle(lesson.title) })} aria-current={dot === shown} onClick={() => setIndex(dot)} />
-              ))}
-            </div>
-          )}
-          {/* The lesson asked for comes on top of the deck. */}
-          <LessonWish {...wish} full={lessons.length >= maxLessons} onAdded={() => setIndex(0)} />
-          <SettingsButton onClick={onOpenSettings} />
-        </div>
       </div>
       <div className={`deck ${several ? "several" : ""} ${dragging ? "dragging" : ""}`}>
-        {lessons.map((lesson, card) => {
+        {cards.map(({ id, lesson }, card) => {
           const depth = (backward ? position - card + count : card - position + count) % count; // 0 = on top
           const top = depth === 0;
-          const out = leaving?.id === lesson.id ? leaving : null;
+          const out = leaving?.id === id ? leaving : null;
           const step = top ? 0 : Math.max(0, depth - progress) * 10;
           const transform = out
             ? `translateX(${out.direction * 115}%)`
@@ -437,10 +447,10 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
               ? `translateX(${drag}px)`
               : `translate(${step}px, ${-step}px)`;
           const focus = top ? 0 : -1;
-          const classes = ["lesson-card", "deck-card", top ? "top" : "below", top && dragging ? "lifted" : "", out ? "leaving" : "", top && several && showHint ? "nudge" : ""];
+          const classes = ["lesson-card", "deck-card", lesson ? "" : "new-lesson-card", top ? "top" : "below", top && dragging ? "lifted" : "", out ? "leaving" : "", top && several && showHint ? "nudge" : ""];
           return (
             <article
-              key={lesson.id}
+              key={id}
               className={classes.filter(Boolean).join(" ")}
               style={{ transform, zIndex: count - depth, transitionDuration: out ? `${out.duration}ms` : undefined }}
               aria-hidden={!top}
@@ -450,97 +460,101 @@ function LessonDeck({ lessons, language, index, setIndex, onStart, onDismiss, on
               onPointerCancel={top ? onPointerUp : undefined}
               onClickCapture={(event) => onCardClick(event, card, top)}
               // The whole top card opens the lesson; a swipe or a tap on a card below does not (onCardClick).
-              onClick={top ? () => onStart(lesson.id) : undefined}
+              onClick={top && lesson ? () => onStart(lesson.id) : undefined}
             >
+              {/* The lesson asked for comes on top of the deck. */}
+              {!lesson ? <NewLessonCard {...wish} full={lessons.length >= maxLessons} active={top} onAdded={() => setIndex(0)} /> : <>
               <div className="lesson-card-top">
                 <span className={`lesson-source ${lesson.source}`}>✦ {t(sourceLabels[lesson.source])}</span>
                 <button className="lesson-dismiss" type="button" tabIndex={focus} aria-label={t("lessons.dismiss")} onClick={(event) => { event.stopPropagation(); onDismiss(lesson, card); }}><CloseIcon size={16} /></button>
               </div>
               <div className="lesson-hero">
                 <span className="encounter-icon lesson-emoji" aria-hidden="true">{lesson.emoji}</span>
+                {/* Only the headline: the reason and the phrases are shown when the lesson is opened. */}
                 <h2 className="lesson-title"><LessonTitle title={lesson.title} /></h2>
-                <p className="lesson-why">{lesson.why}</p>
-              </div>
-              {/* A preview of the phrases, in the language being learned only: the lesson tells what they mean. */}
-              <div className="lesson-preview">
-                <p className="eyebrow learn-label lesson-meta">{t("lessons.phraseCount", { count: lesson.phrases.length })}</p>
-                <ul className="lesson-phrases" lang={speechCode(language)}>
-                  {lesson.phrases.map((phrase) => <li key={phrase.target}>{phrase.target}</li>)}
-                </ul>
               </div>
               {/* A quiet hint that the card opens; a real button, so the lesson also opens from the keyboard. */}
               <button className="lesson-open" type="button" tabIndex={focus} onClick={(event) => { event.stopPropagation(); onStart(lesson.id); }}>
                 {t("lessons.tapToOpen")} <span aria-hidden="true">›</span>
               </button>
+              </>}
             </article>
           );
         })}
       </div>
-      {several && showHint && <p className="deck-hint">← {t("lessons.swipeHint")} →</p>}
+      {/* Under the deck: arrows to the previous and the next lesson, and one numbered dot per
+          lesson, the current one filled green. A tap on a number brings that lesson on top. */}
+      {several && (
+        <div className="deck-nav">
+          <button className="deck-arrow" type="button" aria-label={t("lessons.previous")} onClick={() => flip(1)}><BackIcon size={20} /></button>
+          <div className="deck-dots">
+            {cards.map(({ id, lesson }, dot) => (
+              <button key={id} type="button" className={`${dot === shown ? "active" : ""} ${lesson ? "" : "new"}`} aria-label={lesson ? t("lessons.showLesson", { title: plainLessonTitle(lesson.title) }) : t("lessons.newTitle")} aria-current={dot === shown} onClick={() => setIndex(dot)}>{lesson ? dot + 1 : <PlusIcon size={15} />}</button>
+            ))}
+          </div>
+          <button className="deck-arrow next" type="button" aria-label={t("lessons.next")} onClick={() => flip(-1)}><BackIcon size={20} /></button>
+        </div>
+      )}
+      {several && showHint && <p className="deck-hint">{t("lessons.swipeHint")}</p>}
     </div>
   );
 }
 
-// No lesson waiting: the AI is preparing some, or the learner is done for today and may ask for
-// one, optionally saying what they want to practise.
-// "+" by the deck's heading: a small bubble comes out of it, where the learner says in a few words
-// what lesson they want. It stays open while the lesson is prepared and closes when it has come.
-// With a full deck the "+" is greyed out and its bubble only says that there can be at most maxLessons.
-function LessonWish({ loading, error, full, onRequest, onAdded }: { loading: boolean; error: string; full: boolean; onRequest: (wish: string) => void; onAdded: () => void }) {
+// The "+" card at the end of the deck: it explains that the app prepares a new lesson from what
+// the learner writes here, and takes the wish. While the lesson is prepared the button shows three
+// bouncing dots; when it has come, the field is emptied and the new lesson comes on top. With a full
+// deck the card only says that there can be at most maxLessons.
+const newLessonCardId = "new-lesson";
+function NewLessonCard({ loading, error, full, active, onRequest, onAdded }: { loading: boolean; error: string; full: boolean; active: boolean; onRequest: (wish: string) => void; onAdded: () => void }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
   const [wish, setWish] = useState("");
   const [sent, setSent] = useState(false); // asked, and the answer has not come yet
-  const [tried, setTried] = useState(false); // asked since the bubble opened, so an error is about this wish
+  const [tried, setTried] = useState(false); // asked from this card, so an error is about this wish
 
   useEffect(() => {
     if (!sent || loading) return;
     setSent(false);
     if (error) return;
-    setOpen(false);
     setWish("");
+    setTried(false);
     onAdded();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sent, loading, error]);
 
-  function toggle() {
-    setOpen(!open);
-    setTried(false);
-  }
   function send() {
-    if (!wish.trim() || loading) return;
+    if (!wish.trim() || loading || full) return;
     setSent(true);
     setTried(true);
     onRequest(wish);
   }
+  const focus = active ? 0 : -1;
 
   return (
-    <div className="wish-anchor">
-      <button className={`settings-button wish-button ${full ? "full" : ""}`} type="button" aria-label={t("lessons.askTitle")} aria-expanded={open} onClick={toggle}>
-        <PlusIcon size={24} />
-      </button>
-      {open && (
-        <>
-          <div className="wish-backdrop" onClick={() => setOpen(false)} />
-          {full ? (
-            <p className="wish-bubble wish-full" role="status">{t("lessons.full", { count: maxLessons })}</p>
-          ) : (
-            <form className="wish-bubble" onSubmit={(event) => { event.preventDefault(); send(); }} onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
-              <input autoFocus maxLength={maxCustomPromptLength} value={wish} disabled={loading} onChange={(event) => setWish(event.target.value)} placeholder={t("lessons.wishPlaceholder")} aria-label={t("lessons.askTitle")} />
-              {/* While the lesson is prepared, the arrow turns into three bouncing dots. */}
-              <button className="wish-send" type="submit" disabled={!wish.trim() || loading} aria-label={loading && sent ? t("lessons.preparing") : t("lessons.suggest")} aria-busy={loading && sent}>
-                {loading && sent ? <span className="wish-dots" aria-hidden="true"><span /><span /><span /></span> : <ArrowIcon size={20} />}
-              </button>
-              {tried && !loading && error && <small className="wish-error" role="alert">{error}</small>}
-            </form>
-          )}
-        </>
+    <>
+      <div className="lesson-card-top">
+        <span className="lesson-source new">✦ {t("lessons.newTitle")}</span>
+      </div>
+      <div className="lesson-hero new-lesson-hero">
+        <span className="encounter-icon lesson-emoji new-lesson-plus" aria-hidden="true"><PlusIcon size={34} /></span>
+        <h2 className="new-lesson-title">{t("lessons.newHeading")}</h2>
+        <p className="new-lesson-explain">{full ? t("lessons.full", { count: maxLessons }) : t("lessons.newExplain")}</p>
+      </div>
+      {!full && (
+        <form className="new-lesson-form" onSubmit={(event) => { event.preventDefault(); send(); }}>
+          <textarea rows={2} tabIndex={focus} maxLength={maxCustomPromptLength} value={wish} disabled={loading && sent} onChange={(event) => setWish(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(); } }} placeholder={t("lessons.wishPlaceholder")} aria-label={t("lessons.newHeading")} />
+          {tried && !loading && error && <small className="wish-error" role="alert">{error}</small>}
+          <button className="primary-button new-lesson-send" type="submit" tabIndex={focus} disabled={!wish.trim() || loading} aria-busy={loading && sent}>
+            {loading && sent ? <><span>{t("lessons.preparing")}</span><span className="wish-dots" aria-hidden="true"><span /><span /><span /></span></> : <><span>{t("lessons.newCreate")}</span><ArrowIcon size={20} /></>}
+          </button>
+        </form>
       )}
-    </div>
+    </>
   );
 }
 
-function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boolean; error: string; onRequest: (wish: string) => void; onOpenSettings: () => void }) {
+// No lesson waiting: the AI is preparing some, or the learner is done for today and may ask for
+// one, optionally saying what they want to practise.
+function EmptyDeck({ loading, error, onRequest }: { loading: boolean; error: string; onRequest: (wish: string) => void }) {
   const { t } = useI18n();
   const [wish, setWish] = useState("");
 
@@ -549,7 +563,6 @@ function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boo
       <div className="lesson-deck">
         <div className="deck-heading">
           <h1 className="deck-title">{t("lessons.heading")}</h1>
-          <SettingsButton onClick={onOpenSettings} />
         </div>
         <div className="lesson-card lesson-card-loading" aria-busy="true">
           <span className="skeleton short" />
@@ -565,7 +578,6 @@ function EmptyDeck({ loading, error, onRequest, onOpenSettings }: { loading: boo
     <div className="deck-empty">
       <div className="deck-heading">
         <h1 className="deck-title">{t("lessons.heading")}</h1>
-        <SettingsButton onClick={onOpenSettings} />
       </div>
       {error ? (
         <div className="error-banner">{error}</div>
@@ -606,13 +618,19 @@ function shortPronunciation(pronunciation: string) {
 }
 
 // The intro of a lesson: the topic in large type and today's phrases floating below it. A tap on
-// a phrase opens its detail; the warm-up follows.
-function LessonIntro({ lesson, language, speaking, onSpeakingChange, onBack, onContinue }: {
+// a phrase opens its detail. Above START, the kind of simulation: the automatic one is already
+// selected, and a tap on the other prepares that one instead. The warm-up follows.
+function LessonIntro({ lesson, language, speaking, onSpeakingChange, simulationKind, onSimulationKind, onOpenSettings, onBack, onContinue }: {
   lesson: Lesson;
   language: string;
   /** Whether the lesson asks the learner to say lines aloud. */
   speaking: boolean;
   onSpeakingChange: (on: boolean) => void;
+  /** The kind of simulation prepared (or being prepared); absent while the AI chooses it. */
+  simulationKind?: SimulationKind;
+  onSimulationKind: (kind: SimulationKind) => void;
+  /** Opens the warm-up settings. */
+  onOpenSettings: () => void;
   onBack: () => void;
   onContinue: () => void;
 }) {
@@ -628,13 +646,15 @@ function LessonIntro({ lesson, language, speaking, onSpeakingChange, onBack, onC
     <section className="learn-screen lesson-intro">
       <div className="result-toolbar">
         <button className="back-icon-button" type="button" aria-label={t("lessons.back")} onClick={onBack}><BackIcon size={25} /></button>
-        {/* Speaking on or off for this lesson: a round icon like the back button; crossed out and grey when off. */}
-        <button className={`back-icon-button speak-toggle ${speaking ? "" : "off"}`} type="button" aria-pressed={speaking} aria-label={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} title={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} onClick={() => onSpeakingChange(!speaking)}>
-          {speaking ? <MicIcon size={24} /> : <MicOffIcon size={24} />}
+        {/* Speaking on or off for this lesson: a pill with the microphone and a short label; crossed out and grey when off. */}
+        <button className={`speak-toggle ${speaking ? "" : "off"}`} type="button" aria-pressed={speaking} aria-label={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} title={t(speaking ? "lessons.speakingOn" : "lessons.speakingOff")} onClick={() => onSpeakingChange(!speaking)}>
+          {speaking ? <MicIcon size={20} /> : <MicOffIcon size={20} />}
+          <span>{t("lessons.speaking")}</span>
         </button>
+        {/* The warm-up settings (which games, how many), next to Speaking. */}
+        <SettingsButton onClick={onOpenSettings} />
       </div>
       <div className="intro-hero">
-        <span className="encounter-icon intro-emoji" aria-hidden="true">{lesson.emoji}</span>
         <p className="eyebrow learn-label intro-eyebrow">{t("lessons.today")}</p>
         <h1 className="intro-title"><LessonTitle title={lesson.title} /></h1>
       </div>
@@ -659,9 +679,19 @@ function LessonIntro({ lesson, language, speaking, onSpeakingChange, onBack, onC
           );
         })}
       </ul>
-      <button className="primary-button intro-continue intro-start" type="button" onClick={onContinue}>
-        {t("lessons.startShort")}
-      </button>
+      <div className="intro-actions intro-continue">
+        <div className="pick-switch simulation-pick" role="group" aria-label={t("settings.simulation")}>
+          {simulationKinds.map((kind) => (
+            <button key={kind} type="button" className={simulationKind === kind ? "active" : ""} aria-pressed={simulationKind === kind} onClick={() => onSimulationKind(kind)}>
+              {kind === "conversation" ? <ChatIcon size={16} /> : <BookOpenIcon size={16} />}
+              {t(kind === "conversation" ? "settings.simConversation" : "settings.simDocument")}
+            </button>
+          ))}
+        </div>
+        <button className="primary-button intro-start" type="button" onClick={onContinue}>
+          {t("lessons.startShort")}
+        </button>
+      </div>
       {opened && <PhraseSheet phrase={opened} language={language} onClose={() => setOpened(null)} />}
     </section>
   );
@@ -700,7 +730,11 @@ function PhraseSheet({ phrase, language, onClose }: { phrase: LessonPhrase; lang
 // ---------------------------------------------------------------- one lesson: the warm-up
 
 /** How one mini-game went: how many phrases were right on the first try, and the ones that were not. */
-type GameResult = { game: MiniGame; right: number; total: number; missed: string[] };
+/** How one mini-game went: the score, the phrases it tested (`practised`) and the ones answered wrong at the first try (`missed`). */
+type GameResult = { game: MiniGame; right: number; total: number; missed: string[]; practised: string[] };
+
+/** What the warm-up of a lesson showed: the phrases it tested and the ones missed; absent without a warm-up. */
+export type WarmupOutcome = { practised: string[]; missed: string[] };
 
 // The warm-up, in focus mode: the app's header and bottom bar are hidden (see onFocusMode), and
 // each mini-game has the whole screen to itself, one after another, with no screen in between.
@@ -715,7 +749,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
   onAskTutor: AskTutor;
   onRetry: () => void;
   onExit: () => void;
-  onDone: () => void;
+  onDone: (outcome: WarmupOutcome) => void;
 }) {
   const { t } = useI18n();
   const [gameIndex, setGameIndex] = useState(0);
@@ -794,7 +828,7 @@ function Warmup({ state, language, lessonTitle, onAskTutor, onRetry, onExit, onD
       {plan && game === "build" && <BuildGame key={`game-${gameIndex}`} exercises={plan.builds} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "match" && <MatchGame key={`game-${gameIndex}`} phrases={plan.phrases} language={language} onStep={step} onTask={setTask} onFinish={finishGame} />}
       {plan && game === "speed" && <SpeedGame key={`game-${gameIndex}`} phrases={plan.phrases} language={language} paused={helperOpen} onStep={step} onTask={setTask} onFinish={finishGame} />}
-      {finished && <WarmupSummary results={results} onDone={onDone} />}
+      {finished && <WarmupSummary results={results} onDone={() => onDone({ practised: Array.from(new Set(results.flatMap((result) => result.practised))), missed: Array.from(new Set(results.flatMap((result) => result.missed))) })} />}
     </section>
   );
 }
@@ -1714,7 +1748,8 @@ function CardsGame({ phrases, language, onStep, onTask, onFinish }: { phrases: W
         game: "cards",
         right: phrases.filter((_, item) => answers[item]).length,
         total: phrases.length,
-        missed: phrases.filter((_, item) => answers[item] === false).map((item) => item.target)
+        missed: phrases.filter((_, item) => answers[item] === false).map((item) => item.target),
+        practised: phrases.map((item) => item.target)
       });
       return;
     }
@@ -1773,7 +1808,8 @@ function BuildGame({ exercises, language, onStep, onTask, onFinish }: { exercise
       game: "build",
       right: results.filter(Boolean).length,
       total: exercises.length,
-      missed: Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.phrase)))
+      missed: Array.from(new Set(exercises.filter((_, index) => results[index] === false).map((exercise) => exercise.phrase))),
+      practised: Array.from(new Set(exercises.map((exercise) => exercise.phrase)))
     });
   }
 
@@ -1912,7 +1948,8 @@ function MatchGame({ phrases, language, onStep, onTask, onFinish }: { phrases: W
       game: "match",
       right: phrases.filter((_, index) => tries[index]).length,
       total: phrases.length,
-      missed: phrases.filter((_, index) => tries[index] === false).map((phrase) => phrase.target)
+      missed: phrases.filter((_, index) => tries[index] === false).map((phrase) => phrase.target),
+      practised: phrases.map((phrase) => phrase.target)
     });
   }
 
@@ -2090,7 +2127,8 @@ function SpeedGame({ phrases, language, paused, onStep, onTask, onFinish }: { ph
         game: "speed",
         right: answers.filter(Boolean).length,
         total: cards.length,
-        missed: Array.from(new Set(cards.filter((_, index) => answers[index] === false).map((item) => phrases[item.phrase].target)))
+        missed: Array.from(new Set(cards.filter((_, index) => answers[index] === false).map((item) => phrases[item.phrase].target))),
+        practised: Array.from(new Set(cards.map((item) => phrases[item.phrase].target)))
       });
     }, answer.right ? 650 : 1700);
     return () => window.clearTimeout(timer);
@@ -2237,8 +2275,6 @@ function GameIcon({ game, size }: { game: MiniGame; size: number }) {
   return <GameGlyph size={size} />;
 }
 
-const simulationLabels = { auto: "settings.simAuto", conversation: "settings.simConversation", document: "settings.simDocument" } as const satisfies Record<PracticeSettings["simulation"], MessageKey>;
-const simulationHints = { auto: "settings.simAutoHint", conversation: "settings.simConversationHint", document: "settings.simDocumentHint" } as const satisfies Record<PracticeSettings["simulation"], MessageKey>;
 
 function SettingsButton({ onClick }: { onClick: () => void }) {
   const { t } = useI18n();
@@ -2326,18 +2362,6 @@ function LearnSettings({ practice, onChange, onClose }: { practice: PracticeSett
         </div>
         {refused && <p className="settings-note" role="status">{t("settings.keepOne")}</p>}
 
-        <div className="settings-section">
-          <span className="eyebrow learn-label">{t("settings.simulation")}</span>
-        </div>
-        <div className="pick-switch three" role="group" aria-label={t("settings.simulation")}>
-          {(["auto", "conversation", "document"] as const).map((kind) => (
-            <button key={kind} type="button" className={practice.simulation === kind ? "active" : ""} aria-pressed={practice.simulation === kind} onClick={() => onChange({ ...practice, simulation: kind })}>
-              {t(simulationLabels[kind])}
-            </button>
-          ))}
-        </div>
-        <small className="settings-explain">{t(simulationHints[practice.simulation])}</small>
-
         <button className="primary-button" type="button" onClick={onClose}>
           <span>{t("settings.done")}</span>
           <span aria-hidden="true">✓</span>
@@ -2367,10 +2391,11 @@ function CardFace({ card, revealed }: { card: Phrase; revealed: boolean }) {
   );
 }
 
-function MyPhrases({ cards, status, markedAt, goal, reviewed, encounterCount, loading, error, onGenerate, onMark, onMove, onDelete }: PhrasesProps) {
+function MyPhrases({ cards, status, markedAt, encounterCount, loading, error, onGenerate, onMark, onMove, onDelete }: PhrasesProps) {
   const { t } = useI18n();
   const [revealed, setRevealed] = useState(false);
-  const [tab, setTab] = useState<CardStatus>("got-it");
+  // The mistakes first: Again is the first list and opens by default, so the learner practises them.
+  const [tab, setTab] = useState<CardStatus>("again");
   const [opened, setOpened] = useState<Phrase | null>(null); // card shown in the overlay
   const [openedRevealed, setOpenedRevealed] = useState(false);
 
@@ -2379,7 +2404,6 @@ function MyPhrases({ cards, status, markedAt, goal, reviewed, encounterCount, lo
   const byRecentMark = (a: Phrase, b: Phrase) => (markedAt[b.id] ?? 0) - (markedAt[a.id] ?? 0);
   const gotIt = cards.filter((card) => status[card.id] === "got-it").sort(byRecentMark);
   const again = cards.filter((card) => status[card.id] === "again").sort(byRecentMark);
-  const filled = Math.min(reviewed, goal);
   const shown = tab === "got-it" ? gotIt : again;
 
   function mark(id: string, next: CardStatus) {
@@ -2401,16 +2425,6 @@ function MyPhrases({ cards, status, markedAt, goal, reviewed, encounterCount, lo
 
   return (
     <>
-      {/* How many cards were practised today, out of the goal from the profile's optional settings. */}
-      <div className="daily-goal" aria-label={t("learn.progress", { reviewed, goal })}>
-        <div className="daily-goal-bar" aria-hidden="true">
-          {Array.from({ length: goal }, (_, index) => (
-            <span key={index} className={index < filled ? "filled" : ""} />
-          ))}
-        </div>
-        <small>{t("learn.today", { reviewed, goal })}</small>
-      </div>
-
       {error && <div className="error-banner">{error}</div>}
 
       {cards.length === 0 ? (
@@ -2449,11 +2463,11 @@ function MyPhrases({ cards, status, markedAt, goal, reviewed, encounterCount, lo
         <div className="review">
           {/* The cards the learner marked, split by the two buttons. */}
           <div className="review-tabs">
-            <button className={`review-tab ${tab === "got-it" ? "active" : ""}`} type="button" aria-pressed={tab === "got-it"} onClick={() => setTab("got-it")}>
-              ✓ {t("learn.gotIt")} <b>{gotIt.length}</b>
-            </button>
             <button className={`review-tab ${tab === "again" ? "active" : ""}`} type="button" aria-pressed={tab === "again"} onClick={() => setTab("again")}>
               ↻ {t("learn.again")} <b>{again.length}</b>
+            </button>
+            <button className={`review-tab ${tab === "got-it" ? "active" : ""}`} type="button" aria-pressed={tab === "got-it"} onClick={() => setTab("got-it")}>
+              ✓ {t("learn.gotIt")} <b>{gotIt.length}</b>
             </button>
           </div>
           <div className="review-list">

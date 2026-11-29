@@ -1,9 +1,10 @@
 "use client";
 
 // Saved screen: the encounters, filtered by category. An encounter has no category until the
-// learner puts it into "Favorites" (starred) or a category of their own. Each row has a category
-// button next to delete. The chips on top stay the same however many categories there are:
-// All, Favorites, More (the learner's own categories, in a dialog) and New.
+// learner stars it (Saved) or puts it into a category of their own. Every encounter with a category
+// counts as Saved, so the ★ chip lists all of them; a star without a category is stored as "Favorites".
+// Each row has a category button next to delete. The chips on top stay the same however many
+// categories there are: All, ★, More (the learner's own categories, in a dialog) and New.
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,6 +15,8 @@ import { scenarioDetails, scenarioLabel } from "./TranslateHome";
 import { useI18n, type I18n } from "../preferences";
 
 const allFilter = "All";
+// How many encounters are listed before the "Show all" button.
+const collapsedCount = 5;
 
 // Colour of each category: text/icon colour and a light background for tags. Favorites is always
 // orange; a custom category gets a colour from its name, so it keeps it when others are added or deleted.
@@ -58,6 +61,18 @@ export function categoryOf(item: Encounter) {
   return item.category || uncategorized;
 }
 
+/** Whether an encounter is starred: it is, as soon as it has any category. */
+function isStarred(item: Encounter) {
+  return categoryOf(item) !== uncategorized;
+}
+
+/** Whether an encounter is listed under a filter: ★ lists every starred one. */
+function inFilter(item: Encounter, filter: string) {
+  if (filter === allFilter) return true;
+  if (filter === favoritesCategory) return isStarred(item);
+  return categoryOf(item) === filter;
+}
+
 // Centred dialog for choosing a category, or (with `onChoose` absent) only creating one.
 function CategoryDialog({ title, current, categories, onChoose, onCreate, onDeleteCategory, onClose }: { title: string; current?: string; categories: string[]; onChoose?: (category: string) => void; onCreate: (name: string) => void; onDeleteCategory: (name: string) => void; onClose: () => void }) {
   const { t, upper } = useI18n();
@@ -78,7 +93,7 @@ function CategoryDialog({ title, current, categories, onChoose, onCreate, onDele
     <div key={category} className={`category-option ${current === category ? "selected" : ""}`}>
       <button className="category-choose" type="button" onClick={() => onChoose?.(category)}>
         <span className="category-icon cat-colored" style={colorStyle(category)}>{category === favoritesCategory ? <StarIcon size={16} filled /> : <FolderIcon size={16} />}</span>
-        <span className="category-name">{categoryName(category, t)}</span>
+        <span className="category-name">{category === favoritesCategory ? t("category.starOnly") : categoryName(category, t)}</span>
         {current === category && <span className="mode-option-check">✓</span>}
       </button>
       {custom && (confirming === category
@@ -101,7 +116,7 @@ function CategoryDialog({ title, current, categories, onChoose, onCreate, onDele
           </div>
         )}
         {onChoose && current && current !== uncategorized && (
-          <button className="category-remove" type="button" onClick={() => onChoose(uncategorized)}><CloseIcon size={14} /> {t("category.removeFrom", { name: categoryName(current, t) })}</button>
+          <button className="category-remove" type="button" onClick={() => onChoose(uncategorized)}><CloseIcon size={14} /> {current === favoritesCategory ? t("category.unstar") : t("category.removeFrom", { name: categoryName(current, t) })}</button>
         )}
         <form className="category-new" onSubmit={(event) => { event.preventDefault(); create(); }}>
           <input value={name} onChange={(event) => setName(event.target.value)} placeholder={t("category.newPlaceholder")} aria-label={t("category.newName")} maxLength={30} autoFocus={!onChoose} />
@@ -146,23 +161,30 @@ function MoreCategoriesDialog({ categories, active, count, onChoose, onCreate, o
 
 export function History({ encounters, categories, onOpen, onDelete, onSetCategory, onCreateCategory, onDeleteCategory }: { encounters: Encounter[]; categories: string[]; onOpen: (item: Encounter) => void; onDelete: (id: string) => void; onSetCategory: (id: string, category: string) => void; onCreateCategory: (name: string) => void; onDeleteCategory: (name: string) => void }) {
   const { t } = useI18n();
-  const [filter, setFilter] = useState(allFilter);
+  // The screen always opens on Favorites.
+  const [filter, setFilterState] = useState<string>(favoritesCategory);
+  const [expanded, setExpanded] = useState(false); // all encounters listed, not only the first few
+  function setFilter(category: string) {
+    setFilterState(category);
+    setExpanded(false);
+  }
   const [assigning, setAssigning] = useState<Encounter | null>(null); // the encounter whose category is being chosen
   const [creating, setCreating] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const filters = [allFilter, favoritesCategory, ...categories];
   const customActive = categories.includes(filter);
   const activeFilter = filters.includes(filter) ? filter : allFilter; // a deleted category falls back to All
-  const shown = activeFilter === allFilter ? encounters : encounters.filter((item) => categoryOf(item) === activeFilter);
-  const count = (category: string) => (category === allFilter ? encounters.length : encounters.filter((item) => categoryOf(item) === category).length);
+  const shown = encounters.filter((item) => inFilter(item, activeFilter));
+  const listed = expanded ? shown : shown.slice(0, collapsedCount);
+  const count = (category: string) => encounters.filter((item) => inFilter(item, category)).length;
 
   return (
     <section className="history-screen">
       <div className="category-chips" role="tablist" aria-label={t("history.categories")}>
         {[allFilter, favoritesCategory].map((category) => (
-          <button key={category} className={`category-chip ${category === activeFilter ? "active" : ""}`} type="button" role="tab" aria-selected={category === activeFilter} onClick={() => setFilter(category)}>
-            {category === favoritesCategory && <StarIcon size={13} filled />}
-            {categoryName(category, t)}
+          // The starred chip shows only its star; its name is for screen readers.
+          <button key={category} className={`category-chip ${category === favoritesCategory ? "starred" : ""} ${category === activeFilter ? "active" : ""}`} type="button" role="tab" aria-selected={category === activeFilter} aria-label={category === favoritesCategory ? t("category.starred") : undefined} onClick={() => setFilter(category)}>
+            {category === favoritesCategory ? <StarIcon size={15} filled /> : categoryName(category, t)}
             <b>{count(category)}</b>
           </button>
         ))}
@@ -178,7 +200,7 @@ export function History({ encounters, categories, onOpen, onDelete, onSetCategor
       </div>
 
       <div className="timeline">
-        {shown.map((item) => {
+        {listed.map((item) => {
           const category = categoryOf(item);
           return (
             <div className="history-row" key={item.id}>
@@ -196,6 +218,7 @@ export function History({ encounters, categories, onOpen, onDelete, onSetCategor
                 <b>›</b>
               </button>
               <button className={`history-category ${category !== uncategorized ? "filed cat-colored" : ""}`} style={category !== uncategorized ? colorStyle(category) : undefined} type="button" aria-label={t("history.categoryOf", { title: item.title, category: categoryName(category, t) })} onClick={() => setAssigning(item)}>
+                {/* The plain star (Saved without a category of its own); a folder for the learner's own categories. */}
                 {category === favoritesCategory ? <StarIcon filled /> : <FolderIcon />}
               </button>
               <button className="history-delete" type="button" aria-label={t("common.deleteItem", { name: item.title })} onClick={() => onDelete(item.id)}>
@@ -204,9 +227,15 @@ export function History({ encounters, categories, onOpen, onDelete, onSetCategor
             </div>
           );
         })}
+        {shown.length > collapsedCount && (
+          <button className="history-expand" type="button" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)}>
+            {expanded ? t("history.showLess") : t("history.showAll", { count: shown.length })}
+            <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
+          </button>
+        )}
         {shown.length === 0 && (
           <p className="history-empty">
-            {activeFilter === allFilter ? t("history.empty") : t("history.emptyCategory", { category: categoryName(activeFilter, t) })}
+            {activeFilter === allFilter ? t("history.empty") : activeFilter === favoritesCategory ? t("history.emptyStarred") : t("history.emptyCategory", { category: categoryName(activeFilter, t) })}
           </p>
         )}
       </div>

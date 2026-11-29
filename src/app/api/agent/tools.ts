@@ -139,7 +139,6 @@ const tools: Record<string, Tool> = {
     properties: {
       topic: text("The situation, short, e.g. \"Paying at a night market\"."),
       focus: text("What the lesson should train, e.g. \"third tone in prices: 少, 五, 九\"."),
-      why: text("One sentence to the learner in their native language: why this lesson now."),
       encounterId: nullable({ type: "string", description: "The encounter the lesson builds on, or null." })
     },
     run: async (args, context) => {
@@ -148,8 +147,7 @@ const tools: Record<string, Tool> = {
       }
       const plan: LessonPlan = {
         topic: field(args, "topic", 80),
-        focus: field(args, "focus", 200),
-        why: field(args, "why", 200)
+        focus: field(args, "focus", 200)
       };
       const id = encounterId(args, "encounterId", context);
       if (id) plan.encounterId = id;
