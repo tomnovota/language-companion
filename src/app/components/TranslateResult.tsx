@@ -1,75 +1,23 @@
-// Result screen of Translate: back to History, ORIGINAL and TRANSLATION as rendered Markdown
-// (one pair per photo, with tabs to switch between them), a "What to do" tips panel and a
+// Result screen of Translate: back to History, the photos (the chosen one opens full screen) with
+// the 💡 tips button beside them, the text of the chosen photo as one card laid out like the scene
+// (SceneText: translation shown, original revealed on a tap), and a
 // follow-up conversation that takes typed or spoken questions and an optional photo.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Encounter } from "../contract";
+import { useEffect, useRef, useState } from "react";
+import { detectLanguage, type Encounter } from "../contract";
 import { readPhotoFile } from "../photos";
 import { useDictation } from "../speech";
-import { BackIcon, CloseIcon, GalleryIcon, MicIcon } from "./Icons";
+import { getSupabase, photoBucket } from "../supabaseClient";
+import { BackIcon, CloseIcon, ExpandIcon, GalleryIcon, MicIcon, StarIcon } from "./Icons";
 import { Markdown } from "./Markdown";
+import { SceneText } from "./SceneText";
 import { useI18n } from "../preferences";
-
-// Texts longer than this many lines (e.g. a whole menu) start collapsed, showing only their first lines.
-const collapseAfterLines = 6;
 
 // The messages of the current conversation. Assistant messages before the first question
 // (the automatic intro line of older encounters) are not part of it.
 function conversationOf(messages: Encounter["messages"]) {
   const firstQuestion = messages.findIndex((message) => message.role === "user");
   return firstQuestion === -1 ? [] : messages.slice(firstQuestion);
-}
-
-// A card with a header and a rendered Markdown text. A long text starts collapsed to a short
-// preview; tapping the header or "Show all" opens it, tapping the header again closes it.
-// previewHeight is the height of the closed preview, in em.
-function CollapsibleCard({ className, labelClassName, label, text, textClassName, previewHeight }: { className: string; labelClassName: string; label: string; text: string; textClassName?: string; previewHeight: string }) {
-  const { t } = useI18n();
-  const lineCount = text.split("\n").length;
-  const collapsible = lineCount > collapseAfterLines;
-  const [expanded, setExpanded] = useState(!collapsible);
-  const [fullHeight, setFullHeight] = useState<number>();
-  const bodyRef = useRef<HTMLDivElement>(null);
-
-  // The rendered Markdown is measured instead of counted in lines: headings and tables are taller
-  // than plain lines. The observer re-measures after late layout changes, such as web fonts loading.
-  useLayoutEffect(() => {
-    const element = bodyRef.current;
-    if (!element) return;
-    const measure = () => setFullHeight(element.scrollHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [text, expanded]);
-
-  return (
-    <div className={className}>
-      {collapsible ? (
-        <button className={`${labelClassName} card-toggle`} type="button" aria-expanded={expanded} onClick={() => setExpanded((open) => !open)}>
-          {label}
-          <span className="card-chevron">{expanded ? "▴" : "▾"}</span>
-        </button>
-      ) : (
-        <div className={`${labelClassName} card-toggle`}>
-          {label}
-        </div>
-      )}
-      {/* max-height animates between the preview and the full height of the Markdown. */}
-      <div
-        ref={bodyRef}
-        className={`collapsible-text ${expanded ? "" : "collapsed"}`}
-        style={collapsible ? { maxHeight: expanded ? `${fullHeight ?? 4000}px` : previewHeight } : undefined}
-      >
-        <Markdown text={text} className={textClassName} />
-      </div>
-      {collapsible && !expanded && (
-        <button className="show-all-button" type="button" onClick={() => setExpanded(true)}>
-          {t("result.showAll")}
-        </button>
-      )}
-    </div>
-  );
 }
 
 // At most this many tips are shown, even when the model returns more.
@@ -116,11 +64,41 @@ function insideScrollable(target: EventTarget) {
   return Boolean(box && box.scrollWidth > box.clientWidth);
 }
 
-export function TranslateResult({ active, question, setQuestion, onAsk, onBack, error, nativeLanguage }: { active: Encounter; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; error: string; nativeLanguage: string }) {
-  const { t, upper } = useI18n();
+// A photo of the encounter shown whole, on black. The small preview shows at once; the full photo
+// is fetched from storage (a short-lived signed link) and replaces it when it has loaded.
+function PhotoViewer({ thumbnail, path, label, onClose }: { thumbnail?: string; path?: string; label: string; onClose: () => void }) {
+  const { t } = useI18n();
+  const [full, setFull] = useState("");
+
+  useEffect(() => {
+    if (!path) return;
+    let cancelled = false;
+    getSupabase().storage.from(photoBucket).createSignedUrl(path, 600).then(({ data }) => {
+      if (!cancelled && data?.signedUrl) setFull(data.signedUrl);
+    }, () => undefined);
+    return () => { cancelled = true; };
+  }, [path]);
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [onClose]);
+
+  return (
+    <div className="result-photo-viewer" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      {thumbnail && <img className="result-photo blurry" src={thumbnail} alt={full ? "" : label} />}
+      {full && <img className="result-photo" src={full} alt={label} />}
+      <button className="photo-viewer-close" type="button" aria-label={t("result.closePhoto")} onClick={onClose}><CloseIcon size={20} /></button>
+    </div>
+  );
+}
+
+export function TranslateResult({ active, streaming, answerDraft, question, setQuestion, onAsk, onBack, onToggleSaved, error, nativeLanguage, learningLanguage }: { active: Encounter; streaming: boolean; answerDraft: string; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; onToggleSaved: (saved: boolean) => void; error: string; nativeLanguage: string; learningLanguage: string }) {
+  const { t } = useI18n();
   const [pending, setPending] = useState<{ text: string; photo: string } | null>(null); // asked, waiting for the answer
   const [tipsOpen, setTipsOpen] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
+  const [viewing, setViewing] = useState(false); // the chosen photo is open full screen
   const [photo, setPhoto] = useState(""); // attached to the next question
   const [photoError, setPhotoError] = useState("");
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -131,10 +109,13 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
   const tips = capTips(active.whatToDo);
   const pages = active.pages;
   const page = pages[Math.min(pageIndex, pages.length - 1)];
+  const hasPhotos = pages.some((item) => item.thumbnail || item.photo);
+  const showTabs = pages.length > 1 || hasPhotos;
+  const hasTips = Boolean(tips.trim());
   const dictation = useDictation(!pending, question, setQuestion);
 
   function ask() {
-    if ((!question.trim() && !photo) || pending) return;
+    if ((!question.trim() && !photo) || pending || streaming) return;
     dictation.stop();
     setPending({ text: question.trim(), photo });
     const attached = photo;
@@ -177,46 +158,65 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
         <button className="back-icon-button" type="button" aria-label={t("result.back")} onClick={onBack}>
           <BackIcon />
         </button>
+        {/* Saved = any category (the plain star or one of the learner's own); tapping a filled star removes it from Saved. */}
+        <button className={`result-star ${active.category ? "starred" : ""}`} type="button" disabled={streaming} aria-pressed={Boolean(active.category)} aria-label={active.category ? t("category.unstar") : t("result.save")} onClick={() => onToggleSaved(!active.category)}>
+          <StarIcon size={20} filled={Boolean(active.category)} />
+        </button>
       </div>
 
       {/* One compact headline for the encounter */}
       <div className="result-heading">
-        <h1 className="page-title">{active.title}</h1>
+        <h1 className={`page-title ${active.title ? "" : "pending-title"}`}>{active.title || t("camera.readingShort")}</h1>
       </div>
 
-      {/* One tab per photo: its preview (or number) and position. */}
-      {pages.length > 1 && (
-        <div className="page-tabs" role="tablist" aria-label={t("result.photos")}>
-          {pages.map((item, index) => (
-            <button key={index} className={`page-tab ${index === pageIndex ? "active" : ""}`} type="button" role="tab" aria-selected={index === pageIndex} aria-label={t("photo.label", { n: index + 1 })} onClick={() => setPageIndex(index)}>
-              {item.thumbnail ? <img src={item.thumbnail} alt="" /> : null}
-              <b>{index + 1}</b>
-            </button>
-          ))}
-          <span className="page-count">{pageIndex + 1} / {pages.length}</span>
-        </div>
-      )}
-
-      {/* Original text (typed, or read from the photo) and its translation. The keys reset the open/closed state for another encounter or page. */}
-      <div className="page-pair" key={`${active.id}-${pageIndex}`} onTouchStart={(event) => { swipeStartX.current = insideScrollable(event.target) ? null : event.touches[0].clientX; }} onTouchEnd={handleSwipeEnd}>
-        <CollapsibleCard className="source-card" labelClassName="source-label" label={upper(pages.length > 1 ? t("result.originalPhoto", { n: pageIndex + 1 }) : t("result.original"))} text={page.original} previewHeight="7em" />
-        <CollapsibleCard className="result-card" labelClassName="result-label" label={upper(t("result.translation"))} text={page.translation} textClassName="translation" previewHeight="8em" />
-      </div>
-
-      {/* The most useful tips for the chosen mode, at most three; empty in "Just translate" when there is no tip. */}
-      {tips.trim() && (
-        <div className={`tips ${tipsOpen ? "open" : ""}`}>
-          <button className="tips-toggle" type="button" aria-expanded={tipsOpen} onClick={() => setTipsOpen((open) => !open)}>
-            <span className="tips-toggle-label">{t("result.whatToDo")}</span>
-            <span className="tips-chevron">{tipsOpen ? "▴" : "▾"}</span>
-          </button>
-          {tipsOpen && (
-            <div className="tips-panel">
-              <Markdown text={tips} />
+      {/* The photos in the order taken, and the 💡 tips button on the right. The chosen photo is
+          larger and opens full screen when tapped again; another one is chosen with one tap. */}
+      {(showTabs || hasTips) && (
+        <div className="result-strip">
+          {showTabs && (
+            <div className="page-tabs" role="tablist" aria-label={t("result.photos")}>
+              {pages.map((item, index) => {
+                const selected = index === pageIndex;
+                const openable = selected && Boolean(item.thumbnail || item.photo);
+                return (
+                  <button
+                    key={index}
+                    className={`page-tab ${selected ? "active" : ""}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={openable ? t("result.openPhoto", { n: index + 1 }) : t("photo.label", { n: index + 1 })}
+                    onClick={() => (openable ? setViewing(true) : setPageIndex(index))}
+                  >
+                    {item.thumbnail ? <img src={item.thumbnail} alt="" /> : <b>{index + 1}</b>}
+                    {openable && <span className="page-tab-open" aria-hidden="true"><ExpandIcon size={13} /></span>}
+                  </button>
+                );
+              })}
             </div>
+          )}
+          {hasTips && (
+            <button className={`tips-button ${tipsOpen ? "open" : ""}`} type="button" aria-label={t("result.whatToDo")} aria-expanded={tipsOpen} onClick={() => setTipsOpen((open) => !open)}>
+              <span aria-hidden="true">💡</span>
+              <span className="tips-chevron" aria-hidden="true">{tipsOpen ? "▴" : "▾"}</span>
+            </button>
           )}
         </div>
       )}
+
+      {/* The most useful tips for the chosen mode, at most three: page-wide, pushing the texts down. */}
+      {hasTips && tipsOpen && (
+        <div className="tips open">
+          <div className="tips-panel">
+            <Markdown text={tips} />
+          </div>
+        </div>
+      )}
+
+      {/* The text of the chosen photo, laid out like the scene. The key resets what is revealed for another encounter or page. */}
+      <div className="page-pair" key={`${active.id}-${pageIndex}`} onTouchStart={(event) => { swipeStartX.current = insideScrollable(event.target) ? null : event.touches[0].clientX; }} onTouchEnd={handleSwipeEnd}>
+        <SceneText page={page} streaming={streaming} language={active.languages.from && active.languages.from !== detectLanguage ? active.languages.from : learningLanguage} />
+      </div>
 
       {/* Conversation about this situation: the learner's questions on the right, the replies on the left */}
       {(conversation.length > 0 || pending) && (
@@ -233,11 +233,12 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
                 {pending.photo && <img className="message-photo" src={pending.photo} alt={t("result.attachedPhoto")} />}
                 {pending.text}
               </div>
-              <div className="message ai thinking">{t("result.thinking")}</div>
+              {answerDraft ? <div className="message ai"><Markdown text={answerDraft} /></div> : <div className="message ai thinking">{t("result.thinking")}</div>}
             </>
           )}
         </div>
       )}
+      {viewing && <PhotoViewer key={pageIndex} thumbnail={page.thumbnail} path={page.photo} label={t("photo.label", { n: pageIndex + 1 })} onClose={() => setViewing(false)} />}
       {shownError && <div className="error-banner followup-error">{shownError}</div>}
       <div ref={conversationEndRef} />
 
@@ -253,7 +254,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
         <button className="ask-icon" type="button" aria-label={t("result.attachPhoto")} onClick={() => photoInputRef.current?.click()} disabled={Boolean(pending)}><GalleryIcon size={19} /></button>
         <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={dictation.listeningLanguage ? t("common.listening") : photo ? t("result.askPhoto") : t("result.askAnything")} aria-label={t("result.askAria")} />
         <button className={`ask-icon ${dictation.listeningLanguage ? "active" : ""}`} type="button" aria-label={dictation.listeningLanguage ? t("dictation.stop") : t("result.dictate")} onClick={() => (dictation.listeningLanguage ? dictation.stop() : dictation.start(nativeLanguage))} disabled={Boolean(pending)}><MicIcon size={19} /></button>
-        <button className="ask-send" type="submit" aria-label={t("result.ask")} disabled={(!question.trim() && !photo) || Boolean(pending)}>↑</button>
+        <button className="ask-send" type="submit" aria-label={t("result.ask")} disabled={(!question.trim() && !photo) || Boolean(pending) || streaming}>↑</button>
         <input ref={photoInputRef} type="file" accept="image/*" hidden onChange={attachPhoto} />
       </form>
     </section>

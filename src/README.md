@@ -2,12 +2,12 @@
 
 Language Companion is a minimalistic, mobile-first web POC for the Language Companion concept. It demonstrates how a learner can turn a confusing real-world situation into immediate help and a reusable learning activity.
 
-The POC uses Next.js 14, the App Router, React, and TypeScript. Translation, follow-up and flashcard requests use OpenAI's Chat Completions API with structured JSON output through a server-side Next.js route. The model answers in Markdown, which the result screen renders with `react-markdown` and `remark-gfm`, so headings, lists and menu tables keep their structure. The default profile describes an English-speaking exchange student in Taiwan, and a seeded Taiwanese breakfast encounter is available in History for exploring the interface before making a request.
+The POC uses Next.js 14, the App Router, React, and TypeScript. Translation, follow-up and flashcard requests use OpenAI's Chat Completions API with structured JSON output through a server-side Next.js route; every call goes through `app/api/openai.ts`, which picks the model of each task (overridable with `AI_MODEL_<TASK>`), sets a timeout, turns refusals and cut-off answers into readable errors and logs one `[ai]` line per call with its tokens and time. A translation streams in as the pieces of text of the scene (a title, a heading, a menu item, a button, a warning…), each with its original and translation, which the result screen lays out like the photo as they arrive; follow-up answers stream as well; tips and chat answers are Markdown, rendered with `react-markdown` and `remark-gfm`. The default profile describes an English-speaking exchange student in Taiwan, and a seeded Taiwanese breakfast encounter is available in History for exploring the interface before making a request.
 
 ## Demonstrated workflow
 
 1. Set learner profile and context.
-2. Take a photo or paste text.
+2. Take a photo, or speak or type in a Conversate chat.
 3. Receive a translation and practical next steps.
 4. Ask an AI follow-up question.
 5. Reopen the encounter from History.
@@ -30,9 +30,9 @@ personalized card practice
 The UI is presented inside a centered phone frame on larger screens and expands to a full-width mobile layout on smaller screens. Translate is the landing screen. The app has four screens; the bottom navigation opens Saved, Translate and Learn, while Profile opens from the header:
 
 - **Profile** — no page headline: **Main settings** holds native language, learning language, destination, travel reason, level and the cards-to-practise-per-day goal; **Additional** expands fields for nationality, age, occupation, a personal note and **Personalize Language Companion**, a free-text request that shapes the AI's answers and cards.
-- **Translate** — the camera-first input screen for taking a photo or picking one from the gallery, for typing or dictating text, for selecting a help mode, and for choosing the language pair. Its result screen shows a back arrow to History, the original text and the translation as rendered Markdown, a **What to do** panel, and a conversation about the situation.
-- **History** — the saved encounters without any page headline: each row shows the icon of the help mode it came from, its title and the date and time it was saved (`yyyy/mm/dd hh:mm`), and a trash button deletes it from history and from the material the Learn screen uses. The toast offers **Undo**.
-- **Learn** — no page headline. A daily bar shows how many cards were practised today out of the goal from the profile's **Main settings** (10 by default). Above an Anki-style card sits the situation where the word or phrase is useful; tapping the card reveals the meaning and a pronunciation written for the learner's native language. **Again** and **Got it** mark the card, and the two tabs below list the cards marked with each of them, most recently marked first and stamped with the date they were marked (`yyyy/mm/dd`), with a delete button and a card view that can move a card to the other tab. Practice never stops: as soon as every card has a mark, a new batch the size of the daily goal is requested automatically, and the cards already practised stay in the lists.
+- **Translate** — the camera-first input screen with two modes, switched by a camera and a conversation icon: taking a photo or picking one from the gallery, and Conversate, where text is typed or spoken. It also selects a help mode and the language pair. A custom prompt can be typed or dictated, and saved under a name (`profile.prompts`) so it appears in the help-mode menu next time. **Conversate** mode is a chat between the learner (right, native language) and a local person (left, foreign language): under the lines so far, each side always has an empty bubble where it can type or speak its next line. A translated line of the learner is read aloud for the local person with a natural voice (OpenAI text to speech), and 🔊 reads any line again; the browser's voice takes over when that fails. Its result screen shows a back arrow to History, the photos in the order taken (the chosen one is larger; tapping it again opens it full screen) with a small 💡 button beside them that opens the tips page-wide below, the text of the chosen photo as one card laid out like the scene, and a conversation about the situation. The card shows every piece in the learner's language; tapping a piece reveals its original with 🔊 (and, in a conversation, its pronunciation), and **Show originals** reveals them all. A ☆ at the top right saves the translation to Saved. A conversation from Conversate shows as chat bubbles in the same way.
+- **History** — the saved encounters without any page headline. It opens on the ★ Saved filter, which lists every saved item: one saved with the plain star, or put into any category (shown with a folder). It lists the first five, with **Show all** under them: each row shows the icon of the help mode it came from, its title and the date and time it was saved (`yyyy/mm/dd hh:mm`), and a trash button deletes it from history and from the material the Learn screen uses. The toast offers **Undo**.
+- **Learn** — no page headline. In **My phrases**, above an Anki-style card sits the situation where the word or phrase is useful; tapping the card reveals the meaning and a pronunciation written for the learner's native language. **Again** and **Got it** mark the card, and the two tabs below list the cards marked with each of them (**Again** first and open by default, so the mistakes come first), most recently marked first and stamped with the date they were marked (`yyyy/mm/dd`), with a delete button and a card view that can move a card to the other tab. Practice never stops: as soon as every card has a mark, a new batch the size of the daily goal is requested automatically, and the cards already practised stay in the lists. A finished lesson also adds its phrases to these cards: the ones its warm-up tested and the learner got right at the first try are marked **Got it**, all others **Again** (`addLessonPhrases` in `app/page.tsx`).
 
 Clicking Translate or the app name clears the active encounter and starts a new conversation. Opening an item from History intentionally restores that saved conversation.
 
@@ -59,8 +59,9 @@ dev/
 │   │       └── route.ts    # server-side OpenAI integration
 │   ├── components/
 │   │   ├── Icons.tsx           # line icons
-│   │   ├── Learn.tsx           # Anki card, daily bar, Got it / Again lists
+│   │   ├── Learn.tsx           # lessons, warm-up, simulation, My phrases (Again / Got it lists)
 │   │   ├── Markdown.tsx        # rendered Markdown (headings, lists, tables)
+│   │   ├── SceneText.tsx       # the translated text laid out like the scene, original on a tap
 │   │   ├── TranslateHome.tsx   # camera-first input screen
 │   │   └── TranslateResult.tsx # result screen: cards, tips, conversation
 │   ├── contract.ts       # AI contract: profile, requests, model input, results, schemas
@@ -85,8 +86,8 @@ dev/
 - [`app/contract.ts`](./app/contract.ts) is the AI contract: the domain types (`Profile`, `Encounter`, `Phrase`), the `POST /api/companion` requests, the JSON the model receives, the JSON it must return, the strict schemas, the runtime parsers, the shared limits and the helpers `learnerForModel`, `dailyGoalOf` and `isScenario`. Add a field here first and the compiler points at every place that handles it.
 - [`app/page.tsx`](./app/page.tsx) is the main client component. It defines the screen state, forms, history, flashcards, chat, navigation, sign-in gate, sync with the database and browser copy (via `app/sync.ts`), and the three request builders (`createTranslation`, `askFollowUp`, `generateCards`).
 - [`app/components/TranslateHome.tsx`](./app/components/TranslateHome.tsx) is the camera-first input screen: live camera and photo preview, gallery picker, text field with browser dictation, the help-mode menu, the language pair picker and the profile shortcut.
-- [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) is the result screen: the back button, the ORIGINAL and TRANSLATION cards with collapsible Markdown, the "What to do" tips panel (at most three tips, enforced in `capTips`), and the conversation with the question field.
-- [`app/components/Learn.tsx`](./app/components/Learn.tsx) is the Learn screen: the daily practice bar, the Anki card with its situation line, the Again and Got it buttons, the two review lists, and the card view that moves a card between them.
+- [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) is the result screen: the back button and ☆, the photo strip with the full-screen viewer, the scene card (`SceneText`), the 💡 tips panel ("What to do") (at most three tips, enforced in `capTips`), and the conversation with the question field.
+- [`app/components/Learn.tsx`](./app/components/Learn.tsx) is the Learn screen: the Anki card with its situation line, the Again and Got it buttons, the two review lists, and the card view that moves a card between them.
 - [`app/components/Markdown.tsx`](./app/components/Markdown.tsx) renders the Markdown texts (headings, lists, GitHub-flavored tables) for those cards. Wide menu tables scroll sideways inside the card, and raw HTML stays disabled.
 - [`app/api/companion/route.ts`](./app/api/companion/route.ts) is the server-only POST endpoint at `/api/companion`. It validates the request, builds the model input, calls OpenAI, and turns the answer into a typed result with the parsers from `contract.ts`.
 - [`app/api/companion/prompts.ts`](./app/api/companion/prompts.ts) holds the system prompts: `translateSystemPrompt`, `followUpSystemPrompt`, `learnSystemPrompt` and the per-help-mode instructions.
@@ -102,7 +103,7 @@ dev/
 These types are defined in [`app/contract.ts`](./app/contract.ts):
 
 - `Profile` stores native language, learning language, destination, travel reason, level, optional personal context, the personalisation request, and the daily card goal. It is sent to the model in full by the translate and learn actions.
-- `Encounter` stores when it was saved, the title, situation, help mode, language pair, the original and translated Markdown, the tips, and the chat messages.
+- `Encounter` stores when it was saved, the title, situation, help mode, language pair, one page per photo (its pieces, the layout and the plain original and translation built from them), the tips, and the chat messages.
 - `Phrase` is one Anki-style card: an id, the target-language word or phrase, its meaning, a pronunciation written for the learner, and the situation where it is useful.
 - `CardStatus` is `"got-it"` or `"again"`, the mark of a practised card.
 - `Message` stores an AI or user chat message.
@@ -118,7 +119,7 @@ These types are defined in [`app/contract.ts`](./app/contract.ts):
 | Scenario and text input | `Translate` in [`app/page.tsx`](./app/page.tsx) |
 | Result screen | `TranslateResult` in [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) |
 | Markdown rendering (headings, lists, tables) | `Markdown` in [`app/components/Markdown.tsx`](./app/components/Markdown.tsx) |
-| "What to do" tips | `tipsOpen` state, the `tips` block and `capTips` (at most three tips) in [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) |
+| 💡 tips ("What to do") | `tipsOpen` state, the `tips` block and `capTips` (at most three tips) in [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) |
 | Conversation about the encounter | `conversationOf` and the `chat` block in [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) |
 | AI translation | `createTranslation` in [`app/page.tsx`](./app/page.tsx), the `translate` action in [`route.ts`](./app/api/companion/route.ts), and `translateSystemPrompt` in [`prompts.ts`](./app/api/companion/prompts.ts) |
 | AI follow-up | `askFollowUp` in [`app/page.tsx`](./app/page.tsx), the `followUp` action in [`route.ts`](./app/api/companion/route.ts), and `followUpSystemPrompt` in [`prompts.ts`](./app/api/companion/prompts.ts) |
@@ -129,7 +130,7 @@ These types are defined in [`app/contract.ts`](./app/contract.ts):
 | Delete an encounter | `deleteEncounter`, the undo toast and `history-delete` in [`app/page.tsx`](./app/page.tsx) |
 | Flashcard practice | `Learn` in [`app/components/Learn.tsx`](./app/components/Learn.tsx) |
 | Flashcard generation | `generateCards` in [`app/page.tsx`](./app/page.tsx), the `learn` action in [`route.ts`](./app/api/companion/route.ts), and `learnSystemPrompt` in [`prompts.ts`](./app/api/companion/prompts.ts) |
-| Daily practice bar | `dailyGoal`, `reviewed` and `markCard` in [`app/page.tsx`](./app/page.tsx); `dailyGoalOf` in [`app/contract.ts`](./app/contract.ts) |
+| Daily card goal (batch size of new cards; no longer shown as a bar) | `dailyGoal`, `reviewed` and `markCard` in [`app/page.tsx`](./app/page.tsx); `dailyGoalOf` in [`app/contract.ts`](./app/contract.ts) |
 | Persistence | `app/state.ts` (data shape, defaults), `app/sync.ts` (database + browser copy), `supabase/schema.sql` |
 | Date stamps | `formatDateTime` and `formatDate` in [`app/format.ts`](./app/format.ts) |
 | Navigation | `NavButton` and the `<nav>` block in [`app/page.tsx`](./app/page.tsx) |
@@ -188,10 +189,10 @@ Input JSON for the model (`TranslateModelInput`):
 | `learner` | the complete profile |
 | `context.localTime` | the learner's local date and time |
 
-Output JSON (`translationJsonSchema`): `title`, `situation`, `original`, `translation` and `whatToDo`, all Markdown. `translateSystemPrompt` asks the model to:
+Output JSON (`translationJsonSchema`): `title`, `situation`, `layout` (what the scene is, in a word or two), `pieces` and `whatToDo` (Markdown). Each piece (`TextPiece`) has `role`, `original`, `translation`, `pronunciation`, `value` (a price, time, number or code, kept as written), `group` (pieces in one area of the scene share it) and `align`. `role` is one of `pieceRoles` (title, heading, text, item, label, field, button, note, warning, small) when one fits, and otherwise any short word the model chooses (stamp, handwriting…), which the screen shows plainly with a small tag. The server also joins the pieces into plain `original` and `translation` texts (`piecesAsText`) for follow-ups, lessons and the summary. `translateSystemPrompt` asks the model to:
 
-- keep every word, number, price and the order of `original`, while adding structure: `##` headings for sections, a GFM table for a price list, `-` items for other separate lines, never bare lines or one merged paragraph;
-- give `translation` the same structure and translate completely, never summarising or skipping;
+- list the pieces in reading order, one per line, entry, button or field, never merging lines or splitting a sentence, with every original exactly as written;
+- translate every piece completely, never summarising or skipping;
 - separate literal meaning from practical advice and keep `whatToDo` to at most three tips;
 - write the target-language phrase, and any word in the language being learned, in the script and regional variant of that language (Traditional characters and Taiwan usage for Traditional Chinese, never Simplified);
 - adapt the response to language level, destination, reason for staying and the personalisation request, without repeating sensitive details;

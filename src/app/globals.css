@@ -63,6 +63,8 @@ h2 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
 .result-toolbar { display: flex; align-items: center; margin-bottom: 6px; }
 .back-icon-button { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -8px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
 .back-icon-button:active { background: var(--mint); }
+.result-star { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 -8px 0 auto; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--muted); }
+.result-star.starred { color: #d98a1f; }
 .input-panel, .source-card, .result-card, .photo-card, .form-card { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; }
 .input-panel { padding: 14px; }
 textarea, input, select { border: 0; outline: none; color: var(--ink); background: transparent; width: 100%; }
@@ -96,11 +98,6 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .learn-screen { display: grid; gap: 16px; }
 
 /* One bar per card of the daily goal, filled as the learner practises. */
-.daily-goal { display: grid; gap: 7px; }
-.daily-goal-bar { display: flex; gap: 4px; }
-.daily-goal-bar span { flex: 1; height: 7px; border-radius: 999px; background: var(--track); transition: background .25s; }
-.daily-goal-bar span.filled { background: var(--green-fill); }
-.daily-goal small { color: var(--muted); font-size: 13px; }
 
 /* The situation in which the current card is useful. */
 .card-situation { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
@@ -210,20 +207,18 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .photo-reading { position: absolute; left: 50%; top: 50%; margin: 0; padding: 10px 16px; border-radius: 999px; background: var(--paper); color: var(--green); font-size: 13px; font-weight: 600; transform: translate(-50%, -50%); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 .camera-message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 48px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
-.text-panel { display: flex; flex: 1; flex-direction: column; gap: 10px; animation: fade-in .25s ease-out; }
-.text-panel textarea { flex: 1; resize: none; }
-.text-panel .secondary-button { align-self: flex-start; padding: 0; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 /* Glass pill: readable on any camera picture. The 50px bottom margin keeps it clear of the middle
    circle of the bar, which sticks out 39px above the bar. The thumb is moved with transform (see InputModeSwitch). */
-.input-mode-switch { position: relative; display: flex; width: 264px; margin: 2px auto 50px; padding: 3px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px); box-shadow: 0 4px 14px #25312d1f; touch-action: none; user-select: none; }
-.input-mode-button { position: relative; flex: 1; padding: 9px 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 12px "DM Mono", monospace; letter-spacing: 1.4px; text-transform: uppercase; transition: color .25s; }
+.input-mode-switch { position: relative; display: flex; width: 148px; margin: 2px auto 50px; padding: 3px; border: 1px solid var(--glass-line); border-radius: 999px; background: var(--glass); backdrop-filter: blur(12px); box-shadow: 0 4px 14px #25312d1f; touch-action: none; user-select: none; }
+.input-mode-button { position: relative; display: grid; flex: 1; place-items: center; padding: 7px 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 12px "DM Mono", monospace; letter-spacing: 1.4px; text-transform: uppercase; transition: color .25s; }
 .input-mode-button.active { color: #fff; }
-.input-mode-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px; background: var(--green-fill); box-shadow: 0 2px 8px #3b755b55; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.input-mode-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: 999px; background: var(--green-fill); box-shadow: 0 2px 8px #3b755b55; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 .input-mode-thumb.dragging { transition: none; }
 /* Over the camera picture the pill is more see-through, with white text that has a soft shadow. */
 .camera-mode .input-mode-switch { border-color: #ffffff59; background: #ffffff2e; box-shadow: 0 4px 14px #00000026; }
-.camera-mode .input-mode-button { color: #fff; text-shadow: 0 1px 3px #00000080; }
+.camera-mode .input-mode-button { color: #fff; text-shadow: 0 1px 3px #00000080; filter: drop-shadow(0 1px 2px #00000080); }
+.camera-mode .input-mode-button.active { filter: none; }
 .camera-mode .input-mode-button.active { text-shadow: none; }
 @media (min-width: 600px) { .camera-home { height: calc(100vh - 60px); } }
 
@@ -253,7 +248,6 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 @media (min-width: 600px) { .sheet-overlay { padding-bottom: 30px; } .bottom-sheet, .card-sheet { border-radius: 18px; } }
 
 /* Dictation (text mode): the action row turns into a green "listening" pill; the text field glows. */
-.text-panel.listening { border-color: var(--green); animation: listening-glow 1.6s ease-in-out infinite; }
 @keyframes listening-glow { 50% { box-shadow: 0 0 0 4px #3b755b26; } }
 .listening-pill { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 8px 0 20px; border-radius: 999px; background: var(--green-fill); color: #fff; box-shadow: 0 8px 18px #3b755b40; transform-origin: right center; animation: pill-grow .3s cubic-bezier(.2, .8, .2, 1); }
 @keyframes pill-grow { from { opacity: 0; transform: scaleX(.4); } to { opacity: 1; transform: none; } }
@@ -357,8 +351,6 @@ button.card-toggle { cursor: pointer; }
 .nav-center.stop .nav-center-circle { background: var(--paper); color: var(--green); box-shadow: 0 0 0 5px var(--nav-ring), inset 0 0 0 2px var(--green); }
 .stop-square { width: 16px; height: 16px; border-radius: 3px; background: var(--green-fill); }
 /* Next to the middle circle; positioned on its own, so Learn stays where it is on every screen. */
-.nav-side { position: absolute; left: calc(50% + 42px); top: 2px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); animation: side-in .25s ease-out; }
-.nav-side:disabled { opacity: .45; cursor: not-allowed; }
 @keyframes center-in { from { opacity: .6; transform: scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes side-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 /* Camera screen: the app's navigation is hidden and the camera screen's own bar sits in the page. */
@@ -441,29 +433,32 @@ button.card-toggle { cursor: pointer; }
 .shutter-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: shutter-flash .35s ease-out forwards; }
 @keyframes shutter-flash { from { opacity: .7; } to { opacity: 0; } }
 .camera-view .photo-preview + .photo-reading { z-index: 1; }
-.photo-tray { display: flex; align-items: center; gap: 10px; margin: 0 16px 12px; padding: 6px 6px 6px 8px; border: 1px solid #ffffff59; border-radius: 16px; background: #00000040; backdrop-filter: blur(12px); animation: fade-in .2s ease-out; }
-.photo-tray-list { display: flex; flex: 1; gap: 8px; min-width: 0; padding: 7px 8px 2px 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.photo-tray { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 8px; border: 1px solid #ffffff59; border-radius: 16px; background: #00000040; backdrop-filter: blur(12px); animation: fade-in .2s ease-out; }
+.photo-tray-list { display: flex; flex: 0 1 auto; gap: 4px; min-width: 0; padding: 7px 6px 2px 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .photo-tray-list::-webkit-scrollbar { display: none; }
-.photo-thumb { position: relative; flex-shrink: 0; width: 46px; height: 58px; animation: center-in .2s ease-out; }
+.photo-thumb { position: relative; flex-shrink: 0; width: 30px; height: 40px; animation: center-in .2s ease-out; }
 .photo-thumb-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
 .photo-thumb img { width: 100%; height: 100%; border: 2px solid #fff; border-radius: 8px; object-fit: cover; }
 .photo-thumb-open.viewing img { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
-.photo-thumb b { position: absolute; pointer-events: none; left: 4px; bottom: 4px; display: grid; place-items: center; min-width: 16px; height: 16px; border-radius: 8px; background: #000000a0; color: #fff; font-size: 10px; }
+.photo-thumb b { position: absolute; pointer-events: none; left: 2px; bottom: 2px; display: grid; place-items: center; min-width: 16px; height: 16px; border-radius: 8px; background: #000000a0; color: #fff; font-size: 10px; }
 .photo-thumb .photo-thumb-remove { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px #0000004d; }
-.photo-tray-send { display: flex; flex-shrink: 0; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 16px; border: 0; border-radius: 12px; background: var(--green-fill); color: #fff; font-weight: 700; box-shadow: 0 4px 12px #3b755b66; }
-.photo-tray-send:disabled { opacity: .7; animation: pulse 1.2s ease-in-out infinite; }
+.photo-tray-send { display: flex; flex-shrink: 0; align-items: center; gap: 6px; height: 44px; padding: 0 10px 0 12px; border: 0; border-radius: 12px; background: var(--green-fill); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 4px 12px #3b755b66; }
+.photo-tray-send:disabled { opacity: .45; box-shadow: none; }
+.photo-tray-send.busy:disabled { opacity: .7; animation: pulse 1.2s ease-in-out infinite; }
+/* An empty slot of the tray (numbered), and the last one, which opens the gallery. */
+.photo-slot { display: grid; flex-shrink: 0; place-items: center; width: 30px; height: 40px; padding: 0; border: 1.5px dashed #ffffff80; border-radius: 8px; background: transparent; color: #ffffffa0; font-size: 11px; font-weight: 700; }
+/* The photo bar: the gallery button, then the tray. The button is a green square of its own, grey
+   and inactive once the tray holds maxImages photos. */
+.photo-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 8px 12px; animation: fade-in .2s ease-out; }
+.gallery-button { display: grid; flex-shrink: 0; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: var(--green-fill); color: #fff; box-shadow: 0 4px 12px #3b755b66; transition: background .2s, transform .1s; }
+.gallery-button:active { transform: scale(.94); }
+.gallery-button:disabled { background: #8a918d; color: #e4e7e5; box-shadow: none; transform: none; }
 
 /* Translate, talk mode: the learner's microphone in the middle, the other person's next to it. */
 .nav-center.talk .nav-center-circle { background: var(--green-fill); }
-.nav-side.their-mic { width: 52px; border-radius: 22px; }
-.nav-side-language { display: flex; align-items: center; gap: 2px; font-size: 18px; line-height: 1; }
 .talk-panel { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; padding: 4px 2px 12px; overflow-y: auto; animation: fade-in .25s ease-out; }
 .talk-actions { display: flex; justify-content: space-between; }
 .talk-actions .text-button { padding: 4px 0; font-size: 13px; font-weight: 600; }
-.talk-empty { display: grid; justify-items: center; gap: 10px; margin: auto 0; padding: 0 16px; text-align: center; }
-.talk-empty-flags { font-size: 34px; }
-.talk-empty p { margin: 0; font-size: 17px; }
-.talk-empty small { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .talk-line { display: grid; gap: 4px; width: fit-content; max-width: 86%; padding: 11px 14px; border-radius: 16px; animation: fade-in .2s ease-out; }
 .talk-line.me { justify-self: end; align-self: flex-end; border-bottom-right-radius: 4px; background: var(--green-fill); color: #fff; }
 .talk-line.them { align-self: flex-start; border-bottom-left-radius: 4px; background: var(--paper); border: 1px solid var(--line); }
@@ -477,6 +472,47 @@ button.card-toggle { cursor: pointer; }
 .talk-line.them .talk-line-actions button { background: var(--mint); color: var(--green); }
 .talk-note { padding-top: 6px; border-top: 1px solid #ffffff40; font-size: 12px; line-height: 1.45; opacity: .9; }
 .talk-line.them .talk-note { border-color: var(--line); color: var(--muted); }
+/* Conversate: the intro above the chat, and the empty bubbles each side writes or speaks its next line in. */
+.talk-intro { display: grid; gap: 8px; padding: 2px 4px; text-align: center; }
+.talk-sides { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .3px; }
+.talk-intro small { padding: 10px 12px; border-radius: 12px; background: var(--surface-muted); color: var(--muted); font-size: 12px; line-height: 1.5; animation: fade-in .2s ease-out; }
+/* The 💡 between the two languages: shows how the conversation works, only when tapped. */
+.talk-help { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); font-size: 16px; line-height: 1; }
+.talk-help[aria-expanded="true"] { border-color: var(--green-fill); background: var(--mint); }
+.talk-composer { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 4px; }
+.talk-line.composer { width: 78%; max-width: 78%; padding: 8px 10px 8px 12px; background: transparent; border: 1.5px dashed var(--line); color: var(--ink); }
+.talk-line.composer.me { border-color: var(--green-fill); background: color-mix(in srgb, var(--green-fill) 7%, transparent); }
+.talk-line.composer.listening { border-style: solid; }
+.talk-line.composer textarea { width: 100%; min-height: 24px; padding: 2px 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; resize: none; outline: none; field-sizing: content; max-height: 120px; }
+.talk-line.composer textarea::placeholder { color: var(--muted); }
+.talk-compose-live { font-size: 15px; line-height: 1.4; animation: pulse 1.6s ease-in-out infinite; }
+.talk-compose-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.talk-line.composer.me .talk-compose-row { flex-direction: row-reverse; }
+.talk-compose-mic { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 700; }
+.talk-line.composer.me .talk-compose-mic { background: var(--green-fill); color: #fff; }
+.talk-compose-mic.stop { width: 34px; padding: 0; justify-content: center; background: var(--green-fill); color: #fff; }
+.talk-compose-mic:disabled, .talk-compose-send:disabled { opacity: .45; }
+.talk-compose-send { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--green-fill); color: #fff; animation: fade-in .15s ease-out; }
+.talk-line.composer .voice-bars span { background: var(--green); }
+/* Saved custom prompts in the help-mode menu, and the custom prompt sheet. */
+.mode-label { overflow: hidden; max-width: 130px; text-overflow: ellipsis; white-space: nowrap; }
+.mode-menu-section { padding: 4px 10px 2px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .6px; }
+.mode-option.saved-prompt { padding: 0 4px 0 0; }
+.saved-prompt-choose { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 10px; border: 0; background: transparent; color: inherit; text-align: left; }
+.saved-prompt-delete { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.saved-prompt-delete:hover { background: var(--cream); color: var(--ink); }
+.prompt-field { position: relative; }
+.prompt-field textarea { width: 100%; padding-right: 52px; }
+.prompt-field.listening textarea { border-color: var(--green-fill); }
+.prompt-mic { position: absolute; right: 8px; bottom: 10px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--mint); color: var(--green); }
+.prompt-mic.active { background: var(--green-fill); color: #fff; animation: pulse 1.2s ease-in-out infinite; }
+.prompt-error { margin: -6px 0 0; color: #b4473a; font-size: 12px; }
+.prompt-name { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.prompt-name input { padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); font-size: 14px; }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.sheet-actions .primary-button { padding: 14px 12px; }
+.outline-button { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 14px 12px; background: transparent; color: var(--ink); font-weight: 600; }
+.outline-button:disabled, .sheet-actions .primary-button:disabled { opacity: .5; }
 /* A line shown full screen to the local person, turned so it reads well across the table. */
 .talk-show { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; gap: 18px; padding: 32px; background: var(--paper); text-align: center; animation: fade-in .2s ease-out; }
 .talk-show strong { font: 600 clamp(30px, 9vw, 52px)/1.3 "DM Sans", sans-serif; color: var(--ink); }
@@ -484,16 +520,81 @@ button.card-toggle { cursor: pointer; }
 .talk-show small { color: var(--muted); font-size: 12px; }
 
 /* Result: one tab per photo, and a photo inside a chat bubble. */
-.page-tabs { display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; padding: 2px 0 4px; overflow-x: auto; }
-.page-tab { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 54px; padding: 0; border: 2px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--muted); overflow: hidden; opacity: .65; transition: opacity .2s, border-color .2s; }
-.page-tab.active { border-color: var(--green); opacity: 1; }
+.result-strip { display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; }
+.page-tabs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 2px 0 4px; overflow-x: auto; }
+.page-tab { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 42px; height: 52px; padding: 0; border: 2px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--muted); overflow: hidden; opacity: .65; transition: width .2s, height .2s, opacity .2s, border-color .2s; }
+.page-tab.active { width: 56px; height: 70px; border-color: var(--green); opacity: 1; }
 .page-tab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.page-tab b { position: relative; display: grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: #000000a0; color: #fff; font-size: 11px; }
-.page-tab:not(:has(img)) b { background: transparent; color: inherit; font-size: 15px; }
-.page-count { margin-left: auto; padding-left: 6px; color: var(--muted); font: 12px "DM Mono", monospace; }
+.page-tab b { position: relative; font-size: 15px; }
+.page-tab-open { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #000000a0; color: #fff; }
+.tips-button { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 8px 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 17px; }
+.tips-button.open { border-color: var(--green); }
+.tips-button .tips-chevron { width: 22px; height: 22px; }
+.result-strip + .tips { margin: -4px 0 14px; }
+.result-photo-viewer { position: fixed; inset: 0; z-index: 50; background: #000; animation: fade-in .2s ease-out; }
+.result-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.result-photo.blurry { filter: blur(6px); }
+.result-photo-viewer .photo-viewer-close { top: calc(16px + env(safe-area-inset-top, 0px)); }
 /* minmax(0, 1fr): the cards never grow wider than the screen; a wide table scrolls inside them instead. */
 .page-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; animation: fade-in .2s ease-out; }
 .source-card, .result-card { min-width: 0; }
+
+/* The text of a photo laid out like the scene (SceneText): translation shown, original on a tap. */
+.scene { display: grid; gap: 6px; min-width: 0; }
+.scene-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; padding: 0 2px; }
+.scene-layout { color: var(--muted); font: 600 11px/1 "DM Mono", monospace; letter-spacing: .8px; }
+.scene-reveal-all { padding: 4px 0; border: 0; background: none; color: var(--green); font-size: 13px; font-weight: 700; }
+.scene-paper { padding: 10px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 6px 18px #25312d0d; }
+.scene-empty { padding: 14px 16px; color: var(--ink-soft); }
+.scene-group { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 6px 0; }
+.scene-group + .scene-group { border-top: 1.5px dashed var(--line); }
+.scene-writing { display: flex; gap: 5px; padding: 10px 8px 6px; }
+.scene-writing i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); opacity: .3; animation: scene-dot 1s ease-in-out infinite; }
+.scene-writing i:nth-child(2) { animation-delay: .15s; }
+.scene-writing i:nth-child(3) { animation-delay: .3s; }
+@keyframes scene-dot { 50% { opacity: 1; transform: translateY(-3px); } }
+.page-title.pending-title { color: var(--muted); }
+.piece { animation: fade-in .25s ease-out; }
+.scene-hint { margin: 2px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+
+.piece { flex: 1 0 100%; min-width: 0; display: grid; }
+.piece-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.35; text-align: left; transition: background .15s; }
+.piece-main:disabled { cursor: default; opacity: 1; }
+.piece-main:not(:disabled):active, .piece.open > .piece-main { background: var(--mint); }
+.piece-tag { grid-column: 1 / -1; justify-self: start; padding: 1px 6px; border-radius: 5px; background: var(--surface-muted); color: var(--muted); font: 10px/1.5 "DM Mono", monospace; letter-spacing: .5px; text-transform: uppercase; }
+.piece-text { min-width: 0; overflow-wrap: anywhere; }
+.piece-value { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.align-center > .piece-main { grid-template-columns: auto; justify-content: center; text-align: center; }
+.align-center .piece-tag { justify-self: center; }
+.align-end > .piece-main { grid-template-columns: auto; justify-content: end; text-align: right; }
+.align-end .piece-tag { justify-self: end; }
+
+.piece-title .piece-main { font: 600 22px/1.25 "Playfair Display", serif; }
+.piece-heading .piece-main { color: var(--green); font-size: 14px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+.piece-label .piece-main { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+.piece-field .piece-main { margin: 2px 0; border: 1.5px dashed var(--line); background: var(--surface-muted); font-size: 15px; }
+.piece-button { flex: 0 0 auto; max-width: 100%; }
+.piece-button .piece-main { grid-template-columns: auto; justify-items: center; margin: 3px 0; padding: 9px 16px; border-radius: 999px; background: var(--surface-muted); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 15px; font-weight: 600; text-align: center; }
+.piece-note .piece-main { color: var(--ink-soft); font-size: 14px; font-style: italic; }
+.piece-warning .piece-main { margin: 2px 0; border-left: 3px solid var(--orange); border-radius: 4px 9px 9px 4px; background: var(--warm-soft); font-weight: 700; }
+.piece-small .piece-main { color: var(--muted); font-size: 12px; }
+.piece-other .piece-main { font-size: 15px; }
+
+/* A conversation from Conversate: the local person on the left, the learner on the right. */
+.scene-chat .scene-paper { padding: 8px; }
+.scene-chat .scene-group { padding: 3px 0; border: 0; }
+.piece-them, .piece-me { flex-basis: 85%; max-width: 85%; }
+.piece-me { margin-left: auto; }
+.piece-them .piece-main, .piece-me .piece-main { padding: 9px 12px; border-radius: 14px 14px 14px 4px; background: var(--surface-muted); font-size: 15px; }
+.piece-me .piece-main { border-radius: 14px 14px 4px 14px; background: var(--mint); text-align: right; }
+.piece-me.open > .piece-main { box-shadow: inset 0 0 0 1.5px var(--green); }
+
+.piece-original { display: flex; align-items: center; gap: 10px; margin: 3px 4px 6px; padding: 7px 8px 7px 12px; border-left: 3px solid var(--green); border-radius: 4px 9px 9px 4px; background: var(--surface-muted); animation: fade-in .15s ease-out; }
+.piece-button .piece-original { margin-top: 0; }
+.piece-original-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.piece-original-text span { color: var(--ink); font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.piece-original-text small { color: var(--green); font: 12px/1.4 "DM Mono", monospace; }
+.piece-speak { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
 .markdown pre { max-width: 100%; overflow-x: auto; }
 .markdown p, .markdown li { overflow-wrap: anywhere; }
 .message-photo { display: block; max-width: 160px; max-height: 160px; margin-bottom: 6px; border-radius: 10px; object-fit: cover; }
@@ -561,6 +662,37 @@ button.card-toggle { cursor: pointer; }
 .account-button.danger { color: var(--danger); }
 .account-button:disabled { opacity: .5; }
 .account-link { padding: 10px 0; font-size: 14px; }
+/* What the app knows about you (AgentMemory): notebook cards, memories by day, agent runs in development. */
+.memory-intro { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.memory-heading-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 2px 10px; color: var(--faint); font-size: 11px; }
+.memory-heading-row .too-long { color: var(--danger); }
+.memory-heading { margin: 0; color: var(--green); font-size: 15px; font-weight: 600; }
+.memory-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.notebook-card + .notebook-card { margin-top: 10px; }
+.notebook-card .result-label { align-items: center; }
+.notebook-edit { padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; letter-spacing: inherit; }
+.notebook-edit:disabled { opacity: .4; }
+.notebook-points { margin: 10px 0 0; padding-left: 18px; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.notebook-points li { margin: 4px 0; overflow-wrap: anywhere; }
+.memory-screen .growing-text { width: 100%; min-height: 0; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font-size: 14px; line-height: 1.45; resize: none; overflow: hidden; }
+.memory-actions { display: flex; justify-content: flex-end; gap: 18px; }
+.account-button.primary { color: var(--green); font-weight: 600; }
+/* .segmented comes later in this file with 3 columns, so this one needs the extra class. */
+.segmented.memory-filter { grid-template-columns: repeat(4, 1fr); }
+.segmented.memory-filter .segmented-option { padding: 7px 2px; font-size: 12px; }
+.memory-day { margin: 18px 2px 2px; }
+.memory-list { margin: 0; padding: 0; list-style: none; }
+.memory-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.memory-kind { font-size: 15px; line-height: 1.3; }
+.memory-text { color: var(--ink); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.memory-forget { display: grid; place-items: center; width: 28px; height: 28px; margin-top: -4px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.memory-more { display: block; margin: 12px auto 0; font-size: 12px; }
+.memory-forget-all { display: block; margin-top: 14px; }
+.agent-run { padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
+.agent-run summary { cursor: pointer; }
+.agent-run ol { margin: 6px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.agent-run li { margin: 3px 0; }
+.agent-run li.failed { color: var(--danger); }
 .autosave-note.offline { color: var(--danger); }
 .privacy-page { font-size: 14px; line-height: 1.55; }
 .privacy-page h2 { margin: 8px 0 12px; font-size: 22px; }
@@ -590,3 +722,636 @@ button.card-toggle { cursor: pointer; }
 .welcome-continue { position: sticky; bottom: 16px; margin-top: 16px; }
 /* No navigation on the welcome screen: there is nothing to navigate to before the language is chosen. */
 .phone-frame:has(.welcome-screen) { padding-bottom: 0; }
+
+/* ------------------------------------------------------------ Learn: the deck of lessons */
+.learn-label { margin: 0; text-transform: uppercase; }
+.lesson-deck { display: grid; gap: 10px; }
+.lesson-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 10px 24px #25312d14; }
+.deck-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* The lessons stacked: the ones below peek out 10px up and to the right per card, so the deck
+   keeps 20px free at the top and the right for them. */
+.deck { position: relative; min-height: 440px; }
+/* Cards settle with a little spring: the curve overshoots slightly before it comes to rest. */
+.deck-card { position: absolute; inset: 0; touch-action: pan-y; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1), box-shadow .3s; animation: deck-in .3s ease-out; }
+.deck.several .deck-card { inset: 20px 20px 0 0; }
+.deck-card.below { box-shadow: 0 4px 12px #25312d0f; cursor: pointer; }
+.deck.several .deck-card.top { cursor: grab; }
+/* While dragging, every card follows the finger directly; the top card lifts off the deck. */
+.deck.dragging .deck-card { transition: box-shadow .3s; user-select: none; }
+.deck-card.lifted { box-shadow: 0 18px 38px #25312d26; cursor: grabbing; }
+/* Thrown out: an ease-out curve whose duration comes from the speed of the swipe (inline). */
+.deck-card.leaving { transition-property: transform; transition-timing-function: cubic-bezier(.2, .65, .35, 1); }
+/* Until the learner has flipped through the deck once, the top card shows that more wait below. */
+.deck-card.nudge { animation: deck-nudge 1.6s .7s ease-in-out both; }
+@keyframes deck-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes deck-nudge { 0%, 100% { transform: none; } 30%, 50% { transform: translateX(-56px); } }
+.deck-hint { margin: 0; color: var(--muted); font-size: 13px; text-align: center; animation: fade-in .4s .7s both; }
+.lesson-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* Where the lesson comes from, as a pill: green for a new one, warm for a review, quiet for the stay. */
+.lesson-source { padding: 6px 12px; border-radius: 999px; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 700; letter-spacing: -.1px; }
+.lesson-source.review { background: var(--warm-soft); color: var(--ink); }
+.lesson-source.stay { background: var(--surface-muted); color: var(--ink-soft); }
+.lesson-dismiss { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; margin: -4px -4px -4px 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--muted); }
+.lesson-dismiss:active { background: var(--surface-muted); }
+.lesson-hero { flex: 1; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 8px 4px; text-align: center; }
+.lesson-emoji { flex-shrink: 0; width: 84px; height: 84px; margin-bottom: 2px; border-radius: 22px; font-size: 44px; }
+.lesson-title { font-size: 32px; line-height: 1.12; letter-spacing: -1px; }
+.lesson-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
+.lesson-phrases { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.lesson-phrases li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-muted); font: 500 15px/1.3 "Playfair Display", serif; }
+
+/* Waiting for the AI: the outline of a card. */
+.lesson-card-loading { gap: 10px; animation: none; }
+.lesson-card-loading p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.skeleton { display: block; height: 12px; border-radius: 6px; background: var(--surface-muted); animation: pulse 1.4s ease-in-out infinite; }
+.skeleton.short { width: 40%; height: 9px; }
+.skeleton.title { width: 70%; height: 24px; margin: 4px 0; }
+
+/* Nothing waiting: done for today, and the learner's own wish. */
+.deck-empty { display: grid; gap: 10px; }
+.deck-done { display: grid; justify-items: center; gap: 6px; padding: 18px 10px 14px; text-align: center; }
+.deck-done-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 20px; font-weight: 700; }
+.deck-done p { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
+.deck-done small { max-width: 280px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.wish-panel textarea { font-size: 14px; }
+/* Three dots bouncing one after another while the lesson is prepared. */
+.wish-dots { display: flex; gap: 4px; }
+.wish-dots span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: wish-bounce 1s ease-in-out infinite; }
+.wish-dots span:nth-child(2) { animation-delay: .15s; }
+.wish-dots span:nth-child(3) { animation-delay: .3s; }
+@keyframes wish-bounce { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
+.wish-error { grid-column: 1 / -1; color: var(--danger); font-size: 13px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .wish-dots span { animation: none; } }
+
+/* "My phrases": the cards, one tap away from the deck. */
+
+/* After ✕: undo, and an optional reason for the AI. Looks like the toast. */
+.dismiss-bar { position: fixed; z-index: 4; bottom: 83px; left: 50%; display: grid; gap: 8px; width: min(440px, calc(100% - 32px)); transform: translateX(-50%); padding: 10px 10px 12px 16px; border-radius: 16px; background: var(--toast-bg); color: var(--toast-ink); font-size: 12px; animation: fade-in .2s ease-out; }
+.dismiss-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dismiss-bar small { opacity: .8; font-size: 12px; }
+.dismiss-reasons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dismiss-reasons small { margin-right: 2px; }
+.reason-chip { padding: 6px 11px; border: 1px solid #ffffff38; border-radius: 999px; background: transparent; color: inherit; font-size: 12px; }
+:root[data-theme="dark"] .reason-chip { border-color: #12181538; }
+.reason-chip:active { background: #ffffff1f; }
+@media (min-width: 600px) { .dismiss-bar { position: absolute; } }
+
+/* A dot on the Learn tab: a lesson arrived that the learner has not seen yet. */
+.bottom-nav .nav-button > span { position: relative; }
+.nav-dot { position: absolute; top: 3px; right: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--nav-ring); }
+
+/* The intro of a lesson: the topic in large type, today's phrases floating below it. It fills the
+   screen like the deck (182px = header + bottom bar + the content's padding). */
+.lesson-intro { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; gap: 14px; }
+/* The top row: back on the left, the speaking switch on the right, both large and easy to tap. */
+.lesson-intro > .result-toolbar { justify-content: space-between; margin: 0; }
+.lesson-intro .back-icon-button { width: 52px; height: 52px; margin: 0; }
+/* The phrases take the free height between the heading and Start, centred in it. */
+.lesson-intro > .phrase-cloud { flex: 1; gap: 18px 14px; }
+.lesson-intro .phrase-bubble { max-width: 200px; padding: 14px 18px; }
+.lesson-intro .phrase-bubble strong { font-size: 26px; }
+.lesson-intro .bubble-meaning { font-size: 13px; }
+/* Start always sits at the bottom of the screen, where the thumb is, even when the phrases scroll. */
+/* Above START, the kind of simulation; both stay at the bottom of the screen. */
+.lesson-intro > .intro-actions { display: grid; flex: none; gap: 10px; }
+.intro-actions .intro-start { box-shadow: 0 10px 24px #25312d33; }
+.simulation-pick { box-shadow: 0 4px 14px #25312d14; }
+.simulation-pick button { padding: 12px 8px; font-size: 14px; }
+/* Start: one word, centred and bold, larger than a usual button. */
+.intro-start { justify-content: center; padding: 18px; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+@media (min-width: 600px) { .lesson-intro { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
+.intro-hero { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.intro-emoji { width: 96px; height: 96px; margin-bottom: 8px; border-radius: 26px; font-size: 52px; animation: intro-pop .55s cubic-bezier(.3, 1.5, .5, 1) both; }
+.intro-eyebrow { animation: intro-rise .5s .15s ease-out both; }
+.intro-title { margin: 0; font-size: 40px; line-height: 1.08; letter-spacing: -1.4px; animation: intro-rise .55s .22s cubic-bezier(.22, .8, .3, 1) both; }
+.intro-title em { color: var(--green); font-family: "Playfair Display", serif; font-weight: 500; }
+@keyframes intro-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes intro-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+/* Each phrase flies in from its own side, one after another, then keeps floating in its own rhythm. */
+.phrase-cloud { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px 14px; margin: 0; padding: 18px 0; list-style: none; }
+.phrase-cloud li { animation: phrase-fly .7s cubic-bezier(.3, 1.25, .5, 1) calc(.5s + var(--order) * .11s) both; }
+.phrase-bubble { display: grid; justify-items: center; gap: 3px; max-width: 190px; padding: 11px 18px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 8px 18px #25312d14; animation: phrase-float var(--float) ease-in-out calc(1.3s + var(--order) * .11s) infinite alternate; }
+.phrase-bubble strong { font: 500 24px/1.2 "Playfair Display", serif; }
+.bubble-pronunciation { color: var(--green); font: 12px/1.4 "DM Mono", monospace; }
+.bubble-meaning { color: var(--ink-soft); font-size: 12px; line-height: 1.35; }
+.phrase-bubble:active { background: var(--mint); border-color: var(--mint); }
+@keyframes phrase-fly { from { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes phrase-float { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
+.intro-continue { animation: intro-rise .45s 1.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-emoji, .intro-eyebrow, .intro-title, .phrase-cloud li, .phrase-bubble, .intro-continue { animation: none; }
+}
+
+/* One phrase up close, in a bottom sheet. */
+.phrase-sheet { gap: 8px; padding-bottom: 28px; }
+.phrase-sheet-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.phrase-sheet-main strong { font: 500 40px/1.15 "Playfair Display", serif; }
+.phrase-pronunciation { color: var(--green); font: 13px/1.5 "DM Mono", monospace; }
+.phrase-meaning { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
+.phrase-example { display: grid; gap: 4px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.phrase-example p { margin: 4px 0 0; font-size: 17px; line-height: 1.5; }
+.phrase-example small { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+.phrase-speak { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); }
+.phrase-speak:active { background: var(--mint); }
+
+/* The deck fills the screen between the header and the bottom bar, like a playing card;
+   "My phrases" stays at the bottom. 182px = header 72 + bottom bar 78 + the content's padding. */
+.learn-home { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; }
+@media (min-width: 600px) { .learn-home { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
+.learn-home .lesson-deck, .learn-home .deck-empty { flex: 1; display: flex; flex-direction: column; }
+.learn-home .lesson-card-loading { flex: 1; }
+.learn-home .deck-done { flex: 1; align-content: center; }
+.lesson-card-loading { justify-content: center; }
+
+/* ------------------------------------------------------------ Learn: the warm-up */
+/* Fills the screen like the deck: the question at the top, the options and the feedback below. */
+.warmup { min-height: calc(100vh - 182px); min-height: calc(100dvh - 182px); display: flex; flex-direction: column; gap: 18px; }
+@media (min-width: 600px) { .warmup { min-height: calc(100vh - 242px); min-height: calc(100dvh - 242px); } }
+.warmup-top { display: flex; align-items: center; gap: 14px; }
+.warmup-top .back-icon-button { flex-shrink: 0; margin-left: -8px; }
+.warmup-waiting { flex: 1; display: grid; align-content: center; gap: 12px; }
+.warmup-waiting p { margin: 4px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+
+.exercise { gap: 22px; }
+.exercise.next-step { animation: intro-rise .3s ease-out both; }
+.exercise-question { flex: 1; display: grid; align-content: center; gap: 18px; }
+.exercise-review { color: var(--muted); }
+/* Build the phrase: the meaning, the line being built with an empty slot per missing piece, and
+   the pieces to tap below it. A used piece keeps its place in the bank, so nothing jumps. */
+.build-meaning { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.35; letter-spacing: -.3px; text-align: center; }
+.build-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; min-height: 64px; padding: 10px 4px 14px; border-bottom: 2px solid var(--line); transition: border-color .2s; }
+.build-line.right { border-color: var(--green); }
+.build-line.wrong { border-color: var(--orange); }
+.build-slot { width: 46px; height: 44px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.build-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: auto; }
+.build-piece { min-height: 48px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 500 22px/1.3 "Playfair Display", serif; box-shadow: 0 3px 0 var(--line); }
+.build-piece:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.build-piece.used { visibility: hidden; }
+.build-piece.placed { background: var(--surface-muted); box-shadow: none; animation: intro-rise .2s ease-out both; }
+.build-line.right .build-piece.placed { border-color: var(--green); background: var(--mint); color: var(--ink); }
+.build-line.wrong .build-piece.placed { border-color: var(--orange); background: var(--warm-soft); }
+
+.exercise-options { display: grid; gap: 9px; }
+.answer-option { min-height: 52px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.35; text-align: left; box-shadow: 0 4px 10px #25312d0a; transition: background .2s, border-color .2s, opacity .2s, transform .1s; }
+.answer-option:active:not(:disabled) { transform: scale(.98); }
+.answer-option:disabled { cursor: default; }
+.answer-option.right { border-color: var(--green); background: var(--mint); color: var(--ink); }
+.answer-option.wrong { border-color: var(--orange); background: var(--warm-soft); }
+.answer-option.faded { opacity: .45; }
+
+.exercise-feedback { display: grid; gap: 8px; padding: 14px 14px 14px; border-radius: 14px; animation: intro-rise .3s ease-out both; }
+.exercise-feedback.right { background: var(--mint); }
+.exercise-feedback.wrong { background: var(--warm-soft); }
+.exercise-feedback strong { font-size: 16px; letter-spacing: -.2px; }
+.exercise-feedback.right strong { color: var(--green); }
+.exercise-feedback p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+.exercise-feedback .primary-button { margin-top: 4px; }
+
+
+/* ------------------------------------------------------------ Learn: the learning settings */
+.deck-actions { display: flex; align-items: center; gap: 4px; }
+.settings-button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); transition: background .2s, color .2s, transform .3s; }
+.settings-button:hover, .settings-button:focus-visible { color: var(--green); }
+.settings-button:active { background: var(--surface-muted); transform: rotate(45deg); }
+
+.learn-settings { gap: 12px; padding-bottom: 26px; }
+.learn-settings .sheet-header h2 { font-size: 20px; letter-spacing: -.4px; }
+.settings-section { display: grid; gap: 3px; margin-top: 6px; }
+.settings-section small, .settings-explain { color: var(--muted); font-size: 13px; line-height: 1.45; }
+/* How many games the warm-up plays: the same axis as the language level in the profile. */
+.warmup-count { display: grid; gap: 4px; margin-bottom: 6px; }
+/* The mini-games as tiles: on = green frame and ✓, off = grey. */
+.game-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.game-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 128px; padding: 16px 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface-muted); color: var(--muted); text-align: center; transition: border-color .2s, background .2s, color .2s, transform .12s, box-shadow .2s; }
+.game-tile:active { transform: scale(.97); }
+.game-tile.on { border-color: var(--green); background: var(--paper); color: var(--ink); box-shadow: 0 6px 16px #3b755b1a; }
+.game-tile .game-icon { width: 48px; height: 48px; margin-bottom: 6px; background: var(--line); color: var(--muted); transition: background .2s, color .2s, transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.game-tile.on .game-icon { background: var(--mint); color: var(--green); transform: scale(1.06); }
+.game-tile strong { font-size: 15px; letter-spacing: -.2px; }
+.game-tile small { color: inherit; font-size: 12px; line-height: 1.35; opacity: .85; }
+.game-check { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-fill); color: #fff; font-size: 11px; font-weight: 700; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.game-tile.on .game-check { opacity: 1; transform: none; }
+.game-tile.refused { animation: tile-shake .4s ease-in-out; }
+@keyframes tile-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.settings-note { margin: -2px 0 0; color: var(--danger); font-size: 12px; text-align: center; animation: fade-in .2s ease-out; }
+/* Two choices side by side; the chosen one is filled. */
+.pick-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-muted); }
+.pick-switch button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; transition: background .2s, color .2s, box-shadow .2s; }
+.pick-switch button.active { background: var(--paper); color: var(--green); box-shadow: 0 2px 8px #25312d14; }
+.learn-settings .primary-button { margin-top: 8px; }
+
+/* ------------------------------------------------------------ Learn: the mini-games */
+/* The bar at the top: one step per task of the current game, green when right, orange when wrong. */
+.step-bar { display: flex; gap: 5px; min-width: 0; margin-top: -4px; }
+.step-bar span { flex: 1; height: 14px; border-radius: 999px; background: var(--track); transition: background .25s; animation: step-in .3s calc(.1s + var(--order, 0) * .04s) cubic-bezier(.3, 1.5, .5, 1) both; }
+.step-bar span.right, .step-bar span.wrong { animation: step-fill .35s cubic-bezier(.3, 1.6, .5, 1); }
+.step-bar span.right { background: var(--green-fill); }
+.step-bar span.wrong { background: var(--orange); }
+@keyframes step-in { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes step-fill { from { transform: scaleY(.4); } 60% { transform: scaleY(1.6); } to { transform: none; } }
+/* The game's name in the middle of the top row; it flips over when the next game starts. */
+.game-name { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.5px; white-space: nowrap; animation: name-flip .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.game-name svg { flex: none; color: var(--green); }
+@keyframes name-flip { from { opacity: 0; transform: perspective(300px) rotateX(-90deg); } to { opacity: 1; transform: none; } }
+
+/* The game slides in. */
+.game-body { flex: 1; display: flex; flex-direction: column; gap: 18px; animation: game-in .4s .12s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes game-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
+/* 🃏 Flashcards: the card turns over in 3D; the two ratings wake up once it has been turned. */
+.flip-card { flex: 1; min-height: 300px; padding: 0; border: 0; background: transparent; perspective: 1200px; }
+.cards-game .flip-card + .card-rating { margin-top: 0; }
+.flip-inner { position: relative; display: block; width: 100%; height: 100%; min-height: 300px; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.2, .5, 1); }
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 12px 26px #25312d14; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-face strong { font: 500 50px/1.15 "Playfair Display", serif; }
+.flip-face.front small { color: var(--muted); font-size: 13px; }
+.flip-face.back { background: var(--surface-muted); transform: rotateY(180deg); }
+.flip-face.back strong { font-size: 38px; }
+.flip-tag { position: absolute; top: 14px; left: 16px; color: var(--muted); font: 500 10px "DM Mono", monospace; letter-spacing: 1.2px; text-transform: uppercase; }
+.flip-meaning { font-size: 20px; font-weight: 600; letter-spacing: -.3px; }
+.flip-example { display: grid; gap: 4px; max-width: 320px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+.flip-example small { color: var(--ink-soft); font-size: 13px; }
+/* A new card is dealt in from below (not the first one, which comes in with the game). */
+.flip-card.dealt { animation: card-dealt .35s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes card-dealt { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+.card-rating { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; opacity: .45; transition: opacity .25s; }
+.card-rating.shown { opacity: 1; }
+.card-rating button { min-height: 52px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: 15px; font-weight: 700; transition: background .2s, transform .1s; }
+.card-rating button:disabled { cursor: default; }
+.card-rating button:active:not(:disabled) { transform: scale(.97); }
+.rate-again { color: var(--muted); }
+.card-rating .rate-known { border-color: var(--green); background: var(--mint); color: var(--green); }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-name, .step-bar span, .flip-card, .game-body, .exercise.next-step { animation: none; }
+}
+
+/* ------------------------------------------------------------ focus mode (an opened lesson) */
+/* The app's header steps aside; the bottom bar stays, so the other screens are always one tap away.
+   The lesson's screens fill the rest: the screen height less the padding and the bar (78px). */
+.phone-frame.focus .topbar { display: none; }
+.content:has(.warmup), .content:has(.lesson-intro) { padding: 14px 20px 18px; }
+.warmup { min-height: calc(100vh - 110px); min-height: calc(100dvh - 110px); gap: 16px; }
+@media (min-width: 600px) { .warmup { min-height: calc(100vh - 170px); min-height: calc(100dvh - 170px); } }
+/* The lesson's overview is in focus mode too: only the lesson, above the bottom bar. It is exactly
+   the height left (the screen less the padding and the bar), never more: the toolbar, the topic and
+   the buttons keep their size, and the phrases get the space between them. When they do not fit,
+   only they scroll, with a fade at the edges, so START never covers a phrase. */
+.lesson-intro { height: calc(100vh - 110px); height: calc(100dvh - 110px); min-height: 0; }
+@media (min-width: 600px) { .lesson-intro { height: calc(100vh - 170px); height: calc(100dvh - 170px); min-height: 0; } }
+.lesson-intro > .result-toolbar, .lesson-intro > .intro-hero { flex: none; }
+.lesson-intro > .phrase-cloud { flex: 1 1 auto; min-height: 0; align-content: safe center; padding: 14px 4px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+.lesson-intro > .phrase-cloud::-webkit-scrollbar { display: none; }
+.lesson-intro .intro-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+/* On a short screen the topic is smaller, so the phrases keep room. */
+@media (max-height: 760px) {
+  .lesson-intro .intro-title { font-size: 30px; -webkit-line-clamp: 2; }
+  .lesson-intro .phrase-bubble { padding: 10px 14px; }
+  .lesson-intro .phrase-bubble strong { font-size: 22px; }
+}
+/* ✕ on the left, the game's name in the middle, ✦ Help on the right. */
+.warmup-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; min-height: 44px; }
+.warmup-close { justify-self: start; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.warmup-close:active { background: var(--surface-muted); }
+/* The answer buttons sit at the bottom, where the thumb is, and are large enough to hit at once. */
+.cards-game .card-rating, .exercise-options { margin-top: auto; }
+.warmup .card-rating { gap: 12px; }
+.warmup .card-rating button { min-height: 62px; border-radius: 14px; font-size: 17px; }
+.warmup .exercise-options { gap: 12px; }
+.warmup .answer-option { min-height: 62px; border-radius: 14px; font-size: 17px; }
+.warmup .exercise-feedback .primary-button { min-height: 58px; font-size: 16px; }
+.exercise-question { flex: 1; }
+
+/* While a finished game waits for the next one, it cannot be answered again. */
+.warmup.closing .game-body { pointer-events: none; }
+
+/* The summary of the warm-up, over the whole screen. */
+.warmup-summary { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+.summary-hero { flex: 1; display: grid; align-content: center; justify-items: center; gap: 10px; padding-top: 12px; text-align: center; }
+.summary-seal { display: grid; place-items: center; width: 104px; height: 104px; margin-bottom: 8px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 50px; font-weight: 700; box-shadow: 0 0 0 10px color-mix(in srgb, var(--mint) 45%, transparent); animation: seal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.summary-seal.perfect { background: var(--warm-soft); color: var(--orange); box-shadow: 0 0 0 10px color-mix(in srgb, var(--warm-soft) 55%, transparent); }
+@keyframes seal-pop { from { opacity: 0; transform: scale(.3) rotate(-20deg); } to { opacity: 1; transform: none; } }
+.summary-hero h2 { margin: 0; font-size: 36px; line-height: 1.1; letter-spacing: -1.2px; animation: intro-rise .45s .15s ease-out both; }
+.summary-hero p { margin: 0; color: var(--ink-soft); font-size: 18px; animation: intro-rise .45s .25s ease-out both; }
+.summary-games { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.summary-games li { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 8px 20px #25312d0d; animation: intro-rise .45s calc(.35s + var(--order) * .12s) cubic-bezier(.22, .8, .3, 1) both; }
+.summary-games .summary-game-icon { width: 52px; height: 52px; border-radius: 14px; }
+.summary-game-copy { flex: 1; display: grid; gap: 9px; min-width: 0; }
+.summary-game-copy strong { font-size: 18px; letter-spacing: -.3px; }
+.summary-meter { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--track); }
+.summary-meter span { display: block; height: 100%; border-radius: inherit; background: var(--green-fill); transform-origin: left; animation: meter-grow .8s calc(.55s + var(--order) * .12s) cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes meter-grow { from { transform: scaleX(0); } }
+.summary-score { display: grid; justify-items: end; flex-shrink: 0; }
+.summary-score b { font: 500 36px/1 "Playfair Display", serif; }
+.summary-score b small { color: var(--muted); font-size: 20px; }
+.summary-score > small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.summary-missed { display: grid; justify-items: center; gap: 10px; animation: fade-in .4s .7s both; }
+.summary-missed .lesson-phrases li { padding: 8px 15px; font-size: 19px; }
+.summary-continue { min-height: 58px; font-size: 16px; animation: intro-rise .4s .8s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .summary-seal, .summary-hero h2, .summary-hero p, .summary-games li, .summary-meter span, .summary-missed, .summary-continue { animation: none; }
+}
+
+/* ------------------------------------------------------------ the helper of the warm-up */
+/* A bubble under its button, like the language picker: pinned actions, then a chat. */
+.helper { position: relative; justify-self: end; }
+.helper-button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--green); font-size: 14px; font-weight: 700; white-space: nowrap; transition: background .2s, border-color .2s; }
+.helper-button.open { border-color: var(--green); background: var(--mint); }
+.helper-backdrop { position: fixed; inset: 0; z-index: 11; }
+.helper-bubble { position: absolute; top: calc(100% + 12px); right: -6px; z-index: 12; display: flex; flex-direction: column; gap: 12px; width: min(400px, calc(100vw - 32px)); max-height: min(64vh, 540px); padding: 14px 14px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 16px 40px #25312d29; transform-origin: calc(100% - 34px) 0; animation: helper-in .2s ease-out; }
+.helper-bubble::before { content: ""; position: absolute; top: -8px; right: 34px; width: 14px; height: 14px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); transform: rotate(45deg); }
+@keyframes helper-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.helper-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-left: 4px; }
+.helper-head .learn-label span { font-family: "DM Sans", sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.helper-close { display: grid; place-items: center; width: 34px; height: 34px; margin: -6px -6px -6px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.helper-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.helper-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-muted); color: var(--ink); font-size: 14px; font-weight: 600; text-align: left; transition: background .2s, border-color .2s, transform .1s; }
+.helper-chip:active:not(:disabled) { transform: scale(.97); background: var(--mint); border-color: var(--mint); }
+.helper-chip:disabled { opacity: .5; }
+.helper-chip svg { flex: none; color: var(--green); }
+.helper-chat { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 64px; overflow-y: auto; padding: 10px 2px 2px; border-top: 1px solid var(--line); }
+.helper-empty { margin: auto 0; color: var(--muted); font-size: 13px; text-align: center; }
+.helper-message { max-width: 88%; margin: 0; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; animation: intro-rise .25s ease-out both; }
+.helper-message.user { align-self: flex-end; border-bottom-right-radius: 4px; background: var(--mint); color: var(--ink); }
+.helper-message.ai { align-self: flex-start; border-bottom-left-radius: 4px; background: var(--surface-muted); }
+.helper-message.ai .markdown { font-size: 14px; }
+.helper-message.ai .markdown > :first-child { margin-top: 0; }
+.helper-message.ai .markdown > :last-child { margin-bottom: 0; }
+.helper-message.error { color: var(--danger); background: var(--danger-soft); }
+.helper-message.thinking { color: var(--muted); animation: pulse 1.4s ease-in-out infinite; }
+.helper-ask { display: flex; gap: 8px; }
+.helper-ask input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--cream); font-size: 15px; }
+.helper-ask button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; background: var(--green-fill); color: #fff; font-size: 16px; }
+.helper-ask button:disabled { opacity: .4; }
+
+/* ------------------------------------------------------------ Learn: the lesson screen, recomposed */
+/* A real heading for the screen; dots for the lessons waiting and the ⚙ on its right. */
+.deck-title { margin: 0; font-size: 27px; line-height: 1.15; letter-spacing: -.8px; }
+.deck-actions { display: flex; align-items: center; gap: 6px; }
+/* Under the deck: ‹ arrows › around one numbered dot per lesson; the current one is filled green. */
+.deck-nav { display: flex; align-items: center; justify-content: center; gap: 14px; padding-right: 20px; }
+.deck-arrow { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 3px 10px #25312d12; transition: transform .1s, background .2s; }
+.deck-arrow:active { transform: scale(.92); background: var(--mint); }
+.deck-arrow.next svg { transform: scaleX(-1); }
+.deck-dots { display: flex; align-items: center; gap: 8px; }
+.deck-dots button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1.5px solid var(--track); border-radius: 50%; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; transition: background .25s, border-color .25s, color .25s, transform .25s; }
+.deck-dots button.active { border-color: var(--green-fill); background: var(--green-fill); color: #fff; transform: scale(1.1); }
+/* The lesson card opens with a tap anywhere; this quiet line only says so. */
+.deck-card.top { cursor: pointer; }
+.deck-card.top:active .lesson-hero { opacity: .75; }
+.lesson-open { align-self: center; display: flex; align-items: center; gap: 6px; margin-top: auto; padding: 8px 12px; border: 0; background: none; color: var(--green); font-size: 15px; font-weight: 700; }
+.lesson-open span { font-size: 20px; line-height: 1; }
+/* "My phrases" as a card of its own, with the two counts as pills. */
+.my-phrases-card { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 6px 16px #25312d0a; transition: transform .1s, background .2s; }
+.my-phrases-card:active { transform: scale(.99); background: var(--surface-muted); }
+.my-phrases-card .icon-tile { width: 48px; height: 48px; }
+.my-phrases-copy { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.my-phrases-copy strong { font-size: 18px; letter-spacing: -.3px; }
+.my-phrases-counts { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.my-phrases-counts .known { color: var(--green); }
+.my-phrases-card > b { color: var(--faint); font-size: 24px; font-weight: 400; line-height: 1; }
+
+/* Every lesson card has the same fixed size, whatever its content: the deck's height comes only
+   from the screen height (480px, up to 600px on tall screens), never from the lesson on top, so the
+   page does not jump while flipping. The card shows only the headline, fitted into it:
+   - the title is cut to a few lines (the lesson itself shows it whole);
+   - on a short card (container query) the emoji and the type get smaller;
+   - long words break, so nothing sticks out sideways. */
+.deck { flex: none; height: 480px; }
+.learn-home .deck { flex: none; height: clamp(480px, calc(100dvh - 400px), 600px); }
+.deck .deck-card { overflow: hidden; container: lesson-card / size; }
+.deck-card .lesson-hero { flex: 1 1 auto; min-height: 0; gap: 10px; padding: 4px; overflow: hidden; }
+.deck-card .lesson-emoji { width: 64px; height: 64px; border-radius: 18px; font-size: 34px; }
+.deck-card .lesson-title { display: -webkit-box; overflow: hidden; font-size: 30px; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.deck-card .lesson-open { flex: none; margin-top: 0; }
+@container lesson-card (min-height: 540px) {
+  .lesson-hero { gap: 14px; }
+  .lesson-emoji { width: 84px; height: 84px; border-radius: 22px; font-size: 44px; }
+  .lesson-title { font-size: 34px; -webkit-line-clamp: 5; }
+}
+@container lesson-card (max-height: 430px) {
+  .lesson-emoji { display: none; }
+}
+
+/* A line icon on a soft green tile: My phrases, the mini-games in the settings and in the summary. */
+.icon-tile { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--mint); color: var(--green); }
+
+/* Match: the phrases on the left, their meanings on the right, one row per pair of buttons so the
+   two columns line up. Selected: green ring; matched: green, quiet and locked; wrong: a shake. */
+.match-board { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-block: auto; }
+.match-item { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 72px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 4px 10px #25312d0a; transition: background .2s, border-color .2s, color .2s, opacity .35s, box-shadow .2s, transform .12s; }
+.match-item:active:not(:disabled) { transform: scale(.97); }
+.match-item:disabled { cursor: default; }
+.match-item.phrase strong { font: 500 24px/1.25 "Playfair Display", serif; }
+.match-item.phrase small { color: var(--muted); font-size: 12px; font-weight: 500; visibility: hidden; }
+.match-item.phrase.selected small, .match-item.phrase.matched small { visibility: visible; }
+.match-item.selected { border-color: var(--green); background: var(--mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
+.match-item.matched { border-color: transparent; background: var(--mint); color: var(--green); opacity: .55; box-shadow: none; animation: match-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.match-item.miss { border-color: var(--orange); background: var(--warm-soft); animation: tile-shake .4s ease-in-out; }
+.match-check { position: absolute; top: 7px; left: 8px; display: flex; color: var(--green); }
+@keyframes match-pop { 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .match-item.matched, .match-item.miss { animation: none; } }
+
+/* Speed round: the card in the middle (it follows a swipe), the clock under it, two answers.
+   After an answer the card turns green or orange and shows the right meaning. */
+.speed-game { gap: 14px; }
+.speed-streak { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; background: var(--warm-soft); color: var(--ink); font-size: 14px; font-weight: 700; visibility: hidden; }
+.speed-streak svg { color: var(--orange); }
+.speed-streak.shown { visibility: visible; animation: streak-pop .4s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes streak-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.speed-card { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 280px; padding: 44px 20px 28px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 12px 26px #25312d14; touch-action: pan-y; user-select: none; cursor: grab; transition: transform .3s cubic-bezier(.3, 1.4, .5, 1), border-color .2s, background .2s; }
+.speed-card.dragging { cursor: grabbing; transition: border-color .2s, background .2s; }
+/* "backwards", so the deal does not hold the card's transform when it is swiped. */
+.speed-card.dealt { animation: card-dealt .3s ease-out backwards; }
+.speed-card strong { font: 500 50px/1.15 "Playfair Display", serif; }
+.speed-divider { width: 64px; height: 2px; margin: 6px 0; border-radius: 2px; background: var(--line); }
+.speed-meaning { font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+.speed-meaning.struck { color: var(--muted); font-size: 18px; text-decoration: line-through; }
+.speed-real { color: var(--green); font-size: 24px; font-weight: 700; letter-spacing: -.4px; animation: intro-rise .25s ease-out both; }
+.speed-verdict { position: absolute; top: 16px; left: 0; right: 0; min-height: 20px; font-size: 15px; font-weight: 700; }
+.speed-card.right { border-color: var(--green); background: var(--mint); }
+.speed-card.right .speed-verdict { color: var(--green); }
+.speed-card.wrong { border-color: var(--orange); background: var(--warm-soft); animation: tile-shake .4s ease-in-out; }
+.speed-timer { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--track); }
+.speed-timer span { display: block; height: 100%; border-radius: inherit; background: var(--green-fill); transform-origin: left; animation: speed-time linear both; }
+.speed-timer span.stopped { animation-play-state: paused; }
+@keyframes speed-time { from { transform: scaleX(1); background: var(--green-fill); } 65% { background: var(--green-fill); } to { transform: scaleX(0); background: var(--orange); } }
+.speed-answers button { display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .2s, border-color .2s, transform .15s; }
+.speed-answers .speed-no { color: var(--ink-soft); }
+.speed-answers .speed-no.leaning { border-color: var(--orange); background: var(--warm-soft); color: var(--ink); transform: scale(1.04); }
+.speed-answers .speed-yes.leaning { transform: scale(1.04); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
+@media (prefers-reduced-motion: reduce) { .speed-card.dealt, .speed-card.wrong, .speed-streak.shown, .speed-real { animation: none; } }
+
+/* Simulation: the scene opens like a story (its line written out, the partner comes in), then a
+   chat with the partner. Under the newest line: the current goal and the answers to pick from. */
+.simulation { display: flex; flex-direction: column; gap: 14px; }
+.sim-chat { display: flex; flex-direction: column; gap: 14px; padding-bottom: 12px; }
+.sim-scene { display: grid; justify-items: center; gap: 12px; padding: 14px 8px 4px; text-align: center; }
+.sim-emoji { width: 72px; height: 72px; border-radius: 20px; font-size: 38px; animation: intro-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sim-scene p { min-height: 2.9em; margin: 0; color: var(--ink); font-size: 19px; font-weight: 600; line-height: 1.45; letter-spacing: -.2px; }
+.sim-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -3px; background: var(--green); animation: caret-blink 1s steps(1) infinite; }
+.sim-caret.hidden { visibility: hidden; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+.sim-partner { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink-soft); font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px #25312d0a; animation: partner-in .5s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes partner-in { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+.sim-avatar { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 14px; font-weight: 700; }
+.sim-row { display: flex; align-items: flex-end; gap: 8px; animation: intro-rise .35s ease-out both; }
+.sim-row.you { justify-content: flex-end; }
+.sim-bubble { display: grid; gap: 3px; max-width: 82%; padding: 11px 14px; border-radius: 18px; }
+.sim-row.partner .sim-bubble { border: 1px solid var(--line); border-bottom-left-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 12px #25312d0a; }
+.sim-row.you .sim-bubble { border-bottom-right-radius: 6px; background: var(--green-fill); color: #fff; text-align: right; }
+.sim-who { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.sim-who::first-letter { text-transform: uppercase; }
+.sim-line { font: 500 22px/1.35 "Playfair Display", serif; }
+.sim-pronunciation { color: #ffffffd9; font: 12px/1.5 "DM Mono", monospace; }
+.sim-translation { margin-top: 2px; color: var(--ink-soft); font-size: 15px; line-height: 1.4; animation: intro-rise .2s ease-out both; }
+.sim-bubble-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
+.sim-translate { padding: 4px 0; border: 0; background: none; color: var(--green); font-size: 13px; font-weight: 700; }
+.sim-listen { display: grid; place-items: center; width: 36px; height: 36px; margin: -6px -8px -8px 0; border: 0; border-radius: 50%; background: transparent; color: var(--green); }
+.sim-bubble.typing { display: flex; gap: 5px; padding: 15px 16px; }
+.sim-bubble.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); animation: typing-dot 1s infinite ease-in-out; }
+.sim-bubble.typing span:nth-child(2) { animation-delay: .15s; }
+.sim-bubble.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes typing-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+.sim-turn { display: grid; gap: 12px; margin-top: 4px; animation: intro-rise .4s ease-out both; }
+.sim-goal { display: grid; gap: 5px; padding: 14px 16px; border: 1.5px solid var(--green); border-radius: 16px; background: var(--mint); animation: goal-in .55s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes goal-in { from { opacity: 0; transform: perspective(400px) rotateX(-70deg); } to { opacity: 1; transform: none; } }
+.sim-goal strong { font-size: 18px; line-height: 1.3; letter-spacing: -.3px; }
+.sim-prompt { margin: 2px 0 0; color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+.sim-guide { margin: 0; padding: 11px 14px; border-radius: 12px; background: var(--warm-soft); color: var(--ink); font-size: 14px; line-height: 1.45; animation: intro-rise .25s ease-out both; }
+.sim-guide span { color: var(--orange); }
+.sim-options { display: grid; gap: 10px; }
+/* A conversation answer with its play button beside it. */
+/* No pronunciation (a language in Latin letters): its empty line takes no space. */
+.bubble-pronunciation:empty, .phrase-pronunciation:empty, .sim-pronunciation:empty, .sim-option small:empty, .learn-screen small:empty { display: none; }
+.sim-option-row { display: flex; align-items: stretch; gap: 8px; }
+.sim-option-row .sim-option { flex: 1; min-width: 0; }
+.sim-option-listen { display: grid; flex: none; place-items: center; width: 48px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--green); }
+.sim-option-listen:active { background: var(--mint); }
+.sim-option { display: grid; gap: 2px; min-height: 62px; padding: 11px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); text-align: left; box-shadow: 0 4px 10px #25312d0a; transition: transform .1s, opacity .3s, background .2s, border-color .2s; }
+.sim-option span { font: 500 22px/1.3 "Playfair Display", serif; }
+.sim-option small { color: var(--muted); font: 12px/1.4 "DM Mono", monospace; }
+.sim-option:active:not(:disabled) { transform: scale(.98); }
+.sim-option.missed { border-color: var(--orange); background: var(--warm-soft); opacity: .55; cursor: default; animation: tile-shake .4s ease-in-out; }
+/* Saying the chosen line aloud, and how it sounded. */
+.sim-say { position: relative; display: grid; justify-items: center; gap: 10px; margin-top: 4px; padding: 16px 16px 12px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--paper); text-align: center; animation: intro-rise .35s ease-out both; }
+.sim-mic { display: grid; place-items: center; width: 72px; height: 72px; border: 0; border-radius: 50%; background: var(--green-fill); color: #fff; box-shadow: 0 6px 16px #3b755b40; }
+.sim-mic:active { transform: scale(.95); }
+.sim-mic.recording { background: var(--danger); animation: listening-glow 1.2s ease-in-out infinite; }
+.sim-say-hint { margin: 0; color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+.sim-say-hint[aria-busy="true"] { animation: pulse 1.2s ease-in-out infinite; }
+.sim-say-error { margin: 0; color: var(--danger); font-size: 14px; line-height: 1.4; }
+.sim-check { display: grid; gap: 6px; width: 100%; padding: 12px 14px; border-radius: 14px; background: var(--mint); text-align: left; animation: intro-rise .25s ease-out both; }
+.sim-check.almost { background: var(--warm-soft); }
+.sim-check.wrong { background: var(--danger-soft); }
+.sim-check strong { font-size: 18px; letter-spacing: -.3px; }
+.sim-check small { color: var(--ink-soft); font: 13px/1.4 "DM Mono", monospace; }
+.sim-check p { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
+.sim-say-actions { display: flex; justify-content: center; gap: 10px; width: 100%; }
+.sim-say-actions .primary-button { flex: 1; }
+.sim-say-again { flex: 1; min-height: 48px; border: 1.5px solid var(--green); border-radius: 14px; background: var(--paper); color: var(--green); font-weight: 700; }
+.sim-say-off { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.sim-say-off:active { background: var(--surface-muted); }
+/* "Turn speaking off for the whole lesson?" */
+.speak-off-dialog h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.3px; }
+.speak-off-dialog p { margin: 0 0 18px; color: var(--ink-soft); font-size: 15px; line-height: 1.45; }
+.speak-off-actions { display: flex; gap: 10px; }
+.speak-off-actions > * { flex: 1; justify-content: center; }
+/* The speaking switch on the lesson screen. */
+/* Speaking on/off of the lesson screen: a pill with the microphone and a short label. */
+.speak-toggle { display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--green); font-size: 14px; font-weight: 700; }
+.speak-toggle.off { color: var(--faint); }
+.speak-toggle.off span { text-decoration: line-through; }
+.sim-skip { padding: 6px 12px; border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 700; }
+.sim-result { display: grid; justify-items: center; gap: 6px; margin-top: 8px; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); text-align: center; box-shadow: 0 8px 20px #25312d0d; animation: intro-rise .45s ease-out both; }
+.sim-result-seal { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 50%; background: var(--mint); color: var(--green); animation: seal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sim-result strong { font-size: 22px; letter-spacing: -.5px; }
+.sim-result small { color: var(--ink-soft); font-size: 15px; }
+.sim-result .primary-button { width: 100%; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .sim-emoji, .sim-partner, .sim-row, .sim-turn, .sim-goal, .sim-guide, .sim-option.missed, .sim-result, .sim-result-seal, .sim-translation, .sim-bubble.typing span, .sim-caret, .sim-say, .sim-check, .sim-mic.recording, .sim-say-hint[aria-busy="true"] { animation: none; }
+}
+
+/* Document simulation: a fixed column, so the document stays at the top on every screen. The
+   document scrolls inside itself (and can be expanded); under it the task scrolls on its own. */
+.pick-switch.three { grid-template-columns: repeat(3, 1fr); }
+.doc-sim { display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 32px); height: calc(100dvh - 32px); }
+@media (min-width: 600px) { .doc-sim { height: calc(100vh - 92px); height: calc(100dvh - 92px); } }
+.doc-scene { display: grid; justify-items: center; gap: 12px; padding: 16vh 8px 0; text-align: center; }
+.doc-scene p { min-height: 2.9em; margin: 0; color: var(--ink); font-size: 19px; font-weight: 600; line-height: 1.45; letter-spacing: -.2px; }
+.doc-scene.small { justify-items: start; padding: 0 2px; text-align: left; }
+.doc-scene.small p { min-height: 0; color: var(--ink-soft); font-size: 14px; }
+.sim-doc { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; max-height: 52%; transition: max-height .35s ease; animation: doc-in .5s cubic-bezier(.22, .8, .3, 1) both; }
+.sim-doc.expanded { max-height: 80%; }
+@keyframes doc-in { from { opacity: 0; transform: translateY(-14px) scale(.97); } to { opacity: 1; transform: none; } }
+.doc-paper { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 10px 10px; border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 10px 24px #25312d12; }
+.doc-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 0 0 16px 16px; background: var(--surface-muted); }
+.doc-bar small { color: var(--muted); font-size: 12px; }
+.doc-expand { flex: none; padding: 4px 0; border: 0; background: none; color: var(--green); font-size: 13px; font-weight: 700; }
+.doc-title { display: grid; justify-items: center; gap: 2px; margin-bottom: 6px; text-align: center; }
+.doc-title strong { font: 600 22px/1.25 "Playfair Display", serif; }
+.doc-title small, .doc-heading small, .doc-item-name small { color: var(--green); font: 11px/1.4 "DM Mono", monospace; }
+.doc-section { margin-top: 8px; border-radius: 12px; transition: background .2s; }
+.doc-heading, .doc-item { position: relative; display: grid; width: 100%; padding: 7px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; text-align: left; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: background .2s, box-shadow .2s; }
+.doc-heading { gap: 1px; }
+.doc-heading span { font-size: 15px; font-weight: 800; letter-spacing: .5px; }
+.menu .doc-heading { border-bottom: 1.5px solid var(--line); border-radius: 9px 9px 0 0; }
+.doc-items { display: grid; gap: 1px; }
+.doc-item { grid-template-columns: auto 1fr auto; align-items: end; gap: 8px; }
+.notice .doc-item { grid-template-columns: 1fr auto; }
+.doc-item-name { display: grid; gap: 1px; }
+.doc-item-name span { font-size: 18px; line-height: 1.3; }
+.doc-leader { margin-bottom: 7px; border-bottom: 2px dotted var(--line); }
+.doc-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.panel .doc-paper { background: var(--surface-muted); }
+.panel .doc-heading span { color: var(--ink-soft); font-size: 13px; }
+.panel .doc-items { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 4px 4px; }
+.panel .doc-item { width: auto; grid-template-columns: auto; justify-items: center; padding: 10px 15px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line), 0 2px 6px #25312d10; text-align: center; }
+.doc-peek { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 4px 9px; border-radius: 7px; background: var(--mint); color: var(--green); font-size: 13px; font-weight: 700; animation: intro-rise .2s ease-out both; }
+.doc-item.picked, .panel .doc-item.picked { background: var(--mint); box-shadow: inset 0 0 0 1.5px var(--green); }
+.doc-item.right, .panel .doc-item.right, .doc-section.right > .doc-heading { background: var(--mint); box-shadow: inset 0 0 0 2px var(--green); }
+.doc-section.right { background: color-mix(in srgb, var(--mint) 55%, transparent); }
+.doc-item.miss, .panel .doc-item.miss, .doc-section.miss > .doc-heading { background: var(--warm-soft); box-shadow: inset 0 0 0 2px var(--orange); animation: tile-shake .4s ease-in-out; }
+.doc-item.reveal, .panel .doc-item.reveal, .doc-section.reveal > .doc-heading, .doc-option.reveal { box-shadow: inset 0 0 0 2px var(--green); animation: reveal-glow 1.2s ease-in-out infinite; }
+@keyframes reveal-glow { 50% { background: var(--mint); } }
+.doc-dock { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
+.doc-option span { font: 600 17px/1.3 "DM Sans", sans-serif; }
+.doc-yes-no { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.doc-yes-no .doc-option { justify-items: center; text-align: center; }
+.doc-tray { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.doc-tray ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.doc-tray li { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; }
+.doc-tray-empty { margin: 0; color: var(--muted); font-size: 14px; }
+.doc-total { margin: 0; font-weight: 700; text-align: right; }
+.doc-total.over { color: var(--danger); }
+@media (prefers-reduced-motion: reduce) {
+  .sim-doc, .doc-peek, .doc-item.miss, .doc-section.miss > .doc-heading, .doc-item.reveal, .doc-section.reveal > .doc-heading, .doc-option.reveal { animation: none; }
+}
+.prompt-mic.active .stop-square, .talk-compose-mic.stop .stop-square { width: 12px; height: 12px; background: #fff; }
+
+/* Saved: under the first few encounters, the button that lists all of them (and folds them again). */
+.history-expand { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 4px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; background: transparent; color: var(--green); font-size: 14px; font-weight: 700; }
+.history-expand:active { background: var(--mint); }
+
+/* The "+" card at the end of the lesson deck: what a new lesson is, and the field for the wish.
+   It has the same fixed size as the lesson cards; the explanation gives way on short cards. */
+.new-lesson-card { border-style: dashed; border-color: var(--green-fill); background: color-mix(in srgb, var(--mint) 35%, var(--paper)); }
+.lesson-source.new { background: var(--green-fill); color: #fff; }
+.new-lesson-hero { gap: 10px; }
+.new-lesson-plus { display: grid; place-items: center; background: var(--mint); color: var(--green); }
+.new-lesson-title { margin: 0; font-size: 26px; line-height: 1.15; letter-spacing: -.6px; }
+.new-lesson-explain { display: -webkit-box; max-width: 320px; margin: 0; overflow: hidden; color: var(--ink-soft); font-size: 14.5px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
+.new-lesson-form { display: grid; flex: none; gap: 10px; }
+.new-lesson-form textarea { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; resize: none; }
+.new-lesson-form textarea:focus { border-color: var(--green-fill); outline: none; }
+.new-lesson-send { justify-content: center; gap: 10px; padding: 14px; }
+.new-lesson-send:disabled { opacity: .5; box-shadow: none; }
+.new-lesson-send[aria-busy="true"] { opacity: .85; }
+@container lesson-card (max-height: 470px) {
+  .new-lesson-explain { -webkit-line-clamp: 3; font-size: 13.5px; }
+}
+/* Its dot in the row under the deck: a "+" instead of a number. */
+.deck-dots button.new { border-style: dashed; color: var(--green); }
+.deck-dots button.new.active { border-style: solid; color: #fff; }
+.lesson-intro .result-toolbar .settings-button { margin-left: 8px; }

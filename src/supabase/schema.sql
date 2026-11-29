@@ -110,3 +110,78 @@ create policy "upload own photos" on storage.objects for insert to authenticated
 drop policy if exists "delete own photos" on storage.objects;
 create policy "delete own photos" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid()::text));
+
+-- ---------------------------------------------------------------- Learn agent
+
+-- The agent's memory of each learner (app/api/agent): the activity queue, the notebook and the
+-- memories, with the same rules as above: removed with the account, own rows only.
+
+-- Everything the user does in the app, as short plain facts ("Build: 多少錢 wrong twice",
+-- "lesson removed: already know it"). A queue for the agent: it reads the rows and deletes them.
+create table if not exists public.activity (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  id bigint generated always as identity,
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('lesson', 'warmup', 'simulation', 'translate', 'talk', 'tutor', 'wish', 'deck')),
+  text text not null check (char_length(text) <= 500),
+  primary key (user_id, id)
+);
+
+-- A short summary of the user, written by the agent and sent with every AI request.
+-- `consolidated_on` is the day of the last daily run ("first app open of the day").
+create table if not exists public.notebook (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  text text not null default '' check (char_length(text) <= 2000),
+  consolidated_on date,
+  updated_at timestamptz not null default now()
+);
+
+-- Long-term memories the agent chose to keep, plus translations and lesson results.
+-- `embedding` holds the text-embedding-3-small vector (512 numbers); the server compares
+-- them itself, so pgvector is not needed. `source_id` points to an encounter, if any.
+create table if not exists public.memories (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  id uuid not null default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('note', 'encounter', 'lesson')),
+  text text not null check (char_length(text) <= 500),
+  embedding real[] not null,
+  source_id text,
+  primary key (user_id, id)
+);
+
+-- Agent runs per day, for the daily limit, next to the request count.
+alter table public.usage add column if not exists agent_runs integer not null default 0;
+
+-- Row level security: as for the other tables, users touch only their own rows.
+alter table public.activity enable row level security;
+alter table public.notebook enable row level security;
+alter table public.memories enable row level security;
+
+drop policy if exists "own activity" on public.activity;
+create policy "own activity" on public.activity for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- The user reads and edits the notebook and the memories on the "What the app knows about you" screen.
+drop policy if exists "own notebook" on public.notebook;
+create policy "own notebook" on public.notebook for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+drop policy if exists "own memories" on public.memories;
+create policy "own memories" on public.memories for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Counts one agent run of the signed-in user and returns today's count, like count_request().
+create or replace function public.count_agent_run()
+returns integer
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.usage (user_id, day, agent_runs)
+  values (auth.uid(), current_date, 1)
+  on conflict (user_id, day) do update set agent_runs = public.usage.agent_runs + 1
+  returning agent_runs;
+$$;
+revoke execute on function public.count_agent_run() from public, anon;
+grant execute on function public.count_agent_run() to authenticated;
