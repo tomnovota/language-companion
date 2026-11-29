@@ -1,11 +1,11 @@
-import type OpenAI from "openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { getClient } from "../openai";
+import { audioCall, getClient, speechCall, streamCall, structuredCall } from "../openai";
 import { moderate } from "../moderation";
 import { memoryFor } from "../agent/context";
 import { supabaseStore } from "../agent/memory";
 import { NextResponse } from "next/server";
 import { photoBucket } from "../../supabaseClient";
+import { SceneScanner } from "./stream";
 import { createUserClient } from "../../supabaseServer";
 import { translateForRequest } from "../../i18n/server";
 import {
@@ -43,6 +43,7 @@ import {
   parseLearnResult,
   parseLessonsResult,
   parseScenePart,
+  parsePiece,
   piecesAsText,
   parseWarmupResult,
   summaryJsonSchema,
@@ -71,6 +72,8 @@ import {
   type LessonsModelInput,
   type SummaryModelInput,
   type TranslationResult,
+  type TranslateStreamEvent,
+  type AnswerStreamEvent,
   type TranslateModelInput,
   type TutorKind,
   type TutorModelInput,
@@ -78,68 +81,16 @@ import {
 } from "../../contract";
 import { withMemory, pronunciationSystemPrompt, simulationSystemPrompt, followUpSystemPrompt, interpretSystemPrompt, learnSystemPrompt, lessonsSystemPrompt, miniGameDescriptions, summarySystemPrompt, translateSystemPrompt, tutorSystemPrompt, warmupSystemPrompt } from "./prompts";
 
-// Several photos are read one request each, at the same time; a long menu can take a while.
-export const maxDuration = 60;
+// Several photos are read one request each, at the same time; a long menu can take a while. The
+// answer streams, but the function still has to finish within this many seconds. More than 60
+// needs Vercel's fluid compute (on by default for new projects; Hobby allows up to 300).
+export const maxDuration = 120;
 
 // AI requests one user may make per day; the API key is the app's, so its use is limited.
 const dailyRequestLimit = Number(process.env.DAILY_REQUEST_LIMIT) || 100;
 
-// One strict JSON schema per action; the matching parser turns the model answer into a typed result.
-type ResultSchema = typeof translationJsonSchema | typeof followUpJsonSchema | typeof learnJsonSchema | typeof interpretJsonSchema | typeof summaryJsonSchema | typeof lessonsJsonSchema | typeof warmupJsonSchema | typeof simulationJsonSchema;
-
-
-type CallOptions = {
-  /** The photos to attach, in order, when the learner sent photos. */
-  images?: string[];
-  /** Low for translation, higher for cards, so the wording varies. */
-  temperature: number;
-  /** Room for a long menu translation, which must never be cut short. */
-  maxTokens: number;
-};
-
-async function createStructuredResponse(
-  client: OpenAI,
-  name: string,
-  schema: ResultSchema,
-  system: string,
-  user: unknown,
-  options: CallOptions
-): Promise<unknown> {
-  const { images = [], temperature, maxTokens } = options;
-  const response = await client.chat.completions.create({
-    model: "gpt-4.1-mini",
-    temperature,
-    max_tokens: maxTokens,
-    messages: [
-      { role: "system", content: system },
-      // With photos: the JSON payload and the images, in order, in one user message. "high" detail
-      // makes the model read the photo at full resolution (up to 2048 px), which small menu text needs.
-      images.length > 0
-        ? { role: "user", content: [{ type: "text", text: JSON.stringify(user) }, ...images.map((url) => ({ type: "image_url" as const, image_url: { url, detail: "high" as const } }))] }
-        : { role: "user", content: JSON.stringify(user) }
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: { name, strict: true, schema }
-    }
-  });
-  const choice = response.choices[0];
-  // The answer hit the token limit and its JSON is cut off: say so instead of failing to parse it.
-  if (choice?.finish_reason === "length") {
-    throw new Error("The answer was too long and got cut off. Try a photo with less text, or photograph the page in parts.");
-  }
-  const content = choice?.message.content;
-  if (!content) throw new Error("The AI returned an empty response.");
-  // Still unchecked JSON; the caller turns it into a typed result with the matching parser.
-  return JSON.parse(content) as unknown;
-}
-
-// The most gpt-4.1-mini can write in one answer. Only the tokens actually written are paid for.
-const maxTranslationTokens = 32768;
-
-// The audio model that listens to a spoken try. gpt-audio-1.5 judged our test recordings better
-// than gpt-audio-mini. It cannot be held to a JSON schema, so its answer is read with looseJson.
-const pronunciationModel = "gpt-audio-1.5";
+// The most a model may write for one photo; only the tokens actually written are paid for.
+const maxTranslationTokens = 16384;
 
 // The JSON object in a model answer that may have text or a code fence around it.
 /** What a lesson is about, as a query for its memories: the title and the phrases. */
@@ -196,6 +147,19 @@ function simulationInWrongLanguage(result: SimulationResult, profile: Profile) {
   return [result.scene, result.partner.role, ...result.steps.map((step) => step.goal), ...result.tasks.map((task) => task.prompt)].some((text) => eastAsianScript.test(text));
 }
 
+// Common characters that exist only in Simplified Chinese (their Traditional forms differ). The
+// model drifts into them now and then even when told to write Traditional Chinese; any of them in
+// a lesson for a learner of Traditional Chinese means the lesson is written again once.
+const simplifiedOnly = new Set(Array.from(
+  "们这来对说时国会学还没发见长门问间关东车马鸟鱼龙书买卖钱银价饭饮汤鸡猪点区医药号乐热处员务动种让认识话语请谢吗么样边过进远运机场线电视预订费单应该备结账帐优欢网页写读听闻开难题现实际经济历岁级华湾铁钟楼层厅厕卫张条块两双烧饼馆饺凉虾鲜尝杂冻顾爱给师从众伞乌习乡亚产亲仅传伤伦体侧侨侬俭债倾储儿兰兴养兽内冈军农冯决况净凤凭击凿刘则刚创删别剂剑剧劝办劳势勋匀卢却厂厉压厌县参变叙叶叹吓吕启呐呕呗呛呜咏咙响哑哗唤啧喷嘱团园围图圆圣坏坚坛坝坞垄垒垦垫埘埙堑墙壮声复够头夹夺奋奖奥妆妇妈娇娱婴宁宝宠审宪宫宽宾寻导寿将尔尘岂岗岛岭峡币帅带帮库庙庞废异弃弥弯归当录彻径忆忧怀态怜总恋恳恶恼悦悬惊惧惨惩惫愤戏战户执扩扫扬扰抚抛抢护报担拟拥拦拧拨择挡挤挥损捡换掷搀携摄摆摇摊撑撵敌数斋断无旧旷昼显晓晒晕暂术杀权杨极构枪柜标栏树桥档梦检横欧歼毁毕毙气汇汉沟沪泪泼洁洒浅测浓涛涝润涨渐渔湿溃满滤滥灭灯灵灾炉炼烂烦焕爷牵犹狈独狭狮献猎玛环琐画畅疗疮疯痒瘫盏盐监盖盘眯矫矿码砖础硕确礼离积称稳穷窃窍竖竞笔笼筛简类粮紧纠红约纪纯纲纳纵纷纸纹纺练组细织终绍绑绕绘络绝统绢继绩续绳维综绿缆缓编缘缩缴罗罚罢羡翘耸聋职联聪肃肠肤肿胀胆胶脉脏脑脚脱腊舆舰艺节芦苏苹茎茧荐荡荣莱获营萧蓝虑虫虽蚁蚕蛮补衬袄袜装观规览觉触誉计讨训议讯记讲许论设访证评诉诊词译试诗诚诞询详误诸课谁调谈谊谋谓谣谨谱贝负贡财责贤败货质贩贪贫购贯贱贴贵贷贸贺资赋赌赏赔赖赚赛赞赠赶趋跃践踊轨轮软轰轻载较辅辆辈辉辑输辞辽达迁迈违连迟适选递逊遗邮邻郑郓酝酱释鉴针钓钞钢钥钩铃铅铜铭铺链销锁锅锋锐错锡锦键镇镜闪闭闯闲闷闸闹阀阅阔队阳阴阵阶陆陈陕险随隐隶雾静顶项顺须顽顿领颇频颗颜额风飘飞饥饰饱饲驱驳驶驻驾骂验骑骗骤鲁鸣鸭鹅麦黄齐齿龄龟"
+));
+
+/** True when a text for a learner of Traditional Chinese contains Simplified characters. */
+function driftsToSimplified(profile: Profile, value: unknown) {
+  if (!/traditional|繁/i.test(learningLanguageOf(profile))) return false;
+  return Array.from(JSON.stringify(value)).some((char) => simplifiedOnly.has(char));
+}
+
 // Keeps the parts of a document that can be shown and tapped: unique ids, text, sections with items.
 function playableDocument(document: SimulationDocument | undefined): SimulationDocument | undefined {
   if (!document) return undefined;
@@ -250,6 +214,41 @@ async function readPhoto(supabase: SupabaseClient, path: string) {
   const url = `data:image/jpeg;base64,${Buffer.from(await data.arrayBuffer()).toString("base64")}`;
   if (url.length > maxImageLength) throw new Error("The photo is too large. Please try a smaller one.");
   return url;
+}
+
+// A photo for the model: a short-lived signed link, which OpenAI downloads itself, so the photo
+// does not pass through this function. Where OpenAI cannot reach the storage (a local Supabase),
+// the photo goes inline as a data URL instead.
+async function photoForModel(supabase: SupabaseClient, path: string) {
+  const { data } = await supabase.storage.from(photoBucket).createSignedUrl(path, 300);
+  const url = data?.signedUrl ?? "";
+  if (url.startsWith("https://") && !/\/\/(localhost|127\.0\.0\.1)/.test(url)) return url;
+  return readPhoto(supabase, path);
+}
+
+/** OpenAI could not download a photo link: the call is tried again with the photo inline. */
+function photoLinkFailed(error: unknown, images: string[]) {
+  return images.some((image) => image.startsWith("https://")) && /image|download|url/i.test(error instanceof Error ? error.message : "");
+}
+
+/** A response of JSON lines; `work` sends events, and an error becomes the last event. */
+function eventStream<Event extends object>(work: (send: (event: Event) => void) => Promise<void>, errorEvent: (message: string) => Event) {
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (event: Event) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      try {
+        await work(send);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "The AI request failed.";
+        console.error("Companion AI stream failed:", message);
+        send(errorEvent(message));
+      } finally {
+        controller.close();
+      }
+    }
+  });
+  return new Response(body, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" } });
 }
 
 export async function POST(request: Request) {
@@ -328,34 +327,59 @@ export async function POST(request: Request) {
         learner: learnerForModel(body.profile),
         context: body.context?.localTime?.trim() ? { localTime: body.context.localTime.trim() } : undefined
       };
-      const client = getClient();
       // Only the notebook: what the photo says is known only after the translation.
-      const [photoUrls, memory] = await Promise.all([Promise.all(images.map((path) => readPhoto(supabase, path))), remembered()]);
+      const [photoUrls, memory] = await Promise.all([Promise.all(images.map((path) => photoForModel(supabase, path))), remembered()]);
       modelInput.memory = memory;
       const systemPrompt = withMemory(translateSystemPrompt(helpMode, languages, body.profile), modelInput);
-      // One request per photo (or one for the text), all at the same time. Each answer covers one
-      // photo only, so it stays well below the output limit and comes back sooner.
-      // A translation must be faithful, not creative, and must fit a long menu.
-      const parts = await Promise.all((photoUrls.length > 0 ? photoUrls.map((photo) => [photo]) : [[]]).map(async (photo) => {
-        const part = parseScenePart(await createStructuredResponse(client, "translation", translationJsonSchema, systemPrompt, modelInput, { images: photo, temperature: 0.2, maxTokens: maxTranslationTokens }));
-        // The pieces are what the screen shows; the plain texts serve the follow-ups, lessons and summaries.
-        return { ...part, page: { original: piecesAsText(part.pieces, "original"), translation: piecesAsText(part.pieces, "translation"), layout: part.layout, pieces: part.pieces } };
-      }));
-      if (parts.length === 1) {
-        const [only] = parts;
-        return NextResponse.json({ title: only.title, situation: only.situation, pages: [only.page], whatToDo: only.whatToDo } satisfies TranslationResult);
-      }
-      // Several photos: one short text-only request writes the title and the help for all of them.
-      // AI INPUT (summary): the shape of SummaryModelInput in app/contract.ts.
-      const summaryInput: SummaryModelInput = {
-        helpMode,
-        customInstruction: modelInput.customInstruction,
-        photos: parts.map((part) => ({ original: part.page.original, translation: part.page.translation, title: part.title, situation: part.situation, whatToDo: part.whatToDo })),
-        learner: modelInput.learner,
-        context: modelInput.context
-      };
-      const summary = parseSummaryResult(await createStructuredResponse(client, "summary", summaryJsonSchema, summarySystemPrompt(helpMode, languages, body.profile), summaryInput, { temperature: 0.2, maxTokens: 2000 }));
-      return NextResponse.json({ ...summary, pages: parts.map((part) => part.page) } satisfies TranslationResult);
+
+      return eventStream<TranslateStreamEvent>(async (send) => {
+        // One streamed request per photo (or one for the text), all at the same time, so each answer
+        // stays well below the output limit. Each piece is sent the moment it is written.
+        const translatePage = async (page: number, photo: string[]) => {
+          const scanner = new SceneScanner();
+          let answer = "";
+          for await (const chunk of streamCall({ task: "translate", name: "translation", schema: translationJsonSchema, system: systemPrompt, user: modelInput, images: photo, temperature: 0.2, maxTokens: maxTranslationTokens })) {
+            answer += chunk;
+            const { head, pieces } = scanner.feed(chunk);
+            if (head) send({ type: "head", page, ...head });
+            for (const item of pieces) {
+              try {
+                const piece = parsePiece(item);
+                if (piece) send({ type: "piece", page, piece });
+              } catch {
+                // An unexpected piece is skipped in the preview; the end result decides.
+              }
+            }
+          }
+          const part = parseScenePart(JSON.parse(answer) as unknown);
+          // The pieces are what the screen shows; the plain texts serve the follow-ups, lessons and summaries.
+          return { ...part, page: { original: piecesAsText(part.pieces, "original"), translation: piecesAsText(part.pieces, "translation"), layout: part.layout, pieces: part.pieces } };
+        };
+        const parts = await Promise.all((photoUrls.length > 0 ? photoUrls.map((photo) => [photo]) : [[]]).map(async (photo, page) => {
+          try {
+            return await translatePage(page, photo);
+          } catch (error) {
+            if (!photoLinkFailed(error, photo)) throw error;
+            return translatePage(page, [await readPhoto(supabase, images[page])]);
+          }
+        }));
+        if (parts.length === 1) {
+          const [only] = parts;
+          send({ type: "done", result: { title: only.title, situation: only.situation, pages: [only.page], whatToDo: only.whatToDo } });
+          return;
+        }
+        // Several photos: one short text-only request writes the title and the help for all of them.
+        // AI INPUT (summary): the shape of SummaryModelInput in app/contract.ts.
+        const summaryInput: SummaryModelInput = {
+          helpMode,
+          customInstruction: modelInput.customInstruction,
+          photos: parts.map((part) => ({ original: part.page.original, translation: part.page.translation, title: part.title, situation: part.situation, whatToDo: part.whatToDo })),
+          learner: modelInput.learner,
+          context: modelInput.context
+        };
+        const summary = parseSummaryResult(await structuredCall({ task: "summary", name: "summary", schema: summaryJsonSchema, system: summarySystemPrompt(helpMode, languages, body.profile), user: summaryInput, temperature: 0.2, maxTokens: 2000 }));
+        send({ type: "done", result: { ...summary, pages: parts.map((part) => part.page) } satisfies TranslationResult });
+      }, (error) => ({ type: "error", error }));
     }
 
     if (body.action === "followUp") {
@@ -368,7 +392,7 @@ export async function POST(request: Request) {
       const image = body.image?.trim() ?? "";
       const badPhoto = image ? photoProblem(image, user.id) : "";
       if (badPhoto) return NextResponse.json({ error: badPhoto }, { status: 400 });
-      const photoUrl = image ? await readPhoto(supabase, image) : "";
+      const photoUrl = image ? await photoForModel(supabase, image) : "";
       const { languages: encounterLanguages, title, situation, whatToDo } = body.encounter;
       const pages = (Array.isArray(body.encounter.pages) ? body.encounter.pages : []).map((page) => ({ original: String(page?.original ?? ""), translation: String(page?.translation ?? "") }));
       // AI INPUT (followUp): the shape of FollowUpModelInput in app/contract.ts.
@@ -381,15 +405,24 @@ export async function POST(request: Request) {
         photoAttached: image ? true : undefined,
         memory: await remembered(question)
       };
-      const result = await createStructuredResponse(
-        getClient(),
-        "follow_up",
-        followUpJsonSchema,
-        withMemory(followUpSystemPrompt(body.profile, encounterLanguages), modelInput),
-        modelInput,
-        { images: photoUrl ? [photoUrl] : [], temperature: 0.3, maxTokens: 1500 }
-      );
-      return NextResponse.json(parseFollowUpResult(result));
+      const system = withMemory(followUpSystemPrompt(body.profile, encounterLanguages), modelInput);
+      // The answer is plain Markdown, streamed, so it appears while it is being written.
+      return eventStream<AnswerStreamEvent>(async (send) => {
+        const answer = async (images: string[]) => {
+          let sent = false;
+          try {
+            for await (const text of streamCall({ task: "followUp", system, user: modelInput, images, temperature: 0.3, maxTokens: 1500 })) {
+              sent = true;
+              send({ type: "delta", text });
+            }
+          } catch (error) {
+            if (sent || !photoLinkFailed(error, images)) throw error;
+            await answer([await readPhoto(supabase, image)]);
+          }
+        };
+        await answer(photoUrl ? [photoUrl] : []);
+        send({ type: "done" });
+      }, (error) => ({ type: "error", error }));
     }
 
     if (body.action === "learn") {
@@ -405,15 +438,16 @@ export async function POST(request: Request) {
         encounters: (Array.isArray(body.history) ? body.history : []).slice(0, maxHistoryEntries),
         memory: await remembered()
       };
-      const result = await createStructuredResponse(
-        getClient(),
-        "flashcards",
-        learnJsonSchema,
-        withMemory(learnSystemPrompt(body.profile), modelInput),
-        modelInput,
+      const result = await structuredCall({
+        task: "learn",
+        name: "flashcards",
+        schema: learnJsonSchema,
+        system: withMemory(learnSystemPrompt(body.profile), modelInput),
+        user: modelInput,
         // Higher temperature: the cards should not repeat the same wording every time.
-        { temperature: 0.8, maxTokens: 2500 }
-      );
+        temperature: 0.8,
+        maxTokens: 2500
+      });
       return NextResponse.json(parseLearnResult(result));
     }
 
@@ -474,15 +508,19 @@ export async function POST(request: Request) {
         context: body.context?.localTime?.trim() ? { localTime: body.context.localTime.trim() } : undefined,
         memory: await remembered(lessonsQuery)
       };
-      const result = parseLessonsResult(await createStructuredResponse(
-        getClient(),
-        "lessons",
-        lessonsJsonSchema,
-        withMemory(lessonsSystemPrompt(body.profile), modelInput),
-        modelInput,
+      const write = async () => parseLessonsResult(await structuredCall({
+        task: "lessons",
+        name: "lessons",
+        schema: lessonsJsonSchema,
+        system: withMemory(lessonsSystemPrompt(body.profile), modelInput),
+        user: modelInput,
         // Some variety, so a lesson asked for again is not the same one.
-        { temperature: 0.7, maxTokens: 3000 }
-      ));
+        temperature: 0.7,
+        maxTokens: 3000
+      }));
+      // Simplified characters in a lesson for Traditional Chinese: written once more, then it stands.
+      let result = await write();
+      if (driftsToSimplified(body.profile, result.lessons)) result = await write();
       // Only ids of encounters that were sent count; anything else becomes "no encounter".
       const knownIds = new Set(history.map((entry) => entry.id).filter(Boolean));
       const lessons = result.lessons
@@ -507,17 +545,18 @@ export async function POST(request: Request) {
         documentTasks: documentTaskCount,
         memory: await remembered(lessonQuery(body.lesson.title, phrases))
       };
-      const write = async () => parseSimulationResult(await createStructuredResponse(
-        getClient(),
-        "simulation",
-        simulationJsonSchema,
-        withMemory(simulationSystemPrompt(body.profile), modelInput),
-        modelInput,
-        { temperature: 0.7, maxTokens: 5000 }
-      ));
-      // Written in the wrong language now and then: once more, then it stands.
+      const write = async () => parseSimulationResult(await structuredCall({
+        task: "simulation",
+        name: "simulation",
+        schema: simulationJsonSchema,
+        system: withMemory(simulationSystemPrompt(body.profile), modelInput),
+        user: modelInput,
+        temperature: 0.7,
+        maxTokens: 5000
+      }));
+      // Written in the wrong language or in Simplified characters now and then: once more, then it stands.
       let result = await write();
-      if (simulationInWrongLanguage(result, body.profile)) result = await write();
+      if (simulationInWrongLanguage(result, body.profile) || driftsToSimplified(body.profile, result)) result = await write();
       if (result.kind === "document") {
         const document = playableDocument(result.document);
         const tasks = document ? result.tasks.flatMap((task) => playableTask(task, document)).slice(0, documentTaskCount) : [];
@@ -551,14 +590,15 @@ export async function POST(request: Request) {
         buildCount: buildLength,
         memory: await remembered(lessonQuery(body.lesson.title, phrases))
       };
-      const result = parseWarmupResult(await createStructuredResponse(
-        getClient(),
-        "warmup",
-        warmupJsonSchema,
-        withMemory(warmupSystemPrompt(body.profile), modelInput),
-        modelInput,
-        { temperature: 0.6, maxTokens: 3500 }
-      ));
+      const result = parseWarmupResult(await structuredCall({
+        task: "warmup",
+        name: "warmup",
+        schema: warmupJsonSchema,
+        system: withMemory(warmupSystemPrompt(body.profile), modelInput),
+        user: modelInput,
+        temperature: 0.6,
+        maxTokens: 3500
+      }));
       const written = chosen.includes("build") ? result.builds.flatMap(checkableBuild).slice(0, buildLength) : [];
       // Without exercises there is nothing to build: the next game that is on takes its place. The
       // other games need nothing from the AI.
@@ -593,7 +633,7 @@ export async function POST(request: Request) {
         memory: await remembered(question || task.phrase || task.goal)
       };
       // The helper's answer has the same shape as a follow-up answer: {"answer": "…"}.
-      const result = await createStructuredResponse(getClient(), "tutor", followUpJsonSchema, withMemory(tutorSystemPrompt(body.profile), modelInput), modelInput, { temperature: 0.5, maxTokens: 700 });
+      const result = await structuredCall({ task: "tutor", name: "tutor", schema: followUpJsonSchema, system: withMemory(tutorSystemPrompt(body.profile), modelInput), user: modelInput, temperature: 0.5, maxTokens: 700 });
       return NextResponse.json(parseFollowUpResult(result));
     }
 
@@ -613,16 +653,18 @@ export async function POST(request: Request) {
         target: { text, pronunciation: String(body.line.pronunciation ?? "").slice(0, maxUtteranceLength) },
         memory: await remembered(text)
       };
-      const response = await getClient().chat.completions.create({
-        model: pronunciationModel,
-        modalities: ["text"],
-        max_tokens: 400,
-        messages: [
-          { role: "system", content: withMemory(pronunciationSystemPrompt(body.profile), modelInput) },
-          { role: "user", content: [{ type: "input_audio", input_audio: { data: audio, format: "wav" } }, { type: "text", text: JSON.stringify(modelInput) }] }
-        ]
-      });
-      return NextResponse.json(parsePronunciationResult(looseJson(response.choices[0]?.message.content)));
+      const answer = await audioCall({ system: withMemory(pronunciationSystemPrompt(body.profile), modelInput), audio, user: modelInput, maxTokens: 400 });
+      return NextResponse.json(parsePronunciationResult(looseJson(answer)));
+    }
+
+    if (body.action === "speak") {
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      const language = typeof body.language === "string" ? body.language.trim() : "";
+      if (!text || !language || text.length > maxUtteranceLength || language.length > 40) {
+        return NextResponse.json({ error: "A short line and its language are required." }, { status: 400 });
+      }
+      const audio = await speechCall(text, language);
+      return new Response(audio, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=86400" } });
     }
 
     if (body.action === "interpret") {
@@ -647,15 +689,16 @@ export async function POST(request: Request) {
         utterance,
         memory: await remembered()
       };
-      const result = await createStructuredResponse(
-        getClient(),
-        "interpretation",
-        interpretJsonSchema,
-        withMemory(interpretSystemPrompt(body.speaker, mine, theirs, body.profile), modelInput),
-        modelInput,
+      const result = await structuredCall({
+        task: "interpret",
+        name: "interpretation",
+        schema: interpretJsonSchema,
+        system: withMemory(interpretSystemPrompt(body.speaker, mine, theirs, body.profile), modelInput),
+        user: modelInput,
         // Spoken lines are short; a low temperature keeps the interpreting faithful.
-        { temperature: 0.2, maxTokens: 800 }
-      );
+        temperature: 0.2,
+        maxTokens: 800
+      });
       return NextResponse.json(parseInterpretResult(result));
     }
 

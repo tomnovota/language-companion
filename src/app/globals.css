@@ -548,6 +548,13 @@ button.card-toggle { cursor: pointer; }
 .scene-empty { padding: 14px 16px; color: var(--ink-soft); }
 .scene-group { display: flex; flex-wrap: wrap; gap: 2px 8px; padding: 6px 0; }
 .scene-group + .scene-group { border-top: 1.5px dashed var(--line); }
+.scene-writing { display: flex; gap: 5px; padding: 10px 8px 6px; }
+.scene-writing i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); opacity: .3; animation: scene-dot 1s ease-in-out infinite; }
+.scene-writing i:nth-child(2) { animation-delay: .15s; }
+.scene-writing i:nth-child(3) { animation-delay: .3s; }
+@keyframes scene-dot { 50% { opacity: 1; transform: translateY(-3px); } }
+.page-title.pending-title { color: var(--muted); }
+.piece { animation: fade-in .25s ease-out; }
 .scene-hint { margin: 2px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
 
 .piece { flex: 1 0 100%; min-width: 0; display: grid; }

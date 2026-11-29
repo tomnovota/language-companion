@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { requestAI } from "../client";
 import { detectLanguage, type DialogueTurn, type Encounter, type InterpretResult, type LanguagePair, type Profile, type Speaker, type TextPiece } from "../contract";
 import { languageFlag, languageInfo } from "../places";
-import { canSpeak, speak, useSpeechTurn } from "../speech";
+import { canSpeak, speakNatural, stopSpeaking, unlockVoice, useSpeechTurn } from "../speech";
 import { ArrowIcon, MicIcon, SpeakerIcon } from "./Icons";
 import { translateNow, useI18n } from "../preferences";
 
@@ -91,7 +91,7 @@ export function useTalk(profile: Profile, pair: LanguagePair, onSave: (encounter
       conversation.current.title = result.title || conversation.current.title;
       onSave(toEncounter(conversation.current.id, conversation.current.createdAt, conversation.current.title, next, mine, theirs));
       // The learner's line is read aloud for the local person.
-      if (speaker === "me") speak(result.translation, theirs);
+      if (speaker === "me") void speakNatural(result.translation, theirs);
     } catch (reason: unknown) {
       setError(reason instanceof Error ? reason.message : translateNow("errors.aiFailed"));
     } finally {
@@ -103,7 +103,7 @@ export function useTalk(profile: Profile, pair: LanguagePair, onSave: (encounter
 
   function reset() {
     speech.cancel();
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     turnsRef.current = [];
     setTurns([]);
     setError("");
@@ -119,10 +119,10 @@ export function useTalk(profile: Profile, pair: LanguagePair, onSave: (encounter
     listeningSpeaker: speech.listeningLanguage === null ? null : speech.listeningLanguage === mine ? "me" as const : "them" as const,
     transcript: speech.transcript,
     error: error || speech.error,
-    startMine: () => speech.start(mine),
-    startTheirs: () => speech.start(theirs),
+    startMine: () => { unlockVoice(); speech.start(mine); },
+    startTheirs: () => { unlockVoice(); speech.start(theirs); },
     /** A line typed instead of spoken. */
-    send: (text: string, speaker: Speaker) => { if (text.trim()) void handleSpoken(text.trim(), speaker === "me" ? mine : theirs); },
+    send: (text: string, speaker: Speaker) => { unlockVoice(); if (text.trim()) void handleSpoken(text.trim(), speaker === "me" ? mine : theirs); },
     stop: speech.stop,
     reset,
     encounterId: conversation.current.id
@@ -220,7 +220,7 @@ export function TalkView({ talk, onOpen }: { talk: TalkState; onOpen: () => void
           {turn.pronunciation && <span className="talk-pronunciation">{turn.pronunciation}</span>}
           <span className="talk-line-actions">
             {canSpeak() && (
-              <button type="button" aria-label={t("talk.readAloud")} onClick={() => speak(turn.speaker === "me" ? turn.translation : turn.said, talk.theirs)}>
+              <button type="button" aria-label={t("talk.readAloud")} onClick={() => void speakNatural(turn.speaker === "me" ? turn.translation : turn.said, talk.theirs)}>
                 <SpeakerIcon size={16} />
               </button>
             )}

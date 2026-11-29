@@ -55,7 +55,8 @@ export async function POST(request: Request) {
       }
     }
 
-    const { data: runsToday, error: countError } = await supabase.rpc("count_agent_run");
+    // Remembering a translation runs no model (see runAgent), so it does not count as a run.
+    const { data: runsToday, error: countError } = trigger.kind === "encounter" ? { data: 0, error: null } : await supabase.rpc("count_agent_run");
     if (countError) throw new Error(`Could not check the agent limit: ${countError.message}`);
     if (Number(runsToday) > maxAgentRunsPerDay) {
       return NextResponse.json({ error: "The agent has run often enough today." }, { status: 429 });

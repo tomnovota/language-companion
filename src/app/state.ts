@@ -48,14 +48,14 @@ export function seedEncounter(): Encounter {
     languages: { from: "Chinese (Traditional)", to: "English" },
     pages: [(() => {
       const pieces: TextPiece[] = [
-        { role: "heading", original: "蛋餅", translation: "Egg crêpes", pronunciation: "dànbǐng", value: "", group: 1, align: "start" },
-        { role: "item", original: "原味蛋餅", translation: "Plain egg crêpe", pronunciation: "yuánwèi dànbǐng", value: "$30", group: 1, align: "start" },
-        { role: "item", original: "起司蛋餅", translation: "Cheese egg crêpe", pronunciation: "qǐsī dànbǐng", value: "$40", group: 1, align: "start" },
-        { role: "item", original: "玉米蛋餅", translation: "Corn egg crêpe", pronunciation: "yùmǐ dànbǐng", value: "$45", group: 1, align: "start" },
-        { role: "heading", original: "飲料", translation: "Drinks", pronunciation: "yǐnliào", value: "", group: 2, align: "start" },
-        { role: "item", original: "豆漿（大）", translation: "Soy milk (large)", pronunciation: "dòujiāng (dà)", value: "$25", group: 2, align: "start" },
-        { role: "item", original: "紅茶（大）", translation: "Black tea (large)", pronunciation: "hóngchá (dà)", value: "$20", group: 2, align: "start" },
-        { role: "note", original: "內用請先付款", translation: "Eating in: please pay first", pronunciation: "nèiyòng qǐng xiān fùkuǎn", value: "", group: 3, align: "center" }
+        { role: "heading", original: "蛋餅", translation: "Egg crêpes", value: "", group: 1, align: "start" },
+        { role: "item", original: "原味蛋餅", translation: "Plain egg crêpe", value: "$30", group: 1, align: "start" },
+        { role: "item", original: "起司蛋餅", translation: "Cheese egg crêpe", value: "$40", group: 1, align: "start" },
+        { role: "item", original: "玉米蛋餅", translation: "Corn egg crêpe", value: "$45", group: 1, align: "start" },
+        { role: "heading", original: "飲料", translation: "Drinks", value: "", group: 2, align: "start" },
+        { role: "item", original: "豆漿（大）", translation: "Soy milk (large)", value: "$25", group: 2, align: "start" },
+        { role: "item", original: "紅茶（大）", translation: "Black tea (large)", value: "$20", group: 2, align: "start" },
+        { role: "note", original: "內用請先付款", translation: "Eating in: please pay first", value: "", group: 3, align: "center" }
       ];
       return { original: piecesAsText(pieces, "original"), translation: piecesAsText(pieces, "translation"), layout: "menu", pieces };
     })()],

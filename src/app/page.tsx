@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { activitySettled, logActivity, quoted } from "./activity";
 import { forgetEncounter } from "./agentMemory";
-import { requestAgent, requestAI } from "./client";
+import { requestAgent, requestAI, streamAI } from "./client";
 import { History } from "./components/History";
 import { BookmarkIcon, CloseIcon, LearnIcon, ProfileIcon, TranslateIcon } from "./components/Icons";
 import { Learn, type SimulationState, type WarmupOutcome, type WarmupState } from "./components/Learn";
@@ -41,6 +41,9 @@ import {
   type DismissReason,
   type Encounter,
   type FollowUpResult,
+  type AnswerStreamEvent,
+  type EncounterPage,
+  type TranslateStreamEvent,
   type PronunciationResult,
   type HistoryEntry,
   type LanguagePair,
@@ -156,6 +159,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   const [input, setInput] = useState("");
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
+  // The translation whose text is still coming in, shown on the result screen as it arrives.
+  const [streamingId, setStreamingId] = useState("");
+  const streamingRef = useRef("");
+  const [answerDraft, setAnswerDraft] = useState(""); // a follow-up answer while it is being written
   // Learn screen: generated cards, the mark of each card, and today's practice count.
   const [cards, setCards] = useState<Phrase[]>([]);
   const [cardStatus, setCardStatus] = useState<Record<string, CardStatus>>({});
@@ -690,6 +697,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     setCardMarkedAt((current) => ({ ...current, [id]: Date.now() }));
   }
   function startNewTranslation() {
+    streamingRef.current = "";
     setActive(null);
     setInput("");
     setQuestion("");
@@ -710,7 +718,33 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         uploaded.push(path);
         return path;
       }));
-      const result = await requestAI<TranslationResult>({
+      // Small previews are kept with the pages for the lists and tabs; the full photos stay in storage.
+      const thumbnails = await Promise.all(photos.map(makeThumbnail));
+      const id = `${Date.now()}`;
+      streamingRef.current = id;
+      // The encounter on screen while the text comes in: its pages fill piece by piece. It is saved
+      // only when the translation is complete.
+      let draft: Encounter = {
+        id,
+        createdAt: Date.now(),
+        title: "",
+        situation: "",
+        helpMode: scenario,
+        languages: languagePair,
+        pages: Array.from({ length: Math.max(1, photos.length) }, (_, index) => ({ original: "", translation: "", pieces: [], thumbnail: thumbnails[index] || undefined, photo: paths[index] })),
+        whatToDo: "",
+        messages: []
+      };
+      // Shown while the learner stays with it; another encounter they opened meanwhile stays open.
+      const showDraft = () => {
+        setStreamingId(id);
+        setActive((current) => (streamingRef.current === id && (!current || current.id === id) ? draft : current));
+      };
+      const updatePage = (page: number, change: (current: EncounterPage) => EncounterPage) => {
+        draft = { ...draft, pages: draft.pages.map((item, index) => (index === page ? change(item) : item)) };
+      };
+      let result: TranslationResult | null = null;
+      await streamAI<TranslateStreamEvent>({
         action: "translate",
         input: paths.length > 0 ? { images: paths } : { text: input.trim() },
         // The help mode and, for the custom mode, the learner's own instruction.
@@ -719,44 +753,54 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         profile,
         // Local date and time, so the AI can take the time of day into account (e.g. breakfast, closing time).
         context: { localTime: localTimeNow() }
+      }, (event) => {
+        if (event.type === "head") {
+          // With several photos the title for all of them comes at the end.
+          if (draft.pages.length === 1) draft = { ...draft, title: event.title, situation: event.situation };
+          updatePage(event.page, (page) => ({ ...page, layout: event.layout || undefined }));
+          showDraft();
+        } else if (event.type === "piece") {
+          updatePage(event.page, (page) => ({ ...page, pieces: [...(page.pieces ?? []), event.piece] }));
+          showDraft();
+        } else if (event.type === "done") {
+          result = event.result;
+        }
       });
-      // Small previews are kept with the pages for the lists and tabs; the full photos stay in storage.
-      const thumbnails = await Promise.all(photos.map(makeThumbnail));
-      const pages = (photos.length > 0 ? photos.map((_, index) => result.pages[index] ?? { original: "", translation: "" }) : result.pages.slice(0, 1))
-        .map((page, index) => ({
-          original: page.original || (photos.length > 0 ? t("result.noReadableText") : input.trim()),
-          translation: page.translation,
-          layout: page.layout || undefined,
-          pieces: page.pieces,
-          thumbnail: thumbnails[index] || undefined,
-          photo: paths[index]
-        }));
-      const created: Encounter = {
-        id: `${Date.now()}`,
-        createdAt: Date.now(),
-        title: result.title,
-        situation: result.situation,
-        helpMode: scenario,
-        languages: languagePair,
-        pages,
-        whatToDo: result.whatToDo,
-        messages: []
-      };
+      const finished = result as TranslationResult | null;
+      if (!finished) throw new Error(t("errors.aiFailed"));
+      const pages = draft.pages.map((page, index) => {
+        const done = finished.pages[index] ?? { original: "", translation: "" };
+        return {
+          ...page,
+          original: done.original || (photos.length > 0 ? t("result.noReadableText") : input.trim()),
+          translation: done.translation,
+          layout: done.layout || undefined,
+          pieces: done.pieces ?? []
+        };
+      });
+      const created: Encounter = { ...draft, title: finished.title, situation: finished.situation, pages, whatToDo: finished.whatToDo };
       setEncounters((items) => [created, ...items]);
-      setActive(created);
-      setInput("");
-      setScreen("translate");
-      // In the background, the agent remembers the new encounter and decides whether it is worth a
-      // lesson. When it cannot run, the plain lesson request decides and the activity log keeps the
-      // translation for the next run. A translation that moderation kept from the agent (skipped)
-      // is not logged at all, so no later run sees it.
+      setActive((current) => (streamingRef.current === id && (!current || current.id === id) ? created : current));
+      if (streamingRef.current === id) {
+        setInput("");
+        streamingRef.current = "";
+      }
+      setStreamingId("");
+      // In the background: the translation is remembered (no model runs for it) and logged for the
+      // agent's next run, and the lessons request decides whether it is worth a lesson. A
+      // translation that moderation kept from the memory (skipped) gets neither.
       void askAgent({ kind: "encounter", encounterId: created.id, text: encounterFact(created) }).then((agent) => {
-        if (agent) return lessonsFromAgent(agent, created);
-        logActivity("translate", `Translated ${photos.length > 0 ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "a text"}: ${quoted(result.title)}, ${result.situation}`);
+        if (agent?.skipped) return 0;
+        logActivity("translate", `Translated ${photos.length > 0 ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "a text"}: ${quoted(finished.title)}, ${finished.situation}`);
         return requestLessons("encounter", { encounter: created });
       });
     } catch (reason: unknown) {
       void deletePhotos(supabase, uploaded).catch(() => undefined);
+      // A translation that failed halfway leaves the screen it was shown on.
+      const failed = streamingRef.current;
+      streamingRef.current = "";
+      setStreamingId("");
+      if (failed) setActive((current) => (current?.id === failed ? null : current));
       setError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
     } finally {
       setLoading(false);
@@ -772,16 +816,24 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     try {
       if (photo) path = await uploadPhoto(supabase, userId, photo);
       const { languages, title, situation, whatToDo, messages } = active;
-      const result = await requestAI<FollowUpResult>({
+      // The answer streams in: it is shown under the question while it is being written.
+      let answer = "";
+      await streamAI<AnswerStreamEvent>({
         action: "followUp",
         question: asked || "What is in this photo, and what does it mean for me here?",
         image: path || undefined,
         // Without photo previews: the model needs the texts only.
         encounter: { languages, title, situation, whatToDo, messages: messages.map(({ role, text }) => ({ role, text })), pages: active.pages.map(({ original, translation }) => ({ original, translation })) },
         profile
+      }, (event) => {
+        if (event.type === "delta") {
+          answer += event.text;
+          setAnswerDraft(answer);
+        }
       });
+      if (!answer.trim()) throw new Error(t("errors.aiFailed"));
       const thumbnail = photo ? await makeThumbnail(photo) : "";
-      const updated = { ...active, messages: [...active.messages, { role: "user" as const, text: asked, image: thumbnail || undefined, photo: path || undefined }, { role: "ai" as const, text: result.answer }] };
+      const updated = { ...active, messages: [...active.messages, { role: "user" as const, text: asked, image: thumbnail || undefined, photo: path || undefined }, { role: "ai" as const, text: answer.trim() }] };
       setActive(updated);
       setEncounters((items) => items.map((item) => item.id === updated.id ? updated : item));
       logActivity("translate", `Asked about ${quoted(title)}: ${quoted(asked || "(a photo)", 200)}`);
@@ -789,6 +841,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       if (path) void deletePhotos(supabase, [path]).catch(() => undefined);
       setQuestion(asked);
       setError(reason instanceof Error ? reason.message : t("errors.aiFailed"));
+    } finally {
+      setAnswerDraft("");
     }
   }
 
@@ -829,7 +883,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
         </header>
 
         <div className="content">
-          {screen === "translate" && <Translate active={active} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setChosenLanguagePair} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onToggleSaved={(id, saved) => setEncounterCategory(id, saved ? favoritesCategory : uncategorized)} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} newLessons={newLessons} onSaveDialogue={saveDialogue} onOpenEncounter={openEncounterById} onSavePrompts={(prompts) => setProfile((current) => ({ ...current, prompts }))} />}
+          {screen === "translate" && <Translate active={active} streaming={Boolean(active && streamingId === active.id)} answerDraft={answerDraft} input={input} setInput={setInput} scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setChosenLanguagePair} loading={loading} onCreate={createTranslation} question={question} setQuestion={setQuestion} onAsk={askFollowUp} onBack={() => setScreen("history")} onToggleSaved={(id, saved) => setEncounterCategory(id, saved ? favoritesCategory : uncategorized)} error={error} profile={profile} onOpenProfile={openProfile} onOpenLearn={() => setScreen("learn")} newLessons={newLessons} onSaveDialogue={saveDialogue} onOpenEncounter={openEncounterById} onSavePrompts={(prompts) => setProfile((current) => ({ ...current, prompts }))} />}
           {screen === "history" && <History encounters={encounters} categories={categories} onOpen={openEncounter} onDelete={deleteEncounter} onSetCategory={setEncounterCategory} onCreateCategory={createCategory} onDeleteCategory={deleteCategory} />}
           {screen === "learn" && (
             <Learn
@@ -899,7 +953,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
 function NavButton({ className, icon, label, active, onClick, dot }: { className: string; icon: React.ReactNode; label: string; active: boolean; onClick: () => void; dot?: string }) {
   return <button className={`nav-button ${className} ${active ? "active" : ""}`} onClick={onClick}><span>{icon}{dot && <i className="nav-dot" role="img" aria-label={dot} />}</span>{label}</button>;
 }
-function Translate({ active, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, question, setQuestion, onAsk, onBack, onToggleSaved, error, profile, onOpenProfile, onOpenLearn, newLessons, onSaveDialogue, onOpenEncounter, onSavePrompts }: { active: Encounter | null; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; onToggleSaved: (id: string, saved: boolean) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void; newLessons: boolean; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void; onSavePrompts: (prompts: SavedPrompt[]) => void }) {
+function Translate({ active, streaming, answerDraft, input, setInput, scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, loading, onCreate, question, setQuestion, onAsk, onBack, onToggleSaved, error, profile, onOpenProfile, onOpenLearn, newLessons, onSaveDialogue, onOpenEncounter, onSavePrompts }: { active: Encounter | null; streaming: boolean; answerDraft: string; input: string; setInput: (value: string) => void; scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; loading: boolean; onCreate: (photos?: string[]) => void; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; onToggleSaved: (id: string, saved: boolean) => void; error: string; profile: Profile; onOpenProfile: () => void; onOpenLearn: () => void; newLessons: boolean; onSaveDialogue: (encounter: Encounter) => void; onOpenEncounter: (id: string) => void; onSavePrompts: (prompts: SavedPrompt[]) => void }) {
   if (!active) return <TranslateHome scenario={scenario} setScenario={setScenario} customPrompt={customPrompt} setCustomPrompt={setCustomPrompt} languagePair={languagePair} setLanguagePair={setLanguagePair} loading={loading} onCreate={onCreate} error={error} profile={profile} onOpenProfile={onOpenProfile} onOpenSaved={onBack} onOpenLearn={onOpenLearn} newLessons={newLessons} onSaveDialogue={onSaveDialogue} onOpenEncounter={onOpenEncounter} onSavePrompts={onSavePrompts} />;
-  return <TranslateResult key={active.id} active={active} question={question} setQuestion={setQuestion} onAsk={onAsk} onBack={onBack} onToggleSaved={(saved) => onToggleSaved(active.id, saved)} error={error} nativeLanguage={profile.native} learningLanguage={profile.learning} />;
+  return <TranslateResult key={active.id} active={active} streaming={streaming} answerDraft={answerDraft} question={question} setQuestion={setQuestion} onAsk={onAsk} onBack={onBack} onToggleSaved={(saved) => onToggleSaved(active.id, saved)} error={error} nativeLanguage={profile.native} learningLanguage={profile.learning} />;
 }

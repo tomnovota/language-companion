@@ -93,7 +93,7 @@ function PhotoViewer({ thumbnail, path, label, onClose }: { thumbnail?: string; 
   );
 }
 
-export function TranslateResult({ active, question, setQuestion, onAsk, onBack, onToggleSaved, error, nativeLanguage, learningLanguage }: { active: Encounter; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; onToggleSaved: (saved: boolean) => void; error: string; nativeLanguage: string; learningLanguage: string }) {
+export function TranslateResult({ active, streaming, answerDraft, question, setQuestion, onAsk, onBack, onToggleSaved, error, nativeLanguage, learningLanguage }: { active: Encounter; streaming: boolean; answerDraft: string; question: string; setQuestion: (value: string) => void; onAsk: (photo?: string) => Promise<void>; onBack: () => void; onToggleSaved: (saved: boolean) => void; error: string; nativeLanguage: string; learningLanguage: string }) {
   const { t } = useI18n();
   const [pending, setPending] = useState<{ text: string; photo: string } | null>(null); // asked, waiting for the answer
   const [tipsOpen, setTipsOpen] = useState(false);
@@ -115,7 +115,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
   const dictation = useDictation(!pending, question, setQuestion);
 
   function ask() {
-    if ((!question.trim() && !photo) || pending) return;
+    if ((!question.trim() && !photo) || pending || streaming) return;
     dictation.stop();
     setPending({ text: question.trim(), photo });
     const attached = photo;
@@ -159,14 +159,14 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
           <BackIcon />
         </button>
         {/* Saved = any category (the plain star or one of the learner's own); tapping a filled star removes it from Saved. */}
-        <button className={`result-star ${active.category ? "starred" : ""}`} type="button" aria-pressed={Boolean(active.category)} aria-label={active.category ? t("category.unstar") : t("result.save")} onClick={() => onToggleSaved(!active.category)}>
+        <button className={`result-star ${active.category ? "starred" : ""}`} type="button" disabled={streaming} aria-pressed={Boolean(active.category)} aria-label={active.category ? t("category.unstar") : t("result.save")} onClick={() => onToggleSaved(!active.category)}>
           <StarIcon size={20} filled={Boolean(active.category)} />
         </button>
       </div>
 
       {/* One compact headline for the encounter */}
       <div className="result-heading">
-        <h1 className="page-title">{active.title}</h1>
+        <h1 className={`page-title ${active.title ? "" : "pending-title"}`}>{active.title || t("camera.readingShort")}</h1>
       </div>
 
       {/* The photos in the order taken, and the 💡 tips button on the right. The chosen photo is
@@ -215,7 +215,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
 
       {/* The text of the chosen photo, laid out like the scene. The key resets what is revealed for another encounter or page. */}
       <div className="page-pair" key={`${active.id}-${pageIndex}`} onTouchStart={(event) => { swipeStartX.current = insideScrollable(event.target) ? null : event.touches[0].clientX; }} onTouchEnd={handleSwipeEnd}>
-        <SceneText page={page} language={active.languages.from && active.languages.from !== detectLanguage ? active.languages.from : learningLanguage} />
+        <SceneText page={page} streaming={streaming} language={active.languages.from && active.languages.from !== detectLanguage ? active.languages.from : learningLanguage} />
       </div>
 
       {/* Conversation about this situation: the learner's questions on the right, the replies on the left */}
@@ -233,7 +233,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
                 {pending.photo && <img className="message-photo" src={pending.photo} alt={t("result.attachedPhoto")} />}
                 {pending.text}
               </div>
-              <div className="message ai thinking">{t("result.thinking")}</div>
+              {answerDraft ? <div className="message ai"><Markdown text={answerDraft} /></div> : <div className="message ai thinking">{t("result.thinking")}</div>}
             </>
           )}
         </div>
@@ -254,7 +254,7 @@ export function TranslateResult({ active, question, setQuestion, onAsk, onBack, 
         <button className="ask-icon" type="button" aria-label={t("result.attachPhoto")} onClick={() => photoInputRef.current?.click()} disabled={Boolean(pending)}><GalleryIcon size={19} /></button>
         <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={dictation.listeningLanguage ? t("common.listening") : photo ? t("result.askPhoto") : t("result.askAnything")} aria-label={t("result.askAria")} />
         <button className={`ask-icon ${dictation.listeningLanguage ? "active" : ""}`} type="button" aria-label={dictation.listeningLanguage ? t("dictation.stop") : t("result.dictate")} onClick={() => (dictation.listeningLanguage ? dictation.stop() : dictation.start(nativeLanguage))} disabled={Boolean(pending)}><MicIcon size={19} /></button>
-        <button className="ask-send" type="submit" aria-label={t("result.ask")} disabled={(!question.trim() && !photo) || Boolean(pending)}>↑</button>
+        <button className="ask-send" type="submit" aria-label={t("result.ask")} disabled={(!question.trim() && !photo) || Boolean(pending) || streaming}>↑</button>
         <input ref={photoInputRef} type="file" accept="image/*" hidden onChange={attachPhoto} />
       </form>
     </section>

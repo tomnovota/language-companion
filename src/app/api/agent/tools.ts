@@ -48,7 +48,7 @@ function encounterId(args: Args, name: string, context: ToolContext): string | u
   const id = args[name];
   if (id === null || id === undefined || id === "") return undefined;
   if (typeof id !== "string" || !context.encounters.has(id)) {
-    throw new ToolError(`${name} "${String(id)}" is not a known encounter. Use the trigger's encounterId or a sourceId from search_memory, or null.`);
+    throw new ToolError(`${name} "${String(id)}" is not a known encounter. Use a sourceId from search_memory, or null.`);
   }
   return id;
 }

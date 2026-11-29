@@ -131,8 +131,8 @@ export type TextPiece = {
   original: string;
   /** Its translation, in the language of the translation. */
   translation: string;
-  /** Romanisation of the original when its language is not written in the Latin alphabet; "" otherwise. */
-  pronunciation: string;
+  /** Romanisation of the original; only conversation lines have one (translations leave it out to save tokens). */
+  pronunciation?: string;
   /** A number, price, time, date, size or code that belongs to the piece, exactly as written; "" when none. */
   value: string;
   /** Pieces with the same group stand together in one area of the scene (a box, a column, a section). */
@@ -472,7 +472,10 @@ export type AgentResult = {
  * `POST /api/companion` body. The union is discriminated by `action`, which is what the route
  * switches on.
  */
-export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest | TutorRequest | SimulationRequest | PronunciationRequest;
+export type CompanionRequest = TranslateRequest | FollowUpRequest | LearnRequest | InterpretRequest | LessonsRequest | WarmupRequest | TutorRequest | SimulationRequest | PronunciationRequest | SpeakRequest;
+
+/** A line read aloud with a natural voice (Conversate); the answer is MP3 audio, not JSON. */
+export type SpeakRequest = { action: "speak"; text: string; language: string };
 
 /** How a spoken try went: right, understandable with a slip, or not the line. */
 export const pronunciationGrades = ["good", "almost", "wrong"] as const;
@@ -781,6 +784,20 @@ export type TranslationResult = {
   whatToDo: string;
 };
 
+/**
+ * The translate action answers as a stream of JSON lines (application/x-ndjson): the head of each
+ * photo as soon as it is known, every piece the moment it is written, and at the end the whole
+ * result, which replaces everything shown before. An error can come at any point.
+ */
+export type TranslateStreamEvent =
+  | { type: "head"; page: number; title: string; situation: string; layout: string }
+  | { type: "piece"; page: number; piece: TextPiece }
+  | { type: "done"; result: TranslationResult }
+  | { type: "error"; error: string };
+
+/** The followUp action answers as a stream of JSON lines too: the answer text bit by bit. */
+export type AnswerStreamEvent = { type: "delta"; text: string } | { type: "done" } | { type: "error"; error: string };
+
 /** What the model returns for one photo (or the typed text); the server turns it into a TranslationResult page. */
 export type ScenePart = { title: string; situation: string; layout: string; pieces: TextPiece[]; whatToDo: string };
 
@@ -901,12 +918,11 @@ export const translationJsonSchema = {
           role: { type: "string" },
           original: { type: "string" },
           translation: { type: "string" },
-          pronunciation: { type: "string" },
           value: { type: "string" },
           group: { type: "integer" },
           align: { type: "string", enum: pieceAligns }
         },
-        required: ["role", "original", "translation", "pronunciation", "value", "group", "align"]
+        required: ["role", "original", "translation", "value", "group", "align"]
       }
     },
     whatToDo: { type: "string" }
@@ -1159,22 +1175,25 @@ function asText(source: Record<string, unknown>, key: string): string {
   return value;
 }
 
+/** One piece of a translation as the model wrote it; null when it has no text at all. */
+export function parsePiece(item: unknown): TextPiece | null {
+  const piece = asRecord(item, "piece");
+  const align = (pieceAligns as readonly unknown[]).includes(piece.align) ? piece.align as PieceAlign : "start";
+  const parsed: TextPiece = {
+    role: asText(piece, "role").trim().toLowerCase() || "text",
+    original: asText(piece, "original"),
+    translation: asText(piece, "translation"),
+    value: asText(piece, "value"),
+    group: typeof piece.group === "number" ? piece.group : 0,
+    align
+  };
+  return parsed.original.trim() || parsed.translation.trim() || parsed.value.trim() ? parsed : null;
+}
+
 export function parseScenePart(value: unknown): ScenePart {
   const source = asRecord(value, "translation");
   if (!Array.isArray(source.pieces)) throw new Error("The AI response is missing the translated text.");
-  const pieces = source.pieces.map((item): TextPiece => {
-    const piece = asRecord(item, "piece");
-    const align = (pieceAligns as readonly unknown[]).includes(piece.align) ? piece.align as PieceAlign : "start";
-    return {
-      role: asText(piece, "role").trim().toLowerCase() || "text",
-      original: asText(piece, "original"),
-      translation: asText(piece, "translation"),
-      pronunciation: asText(piece, "pronunciation"),
-      value: asText(piece, "value"),
-      group: typeof piece.group === "number" ? piece.group : 0,
-      align
-    };
-  }).filter((piece) => piece.original.trim() || piece.translation.trim() || piece.value.trim());
+  const pieces = source.pieces.map(parsePiece).filter((piece): piece is TextPiece => piece !== null);
   return { title: asText(source, "title"), situation: asText(source, "situation"), layout: asText(source, "layout"), pieces, whatToDo: asText(source, "whatToDo") };
 }
 

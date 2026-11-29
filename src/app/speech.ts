@@ -143,7 +143,7 @@ export function useSpeechTurn(onDone: (text: string, language: string) => void) 
       return;
     }
     recognitionRef.current?.abort();
-    window.speechSynthesis?.cancel(); // the phone must not hear its own voice
+    stopSpeaking(); // the phone must not hear its own voice
     const recognition = new Recognition();
     recognition.lang = speechCode(language);
     recognition.continuous = false; // a pause ends the turn
@@ -227,6 +227,81 @@ export function speak(text: string, language: string, rate = 0.95) {
   }
 }
 
+// ---------------------------------------------------------------- natural voice (Conversate)
+
+// The MP3 of each line already read, so a line read again plays at once and costs nothing.
+const voiceCache = new Map<string, Promise<string>>();
+let voicePlayer: HTMLAudioElement | null = null;
+// A moment of silence (a tiny WAV, 0.05 s), played on a tap so the phone allows the voice to play
+// later without one.
+function silence() {
+  const samples = 400;
+  const view = new DataView(new ArrayBuffer(44 + samples * 2));
+  const write = (offset: number, text: string) => { for (let index = 0; index < text.length; index++) view.setUint8(offset + index, text.charCodeAt(index)); };
+  write(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  write(8, "WAVE");
+  write(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 16000, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  write(36, "data");
+  view.setUint32(40, samples * 2, true);
+  return URL.createObjectURL(new Blob([view.buffer], { type: "audio/wav" }));
+}
+
+/** Call on a tap (the microphone, send): unlocks audio on phones that play only after a gesture. */
+export function unlockVoice() {
+  if (typeof window === "undefined") return;
+  voicePlayer ??= new Audio();
+  if (voicePlayer.src) return;
+  voicePlayer.src = silence();
+  void voicePlayer.play().catch(() => undefined);
+}
+
+/** Stops whatever is being read aloud, the natural voice and the browser's. */
+export function stopSpeaking() {
+  voicePlayer?.pause();
+  if (canSpeak()) window.speechSynthesis.cancel();
+}
+
+/**
+ * Reads a line aloud with a natural voice (the "speak" action, OpenAI text to speech). When that
+ * fails or the phone blocks the playback, the browser's own voice reads it instead.
+ */
+export async function speakNatural(text: string, language: string) {
+  const line = text.trim();
+  if (!line) return;
+  stopSpeaking();
+  const key = `${language}\n${line}`;
+  let audio = voiceCache.get(key);
+  if (!audio) {
+    audio = fetch("/api/companion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "speak", text: line, language })
+    }).then(async (response) => {
+      if (!response.ok) throw new Error(`speak ${response.status}`);
+      return URL.createObjectURL(await response.blob());
+    });
+    voiceCache.set(key, audio);
+    audio.catch(() => voiceCache.delete(key));
+  }
+  try {
+    const url = await audio;
+    voicePlayer ??= new Audio();
+    voicePlayer.src = url;
+    await voicePlayer.play();
+  } catch (reason) {
+    console.warn("Natural voice unavailable, using the browser's:", reason);
+    speak(line, language);
+  }
+}
+
 // ---------------------------------------------------------------- recording a spoken try
 
 /** Whether this browser can record the microphone (it needs https or localhost). */
@@ -304,7 +379,7 @@ export function useRecorder(onDone: (audio: string) => void, maxSeconds = 8) {
     if (recorderRef.current || startingRef.current) return;
     startingRef.current = true;
     setError("");
-    window.speechSynthesis?.cancel(); // the recording must not hear the app's own voice
+    stopSpeaking(); // the recording must not hear the app's own voice
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });

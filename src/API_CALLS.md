@@ -10,6 +10,23 @@ request, see Memory) as `memory` in its input. Text the learner writes in their 
 lesson wish, a question to the helper, a question about a translation) is first checked by the
 Moderation API; a serious problem (threats, violence, self-harm) is refused with status 400.
 
+Most actions answer with one JSON object. `translate` and `followUp` **stream** their answer as
+JSON lines (`application/x-ndjson`), so the screen fills while the model writes; errors found before
+the stream starts (sign-in, daily limit, a bad request) still come as one JSON object with an HTTP
+error status. Every model call goes through `app/api/openai.ts`, which picks the model per task
+(`AI_MODEL_<TASK>` overrides it) and logs `[ai] {"task","model","in","cached","out","s"}` per call.
+
+| Model | Used for |
+|---|---|
+| `gpt-5.4-mini` | translate, summary, followUp, learn, lessons, warmup, simulation, the agent |
+| `gpt-5.4-nano` | interpret, tutor (short answers the user waits for) |
+| `gpt-audio-1.5` | pronunciation |
+| `gpt-4o-mini-tts` | speak |
+| `text-embedding-3-small`, `omni-moderation-latest` | memory search, moderation |
+
+The GPT-5.4 models run without reasoning (their default), and take no temperature. If OpenAI
+refuses to stream a model because the organization is not verified, the answer comes in one piece.
+
 | Part of the app | Call | What it does |
 |---|---|---|
 | Learn | `lessons` | prepares new lessons for the deck |
@@ -21,6 +38,7 @@ Moderation API; a serious problem (threats, violence, self-harm) is refused with
 | Translate | `translate` | translates text or photos and gives tips |
 | Translate (result) | `followUp` | answers a question about a translation |
 | Conversate (Talk in the code) | `interpret` | translates one spoken or typed line of a conversation |
+| Conversate (Talk in the code) | `speak` | reads a line aloud with a natural voice (MP3) |
 | Background | `POST /api/agent` | the agent updates the memory and plans lessons |
 | Profile | `DELETE /api/account` | deletes the account (no AI) |
 
@@ -664,6 +682,16 @@ Same shape as `followUp`:
 
 ### OUTPUT
 
+A stream of `TranslateStreamEvent` lines: `head` (title, situation and layout of a photo, as soon as
+they are written), `piece` (one piece of a photo, the moment it is complete), then `done` with the
+whole `TranslationResult`, which replaces what was shown; or `error` at any point.
+
+```json
+{"type":"head","page":0,"title":"Breakfast menu prices","situation":"menu","layout":"menu"}
+{"type":"piece","page":0,"piece":{"role":"heading","original":"蛋餅","translation":"Egg crêpes","value":"","group":1,"align":"start"}}
+{"type":"done","result":{ "...": "TranslationResult, below" }}
+```
+
 `TranslationResult`:
 
 ```json
@@ -676,8 +704,8 @@ Same shape as `followUp`:
       "translation": "Egg crêpes\nPlain egg crêpe $35",
       "layout": "menu",
       "pieces": [
-        { "role": "heading", "original": "蛋餅", "translation": "Egg crêpes", "pronunciation": "dànbǐng", "value": "", "group": 1, "align": "start" },
-        { "role": "item", "original": "原味蛋餅", "translation": "Plain egg crêpe", "pronunciation": "yuánwèi dànbǐng", "value": "$35", "group": 1, "align": "start" }
+        { "role": "heading", "original": "蛋餅", "translation": "Egg crêpes", "value": "", "group": 1, "align": "start" },
+        { "role": "item", "original": "原味蛋餅", "translation": "Plain egg crêpe", "value": "$35", "group": 1, "align": "start" }
       ]
     }
   ],
@@ -698,7 +726,6 @@ The AI returns `title`, `situation`, `layout`, `pieces` and `whatToDo` for each 
 | `pages[].pieces[]` | the text of the scene piece by piece, in reading order |
 | `pieces[].role` | title, heading, text, item, label, field, button, note, warning, small, or any other short word the AI chooses |
 | `pieces[].original` / `translation` | the piece as written, and translated |
-| `pieces[].pronunciation` | romanisation of the original; empty for languages in the Latin alphabet |
 | `pieces[].value` | a price, number, time, date or code of the piece, as written; can be empty |
 | `pieces[].group` | pieces in one area of the scene (a box, a section, a panel) share the number |
 | `pieces[].align` | `start`, `center` or `end` |
@@ -768,15 +795,14 @@ The AI returns `title`, `situation`, `layout`, `pieces` and `whatToDo` for each 
 
 ### OUTPUT
 
-`FollowUpResult`:
+A stream of `AnswerStreamEvent` lines: the answer (short Markdown in the native language) bit by
+bit as `delta`, then `done`; or `error`. The model writes plain Markdown here, not JSON.
 
 ```json
-{ "answer": "Usually yes, but some shops fry it in lard. Ask: **請問蛋餅是素的嗎？** (qǐngwèn dànbǐng shì sù de ma?)" }
+{"type":"delta","text":"Usually yes, but some shops fry it in lard. Ask: "}
+{"type":"delta","text":"**請問蛋餅是素的嗎？** (qǐngwèn dànbǐng shì sù de ma?)"}
+{"type":"done"}
 ```
-
-| Field | Description |
-|---|---|
-| `answer` | the answer as short Markdown in the native language |
 
 ---
 
@@ -857,6 +883,21 @@ The AI returns `title`, `situation`, `layout`, `pieces` and `whatToDo` for each 
 | `note` | a short tip for the user (politeness, a misunderstanding), can be empty |
 | `title` | name of the conversation |
 
+## 9b. ACTION `speak`
+
+**What it does:** reads one line of a conversation aloud with a natural voice (`gpt-4o-mini-tts`,
+voice "coral", a little slower and clearer than usual). The app plays it after the user's line is
+translated (for the local person) and on the 🔊 of a line; each line is fetched once and cached in
+the browser. When the call fails, the browser's own voice reads the line. It counts toward the daily limit.
+
+**From the app** (`SpeakRequest`):
+
+```json
+{ "action": "speak", "text": "請給我一份蛋餅。", "language": "Chinese (Traditional)" }
+```
+
+**Answer:** `audio/mpeg` (MP3), not JSON. Errors are JSON with an HTTP error status.
+
 ---
 
 # AGENT
@@ -870,7 +911,7 @@ The browser calls it in the background, one run at a time:
 | Trigger | When |
 |---|---|
 | `lessonDone` | a lesson ended |
-| `encounter` | a new translation was saved (the translation is always saved as a memory, by the code) |
+| `encounter` | a new translation was saved: only saved as a memory, by the code; **no model runs** and it does not count as a run. The app logs it as activity for the next real run and asks `lessons` (trigger `encounter`) itself |
 | `daily` | the first app open of the day: tidy the notebook, check the plan (once a day, `notebook.consolidated_on`) |
 | `wish` | a lesson wish (prepared; the wish under + goes straight to `lessons` for speed) |
 
@@ -898,7 +939,7 @@ The browser calls it in the background, one run at a time:
 
 Checks before the run: a `daily` run already done today is skipped; a new translation with a serious problem (Moderation API) is skipped, so it is not remembered and gets no lesson; at most 20 runs per user and day (`count_agent_run()`).
 
-**To the AI** (`gpt-4.1-mini`, function calling, at most 8 steps): system prompt `agentSystemPrompt` + this data. Every step is exactly one tool call; the last step is forced to `finish`.
+**To the AI** (`gpt-5.4-mini`, function calling, at most 8 steps): system prompt `agentSystemPrompt` + this data. Every step is exactly one tool call; the last step is forced to `finish`.
 
 ```json
 {

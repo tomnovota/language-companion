@@ -53,15 +53,22 @@ function Piece({ piece, open, onToggle, language }: { piece: TextPiece; open: bo
   );
 }
 
-/** language: the language of the originals, for reading them aloud. */
-export function SceneText({ page, language }: { page: EncounterPage; language: string }) {
+/** language: the language of the originals, for reading them aloud. streaming: more pieces are still coming. */
+export function SceneText({ page, language, streaming = false }: { page: EncounterPage; language: string; streaming?: boolean }) {
   const { t, upper } = useI18n();
   const pieces = page.pieces ?? [];
   const [open, setOpen] = useState<Set<number>>(() => new Set());
   const revealable = pieces.map((piece, index) => ({ piece, index })).filter(({ piece }) => piece.original.trim() && piece.original.trim() !== piece.translation.trim()).map(({ index }) => index);
   const allOpen = revealable.length > 0 && revealable.every((index) => open.has(index));
 
-  // A page without pieces (no readable text) shows its plain text.
+  // A page without pieces (no readable text) shows its plain text; while it is read, a placeholder.
+  if (pieces.length === 0 && streaming) {
+    return (
+      <div className="scene-paper scene-empty">
+        <span className="scene-writing" aria-label={t("camera.readingShort")}><i /><i /><i /></span>
+      </div>
+    );
+  }
   if (pieces.length === 0) {
     return (
       <div className="scene-paper scene-empty">
@@ -98,6 +105,7 @@ export function SceneText({ page, language }: { page: EncounterPage; language: s
             ))}
           </div>
         ))}
+        {streaming && <span className="scene-writing" aria-label={t("camera.readingShort")}><i /><i /><i /></span>}
       </div>
       {open.size === 0 && revealable.length > 0 && <p className="scene-hint">{t("scene.tapHint")}</p>}
     </div>
