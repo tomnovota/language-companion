@@ -13,9 +13,6 @@ export type AppData = {
   cardStatus: Record<string, CardStatus>;
   /** When each card was last marked. */
   cardMarkedAt: Record<string, number>;
-  /** Cards practised on `reviewedDate`. */
-  reviewed: number;
-  reviewedDate: string;
 };
 
 export const initialProfile: Profile = {
@@ -31,14 +28,14 @@ export const initialProfile: Profile = {
   feedback: ""
 };
 
-/** Local calendar day, used to reset the daily practice count. */
+/** Local calendar day, used to plan lessons once a day. */
 export function todayKey() {
   return new Date().toLocaleDateString("en-CA");
 }
 
 /** What a brand-new account starts with. */
 export function defaultData(): AppData {
-  return { profile: initialProfile, encounters: [], categories: [], cards: [], cardStatus: {}, cardMarkedAt: {}, reviewed: 0, reviewedDate: todayKey() };
+  return { profile: initialProfile, encounters: [], categories: [], cards: [], cardStatus: {}, cardMarkedAt: {} };
 }
 
 /**
@@ -76,19 +73,13 @@ export function upgradeEncounter(saved: SavedEncounter): Encounter {
   };
 }
 
-/** The practice count belongs to one day only; a new day starts at zero. */
-export function forToday(data: AppData): AppData {
-  const today = todayKey();
-  return data.reviewedDate === today ? data : { ...data, reviewed: 0, reviewedDate: today };
-}
-
 // The JSON stored in the browser. Its shape is the one the app used before accounts existed
 // ("lingo-state"), so an old browser history can be read with the same code.
 type StoredState = {
   profile?: Profile;
   encounters?: SavedEncounter[];
   categories?: string[];
-  learn?: { cards?: Phrase[]; status?: Record<string, CardStatus>; markedAt?: Record<string, number>; reviewed?: number; date?: string };
+  learn?: { cards?: Phrase[]; status?: Record<string, CardStatus>; markedAt?: Record<string, number> };
 };
 
 /** Reads the browser copy; null when there is none or it cannot be read. */
@@ -102,16 +93,14 @@ export function parseStoredData(json: string | null): AppData | null {
     for (const id of Object.keys(status)) {
       if (!stamps[id]) stamps[id] = Number(id.split("-")[0]) || Date.now();
     }
-    return forToday({
+    return {
       profile: { ...initialProfile, ...parsed.profile },
       encounters: (parsed.encounters ?? []).map(upgradeEncounter),
       categories: Array.isArray(parsed.categories) ? parsed.categories.filter((item) => typeof item === "string") : [],
       cards: parsed.learn?.cards ?? [],
       cardStatus: status,
-      cardMarkedAt: stamps,
-      reviewed: parsed.learn?.reviewed ?? 0,
-      reviewedDate: parsed.learn?.date ?? ""
-    });
+      cardMarkedAt: stamps
+    };
   } catch {
     return null;
   }
@@ -122,7 +111,7 @@ export function stringifyData(data: AppData) {
     profile: data.profile,
     encounters: data.encounters,
     categories: data.categories,
-    learn: { cards: data.cards, status: data.cardStatus, markedAt: data.cardMarkedAt, reviewed: data.reviewed, date: data.reviewedDate }
+    learn: { cards: data.cards, status: data.cardStatus, markedAt: data.cardMarkedAt }
   };
   return JSON.stringify(stored);
 }

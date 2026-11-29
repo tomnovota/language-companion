@@ -8,13 +8,11 @@
 
 -- ---------------------------------------------------------------- tables
 
--- The profile settings, the user's own history categories and today's practice count.
+-- The profile settings and the user's own history categories.
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   profile jsonb not null default '{}'::jsonb,
   categories text[] not null default '{}',
-  reviewed integer not null default 0,
-  reviewed_date text not null default '',
   updated_at timestamptz not null default now()
 );
 
@@ -185,3 +183,10 @@ as $$
 $$;
 revoke execute on function public.count_agent_run() from public, anon;
 grant execute on function public.count_agent_run() to authenticated;
+
+-- ---------------------------------------------------------------- removed columns
+
+-- The daily practice count is no longer kept (the Learn screen stopped showing it). Run this only
+-- after the app version without it is deployed; an older version still writes these columns.
+alter table public.profiles drop column if exists reviewed;
+alter table public.profiles drop column if exists reviewed_date;

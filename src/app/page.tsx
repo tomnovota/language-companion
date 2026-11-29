@@ -163,12 +163,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   const [streamingId, setStreamingId] = useState("");
   const streamingRef = useRef("");
   const [answerDraft, setAnswerDraft] = useState(""); // a follow-up answer while it is being written
-  // Learn screen: generated cards, the mark of each card, and today's practice count.
+  // Learn screen: generated cards and the mark of each card.
   const [cards, setCards] = useState<Phrase[]>([]);
   const [cardStatus, setCardStatus] = useState<Record<string, CardStatus>>({});
   const [cardMarkedAt, setCardMarkedAt] = useState<Record<string, number>>({}); // when each card was last marked
-  const [reviewed, setReviewed] = useState(0);
-  const [reviewedDate, setReviewedDate] = useState("");
   const [learnLoading, setLearnLoading] = useState(false);
   const [learnError, setLearnError] = useState("");
   // Learn screen: the deck of lessons the AI prepared (kept in this browser, see app/lessons.ts).
@@ -233,8 +231,6 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
     setCards(data.cards);
     setCardStatus(data.cardStatus);
     setCardMarkedAt(data.cardMarkedAt);
-    setReviewed(data.reviewed);
-    setReviewedDate(data.reviewedDate || todayKey());
     setLoaded(true);
   }
 
@@ -287,11 +283,11 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   useEffect(() => {
     const sync = syncRef.current;
     if (!loaded || !sync) return;
-    const data: AppData = { profile, encounters, categories, cards, cardStatus, cardMarkedAt, reviewed, reviewedDate };
+    const data: AppData = { profile, encounters, categories, cards, cardStatus, cardMarkedAt };
     sync.writeCache(data);
     if (shownRef.current) sync.track(shownRef.current, data);
     shownRef.current = data;
-  }, [loaded, profile, encounters, categories, cards, cardStatus, cardMarkedAt, reviewed, reviewedDate]);
+  }, [loaded, profile, encounters, categories, cards, cardStatus, cardMarkedAt]);
 
   // The deck of lessons is kept in this browser.
   useEffect(() => {
@@ -634,13 +630,10 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   function setDismissReason(at: number, reason: DismissReason) {
     setLessonStore((store) => ({ ...store, dismissed: store.dismissed.map((item) => (item.at === at ? { ...item, reason } : item)) }));
   }
-  // Marking a card also counts it towards today's practice goal.
+  // Marking a card stores the mark and when it was made.
   function markCard(id: string, status: CardStatus) {
     setCardStatus((current) => ({ ...current, [id]: status }));
     setCardMarkedAt((current) => ({ ...current, [id]: Date.now() }));
-    const today = todayKey();
-    setReviewed((count) => (reviewedDate === today ? count : 0) + 1);
-    setReviewedDate(today);
   }
   // A finished lesson puts its phrases into My phrases. Each one the warm-up tested and the learner
   // got right at the first try is marked Got it; every other one (missed, not tested, or no warm-up)

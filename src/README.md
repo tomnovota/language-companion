@@ -243,7 +243,7 @@ Output JSON (`learnJsonSchema`): `{ "cards": [...] }`. The client adds an id to 
 
 The app requires sign-in with a Google account (Supabase Auth, Google provider; no other sign-in method). Each user's data lives in Supabase and a copy is kept in the browser:
 
-- **Database** (`supabase/schema.sql`): `profiles` (profile settings, history categories, today's practice count), `encounters` (the whole `Encounter` as JSON), `cards` (card text, mark and mark time) and `usage` (AI requests per day). Row level security limits every user to their own rows.
+- **Database** (`supabase/schema.sql`): `profiles` (profile settings, history categories), `encounters` (the whole `Encounter` as JSON), `cards` (card text, mark and mark time) and `usage` (AI requests per day). Row level security limits every user to their own rows.
 - **Photos**: full photos are uploaded to the private `photos` bucket at `<user id>/<uuid>.jpg` before a translation or follow-up. The API route reads them from there (requests stay small) and the encounter keeps the storage path next to a small thumbnail.
 - **Browser copy and sync** (`app/sync.ts`): the app shows the browser copy (`lingo-state:<user id>`) at once and replaces it with the database copy when that arrives. Every change is written to the browser copy and noted in an outbox (`lingo-outbox:<user id>`); the outbox is sent to the database shortly after, and retried when offline. Deletions are sent after the Undo toast expires. Signing out removes the browser copy.
 - A new account starts with the data this browser saved before accounts existed (old `lingo-state` key), or else empty.
