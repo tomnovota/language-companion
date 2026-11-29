@@ -97,8 +97,6 @@ textarea { resize: vertical; font-size: 14px; line-height: 1.6; }
 .content:has(.learn-screen) { padding-top: 12px; }
 .learn-screen { display: grid; gap: 16px; }
 
-/* One bar per card of the daily goal, filled as the learner practises. */
-
 /* The situation in which the current card is useful. */
 .card-situation { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
 

@@ -1040,8 +1040,7 @@ Part of the input of every AI action. The AI gets it as `learner`: the same text
   "age": "22",
   "occupation": "Student",
   "note": "Vegetarian, allergic to peanuts",
-  "feedback": "Keep explanations short",
-  "dailyGoal": "10"
+  "feedback": "Keep explanations short"
 }
 ```
 
@@ -1057,7 +1056,6 @@ Part of the input of every AI action. The AI gets it as `learner`: the same text
 | `occupation` | occupation (optional) |
 | `note` | personal note, e.g. diet or allergies (optional) |
 | `feedback` | the user's request for how the AI should answer (optional) |
-| `dailyGoal` | cards to practise per day |
 
 ## Memory (`MemoryInput`)
 

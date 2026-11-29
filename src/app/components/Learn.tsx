@@ -15,13 +15,11 @@ import { useI18n } from "../preferences";
 const sourceLabels = { new: "lessons.sourceNew", review: "lessons.sourceReview", stay: "lessons.sourceStay" } as const satisfies Record<LessonSource, MessageKey>;
 const reasonLabels = { known: "lessons.reasonKnown", notNow: "lessons.reasonNotNow", notInterested: "lessons.reasonNotInterested" } as const satisfies Record<DismissReason, MessageKey>;
 
-/** Everything "My phrases" needs: the cards, their marks and today's practice. */
+/** Everything "My phrases" needs: the cards and their marks. */
 export type PhrasesProps = {
   cards: Phrase[];
   status: Record<string, CardStatus>;
   markedAt: Record<string, number>;
-  goal: number;
-  reviewed: number;
   encounterCount: number;
   loading: boolean;
   error: string;

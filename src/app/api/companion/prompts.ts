@@ -270,7 +270,7 @@ export function learnSystemPrompt(profile?: Profile) {
     ]),
     block("Input", [
       "One JSON object:",
-      "- learner: the learner's full profile (native language, learning language, destination, reason for staying, level, nationality, age, occupation, personal notes, personalisation request, daily goal). Blanks are left out.",
+      "- learner: the learner's full profile (native language, learning language, destination, reason for staying, level, nationality, age, occupation, personal notes, personalisation request). Blanks are left out.",
       "- count: how many cards to return.",
       "- alreadyLearned: the cards the learner already has, each with target, meaning, context and status (got-it or again).",
       "- encounters: past translations, newest first, each with savedAt, title, situation, original (the text in the language being learned), translation (the same text in the native language) and questions (what the learner asked about it).",
@@ -334,6 +334,7 @@ export function lessonsSystemPrompt(profile?: Profile) {
       "trigger \"request\": return exactly maxLessons lessons. With a wish, build the lesson around the wish and connect it to the learner's encounters when one fits.",
       "trigger \"plan\": return exactly one lesson per plan, in the same order. The situation is the plan's topic, the phrases train its focus, and encounterId is the plan's encounterId when it has one.",
       "There is no fixed mix of sources. Prefer recent encounters that no waiting lesson covers yet. Choose review when several phrases marked again belong to one situation. Choose stay only when the encounters cannot give a good lesson, using the destination, the reason for staying and the time of day.",
+      "When encounters is empty (a new learner), keep stay lessons very general, useful anywhere in the first days: greeting and thanking, saying you do not understand or asking to repeat, asking where something is, asking how much something costs. Never pick a narrow scene such as one kind of shop or one dish.",
       "Never repeat the situation of a waiting lesson, and never return two lessons about the same situation.",
       "Dismissed lessons: never suggest a topic marked known or notInterested again, nor a close variant of a notInterested one. A topic marked notNow, or removed without a reason, may come back after a few days, not on the same day.",
       "Phrases: never use an alreadyLearned target marked got-it. Phrases marked again may come back when they fit the situation. For a new lesson, build the phrases on the encounter's original text and on what the learner asked about it.",

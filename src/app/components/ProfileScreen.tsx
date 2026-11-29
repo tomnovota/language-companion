@@ -2,8 +2,8 @@
 
 // Profile screen in groups: the main settings every answer depends on (the native language is
 // also the language of the app, see page.tsx), the app's appearance, personal details that let
-// the AI tailor its help, settings of the Learn screen and what the app remembers about the
-// learner (AgentMemory).
+// the AI tailor its help, what the app remembers about the learner (AgentMemory) and the account.
+// The Learn screen's own settings (the warm-up games) open from a lesson, not from here.
 
 import { useMemo, useState, type ReactNode } from "react";
 import { SelectField, type SelectOption } from "./SelectSheet";
@@ -133,10 +133,6 @@ export function ProfileScreen({ profile, setProfile, account, agentRuns }: { pro
         <label>{t("profile.occupation")}<input value={profile.occupation} onChange={(event) => update("occupation", event.target.value)} /></label>
         <label>{t("profile.note")}<textarea value={profile.note} onChange={(event) => update("note", event.target.value)} placeholder={t("profile.notePlaceholder")} rows={3} /></label>
         <label>{t("profile.feedback")}<textarea value={profile.feedback} onChange={(event) => update("feedback", event.target.value)} placeholder={t("profile.feedbackPlaceholder")} rows={3} /></label>
-      </SettingsGroup>
-
-      <SettingsGroup title={t("profile.learningGroup")} hint={t("profile.learningHint")} collapsible>
-        <label>{t("profile.dailyGoal")}<input value={profile.dailyGoal} onChange={(event) => update("dailyGoal", event.target.value)} inputMode="numeric" placeholder="10" /></label>
       </SettingsGroup>
 
       <section className="settings-group">

@@ -22,7 +22,7 @@ import { getSupabase } from "./supabaseClient";
 import { CloudSync, deletePhotos, uploadPhoto, type SyncStatus } from "./sync";
 import { clearLessonStore, readLessonStore, writeLessonStore, type LessonStore } from "./lessons";
 import {
-  dailyGoalOf,
+  cardBatchSize,
   isPlayableGame,
   joinPages,
   playableGames,
@@ -359,7 +359,6 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   }
 
   // Cards per day from the optional profile settings; 10 by default. Also the size of each new batch.
-  const dailyGoal = dailyGoalOf(profile);
 
   function showToast(text: string, action?: { label: string; run: () => void }) {
     window.clearTimeout(toastTimer.current);
@@ -444,7 +443,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       const result = await requestAI<LearnResult>({
         action: "learn",
         profile,
-        count: dailyGoal,
+        count: cardBatchSize,
         learned: learnedCards(),
         // The saved translations, newest first: the source of the vocabulary and situations.
         history: historyForAI(encounters)
@@ -919,7 +918,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
                 return answer;
               }}
               onCheckSpeech={(request) => requestAI<PronunciationResult>({ action: "pronunciation", ...request, profile })}
-              phrases={{ cards, status: cardStatus, markedAt: cardMarkedAt, goal: dailyGoal, reviewed, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
+              phrases={{ cards, status: cardStatus, markedAt: cardMarkedAt, encounterCount: encounters.length, loading: learnLoading, error: learnError, onGenerate: generateCards, onMark: markCard, onMove: moveCard, onDelete: deleteCard }}
             />
           )}
           {screen === "profile" && <ProfileScreen profile={profile} setProfile={setProfile} account={{ email, syncStatus, onSignOut: signOut, onDeleteAccount: deleteAccount }} agentRuns={agentRuns} />}

@@ -2,7 +2,7 @@
 
 Language Companion is a minimalistic, mobile-first web POC for the Language Companion concept. It demonstrates how a learner can turn a confusing real-world situation into immediate help and a reusable learning activity.
 
-The POC uses Next.js 14, the App Router, React, and TypeScript. Translation, follow-up and flashcard requests use OpenAI's Chat Completions API with structured JSON output through a server-side Next.js route; every call goes through `app/api/openai.ts`, which picks the model of each task (overridable with `AI_MODEL_<TASK>`), sets a timeout, turns refusals and cut-off answers into readable errors and logs one `[ai]` line per call with its tokens and time. A translation streams in as the pieces of text of the scene (a title, a heading, a menu item, a button, a warning…), each with its original and translation, which the result screen lays out like the photo as they arrive; follow-up answers stream as well; tips and chat answers are Markdown, rendered with `react-markdown` and `remark-gfm`. The default profile describes an English-speaking exchange student in Taiwan, and a seeded Taiwanese breakfast encounter is available in History for exploring the interface before making a request.
+The POC uses Next.js 14, the App Router, React, and TypeScript. Translation, follow-up and flashcard requests use OpenAI's Chat Completions API with structured JSON output through a server-side Next.js route; every call goes through `app/api/openai.ts`, which picks the model of each task (overridable with `AI_MODEL_<TASK>`), sets a timeout, turns refusals and cut-off answers into readable errors and logs one `[ai]` line per call with its tokens and time. A translation streams in as the pieces of text of the scene (a title, a heading, a menu item, a button, a warning…), each with its original and translation, which the result screen lays out like the photo as they arrive; follow-up answers stream as well; tips and chat answers are Markdown, rendered with `react-markdown` and `remark-gfm`. The default profile describes an English-speaking exchange student in Taiwan; a new account starts with an empty History, so its first lessons are general everyday basics until the learner translates something.
 
 ## Demonstrated workflow
 
@@ -32,7 +32,7 @@ The UI is presented inside a centered phone frame on larger screens and expands 
 - **Profile** — no page headline: **Main settings** holds native language, learning language, destination, travel reason, level and the cards-to-practise-per-day goal; **Additional** expands fields for nationality, age, occupation, a personal note and **Personalize Language Companion**, a free-text request that shapes the AI's answers and cards.
 - **Translate** — the camera-first input screen with two modes, switched by a camera and a conversation icon: taking a photo or picking one from the gallery, and Conversate, where text is typed or spoken. It also selects a help mode and the language pair. A custom prompt can be typed or dictated, and saved under a name (`profile.prompts`) so it appears in the help-mode menu next time. **Conversate** mode is a chat between the learner (right, native language) and a local person (left, foreign language): under the lines so far, each side always has an empty bubble where it can type or speak its next line. A translated line of the learner is read aloud for the local person with a natural voice (OpenAI text to speech), and 🔊 reads any line again; the browser's voice takes over when that fails. Its result screen shows a back arrow to History, the photos in the order taken (the chosen one is larger; tapping it again opens it full screen) with a small 💡 button beside them that opens the tips page-wide below, the text of the chosen photo as one card laid out like the scene, and a conversation about the situation. The card shows every piece in the learner's language; tapping a piece reveals its original with 🔊 (and, in a conversation, its pronunciation), and **Show originals** reveals them all. A ☆ at the top right saves the translation to Saved. A conversation from Conversate shows as chat bubbles in the same way.
 - **History** — the saved encounters without any page headline. It opens on the ★ Saved filter, which lists every saved item: one saved with the plain star, or put into any category (shown with a folder). It lists the first five, with **Show all** under them: each row shows the icon of the help mode it came from, its title and the date and time it was saved (`yyyy/mm/dd hh:mm`), and a trash button deletes it from history and from the material the Learn screen uses. The toast offers **Undo**.
-- **Learn** — no page headline. In **My phrases**, above an Anki-style card sits the situation where the word or phrase is useful; tapping the card reveals the meaning and a pronunciation written for the learner's native language. **Again** and **Got it** mark the card, and the two tabs below list the cards marked with each of them (**Again** first and open by default, so the mistakes come first), most recently marked first and stamped with the date they were marked (`yyyy/mm/dd`), with a delete button and a card view that can move a card to the other tab. Practice never stops: as soon as every card has a mark, a new batch the size of the daily goal is requested automatically, and the cards already practised stay in the lists. A finished lesson also adds its phrases to these cards: the ones its warm-up tested and the learner got right at the first try are marked **Got it**, all others **Again** (`addLessonPhrases` in `app/page.tsx`).
+- **Learn** — no page headline. In **My phrases**, above an Anki-style card sits the situation where the word or phrase is useful; tapping the card reveals the meaning and a pronunciation written for the learner's native language. **Again** and **Got it** mark the card, and the two tabs below list the cards marked with each of them (**Again** first and open by default, so the mistakes come first), most recently marked first and stamped with the date they were marked (`yyyy/mm/dd`), with a delete button and a card view that can move a card to the other tab. Practice never stops: as soon as every card has a mark, a new batch of 10 cards (`cardBatchSize`) is requested automatically, and the cards already practised stay in the lists. A finished lesson also adds its phrases to these cards: the ones its warm-up tested and the learner got right at the first try are marked **Got it**, all others **Again** (`addLessonPhrases` in `app/page.tsx`).
 
 Clicking Translate or the app name clears the active encounter and starts a new conversation. Opening an item from History intentionally restores that saved conversation.
 
@@ -83,7 +83,7 @@ dev/
 
 ### Application files
 
-- [`app/contract.ts`](./app/contract.ts) is the AI contract: the domain types (`Profile`, `Encounter`, `Phrase`), the `POST /api/companion` requests, the JSON the model receives, the JSON it must return, the strict schemas, the runtime parsers, the shared limits and the helpers `learnerForModel`, `dailyGoalOf` and `isScenario`. Add a field here first and the compiler points at every place that handles it.
+- [`app/contract.ts`](./app/contract.ts) is the AI contract: the domain types (`Profile`, `Encounter`, `Phrase`), the `POST /api/companion` requests, the JSON the model receives, the JSON it must return, the strict schemas, the runtime parsers, the shared limits and the helpers `learnerForModel` and `isScenario`, and `cardBatchSize`. Add a field here first and the compiler points at every place that handles it.
 - [`app/page.tsx`](./app/page.tsx) is the main client component. It defines the screen state, forms, history, flashcards, chat, navigation, sign-in gate, sync with the database and browser copy (via `app/sync.ts`), and the three request builders (`createTranslation`, `askFollowUp`, `generateCards`).
 - [`app/components/TranslateHome.tsx`](./app/components/TranslateHome.tsx) is the camera-first input screen: live camera and photo preview, gallery picker, text field with browser dictation, the help-mode menu, the language pair picker and the profile shortcut.
 - [`app/components/TranslateResult.tsx`](./app/components/TranslateResult.tsx) is the result screen: the back button and ☆, the photo strip with the full-screen viewer, the scene card (`SceneText`), the 💡 tips panel ("What to do") (at most three tips, enforced in `capTips`), and the conversation with the question field.
@@ -130,7 +130,7 @@ These types are defined in [`app/contract.ts`](./app/contract.ts):
 | Delete an encounter | `deleteEncounter`, the undo toast and `history-delete` in [`app/page.tsx`](./app/page.tsx) |
 | Flashcard practice | `Learn` in [`app/components/Learn.tsx`](./app/components/Learn.tsx) |
 | Flashcard generation | `generateCards` in [`app/page.tsx`](./app/page.tsx), the `learn` action in [`route.ts`](./app/api/companion/route.ts), and `learnSystemPrompt` in [`prompts.ts`](./app/api/companion/prompts.ts) |
-| Daily card goal (batch size of new cards; no longer shown as a bar) | `dailyGoal`, `reviewed` and `markCard` in [`app/page.tsx`](./app/page.tsx); `dailyGoalOf` in [`app/contract.ts`](./app/contract.ts) |
+| Size of a new batch of cards | `cardBatchSize` in [`app/contract.ts`](./app/contract.ts) |
 | Persistence | `app/state.ts` (data shape, defaults), `app/sync.ts` (database + browser copy), `supabase/schema.sql` |
 | Date stamps | `formatDateTime` and `formatDate` in [`app/format.ts`](./app/format.ts) |
 | Navigation | `NavButton` and the `<nav>` block in [`app/page.tsx`](./app/page.tsx) |
@@ -169,8 +169,7 @@ Request from the browser:
     "reason": "University exchange semester",
     "level": "Beginner",
     "note": "Vegetarian, no peanuts",
-    "feedback": "Prefer short phrases",
-    "dailyGoal": "10"
+    "feedback": "Prefer short phrases"
   },
   "context": { "localTime": "Saturday 25 Oct 2026, 09:12" }
 }
@@ -212,13 +211,13 @@ The client displays API errors in the Translate screen rather than silently pres
 
 ### Flashcards
 
-Request from the browser: `action`, `count` (the daily goal), `learned` (every card the learner has, with its `got-it` / `again` mark), `history` (up to `maxHistoryEntries`, 12 saved encounters, newest first) and `profile`.
+Request from the browser: `action`, `count` (`cardBatchSize`, 10), `learned` (every card the learner has, with its `got-it` / `again` mark), `history` (up to `maxHistoryEntries`, 12 saved encounters, newest first) and `profile`.
 
 Input JSON (`LearnModelInput`):
 
 | Field | Meaning |
 | --- | --- |
-| `learner` | the complete profile, including the personalisation request and the daily goal |
+| `learner` | the complete profile, including the personalisation request |
 | `count` | how many cards to create |
 | `alreadyLearned` | `{ target, meaning?, context?, status? }` for every existing card |
 | `encounters` | `{ savedAt, title, situation, original, translation, questions }` per saved translation |
@@ -247,7 +246,7 @@ The app requires sign-in with a Google account (Supabase Auth, Google provider; 
 - **Database** (`supabase/schema.sql`): `profiles` (profile settings, history categories, today's practice count), `encounters` (the whole `Encounter` as JSON), `cards` (card text, mark and mark time) and `usage` (AI requests per day). Row level security limits every user to their own rows.
 - **Photos**: full photos are uploaded to the private `photos` bucket at `<user id>/<uuid>.jpg` before a translation or follow-up. The API route reads them from there (requests stay small) and the encounter keeps the storage path next to a small thumbnail.
 - **Browser copy and sync** (`app/sync.ts`): the app shows the browser copy (`lingo-state:<user id>`) at once and replaces it with the database copy when that arrives. Every change is written to the browser copy and noted in an outbox (`lingo-outbox:<user id>`); the outbox is sent to the database shortly after, and retried when offline. Deletions are sent after the Undo toast expires. Signing out removes the browser copy.
-- A new account starts with the data this browser saved before accounts existed (old `lingo-state` key), or else with the example breakfast encounter.
+- A new account starts with the data this browser saved before accounts existed (old `lingo-state` key), or else empty.
 
 `/api/companion` accepts only signed-in users and enforces `DAILY_REQUEST_LIMIT` (default 100) requests per user and day. `DELETE /api/account` removes the user's photos and account (and with it all rows). `/privacy` explains what is stored.
 

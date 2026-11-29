@@ -9,7 +9,7 @@ import { SceneScanner } from "./stream";
 import { createUserClient } from "../../supabaseServer";
 import { translateForRequest } from "../../i18n/server";
 import {
-  dailyGoalOf,
+  cardBatchSize,
   followUpJsonSchema,
   interpretJsonSchema,
   isDismissReason,
@@ -429,7 +429,7 @@ export async function POST(request: Request) {
       if (!body.profile) {
         return NextResponse.json({ error: "A profile is required to create cards." }, { status: 400 });
       }
-      const count = Math.min(maxCards, Math.max(1, Number(body.count) || dailyGoalOf(body.profile)));
+      const count = Math.min(maxCards, Math.max(1, Number(body.count) || cardBatchSize));
       // AI INPUT (learn): the shape of LearnModelInput in app/contract.ts.
       const modelInput: LearnModelInput = {
         learner: learnerForModel(body.profile),

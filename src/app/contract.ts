@@ -90,7 +90,6 @@ export type Profile = {
   note: string;
   /** Free-text request that shapes the AI's answers and cards ("Personalize Language Companion"). */
   feedback: string;
-  dailyGoal: string;
   /**
    * false only for a new account until the learner has chosen their native language on the
    * welcome screen; absent for accounts that existed before it. Not a string, so learnerForModel
@@ -548,7 +547,7 @@ export type InterpretRequest = {
 
 export type LearnRequest = {
   action: "learn";
-  /** How many new cards to create; the daily goal by default. */
+  /** How many new cards to create; cardBatchSize by default. */
   count: number;
   /** The cards the learner already has, so the new batch extends the deck instead of repeating it. */
   learned: LearnedCard[];
@@ -1436,8 +1435,5 @@ export function practiceOf(profile?: Profile): PracticeSettings {
   };
 }
 
-/** Cards per day from the profile; also the size of each new batch. */
-export function dailyGoalOf(profile?: Profile): number {
-  const parsed = Number.parseInt(profile?.dailyGoal ?? "", 10);
-  return Math.min(maxCards, Math.max(1, Number.isNaN(parsed) ? 10 : parsed));
-}
+/** How many new cards My phrases asks for at a time. */
+export const cardBatchSize = 10;

@@ -2,7 +2,7 @@
 // categories and the Learn screen. The database is the main copy (app/sync.ts); the browser keeps
 // a copy of the same shape, so the app opens at once and keeps working offline.
 
-import { piecesAsText, type CardStatus, type Encounter, type Phrase, type Profile, type TextPiece } from "./contract";
+import { type CardStatus, type Encounter, type Phrase, type Profile } from "./contract";
 
 export type AppData = {
   profile: Profile;
@@ -28,8 +28,7 @@ export const initialProfile: Profile = {
   age: "",
   occupation: "",
   note: "",
-  feedback: "",
-  dailyGoal: "10"
+  feedback: ""
 };
 
 /** Local calendar day, used to reset the daily practice count. */
@@ -37,36 +36,9 @@ export function todayKey() {
   return new Date().toLocaleDateString("en-CA");
 }
 
-/** An example encounter every new account starts with, to explore the interface. */
-export function seedEncounter(): Encounter {
-  return {
-    id: "breakfast",
-    createdAt: Date.now(),
-    title: "Ordering breakfast in Taipei",
-    situation: "Taiwanese breakfast shop menu",
-    helpMode: "Auto",
-    languages: { from: "Chinese (Traditional)", to: "English" },
-    pages: [(() => {
-      const pieces: TextPiece[] = [
-        { role: "heading", original: "蛋餅", translation: "Egg crêpes", value: "", group: 1, align: "start" },
-        { role: "item", original: "原味蛋餅", translation: "Plain egg crêpe", value: "$30", group: 1, align: "start" },
-        { role: "item", original: "起司蛋餅", translation: "Cheese egg crêpe", value: "$40", group: 1, align: "start" },
-        { role: "item", original: "玉米蛋餅", translation: "Corn egg crêpe", value: "$45", group: 1, align: "start" },
-        { role: "heading", original: "飲料", translation: "Drinks", value: "", group: 2, align: "start" },
-        { role: "item", original: "豆漿（大）", translation: "Soy milk (large)", value: "$25", group: 2, align: "start" },
-        { role: "item", original: "紅茶（大）", translation: "Black tea (large)", value: "$20", group: 2, align: "start" },
-        { role: "note", original: "內用請先付款", translation: "Eating in: please pay first", value: "", group: 3, align: "center" }
-      ];
-      return { original: piecesAsText(pieces, "original"), translation: piecesAsText(pieces, "translation"), layout: "menu", pieces };
-    })()],
-    whatToDo: "1. Order by pointing at the item and saying **我要一個起司蛋餅** (wǒ yào yí ge qǐsī dànbǐng, I'd like one cheese egg crêpe).\n2. Breakfast shops are busiest and cheapest before 10:00, so popular items can sell out.\n3. Soy milk can be sweet (**甜豆漿**) or savoury (**鹹豆漿**); ask for **我要甜的** (wǒ yào tián de, I'd like the sweet one).",
-    messages: []
-  };
-}
-
 /** What a brand-new account starts with. */
 export function defaultData(): AppData {
-  return { profile: initialProfile, encounters: [seedEncounter()], categories: [], cards: [], cardStatus: {}, cardMarkedAt: {}, reviewed: 0, reviewedDate: todayKey() };
+  return { profile: initialProfile, encounters: [], categories: [], cards: [], cardStatus: {}, cardMarkedAt: {}, reviewed: 0, reviewedDate: todayKey() };
 }
 
 /**
