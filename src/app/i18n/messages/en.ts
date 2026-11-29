@@ -144,7 +144,14 @@ export const en = {
 
   // ------------------------------------------------------------ result
   "result.back": "Back to history",
+  "result.save": "Save",
+  "scene.showOriginals": "Show originals",
+  "scene.hideOriginals": "Hide originals",
+  "scene.tapHint": "Tap a line to see the original",
+  "scene.listen": "Listen",
   "result.photos": "Photos",
+  "result.openPhoto": "Open photo {n} full screen",
+  "result.closePhoto": "Close photo",
   "result.original": "Original",
   "result.originalPhoto": "Original · photo {n}",
   "result.translation": "Translation",

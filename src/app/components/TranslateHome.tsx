@@ -598,7 +598,7 @@ export function TranslateHome({ scenario, setScenario, customPrompt, setCustomPr
               })}
             </div>
             <button className={`photo-tray-send ${loading ? "busy" : ""}`} type="button" onClick={() => onCreate(photos)} disabled={loading || photos.length === 0}>
-              {loading ? t("camera.readingShort") : <>{t("tray.translate")}{photos.length > 1 ? ` ${photos.length}` : ""} <ArrowIcon size={18} /></>}
+              {loading ? t("camera.readingShort") : <>{t("tray.translate")} <ArrowIcon size={18} /></>}
             </button>
           </div>
           </div>

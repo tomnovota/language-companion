@@ -672,21 +672,36 @@ Same shape as `followUp`:
   "situation": "menu",
   "pages": [
     {
-      "original": "| 品項 | 價格 |\n| --- | --- |\n| 蛋餅 | 35 |",
-      "translation": "| Item | Price |\n| --- | --- |\n| Egg crêpe | 35 |"
+      "original": "蛋餅\n原味蛋餅 $35",
+      "translation": "Egg crêpes\nPlain egg crêpe $35",
+      "layout": "menu",
+      "pieces": [
+        { "role": "heading", "original": "蛋餅", "translation": "Egg crêpes", "pronunciation": "dànbǐng", "value": "", "group": 1, "align": "start" },
+        { "role": "item", "original": "原味蛋餅", "translation": "Plain egg crêpe", "pronunciation": "yuánwèi dànbǐng", "value": "$35", "group": 1, "align": "start" }
+      ]
     }
   ],
   "whatToDo": "- ✅ **蛋餅** – no meat"
 }
 ```
 
+The AI returns `title`, `situation`, `layout`, `pieces` and `whatToDo` for each photo (`ScenePart`); the server adds the plain `original` and `translation` built from the pieces.
+
 | Field | Description |
 |---|---|
 | `title` | name of the encounter |
 | `situation` | type of situation (menu, sign, machine…) |
 | `pages[]` | one page per photo (one page for text) |
-| `pages[].original` | the original text as Markdown |
-| `pages[].translation` | the full translation, same structure as `original` |
+| `pages[].original` | the original text as plain text, built from the pieces (areas apart by an empty line) |
+| `pages[].translation` | the full translation as plain text, built the same way |
+| `pages[].layout` | what the scene is, in a word or two of the native language (menu, sign, ticket machine…) |
+| `pages[].pieces[]` | the text of the scene piece by piece, in reading order |
+| `pieces[].role` | title, heading, text, item, label, field, button, note, warning, small, or any other short word the AI chooses |
+| `pieces[].original` / `translation` | the piece as written, and translated |
+| `pieces[].pronunciation` | romanisation of the original; empty for languages in the Latin alphabet |
+| `pieces[].value` | a price, number, time, date or code of the piece, as written; can be empty |
+| `pieces[].group` | pieces in one area of the scene (a box, a section, a panel) share the number |
+| `pieces[].align` | `start`, `center` or `end` |
 | `whatToDo` | tips for the chosen help mode as Markdown, can be empty |
 
 ---

@@ -109,12 +109,57 @@ export type SavedPrompt = { id: string; name: string; text: string };
 export const maxSavedPrompts = 20;
 export const maxPromptNameLength = 40;
 
+/**
+ * Usual roles of a piece of text in a scene; the result screen has a look for each. The model may
+ * use any other short word when none fits (a stamp, a handwritten note, a QR caption…), and such a
+ * piece is shown plainly with its role as a small tag.
+ */
+export const pieceRoles = ["title", "heading", "text", "item", "label", "field", "button", "note", "warning", "small", "me", "them"] as const;
+
+/** Where a piece stands in its line of the scene. */
+export const pieceAligns = ["start", "center", "end"] as const;
+export type PieceAlign = typeof pieceAligns[number];
+
+/**
+ * One piece of text as it stands in the scene (a photo, or a line of a conversation): the original
+ * and its translation side by side, so the two never have to be matched by the reader.
+ */
+export type TextPiece = {
+  /** What the piece is in the scene: one of pieceRoles, or another short English word. */
+  role: string;
+  /** The text exactly as written, in the language of the scene. */
+  original: string;
+  /** Its translation, in the language of the translation. */
+  translation: string;
+  /** Romanisation of the original when its language is not written in the Latin alphabet; "" otherwise. */
+  pronunciation: string;
+  /** A number, price, time, date, size or code that belongs to the piece, exactly as written; "" when none. */
+  value: string;
+  /** Pieces with the same group stand together in one area of the scene (a box, a column, a section). */
+  group: number;
+  align: PieceAlign;
+};
+
+/** The plain text of pieces on one side, groups apart by an empty line: for the model and the lists. */
+export function piecesAsText(pieces: TextPiece[], side: "original" | "translation") {
+  const lines: string[] = [];
+  pieces.forEach((piece, index) => {
+    if (index > 0 && piece.group !== pieces[index - 1].group) lines.push("");
+    lines.push([piece[side], piece.value].filter((part) => part.trim()).join(" "));
+  });
+  return lines.join("\n");
+}
+
 /** One translated photo (or the typed text): the text as met and its translation. */
 export type EncounterPage = {
-  /** Markdown: the text the learner met, typed or read from the photo. */
+  /** Plain text: the text the learner met, typed or read from the photo. Built from pieces when there are any. */
   original: string;
-  /** Markdown: the complete translation, in the learner's native language. */
+  /** Plain text: the complete translation, in the learner's native language. Built from pieces when there are any. */
   translation: string;
+  /** What the scene is, in a word or two of the native language (sign, menu, ticket machine…); shown as a label. */
+  layout?: string;
+  /** The text of the scene piece by piece, in reading order; the result screen shows these. */
+  pieces?: TextPiece[];
   /** Small preview of the photo the page was read from. */
   thumbnail?: string;
   /** Storage path of the full photo the page was read from (Supabase bucket "photos"). */
@@ -732,9 +777,12 @@ export type TutorModelInput = {
 export type TranslationResult = {
   title: string;
   situation: string;
-  pages: { original: string; translation: string }[];
+  pages: Pick<EncounterPage, "original" | "translation" | "layout" | "pieces">[];
   whatToDo: string;
 };
+
+/** What the model returns for one photo (or the typed text); the server turns it into a TranslationResult page. */
+export type ScenePart = { title: string; situation: string; layout: string; pieces: TextPiece[]; whatToDo: string };
 
 export type SummaryResult = { title: string; situation: string; whatToDo: string };
 
@@ -843,18 +891,27 @@ export const translationJsonSchema = {
   properties: {
     title: { type: "string" },
     situation: { type: "string" },
-    pages: {
+    layout: { type: "string" },
+    pieces: {
       type: "array",
       items: {
         type: "object",
         additionalProperties: false,
-        properties: { original: { type: "string" }, translation: { type: "string" } },
-        required: ["original", "translation"]
+        properties: {
+          role: { type: "string" },
+          original: { type: "string" },
+          translation: { type: "string" },
+          pronunciation: { type: "string" },
+          value: { type: "string" },
+          group: { type: "integer" },
+          align: { type: "string", enum: pieceAligns }
+        },
+        required: ["role", "original", "translation", "pronunciation", "value", "group", "align"]
       }
     },
     whatToDo: { type: "string" }
   },
-  required: ["title", "situation", "pages", "whatToDo"]
+  required: ["title", "situation", "layout", "pieces", "whatToDo"]
 } as const;
 
 export const summaryJsonSchema = {
@@ -1102,19 +1159,23 @@ function asText(source: Record<string, unknown>, key: string): string {
   return value;
 }
 
-export function parseTranslationResult(value: unknown): TranslationResult {
+export function parseScenePart(value: unknown): ScenePart {
   const source = asRecord(value, "translation");
-  const pages = source.pages;
-  if (!Array.isArray(pages) || pages.length === 0) throw new Error("The AI response is missing the translated pages.");
-  return {
-    title: asText(source, "title"),
-    situation: asText(source, "situation"),
-    pages: pages.map((item) => {
-      const page = asRecord(item, "page");
-      return { original: asText(page, "original"), translation: asText(page, "translation") };
-    }),
-    whatToDo: asText(source, "whatToDo")
-  };
+  if (!Array.isArray(source.pieces)) throw new Error("The AI response is missing the translated text.");
+  const pieces = source.pieces.map((item): TextPiece => {
+    const piece = asRecord(item, "piece");
+    const align = (pieceAligns as readonly unknown[]).includes(piece.align) ? piece.align as PieceAlign : "start";
+    return {
+      role: asText(piece, "role").trim().toLowerCase() || "text",
+      original: asText(piece, "original"),
+      translation: asText(piece, "translation"),
+      pronunciation: asText(piece, "pronunciation"),
+      value: asText(piece, "value"),
+      group: typeof piece.group === "number" ? piece.group : 0,
+      align
+    };
+  }).filter((piece) => piece.original.trim() || piece.translation.trim() || piece.value.trim());
+  return { title: asText(source, "title"), situation: asText(source, "situation"), layout: asText(source, "layout"), pieces, whatToDo: asText(source, "whatToDo") };
 }
 
 export function parseSummaryResult(value: unknown): SummaryResult {

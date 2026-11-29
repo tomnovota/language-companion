@@ -140,7 +140,14 @@ export const cs: Dictionary = {
 
   // ------------------------------------------------------------ result
   "result.back": "Zpět na historii",
+  "result.save": "Uložit",
+  "scene.showOriginals": "Zobrazit originály",
+  "scene.hideOriginals": "Skrýt originály",
+  "scene.tapHint": "Klepnutím na řádek zobrazíte originál",
+  "scene.listen": "Poslechnout",
   "result.photos": "Fotky",
+  "result.openPhoto": "Otevřít fotku {n} na celou obrazovku",
+  "result.closePhoto": "Zavřít fotku",
   "result.original": "Originál",
   "result.originalPhoto": "Originál · fotka {n}",
   "result.translation": "Překlad",

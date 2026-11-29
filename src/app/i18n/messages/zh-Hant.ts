@@ -138,7 +138,14 @@ export const zhHant: Dictionary = {
 
   // ------------------------------------------------------------ result
   "result.back": "回到紀錄",
+  "result.save": "儲存",
+  "scene.showOriginals": "顯示原文",
+  "scene.hideOriginals": "隱藏原文",
+  "scene.tapHint": "點一下文字即可看到原文",
+  "scene.listen": "朗讀",
   "result.photos": "照片",
+  "result.openPhoto": "全螢幕檢視第 {n} 張照片",
+  "result.closePhoto": "關閉照片",
   "result.original": "原文",
   "result.originalPhoto": "原文 · 照片 {n}",
   "result.translation": "翻譯",

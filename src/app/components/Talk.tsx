@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { requestAI } from "../client";
-import { detectLanguage, type DialogueTurn, type Encounter, type InterpretResult, type LanguagePair, type Profile, type Speaker } from "../contract";
+import { detectLanguage, type DialogueTurn, type Encounter, type InterpretResult, type LanguagePair, type Profile, type Speaker, type TextPiece } from "../contract";
 import { languageFlag, languageInfo } from "../places";
 import { canSpeak, speak, useSpeechTurn } from "../speech";
 import { ArrowIcon, MicIcon, SpeakerIcon } from "./Icons";
@@ -38,7 +38,21 @@ function toEncounter(id: string, createdAt: number, title: string, turns: Dialog
     situation: "Spoken conversation",
     helpMode: "Auto",
     languages: { from: theirs, to: mine },
-    pages: [{ original: turns.map((turn) => line(turn, "theirs")).join("\n"), translation: turns.map((turn) => line(turn, "mine")).join("\n") }],
+    pages: [{
+      original: turns.map((turn) => line(turn, "theirs")).join("\n"),
+      translation: turns.map((turn) => line(turn, "mine")).join("\n"),
+      // The result screen shows the lines as a chat: the learner's own line in their language,
+      // with what was said in the local language revealed on a tap.
+      pieces: turns.map((turn, index): TextPiece => ({
+        role: turn.speaker,
+        original: turn.speaker === "them" ? turn.said : turn.translation,
+        translation: turn.speaker === "me" ? turn.said : turn.translation,
+        pronunciation: turn.pronunciation,
+        value: "",
+        group: index,
+        align: turn.speaker === "me" ? "end" : "start"
+      }))
+    }],
     whatToDo: turns.filter((turn) => turn.note.trim()).slice(-3).map((turn) => `- ${turn.note.trim()}`).join("\n"),
     messages: [],
     dialogue: turns

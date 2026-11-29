@@ -326,3 +326,12 @@ export function ConversationIcon({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
+
+/** Two arrows pointing out to the corners: open full screen. */
+export function ExpandIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...iconProps}>
+      <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+    </svg>
+  );
+}

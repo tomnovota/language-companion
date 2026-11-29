@@ -15,7 +15,6 @@ import {
   isDismissReason,
   isLessonTrigger,
   isScenario,
-  joinPages,
   learnJsonSchema,
   learnerForModel,
   nativeLanguageOf,
@@ -43,7 +42,8 @@ import {
   parseSummaryResult,
   parseLearnResult,
   parseLessonsResult,
-  parseTranslationResult,
+  parseScenePart,
+  piecesAsText,
   parseWarmupResult,
   summaryJsonSchema,
   translationJsonSchema,
@@ -337,9 +337,9 @@ export async function POST(request: Request) {
       // photo only, so it stays well below the output limit and comes back sooner.
       // A translation must be faithful, not creative, and must fit a long menu.
       const parts = await Promise.all((photoUrls.length > 0 ? photoUrls.map((photo) => [photo]) : [[]]).map(async (photo) => {
-        const part = parseTranslationResult(await createStructuredResponse(client, "translation", translationJsonSchema, systemPrompt, modelInput, { images: photo, temperature: 0.2, maxTokens: maxTranslationTokens }));
-        // The model may split one photo into several pages; a photo is always one page.
-        return { ...part, page: { original: joinPages(part.pages, "original"), translation: joinPages(part.pages, "translation") } };
+        const part = parseScenePart(await createStructuredResponse(client, "translation", translationJsonSchema, systemPrompt, modelInput, { images: photo, temperature: 0.2, maxTokens: maxTranslationTokens }));
+        // The pieces are what the screen shows; the plain texts serve the follow-ups, lessons and summaries.
+        return { ...part, page: { original: piecesAsText(part.pieces, "original"), translation: piecesAsText(part.pieces, "translation"), layout: part.layout, pieces: part.pieces } };
       }));
       if (parts.length === 1) {
         const [only] = parts;
@@ -350,7 +350,7 @@ export async function POST(request: Request) {
       const summaryInput: SummaryModelInput = {
         helpMode,
         customInstruction: modelInput.customInstruction,
-        photos: parts.map((part) => ({ ...part.page, title: part.title, situation: part.situation, whatToDo: part.whatToDo })),
+        photos: parts.map((part) => ({ original: part.page.original, translation: part.page.translation, title: part.title, situation: part.situation, whatToDo: part.whatToDo })),
         learner: modelInput.learner,
         context: modelInput.context
       };
