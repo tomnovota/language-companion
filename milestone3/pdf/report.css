@@ -1,0 +1,57 @@
+/* Print style for report.md → PDF (see pdf/build.sh). Compact A4 layout. */
+/* Fonts from Windows (WSL): Linux Chrome has no emoji font, so 💡 ✅ 🔊 would print as boxes. */
+@font-face { font-family: "Report Sans"; src: url("file:///mnt/c/Windows/Fonts/segoeui.ttf"); }
+@font-face { font-family: "Report Sans"; font-weight: bold; src: url("file:///mnt/c/Windows/Fonts/segoeuib.ttf"); }
+@font-face { font-family: "Report Emoji"; src: url("file:///mnt/c/Windows/Fonts/seguiemj.ttf"); }
+@font-face { font-family: "Report CJK"; src: url("file:///mnt/c/Windows/Fonts/msjh.ttc"); }
+@font-face { font-family: "Report CJK"; font-weight: bold; src: url("file:///mnt/c/Windows/Fonts/msjhbd.ttc"); }
+@page { size: A4; margin: 14mm 15mm; }
+
+body {
+  font-family: "Report Sans", "Segoe UI", Arial, "Report CJK", "Report Emoji", sans-serif;
+  font-size: 9.6pt;
+  line-height: 1.38;
+  color: #1d1d1f;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+h1 { font-size: 18pt; margin: 0 0 2pt; }
+h2 { font-size: 13pt; margin: 12pt 0 4pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; }
+h3 { font-size: 10.8pt; margin: 9pt 0 3pt; }
+h2, h3 { break-after: avoid; }
+p { margin: 0 0 5pt; }
+ul, ol { margin: 0 0 5pt; padding-left: 16pt; }
+li { margin: 0 0 1.5pt; }
+li > ul { margin-top: 1.5pt; }
+
+/* Figure rows: screenshots side by side, little space around them. */
+p[align="center"] {
+  display: flex;
+  justify-content: center;
+  gap: 6pt;
+  margin: 4pt 0 2pt;
+  break-inside: avoid;
+}
+p[align="center"] img { width: auto !important; height: 205pt; border: 1px solid #ddd; border-radius: 4pt; }
+/* Captions (the italic paragraph after a figure). */
+p > em:only-child { display: block; font-size: 8.6pt; color: #555; text-align: center; margin-bottom: 4pt; }
+
+/* Mermaid diagrams. */
+pre.mermaid { background: none; border: 0; padding: 0; margin: 4pt 0 0; text-align: center; break-inside: avoid; }
+pre.mermaid svg { max-height: 190pt; max-width: 100%; }
+
+table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin: 3pt 0 7pt; break-inside: auto; }
+th, td { border: 1px solid #ccc; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
+th { background: #f0f3f1; }
+tr { break-inside: avoid; }
+code { font-size: 8.6pt; background: #f3f3f3; padding: 0 2pt; border-radius: 2pt; }
+a { color: #2f6b4f; text-decoration: none; }
+
+/* Pandoc's default title block is not used. */
+header#title-block-header { display: none; }
+
+/* Two figures side by side in one row (Figures 2 and 3). */
+.fig-row { display: flex; gap: 10pt; justify-content: center; break-inside: avoid; margin: 4pt 0; }
+.fig-row > div { flex: 1 1 0; min-width: 0; }

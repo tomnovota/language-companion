@@ -1,0 +1,9 @@
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  // Pandoc writes ```mermaid as <pre class="mermaid"><code>…</code></pre>; Mermaid needs the plain text.
+  document.addEventListener("DOMContentLoaded", async () => {
+    document.querySelectorAll("pre.mermaid").forEach((pre) => { pre.textContent = pre.textContent; });
+    mermaid.initialize({ startOnLoad: false, theme: "neutral", flowchart: { useMaxWidth: true } });
+    await mermaid.run({ querySelector: "pre.mermaid" });
+  });
+</script>
