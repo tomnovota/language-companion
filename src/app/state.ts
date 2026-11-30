@@ -2,7 +2,7 @@
 // categories and the Learn screen. The database is the main copy (app/sync.ts); the browser keeps
 // a copy of the same shape, so the app opens at once and keeps working offline.
 
-import { type CardStatus, type Encounter, type Phrase, type Profile } from "./contract";
+import { scenarioOf, type CardStatus, type Encounter, type Phrase, type Profile } from "./contract";
 
 export type AppData = {
   profile: Profile;
@@ -63,7 +63,7 @@ export function upgradeEncounter(saved: SavedEncounter): Encounter {
     createdAt: saved.createdAt ?? Date.now(),
     title: saved.title ?? "Saved translation",
     situation: saved.situation ?? saved.scenario ?? "",
-    helpMode: saved.helpMode ?? "Auto",
+    helpMode: scenarioOf(saved.helpMode),
     languages: saved.languages ?? { from: "Detect", to: "English" },
     pages: saved.pages?.length ? saved.pages : [{ original: saved.original ?? saved.source ?? "", translation: saved.translation ?? "" }],
     whatToDo: saved.whatToDo ?? (saved.advice ?? []).map((item) => `- ${item}`).join("\n"),

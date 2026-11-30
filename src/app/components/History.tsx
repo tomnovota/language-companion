@@ -205,7 +205,7 @@ export function History({ encounters, categories, onOpen, onDelete, onSetCategor
           return (
             <div className="history-row" key={item.id}>
               <button className="history-open" onClick={() => onOpen(item)}>
-                {/* The icon shows which help mode the encounter came from; 💬 marks a spoken conversation. */}
+                {/* The icon shows which prompt mode the encounter came from; 💬 marks a spoken conversation. */}
                 <span className="timeline-dot" title={item.dialogue ? t("history.conversation") : scenarioLabel(item.helpMode, t)}>{item.dialogue ? "💬" : scenarioDetails[item.helpMode]?.icon ?? "✦"}</span>
                 <span className="history-copy">
                   <strong>{item.title}</strong>

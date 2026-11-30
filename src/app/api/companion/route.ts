@@ -296,10 +296,10 @@ export async function POST(request: Request) {
       const helpMode = body.help?.mode;
       const instruction = body.help?.instruction?.trim() ?? "";
       if ((!text && images.length === 0) || !body.profile || !helpMode) {
-        return NextResponse.json({ error: "The text or a photo, a help mode, and a profile are required." }, { status: 400 });
+        return NextResponse.json({ error: "The text or a photo, a prompt mode, and a profile are required." }, { status: 400 });
       }
       if (!isScenario(helpMode)) {
-        return NextResponse.json({ error: "Unknown help mode." }, { status: 400 });
+        return NextResponse.json({ error: "Unknown prompt mode." }, { status: 400 });
       }
       if (images.length > maxImages) {
         return NextResponse.json({ error: `Please send at most ${maxImages} photos at once.` }, { status: 400 });

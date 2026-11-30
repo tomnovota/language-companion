@@ -69,17 +69,13 @@ export const en = {
   "login.google": "Continue with Google",
   "login.privacy": "By signing in you agree to how we handle your data:",
 
-  // ------------------------------------------------------------ help modes (contract.ts scenarios)
-  "scenario.auto": "Auto",
-  "scenario.auto.hint": "Not sure? AI detects the situation and picks the best help.",
-  "scenario.translate": "Just translate",
-  "scenario.translate.hint": "Fast, accurate translation with the original text kept.",
+  // ------------------------------------------------------------ prompt modes (contract.ts scenarios)
+  "scenario.translate": "Translate only",
+  "scenario.translate.hint": "Just the translation, with the original text kept.",
   "scenario.whatToDo": "What should I do?",
-  "scenario.whatToDo.hint": "Explains the situation and what to do, step by step.",
-  "scenario.recommend": "Recommend for me",
-  "scenario.recommend.hint": "Suggestions that fit your profile, like diet, allergies or budget.",
-  "scenario.sayIt": "Help me say it",
-  "scenario.sayIt.hint": "Prepares a phrase you can say or show to staff.",
+  "scenario.whatToDo.hint": "Explains the situation and what to do next, step by step.",
+  "scenario.order": "Help me order",
+  "scenario.order.hint": "Picks that fit your profile (diet, allergies, budget) and the phrase to order them.",
   "scenario.custom": "Custom prompt",
   "scenario.custom.hint": "Tell the AI in your own words what you need.",
 

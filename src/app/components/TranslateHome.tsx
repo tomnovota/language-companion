@@ -1,12 +1,12 @@
 "use client";
 
-// Camera-first home of the Translate screen: help mode menu, language pair, profile shortcut,
+// Camera-first home of the Translate screen: prompt mode menu, language pair, profile shortcut,
 // live camera that collects one or more photos, and the Conversate mode (spoken or typed, see Talk.tsx).
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowIcon, BookmarkIcon, CameraIcon, CloseIcon, ConversationIcon, GalleryIcon, LearnIcon, MicIcon, ProfileIcon, SearchIcon } from "./Icons";
 import { languageFlag, languageInfo, languageList } from "../places";
-import { detectLanguage, maxCustomPromptLength, maxImages, maxPromptNameLength, maxSavedPrompts, scenarios, type Encounter, type LanguagePair, type Profile, type SavedPrompt, type Scenario } from "../contract";
+import { defaultScenario, detectLanguage, maxCustomPromptLength, maxImages, maxPromptNameLength, maxSavedPrompts, scenarios, type Encounter, type LanguagePair, type Profile, type SavedPrompt, type Scenario } from "../contract";
 import { photoFromBlob, readPhotoFile, toResizedJpeg } from "../photos";
 import { useDictation } from "../speech";
 import { TalkView, useTalk } from "./Talk";
@@ -40,19 +40,17 @@ function rememberRecentLanguage(language: string) {
   }
 }
 
-// Icon of each scenario in the "How should AI help?" menu, and the message key of its name
+// Icon of each prompt mode in the "How should AI help?" menu, and the message key of its name
 // ("scenario.<key>") and of the explanation shown under (i) ("scenario.<key>.hint"). The scenario
 // itself stays English: it is stored with the encounter and sent to the AI.
-export const scenarioDetails: Record<Scenario, { icon: string; key: "auto" | "translate" | "whatToDo" | "recommend" | "sayIt" | "custom" }> = {
-  Auto: { icon: "✦", key: "auto" },
-  "Just translate": { icon: "文", key: "translate" },
+export const scenarioDetails: Record<Scenario, { icon: string; key: "translate" | "whatToDo" | "order" | "custom" }> = {
+  "Translate only": { icon: "文", key: "translate" },
   "What should I do?": { icon: "?", key: "whatToDo" },
-  "Recommend for me": { icon: "☆", key: "recommend" },
-  "Help me say it": { icon: "❝", key: "sayIt" },
+  "Help me order": { icon: "🍽", key: "order" },
   "Custom prompt": { icon: "✎", key: "custom" }
 };
 
-/** The name of a help mode in the interface language. */
+/** The name of a prompt mode in the interface language. */
 export function scenarioLabel(scenario: Scenario, t: I18n["t"]) {
   const details = scenarioDetails[scenario];
   return details ? t(`scenario.${details.key}`) : scenario;
@@ -107,7 +105,7 @@ function LanguagePicker({ side, selected, query, setQuery, recent, onChoose, onR
   );
 }
 
-// Top row of the camera-first Translate home: help mode menu, language pair, profile.
+// Top row of the camera-first Translate home: prompt mode menu, language pair, profile.
 function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt, languagePair, setLanguagePair, profile, onOpenProfile, onSavePrompts }: { scenario: Scenario; setScenario: (value: Scenario) => void; customPrompt: string; setCustomPrompt: (value: string) => void; languagePair: LanguagePair; setLanguagePair: (value: LanguagePair | null) => void; profile: Profile; onOpenProfile: () => void; onSavePrompts: (prompts: SavedPrompt[]) => void }) {
   const { t, upper, languageName } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -151,7 +149,7 @@ function TranslateTopBar({ scenario, setScenario, customPrompt, setCustomPrompt,
   }
   function deleteSaved(item: SavedPrompt) {
     onSavePrompts(savedPrompts.filter((saved) => saved.id !== item.id));
-    if (activeSaved?.id === item.id) setScenario("Auto");
+    if (activeSaved?.id === item.id) setScenario(defaultScenario);
   }
   const pairChanged = languagePair.from !== profile.learning || languagePair.to !== profile.native;
 

@@ -65,16 +65,12 @@ export const cs: Dictionary = {
   "login.privacy": "Přihlášením souhlasíte s tím, jak nakládáme s vašimi daty:",
 
   // ------------------------------------------------------------ help modes
-  "scenario.auto": "Automaticky",
-  "scenario.auto.hint": "Nevíte si rady? AI rozpozná situaci a zvolí nejlepší pomoc.",
   "scenario.translate": "Jen přeložit",
-  "scenario.translate.hint": "Rychlý a přesný překlad, původní text zůstane zachován.",
+  "scenario.translate.hint": "Jen překlad, původní text zůstane zachován.",
   "scenario.whatToDo": "Co mám dělat?",
-  "scenario.whatToDo.hint": "Vysvětlí situaci a co dělat, krok za krokem.",
-  "scenario.recommend": "Doporuč mi",
-  "scenario.recommend.hint": "Návrhy podle vašeho profilu, např. strava, alergie nebo rozpočet.",
-  "scenario.sayIt": "Pomoz mi to říct",
-  "scenario.sayIt.hint": "Připraví větu, kterou můžete říct nebo ukázat obsluze.",
+  "scenario.whatToDo.hint": "Vysvětlí situaci a co dělat dál, krok za krokem.",
+  "scenario.order": "Pomoz mi objednat",
+  "scenario.order.hint": "Výběr podle vašeho profilu (strava, alergie, rozpočet) a věta, kterou si to objednáte.",
   "scenario.custom": "Vlastní zadání",
   "scenario.custom.hint": "Řekněte AI vlastními slovy, co potřebujete.",
 

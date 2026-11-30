@@ -56,6 +56,7 @@ import {
   type PracticeSettings,
   type Profile,
   type SavedPrompt,
+  defaultScenario,
   type Scenario,
   type SimulationKind,
   type SimulationResult,
@@ -151,7 +152,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
   const [encounters, setEncounters] = useState<Encounter[]>([]);
   const [categories, setCategories] = useState<string[]>([]); // the learner's own history categories
   const [active, setActive] = useState<Encounter | null>(null);
-  const [scenario, setScenario] = useState<Scenario>("Auto");
+  const [scenario, setScenario] = useState<Scenario>(defaultScenario);
   const [customPrompt, setCustomPrompt] = useState("");
   // Language pair chosen on the Translate screen; null = the profile's pair (learning → native).
   const [chosenLanguagePair, setChosenLanguagePair] = useState<LanguagePair | null>(null);
@@ -739,7 +740,7 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
       await streamAI<TranslateStreamEvent>({
         action: "translate",
         input: paths.length > 0 ? { images: paths } : { text: input.trim() },
-        // The help mode and, for the custom mode, the learner's own instruction.
+        // The prompt mode and, for the custom mode, the learner's own instruction.
         help: { mode: scenario, instruction: scenario === "Custom prompt" ? customPrompt : undefined },
         languages: languagePair,
         profile,

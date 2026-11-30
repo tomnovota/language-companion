@@ -2,7 +2,7 @@
 //
 // Each prompt describes one job and names the fields of its input JSON, so the prompt, the
 // payload (built in route.ts from the types in ../../contract) and the result schema stay
-// readable together. Help-mode texts are a Record<Scenario, …>, so adding a mode to the
+// readable together. Prompt-mode texts are a Record<Scenario, …>, so adding a mode to the
 // contract fails to compile until it has instructions here.
 
 import { learningLanguageOf, nativeLanguageOf, needsPronunciation, type LanguagePair, type MiniGame, type Profile, type Scenario, type TutorKind } from "../../contract";
@@ -15,19 +15,17 @@ function block(title: string, lines: string[]) {
   return [`[${title}]`, ...lines].join("\n");
 }
 
-// What "whatToDo" should contain for each help mode. The keys are the Scenario names shown in
+// What "whatToDo" should contain for each prompt mode. The keys are the Scenario names shown in
 // the "How should AI help?" menu. Every mode stays inside the 3-tip limit of the whatToDo section.
 const helpModeInstructions: Record<Scenario, string> = {
-  Auto: "Choose the form yourself. Menus, products and price lists: 2 or 3 recommendations marked ✅ fits the learner, ⚠️ might not fit or not sure, ❌ does not fit. Machines, forms and procedures: up to 3 numbered steps. Signs and notices: up to 3 short tips. Anything else (a letter, a label, a screen, a receipt): up to 3 short tips on what it means for the learner and what to do about it.",
-  "Just translate": "The learner only wants the translation. Leave whatToDo empty, or give one short tip when something is genuinely unclear, such as a price, a condition or a warning.",
-  "What should I do?": "Write up to 3 numbered steps the learner can follow right now, for example how to order, pay or use the machine.",
-  "Recommend for me": "Judge the options against the learner's profile and note (diet, allergies, budget, level) and give up to 3, each with a mark: ✅ fits, ⚠️ might not fit or not sure, ❌ does not fit, plus a short reason.",
-  "Help me say it": "Give 2 or 3 short, polite phrases the learner can say or show to staff. Each phrase is one list item on one line: the phrase in bold in the local language (the language being learned), then its pronunciation in brackets, then its meaning in the native language, then when to use it. No nested list items.",
+  "Translate only": "The learner only wants the translation. Leave whatToDo empty, or give one short tip when something is genuinely unclear, such as a price, a condition or a warning.",
+  "What should I do?": "Choose the form that fits the scene. Machines, forms and procedures: up to 3 numbered steps the learner can follow right now. Menus, products and price lists: what to choose and how to order or pay. Signs, notices, letters, labels and screens: up to 3 short tips on what it means for the learner and what to do about it.",
+  "Help me order": "The learner wants to order or buy something here (food, drinks, tickets, a product). Write 2 or 3 list items in total, never more. First 1 or 2 picks that fit the learner's profile and note (diet, allergies, budget, level, time of day), each marked ✅ fits or ⚠️ check first, with a short reason; when something must be avoided (an allergy, the diet), say so inside one of these items with ❌. The last item is always the phrase to order the first pick: the phrase in bold in the local language (the language being learned), its pronunciation in brackets, then its meaning in the native language. If nothing here can be ordered or bought, say so in one short tip and give the most useful next step instead.",
   "Custom prompt": "customInstruction is the main task. Answer it in the Markdown form that suits it (a list, numbered steps, phrases or a short text) and still follow every rule here."
 };
 
 function helpModeBlock(helpMode: Scenario) {
-  return block(`Help mode "${helpMode}"`, [helpModeInstructions[helpMode]]);
+  return block(`Prompt mode "${helpMode}"`, [helpModeInstructions[helpMode]]);
 }
 
 // Which language the text is in, which language the answer must be written in, and which script
@@ -60,13 +58,13 @@ export function translateSystemPrompt(helpMode: Scenario, languages?: LanguagePa
       "You translate what the learner cannot read, and you tell them what to do next."
     ]),
     block("Task", [
-      "Read the input and return its text piece by piece, each piece with its translation, so the learner sees the scene the way it looks, and practical help in the form the help mode asks for.",
+      "Read the input and return its text piece by piece, each piece with its translation, so the learner sees the scene the way it looks, and practical help in the form the prompt mode asks for.",
       "The learner usually sends a photo instead of text: a sign, a menu, a machine, a form, a label, a letter, a screen or anything else with writing on it. It is attached to this message, photoCount is 1, and the field text is absent."
     ]),
     block("Input", [
       "One JSON object:",
       "- languagePair {from, to}: the language of the text, and the language of the translation.",
-      "- helpMode: how the learner wants to be helped. It is fixed for this request.",
+      "- helpMode: the prompt mode, how the learner wants to be helped. It is fixed for this request.",
       "- customInstruction: the learner's own instruction. Present only when helpMode is \"Custom prompt\".",
       "- text: the content to translate. Absent when photos are attached.",
       "- photoCount: how many photos are attached. Absent for typed text.",
@@ -80,7 +78,7 @@ export function translateSystemPrompt(helpMode: Scenario, languages?: LanguagePa
       "- situation: what kind of document or situation this is, 2 to 5 words: menu, shop sign, ticket machine, receipt, form, notice, handwritten note.",
       "- layout: what the scene is, in one or two words of the learner's native language, such as sign, menu, ticket machine, form, medicine label, letter, screen.",
       "- pieces: the text of the scene, one entry per piece, in reading order (top to bottom, then left to right, the way a local reads it). Rules below.",
-      "- whatToDo: the practical help for this help mode. It may be empty."
+      "- whatToDo: the practical help for this prompt mode. It may be empty."
     ]),
     block("pieces", [
       "A piece is one thing that stands on its own in the scene: a title, a heading, one line, one menu entry, one button, one form field, one sentence of a notice. Never merge separate lines or entries, and never split one sentence into several pieces.",
@@ -100,7 +98,7 @@ export function translateSystemPrompt(helpMode: Scenario, languages?: LanguagePa
     // Everything from the start down to "Rules" is the same for every learner, so OpenAI can reuse
     // it from its prompt cache; the blocks that name the learner's languages come last.
     block("Example", [
-      "A photo of a breakfast-shop board: the shop name 美而美 at the top, the section 蛋餅 with two dishes and prices, and at the bottom 內用請先付款. With helpMode \"Just translate\" and English as the translation language, pieces are:",
+      "A photo of a breakfast-shop board: the shop name 美而美 at the top, the section 蛋餅 with two dishes and prices, and at the bottom 內用請先付款. With helpMode \"Translate only\" and English as the translation language, pieces are:",
       `{"role":"title","original":"美而美","translation":"Mei Er Mei (breakfast shop)","value":"","group":1,"align":"center"}`,
       `{"role":"heading","original":"蛋餅","translation":"Egg crêpes","value":"","group":2,"align":"start"}`,
       `{"role":"item","original":"原味蛋餅","translation":"Plain egg crêpe","value":"$30","group":2,"align":"start"}`,
@@ -159,7 +157,7 @@ export function summarySystemPrompt(helpMode: Scenario, languages?: LanguagePair
       "One JSON object:",
       "- title: the name of the whole encounter, at most 6 words, no final full stop, specific enough to be told apart in a list of saved encounters.",
       "- situation: what kind of documents or situation these are together, 2 to 5 words.",
-      "- whatToDo: the practical help for this help mode, covering all photos together; refer to them as photo 1, photo 2… where it helps. It may be empty."
+      "- whatToDo: the practical help for this prompt mode, covering all photos together; refer to them as photo 1, photo 2… where it helps. It may be empty."
     ]),
     block("whatToDo", [
       "Markdown as lists (- or 1.) or short paragraphs, never a table. Bold the words that matter.",

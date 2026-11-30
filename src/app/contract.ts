@@ -13,12 +13,28 @@
 
 // ---------------------------------------------------------------- domain model
 
-/** How the learner asked the AI to help. The keys of the help-mode menu. */
-export const scenarios = ["Auto", "Just translate", "What should I do?", "Recommend for me", "Help me say it", "Custom prompt"] as const;
+/** How the learner asked the AI to help: the prompt modes of the "How should AI help?" menu. */
+export const scenarios = ["Translate only", "What should I do?", "Help me order", "Custom prompt"] as const;
 export type Scenario = typeof scenarios[number];
+/** The prompt mode selected when the app opens. */
+export const defaultScenario: Scenario = "What should I do?";
 
 export function isScenario(value: unknown): value is Scenario {
   return typeof value === "string" && (scenarios as readonly string[]).includes(value);
+}
+
+// Prompt modes of older versions of the app, as stored with saved encounters.
+const legacyScenarios: Record<string, Scenario> = {
+  Auto: "What should I do?",
+  "Just translate": "Translate only",
+  "Recommend for me": "Help me order",
+  "Help me say it": "Help me order"
+};
+
+/** The prompt mode of a saved encounter, with the modes of older versions mapped to today's. */
+export function scenarioOf(value: unknown): Scenario {
+  if (isScenario(value)) return value;
+  return (typeof value === "string" && legacyScenarios[value]) || defaultScenario;
 }
 
 /** The mini-games a warm-up is made of. */
@@ -198,7 +214,7 @@ export type Encounter = {
   languages: LanguagePair;
   /** One page per photo, in the order taken; exactly one for typed text and conversations. */
   pages: EncounterPage[];
-  /** Markdown: the practical help for the chosen help mode. */
+  /** Markdown: the practical help for the chosen prompt mode. */
   whatToDo: string;
   messages: Message[];
   /** History category; absent = uncategorized. */

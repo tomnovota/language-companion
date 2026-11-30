@@ -36,7 +36,7 @@ function toEncounter(id: string, createdAt: number, title: string, turns: Dialog
     createdAt,
     title: title || "Conversation",
     situation: "Spoken conversation",
-    helpMode: "Auto",
+    helpMode: "Translate only",
     languages: { from: theirs, to: mine },
     pages: [{
       original: turns.map((turn) => line(turn, "theirs")).join("\n"),

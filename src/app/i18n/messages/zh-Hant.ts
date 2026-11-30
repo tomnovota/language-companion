@@ -65,16 +65,12 @@ export const zhHant: Dictionary = {
   "login.privacy": "登入即表示你同意我們處理資料的方式：",
 
   // ------------------------------------------------------------ help modes
-  "scenario.auto": "自動",
-  "scenario.auto.hint": "不確定嗎？AI 會判斷情境並選擇最合適的協助方式。",
   "scenario.translate": "只要翻譯",
-  "scenario.translate.hint": "快速、準確的翻譯，並保留原文。",
+  "scenario.translate.hint": "只提供翻譯，並保留原文。",
   "scenario.whatToDo": "我該怎麼做？",
-  "scenario.whatToDo.hint": "說明目前的情況，並一步步告訴你該怎麼做。",
-  "scenario.recommend": "推薦給我",
-  "scenario.recommend.hint": "依照你的個人檔案提供建議，例如飲食、過敏或預算。",
-  "scenario.sayIt": "幫我說出來",
-  "scenario.sayIt.hint": "準備一句你可以說出來或拿給店員看的話。",
+  "scenario.whatToDo.hint": "說明目前的情況，並一步步告訴你接下來該怎麼做。",
+  "scenario.order": "幫我點餐",
+  "scenario.order.hint": "依照你的個人檔案（飲食、過敏、預算）推薦品項，並教你怎麼點。",
   "scenario.custom": "自訂指令",
   "scenario.custom.hint": "用你自己的話告訴 AI 你需要什麼。",
 

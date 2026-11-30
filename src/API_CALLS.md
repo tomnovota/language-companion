@@ -605,7 +605,7 @@ Same shape as `followUp`:
 
 ## 7. ACTION `translate`
 
-**What it does:** translates typed text or 1–5 photos and gives tips for the chosen help mode. The translation itself is not moderated: a threatening message must be understandable. After it is saved, the app starts the agent in the background (see `POST /api/agent`).
+**What it does:** translates typed text or 1–5 photos and gives tips for the chosen prompt mode. The translation itself is not moderated: a threatening message must be understandable. After it is saved, the app starts the agent in the background (see `POST /api/agent`).
 
 ### INPUT
 
@@ -615,7 +615,7 @@ Same shape as `followUp`:
 {
   "action": "translate",
   "input": { "images": ["<user id>/<photo id>.jpg"] },
-  "help": { "mode": "Recommend for me", "instruction": null },
+  "help": { "mode": "Help me order", "instruction": null },
   "languages": { "from": "Chinese (Traditional)", "to": "English" },
   "profile": { "...": "see Profile" },
   "context": { "localTime": "Friday, 23 Oct 2026, 08:15" }
@@ -627,7 +627,7 @@ Same shape as `followUp`:
 | `action` | always `"translate"` |
 | `input.text` | the typed text (only when there are no photos) |
 | `input.images` | the photos, in order, as paths in the user's photo storage (only when there is no text) |
-| `help.mode` | `Auto`, `Just translate`, `What should I do?`, `Recommend for me`, `Help me say it`, `Custom prompt` |
+| `help.mode` | the prompt mode: `Translate only`, `What should I do?`, `Help me order`, `Custom prompt` (older saved encounters may hold `Auto`, `Just translate`, `Recommend for me` or `Help me say it`; the app maps them to today's modes) |
 | `help.instruction` | the user's own instruction, only for `Custom prompt` |
 | `languages.from` | language of the text, or `Detect` |
 | `languages.to` | language of the translation |
@@ -639,7 +639,7 @@ Same shape as `followUp`:
 ```json
 {
   "languagePair": { "from": "Chinese (Traditional)", "to": "English" },
-  "helpMode": "Recommend for me",
+  "helpMode": "Help me order",
   "customInstruction": null,
   "text": null,
   "photoCount": 1,
@@ -652,7 +652,7 @@ Same shape as `followUp`:
 | Field | Description |
 |---|---|
 | `languagePair` | `from` = language of the text, `to` = language of the translation |
-| `helpMode` | help mode |
+| `helpMode` | prompt mode |
 | `customInstruction` | the user's own instruction, only for `Custom prompt` |
 | `text` | the text to translate (missing with a photo) |
 | `photoCount` | 1 when a photo is attached (missing with text) |
@@ -664,7 +664,7 @@ Same shape as `followUp`:
 
 ```json
 {
-  "helpMode": "Recommend for me",
+  "helpMode": "Help me order",
   "customInstruction": null,
   "photos": [{ "original": "…", "translation": "…", "title": "…", "situation": "…", "whatToDo": "…" }],
   "learner": { "...": "see Profile" },
@@ -674,7 +674,7 @@ Same shape as `followUp`:
 
 | Field | Description |
 |---|---|
-| `helpMode` | help mode |
+| `helpMode` | prompt mode |
 | `customInstruction` | the user's own instruction, only for `Custom prompt` |
 | `photos` | the result of the first call for each photo |
 | `learner` | the profile without empty fields |
@@ -729,7 +729,7 @@ The AI returns `title`, `situation`, `layout`, `pieces` and `whatToDo` for each 
 | `pieces[].value` | a price, number, time, date or code of the piece, as written; can be empty |
 | `pieces[].group` | pieces in one area of the scene (a box, a section, a panel) share the number |
 | `pieces[].align` | `start`, `center` or `end` |
-| `whatToDo` | tips for the chosen help mode as Markdown, can be empty |
+| `whatToDo` | tips for the chosen prompt mode as Markdown, can be empty |
 
 ---
 
