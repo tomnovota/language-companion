@@ -8,7 +8,8 @@ Every shot is a stretch of real footage (or a title card). Its length follows it
 footage is sped up to fit (the speed is shown in a corner whenever it is 1.4x or more), slowed
 down a little, or held on a still frame. Nothing in the footage is changed.
 """
-import json, subprocess, sys, shutil
+import hashlib, json, math, re, subprocess, sys, shutil
+from functools import lru_cache
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -271,23 +272,88 @@ def ass_time(t):
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 
 
-def chunks(text, limit=26):
-    """Splits a line into caption chunks of at most `limit` characters, preferring punctuation."""
-    words, out, cur = text.split(), [], []
-    for word in words:
-        if cur and len(" ".join(cur + [word])) > limit:
-            # Break after the last punctuation in the chunk when it is not too early.
-            cut = max((i for i, w in enumerate(cur) if w[-1] in ",.:?!"), default=-1)
-            if cut >= len(cur) // 2 and cut < len(cur) - 1:
-                out.append(cur[:cut + 1]); cur = cur[cut + 1:]
-            else:
-                out.append(cur); cur = []
-        cur.append(word)
-        if word[-1] in ".?!" and len(" ".join(cur)) > 18:
-            out.append(cur); cur = []
-    if cur:
-        out.append(cur)
+WORDS = HERE / "words"      # word timings of the narration, made by align.py (Whisper)
+UNALIGNED = set()           # lines whose captions fall back to an estimate
+CAPTION_EARLY = 0.06        # captions run this much ahead of the voice: a word that lights up late feels slow
+SMOOTH = 0.5                # 0 = fill exactly as spoken (jerky), 1 = steady pace through the chunk
+
+
+def file_hash(path):
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:12]
+
+
+def word_times(name, length):
+    """(start, end) in seconds of every word of LINES[name] in its trimmed voice clip. Measured by
+    align.py when available; otherwise estimated from the length of the words."""
+    words = LINES[name].split()
+    path = WORDS / f"{name}.json"
+    if path.exists():
+        data = json.loads(path.read_text())
+        if data["text"] == LINES[name] and data["wav"] == file_hash(VOICE / f"{name}.wav"):
+            return data["times"]
+    UNALIGNED.add(name)
+    total = sum(len(w) + 1 for w in words)
+    out, t = [], 0.0
+    for w in words:
+        d = (len(w) + 1) / total * length
+        out.append((t, t + d)); t += d
     return out
+
+
+def chunks(text, limit=26):
+    """Splits a line into caption chunks of about `limit` characters. A chunk never runs across the
+    end of a sentence, and the pieces of one sentence are balanced in length (no one-word leftover),
+    preferring a break after a comma."""
+    out = []
+    for sentence in re.split(r"(?<=[.?!])\s+", text.strip()):
+        words = sentence.split()
+        n = min(len(words), max(1, math.ceil(len(sentence) / limit)))
+        out += split_even(words, n)
+    return out
+
+
+# Words a caption line should not end with: they belong to the next word.
+GLUE = {"a", "an", "the", "to", "of", "in", "on", "at", "with", "and", "or", "your", "this", "that", "like", "any", "every", "its", "is", "are", "you", "for"}
+
+
+def split_even(words, n):
+    """Splits `words` into `n` pieces as even in length as possible (a comma break counts as better)."""
+    target = len(" ".join(words)) / n
+
+    @lru_cache(None)
+    def best(i, k):
+        """(cost, cut positions) for words[i:] in k pieces."""
+        if k == 1:
+            return (len(" ".join(words[i:])) - target) ** 2, ()
+        options = []
+        for j in range(i + 1, len(words) - k + 2):
+            last = words[j - 1]
+            cost = (len(" ".join(words[i:j])) - target) ** 2 - (40 if last[-1] in ",:;" else 0) + (60 if last.lower() in GLUE else 0)
+            rest = best(j, k - 1)
+            options.append((cost + rest[0], (j,) + rest[1]))
+        return min(options)
+
+    cuts = (0,) + best(0, n)[1] + (len(words),)
+    return [words[a:b] for a, b in zip(cuts, cuts[1:])]
+
+
+# Speed tag: two green fast-forward arrows pulsing in turn and the speed, right in the top right
+# corner of the video. No box.
+TAG_SIZE, TAG_MARGIN = 74, 22
+
+
+def speed_tag(length, speed):
+    """The .ass text of the speed tag shown for `length` seconds."""
+    arrow = "m 0 0 l 32 23 l 0 46"
+
+    def pulse(offset):
+        """An arrow going bright and dim every 0.6 s; the second one is half a beat later."""
+        ms = int(length * 1000)
+        return "".join(f"\\t({c},{c + 300},\\1a&H00&)\\t({c + 300},{c + 600},\\1a&HB0&)" for c in range(offset, ms, 600))
+
+    return (f"{{\\fad(200,200)\\an9\\pos({W - TAG_MARGIN},{TAG_MARGIN})}}"
+            f"{{\\p1\\1a&HB0&{pulse(0)}}}{arrow}{{\\p0}}{{\\p1\\1a&HB0&{pulse(300)}}}{arrow}{{\\p0}}"
+            f"{{\\1a&H00&}} {speed}")
 
 
 def italic(text):
@@ -310,7 +376,7 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Section,DM Sans,42,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,4,0,1,0,0,8,40,40,40,1
 Style: Big,DM Sans,62,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,8,40,40,30,1
 Style: Caption,DM Sans,70,{ink},{faint},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,50,50,0,1
-Style: Speed,DM Sans,38,{white},{white},{green},{green},1,0,0,0,100,100,1,0,3,14,0,2,0,0,0,1
+Style: Speed,DM Sans,{TAG_SIZE},{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,6,0,0,0,1
 Style: Title,DM Sans,86,{ink},{ink},&H00000000,&H00000000,1,0,0,0,100,100,-1,0,1,0,0,5,80,80,0,1
 Style: Sub,DM Sans,50,&H005F6A63,&H005F6A63,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
 Style: PhotoTitle,DM Sans,92,{white},{white},&H00000000,&H90000000,1,0,0,0,100,100,-1,0,1,0,3,5,80,80,0,1
@@ -345,8 +411,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             a, b, text = shot["ai_wait"]
             seg_a = shot["segs"][0][0]
             t0, t1 = s + (a - seg_a) / speed, s + (b - seg_a) / speed
-            label = f"{round(speed * 2) / 2:g}× speed · {text}"
-            events.append((t0, min(t1, e), "Speed", f"{{\\fad(200,200)\\an2\\pos(540,{FRAME_TOP + FRAME_H - 40})}}{label}"))
+            events.append((t0, min(t1, e), "Speed", speed_tag(t1 - t0, f"{round(speed * 2) / 2:g}×")))
         # Narration captions: one chunk at a time in the band below the phone, each word turning
         # from grey to dark as it is (about) spoken.
         if shot["kind"] in ("card",) or shot.get("last"):
@@ -356,19 +421,29 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             continue
         t = s + LEAD
         for name, length in shot["voice"]:
-            text = LINES[name]
-            pieces = chunks(text)
-            letters = sum(len(" ".join(p)) for p in pieces)
-            for j, p in enumerate(pieces):
-                share = len(" ".join(p)) / letters * length
-                total_chars = sum(len(w) + 1 for w in p)
-                k = "".join("{\\kf%d}%s " % (max(1, round((len(w) + 1) / total_chars * share * 100)), w) for w in p).rstrip()
-                # A chunk ends exactly when the next one starts (no overlap, no jump); only the last
-                # chunk of a line stays a moment longer, into the pause before the next line.
-                end = t + share + (min(0.12, GAP) if j == len(pieces) - 1 else 0)
-                events.append((t, end, "Caption", f"{{\\an5\\pos(540,{CAPTION_Y})}}" + k))
-                t += share
-            t += GAP
+            pieces = chunks(LINES[name])
+            times = word_times(name, length)       # (start, end) of every word, from the clip start
+            spans, i = [], 0
+            for p in pieces:
+                spans.append(times[i:i + len(p)]); i += len(p)
+            for j, (p, tm) in enumerate(zip(pieces, spans)):
+                # One continuous fill (\\kf) through the chunk, no stops between words. Each word's share
+                # of the time is a blend of when it is really spoken (Whisper) and an even pace by letters
+                # (SMOOTH): purely measured times make the fill crawl through pauses and then jump.
+                span = tm[-1][1] - tm[0][0]
+                letters = sum(len(w) + 1 for w in p)
+                k = ""
+                for n, w in enumerate(p):
+                    measured = (tm[n + 1][0] if n + 1 < len(p) else tm[n][1]) - tm[n][0]
+                    even = (len(w) + 1) / letters * span
+                    share = SMOOTH * even + (1 - SMOOTH) * measured
+                    k += "{\\kf%d}%s%s" % (max(1, round(share * 100)), w, " " if n + 1 < len(p) else "")
+                # A chunk shows from its first word until the next chunk's first word (no overlap);
+                # the last chunk of a line stays a moment into the pause before the next line.
+                start = t + tm[0][0] - CAPTION_EARLY
+                end = t + spans[j + 1][0][0] - CAPTION_EARLY if j + 1 < len(pieces) else t + length + min(0.12, GAP)
+                events.append((start, end, "Caption", f"{{\\an5\\pos(540,{CAPTION_Y})}}" + k))
+            t += length + GAP
     if section:
         events.append((section_start, total, section_style, section))
     lines = [f"Dialogue: 0,{ass_time(a)},{ass_time(b)},{style},,0,0,0,,{text}" for a, b, style, text in events]
@@ -414,43 +489,57 @@ def audio(total):
 
 
 # ------------------------------------------------------------------------------------------------ main
-def main(limit=None):
-    """limit: render only the shots that start in the first `limit` seconds (quick test, see test.py)."""
+def main(start=None, end=None):
+    """start, end: render only the shots that overlap this stretch of the video, in seconds
+    (quick test, see test.py). Without them: the whole video."""
     WORK.mkdir(exist_ok=True)
     OUT_DIR.mkdir(exist_ok=True)
-    total = plan()
-    print(f"Planned length: {total:.1f} s")
-    shots = SHOTS
-    if limit:
-        shots = [shot for shot in SHOTS if shot["start"] < limit]
-        total = shots[-1]["start"] + shots[-1]["len"]
-        print(f"TEST: only the first {len(shots)} shots ({total:.1f} s)")
-    out = OUT_DIR / (f"test_{STAMP}.mp4" if limit else f"GROUP_7_MILESTONE_3_DEMO_pavel_{STAMP}.mp4")
+    full = plan()
+    print(f"Planned length: {full:.1f} s")
+    picked = list(enumerate(SHOTS))      # (index, shot): the index decides the fades and the file name
+    offset, total = 0.0, full
+    test = start is not None or end is not None
+    if test:
+        a, b = start or 0, end or full
+        picked = [(i, shot) for i, shot in picked if shot["start"] < b and shot["start"] + shot["len"] > a]
+        offset = picked[0][1]["start"]
+        total = picked[-1][1]["start"] + picked[-1][1]["len"] - offset
+        print(f"TEST: shots {picked[0][0]:02d}-{picked[-1][0]:02d}, video {offset:.1f}-{offset + total:.1f} s ({total:.1f} s)")
+    name = f"test_{STAMP}_{offset:.0f}-{offset + total:.0f}s.mp4" if test else f"GROUP_7_MILESTONE_3_DEMO_pavel_{STAMP}.mp4"
+    out = OUT_DIR / name
     background()
-    for shot in shots:
+    for _, shot in picked:
         if shot["kind"] == "clip":
             background(frame_size(shot["src"])); mask(frame_size(shot["src"]))
         if shot["kind"] == "still":
             background((STILL_W, FRAME_H)); mask((STILL_W, FRAME_H))
     with ThreadPoolExecutor(6) as pool:
-        files = list(pool.map(lambda item: render(*item), enumerate(shots)))
+        files = list(pool.map(lambda item: render(*item), picked))
     (WORK / "list.txt").write_text("".join(f"file '{f.name}'\n" for f in files))
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK / "list.txt"), "-c", "copy", str(WORK / "video.mp4")])
-    subs = captions(total)
+    # Captions and sound are made for the whole video (fast) and cut to the tested stretch below.
+    subs = captions(full)
     print(f"Layout: phone frame y={FRAME_TOP}..{FRAME_TOP + FRAME_H} (height {FRAME_H}), captions centred at y={CAPTION_Y}, DM Sans Bold 70, grey -> dark word by word, no overlap")
-    for shot in shots:
+    for _, shot in picked:
         if shot.get("ai_wait"):
             a, b, text = shot["ai_wait"]
             t0 = shot["start"] + (a - shot["segs"][0][0]) / shot["speed"]
-            print(f"Speed tag at {t0:5.1f}s for {(b - a) / shot['speed']:.1f}s: {round(shot['speed'] * 2) / 2:g}× speed · {text}")
-    sound = audio(total)
-    # The subtitles filter resolves the .ass path relative to the working directory.
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "video.mp4", "-i", "audio.wav",
-                    "-vf", f"subtitles=captions.ass:fontsdir={FONTS}", "-map", "0:v", "-map", "1:a",
+            print(f"Speed tag (top right corner, arrows + speed) at {t0:5.1f}s for {(b - a) / shot['speed']:.1f}s: {round(shot['speed'] * 2) / 2:g}× speed · {text}")
+    if UNALIGNED:
+        print(f"Captions: word timing ESTIMATED for {len(UNALIGNED)} lines (run align.py): {', '.join(sorted(UNALIGNED))}")
+    else:
+        print(f"Captions: word timing measured (Whisper) for all {len(LINES)} lines")
+    sound = audio(full)
+    # The subtitles filter resolves the .ass path relative to the working directory. For a test of a
+    # later stretch the frames are shifted to their real time for the captions, then back to 0.
+    subtitles = f"subtitles=captions.ass:fontsdir={FONTS}"
+    vf = f"setpts=PTS+{offset:.3f}/TB,{subtitles},setpts=PTS-STARTPTS" if offset else subtitles
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "video.mp4", "-ss", f"{offset:.3f}", "-t", f"{total:.3f}", "-i", "audio.wav",
+                    "-vf", vf, "-map", "0:v", "-map", "1:a",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high", "-r", str(FPS),
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)], cwd=WORK, check=True, stdin=subprocess.DEVNULL)
     print(f"Wrote {out} ({duration(out):.1f} s)")
-    for i, shot in enumerate(shots):
+    for i, shot in picked:
         print(f"{i:02d} {shot['start']:6.1f}s  {shot['len']:5.1f}s  {shot['kind']:5} {shot.get('src', ''):22} speed {shot.get('speed', 1):.2f}  {','.join(shot['lines'])}")
 
 
