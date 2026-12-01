@@ -1372,7 +1372,7 @@ button.card-toggle { cursor: pointer; }
 /* Lesson deck: the cards show only the headline, so they are short, one fixed size on every
    screen (no longer stretched to fill the free height). The "+" card keeps its title and form;
    its explanation is left out at this size. */
-.deck, .learn-home .deck { height: 290px; }
+.deck, .learn-home .deck { height: 290px; min-height: 0; }
 .deck .deck-card { gap: 10px; padding: 14px 14px 12px; }
 @container lesson-card (max-height: 380px) {
   .lesson-hero { gap: 6px; }
