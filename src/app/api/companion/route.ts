@@ -378,7 +378,10 @@ export async function POST(request: Request) {
           context: modelInput.context
         };
         const summary = parseSummaryResult(await structuredCall({ task: "summary", name: "summary", schema: summaryJsonSchema, system: summarySystemPrompt(helpMode, languages, body.profile), user: summaryInput, temperature: 0.2, maxTokens: 2000 }));
-        send({ type: "done", result: { ...summary, pages: parts.map((part) => part.page) } satisfies TranslationResult });
+        // The summary's title is the one shown in Saved; when it comes back empty, the first photo's own
+        // title stands in, so a finished translation never stays without a name.
+        const title = summary.title.trim() || parts.map((part) => part.title.trim()).find(Boolean) || "";
+        send({ type: "done", result: { ...summary, title, pages: parts.map((part) => part.page) } satisfies TranslationResult });
       }, (error) => ({ type: "error", error }));
     }
 

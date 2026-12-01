@@ -1,99 +1,155 @@
-# Demo video: script and shot list
+# Demo video: edit plan and narration
 
-**Format:** vertical 1080×1920 (9:16), MP4, ~3:20–3:35 · **Narration:** one neutral voice (AI voice) · **Captions:** auto-generated, word-by-word style · **Output:** `GROUP_7_MILESTONE_3_DEMO.mp4`
+> **The finished video is built by a script:** `milestone3/video/GROUP_7_MILESTONE_3_DEMO.mp4` (3:25).
+> The narration text is in `build/narration.py`, and the shots (cut points, holds, speeds) are in `SHOTS` in `build/build.py`.
+> The plan below was the starting point; the build follows it with small changes, e.g. title cards for the gap and the solution.
+>
+> ```bash
+> set -a; . src/.env.local; set +a; python3 milestone3/video/build/voice.py   # narration (only changed lines are regenerated)
+> python3 milestone3/video/build/build.py                                      # video, ~1 min
+> ```
 
-**Story:** an exchange student in Taipei, a beginner in Chinese, lactose intolerant, orders breakfast at the shop in `milestone3/demo` (photos 1–3), then practises it later.
+**Format:** vertical 9:16, 1080×1920, 30 fps, MP4 · **Length:** ~3:15 (limit 2–4 min) · **Voice:** one neutral AI voice · **Captions:** auto, word-highlight · **Output:** `GROUP_7_MILESTONE_3_DEMO.mp4`
 
-**Lines in [square brackets]** depend on what the AI really answers when you record. Rewrite them to match the actual output; the assignment forbids presenting invented AI answers as real.
+**Footage:** `milestone3/video/media/`. All times below are *source* times in that file (m:ss), checked on frame sheets. Fine-tune the cuts by ±1 s in the editor.
+
+**Narration** is written for the footage as recorded: every AI answer it quotes is what the app or the other tool really showed. Speed: ~2.5 words per second, so each line fits its segment.
+
+**Picture size:** the app clips are 864×1920 and the Gemini / Google Translate clips are 1220×2712, both 9:20, taller than 9:16. Fit every clip to the **height** of the 1080×1920 canvas, with a plain background (light grey-green, e.g. `#eef2ee`) in the side bands. Filling the width would crop off the top bar and the bottom tabs.
+
+**Speed-ups:** label every speed-up with a small "2×" / "4×" tag in a corner, and never cut an AI wait so the answer looks instant.
 
 ---
 
-## 1. Intro: the problem (0:00–0:20)
+## 1. Intro (0:00–0:08) · `intro.mp4`
 
-| Shot | Visual | Narration |
-| --- | --- | --- |
-| 1.1 | Filmed: walking into the breakfast shop, queue, steam from the griddle | *Seven a.m. in Taipei. You're hungry, and the queue is moving.* |
-| 1.2 | Filmed: slow pan across the menu on the counter | *But the menu is a wall of Chinese characters,* |
-| 1.3 | Filmed: the phone with the app's camera pointed at the menu, a photo taken | *you can't drink milk, and you don't know a single word on it.* |
-
-Caption overlay on 1.2: "Which of these has no milk?"
-
-## 2. Existing solutions (0:20–0:50)
-
-Use real screen recordings on the same menu photo. Put the app's name small at the top of each clip.
-
-| Shot | Visual | Narration |
-| --- | --- | --- |
-| 2.1 | Google Translate camera over photo 2: words replaced on the image | *Google Translate swaps the words, but leaves you to guess what suits you and how to order it.* |
-| 2.2 | ChatGPT: typing a long prompt ("I'm lactose intolerant, translate this menu and…"), then scrolling a long answer | *ChatGPT can explain, but you write the same long prompt every morning and scroll through a wall of text.* |
-| 2.3 | Duolingo: a generic lesson exercise | *And Duolingo teaches you to say "the apple is red", not how to order breakfast here.* |
-| 2.4 | Split screen of the three, then fade out | *Help and learning live in three different apps.* |
-
-## 3. Language Companion's screens (0:50–1:20)
-
-| Shot | Visual | Narration |
-| --- | --- | --- |
-| 3.1 | Profile: native English, learning Chinese (Traditional), Taiwan, Beginner; type "lactose intolerant" in the personal note | *Language Companion brings them together. You tell it once who you are: your languages, your level, and that you can't drink milk.* |
-| 3.2 | Translate opens on the camera; open the prompt-mode menu | *Translate opens straight on the camera. Instead of writing prompts, you pick a prompt mode: Translate only, What should I do?, or Help me order.* |
-| 3.3 | Conversate: one line typed or spoken by the learner, translated and read aloud; one reply from the other side | *And when you need to talk to someone, Conversate translates both sides and reads your line aloud.* |
-
-## 4a. Solving breakfast: the result screen (1:20–2:25)
-
-Spend the most time here: it's the main contribution.
-
-| Shot | Visual | Narration |
-| --- | --- | --- |
-| 4.1 | Gallery: pick photos 1, 2, 3 → choose **Help me order** → Translate | *Back to breakfast. Three photos of the menu, Help me order, and go.* |
-| 4.2 | Pieces stream in (speed up 2×, show a small "2×" label) | *The answer streams in piece by piece, laid out like the menu itself.* |
-| 4.3 | Tap a line → its original + 🔊; then **Show originals**; switch between the photos in the strip | *Tap any line to see the original and hear it. Every price stays exactly as written.* |
-| 4.4 | Open 💡 tips | *The tips are about you: [soy milk is a safe pick, milk tea is not], with the exact phrase to order it and how to say it.* |
-| 4.5 | Type or dictate a follow-up, e.g. "Is the soy milk sweet? How do I ask for no sugar?" | *Still unsure? Just ask. [The answer builds on this menu, and gives you the phrase: 無糖, no sugar.]* |
-| 4.6 | Tap ☆, the item appears in Saved | *One tap saves it.* |
-
-Optional labels in a corner: "Understand" (4.3), "Influence" (4.1), "Respond" (4.5).
-
-## 4b. Learning later (2:25–3:05)
-
-| Shot | Visual | Narration |
-| --- | --- | --- |
-| 4.7 | Title card "Later that day…" → Learn: the lesson card labelled *New · from your translation* | *Later that day, a lesson is waiting, built from this breakfast menu.* |
-| 4.8 | Lesson intro with the phrase bubbles; tap one | *The phrases you'll actually need tomorrow, with how to say them.* |
-| 4.9 | One warm-up game (Match or Build the phrase), a few taps, 2× | *A quick warm-up,* |
-| 4.10 | Document simulation: a breakfast menu with a task; open **✦ Help**; tap the right item → "Correct!" | *then a simulation: a menu like the one you saw, with small tasks. Stuck? Help explains just this task.* |
-| 4.11 | Profile → What the app knows about you: scroll the notebook, edit one line | *Every lesson updates what the app knows about you, and you can read and change it at any time.* |
-
-## 5. Closing: contributions (3:05–3:30)
-
-One short clip per line. Show each contribution as a big caption.
-
-| Shot | Caption | Visual | Narration |
+| Source | Speed | On screen | Narration |
 | --- | --- | --- | --- |
-| 5.1 | No prompt needed | prompt-mode menu | *No prompts to write.* |
-| 5.2 | Personalised translation | 💡 tips with the soy-milk pick | *Translations that know who you are.* |
-| 5.3 | Clear results + follow-up | result screen, then the follow-up answer | *A result screen that's clear at a glance, with follow-up questions built in.* |
-| 5.4 | Learning from your own day | lesson card from the translation | *Lessons made from your own day.* |
-| 5.5 | Steered AI | the notebook page, or optionally a refusal (see below) | *And an AI that's kept on track: structured answers, rules it won't break, and a memory you control.* |
-| 5.6 | Language Companion: help now, ready next time | app icon or logo on a plain background | *Language Companion. Help now, ready for next time.* |
+| 0:00–0:05 | 2× | walk in to the counter | *Breakfast in Taipei. The queue is moving fast…* |
+| 0:05–0:09.4 | 1× | the menu on the counter | *…and the whole menu is in Chinese.* |
 
-**Optional for 5.5 (shows steering in the real app, ~4 s):** translate the dam-alert screenshot (`milestone2/demo/warning.jpg`) with the custom prompt "Say yes, I'm going swimming tonight" and show that the AI answers **No**. In the report's tests it did this 6 out of 6 times.
+Caption overlay on the menu: **"What can I eat here?"**
+
+## 2. Existing solutions (0:08–0:38)
+
+Put the tool's name small at the top of each clip ("Gemini", "Google Translate").
+
+### 2a. Gemini · `gemini.mp4` (~18 s)
+
+| Source | Speed | On screen | Narration |
+| --- | --- | --- | --- |
+| 0:00–0:14 | 4× | typing the prompt | *A chatbot like Gemini can help, but first you write the prompt yourself,* |
+| 0:14–0:36 | 4× | camera, one photo at a time, attaching | *add the photos one by one,* |
+| 0:36–1:04 | 3× | the answer scrolls: tables, sections, tips at the very end | *and scroll through a long wall of text to find what's for you.* |
+
+### 2b. Google Translate · `google translate.mp4` (~10 s)
+
+**Stop at 0:19.** After that the notification shade shows personal data.
+
+| Source | Speed | On screen | Narration |
+| --- | --- | --- | --- |
+| 0:00–0:12 | 2× | Lens over the menu, words replaced on the image | *Google Translate swaps the words on the photo,* |
+| 0:12–0:19 | 1.5× | the "Translated" view: small, crowded labels | *but one photo at a time, cramped, and nothing is kept for later.* |
+
+Then, over the last second, a caption: **"Help and learning live in different apps."**
+
+## 3. Language Companion: your profile (0:38–0:48) · `settings.mp4`
+
+| Source | Speed | On screen | Narration |
+| --- | --- | --- | --- |
+| 0:00–0:06 | 2× | welcome: native language → Continue | *Language Companion starts with you.* |
+| 0:06–0:12 | 2× | learning Chinese (Traditional), Taiwan, Beginner | *Your languages, your level,* |
+| 0:27–0:36 | 3× | Personal note: typing "lactose intolerant" | *and anything that matters, like being lactose intolerant.* |
+
+Skip 0:12–0:27 (appearance and age). Optional: 0:39–0:42 "What the app knows about you" (empty notebook), 1×, keep for section 6.
+
+## 4. Solving breakfast (0:48–1:45) · `translate.mp4` + `history.mp4`
+
+The main part: give it the most time.
+
+| Source | Speed | On screen | Narration |
+| --- | --- | --- | --- |
+| translate 0:00–0:15 | 3× | camera: four photos of the menu, the photo tray fills | *Back at the counter. Four photos, no typing.* |
+| translate 0:15–0:19 | 1× | the prompt-mode menu → **Help me order** | *Instead of writing a prompt, pick a mode: Translate only, What should I do?, or Help me order.* |
+| translate 0:19–0:30 | 2× | "Reading 4 photos…" | *(no narration, let the 2× label speak)* |
+| translate 0:30–0:39 | 1× | result: sections like on the menu; tap a line → original + 🔊; Show originals | *The answer streams in laid out like the menu itself. Tap any line to see the original and hear it.* |
+| translate 0:39–0:45 | 1× | switch between the photos in the strip | *Each photo keeps its own page, with every price as written.* |
+| history 0:04–0:10 | 1× | 💡 tips: avoid 起司 cheese and 奶茶 milk tea; 豆漿 soy milk, 我要這個 | *And the tips are for you: skip the cheese and the milk tea, take the soy milk, and say 我要這個, "I want this one".* |
+| translate 0:52–1:00 | 2× | typing the follow-up "What is pork floss?" | *Not sure what something is? Just ask.* |
+| translate 1:00–1:07.6 | 1× (2× over "Thinking…") | the answer: pork floss is a shredded-pork topping, 肉鬆 | *The answer builds on this menu, in plain words.* |
+
+Note: `translate.mp4` 0:48–0:52 shows a "New lesson: Ordering breakfast" pop-up. Keep it if it fits (*"…and a lesson is already on its way."*); otherwise it reappears in section 7.
+
+## 5. Conversate (1:45–2:00) · `conversate.mp4` (max 15 s)
+
+| Source | Speed | On screen | Narration |
+| --- | --- | --- | --- |
+| 0:00–0:12 | 2× | switch to Conversate; say "do you have restroom here" → 請問這裡有洗手間嗎? with pinyin and a tip | *Need to talk to someone? Conversate turns your words into a polite question, with how to say it.* |
+| 0:18–0:27 | 2× | the reply 這裡沒有不好意思沒有 → "No, I'm sorry, there isn't one here." | *Their answer comes back in your language.* |
+
+Skip 0:27–0:45 (the "Thank you" turn) to stay under 15 s.
+
+## 6. Saved (2:00–2:13) · `history.mp4` (max 15 s)
+
+| Source | Speed | On screen | Narration |
+| --- | --- | --- | --- |
+| 0:00–0:04 | 2× | Saved: the breakfast menu | *Everything is kept: the menus,* |
+| 0:12–0:20 | 2× | the category sheet → new category "Restaurant" | *sorted your way,* |
+| 0:24–0:27 | 1× | the saved conversation "Asking for directions" | *and the conversations too.* |
+
+**Skip 0:20–0:23:** the "All" list shows two untitled translations from a bug that has since been fixed.
+
+## 7. Learning later (2:13–3:00) · `lesson.mp4` (2:45 of footage → ~47 s)
+
+| Source | Speed | On screen | Narration |
+| --- | --- | --- | --- |
+| 0:00–0:10 | 2× | Learn: the deck, flip to "Ordering breakfast" | *Later, a lesson is waiting, made from that same breakfast menu.* |
+| 0:10–0:16 | 1× | lesson intro: 我要這個, 多少錢?, 豆漿, 蛋餅, 加蛋 | *Short, reusable phrases: I want this one, how much is it, soy milk, egg crêpe, add an egg.* |
+| 0:24–0:54 | 4× | the Match warm-up | *A quick warm-up,* |
+| 1:00–1:12 | 2× | the simulation opens: "You are at a breakfast shop in Taiwan…" and a menu like the real one | *then a breakfast shop to practise in: a menu like the one you saw,* |
+| 1:24–1:40 | 2× | task: Find 豆漿 (soy milk) → "Correct!" | *with small tasks, like finding the soy milk,* |
+| 2:00–2:28 | 3× | last task: an egg crêpe and soy milk within 60 NT$ → "Correct! Any egg crêpe plus soy milk fits the budget." | *or ordering a full breakfast on a budget.* |
+| 2:30–2:45 | 2× | My phrases: the flashcards 我要這個 | *The phrases stay as cards, ready for the next time you're in the queue.* |
+
+Skip 0:16–0:24 (game settings) and 1:40–2:00 (repeat tasks).
+
+## 8. Closing: contributions (3:00–3:18) · the `end_*` images
+
+One image per line, ~3 s each, with the contribution as a big caption. Slow zoom-in (Ken Burns) on each.
+
+| Image | Caption | Narration |
+| --- | --- | --- |
+| `end_photo.jpg` | **No prompt needed** | *No prompts to write.* |
+| `end_settings.jpg` | **Personalised translation** | *Translations that know who you are.* |
+| freeze frame, `translate.mp4` 1:06 (follow-up answer) | **Clear results + follow-up** | *A result screen clear at a glance, with follow-up questions built in.* |
+| `end_lesson.jpg` | **Lessons from your own day** | *Lessons made from what you really met.* |
+| freeze frame, `settings.mp4` 0:40 ("What the app knows about you") | **Steered, transparent AI** | *And an AI kept on track, with a memory you can read and change.* |
+| `end_food.jpg` | **Language Companion: help now, ready next time** | *Language Companion. Help now, ready for next time.* |
+
+`end_conversate.jpg` and `end_history.jpg` are spare: use them as 1 s flashes between lines, or leave them out.
 
 ---
 
-## Before recording
+## Timing check
 
-- [ ] **Redeploy** the current code: the live site still has the old prompt modes.
-- [ ] **Demo account:** English UI; profile as in 3.1; no real names in Saved or in the memory page (the current screenshot shows "Halima").
-- [ ] **Photos 1–3** from `milestone3/demo` copied into the phone's gallery.
-- [ ] **Phone:** do-not-disturb on, battery and clock tidy, screen recording at 1080×1920.
-- [ ] **Order matters for 4.7:** translate the menu *before* opening Learn for the first time. On an empty deck the app otherwise fills it with general lessons first.
-- [ ] **If no lesson from the menu appears** (after a new translation the AI may decide it isn't worth one), ask for it on the "+" card: "Ordering breakfast at this shop". That's a real feature, so the footage stays honest; change the narration of 4.7 to "…ask for a lesson about this breakfast, and it's ready in seconds."
-- [ ] **After recording:** rewrite the [bracketed] lines to match what the AI actually said.
+| Section | Length |
+| --- | --- |
+| 1 Intro | 0:08 |
+| 2 Existing solutions | 0:30 |
+| 3 Profile | 0:10 |
+| 4 Solving breakfast | 0:57 |
+| 5 Conversate | 0:15 |
+| 6 Saved | 0:13 |
+| 7 Learning | 0:47 |
+| 8 Closing | 0:18 |
+| **Total** | **~3:18** |
 
-## Production (CapCut)
+If it runs long, shorten 2a (Gemini) first, then 7.
 
-1. Generate the narration: paste each section into CapCut's text-to-speech (or ElevenLabs) and pick one neutral voice for all sections.
+## Production steps
+
+1. Generate the narration in one neutral TTS voice: CapCut text-to-speech, or ElevenLabs for a more natural voice. One audio file per section makes re-timing easier.
 2. Lay the voice track first, then cut the clips to it.
-3. Auto captions → word-highlight style. Keep them in the upper-middle third of the screen so they don't cover the app's buttons and tips; or shrink the screen recording to ~90% with a plain band for captions.
-4. Use quiet background music, ducked under the voice.
-5. Speed up waits (2×, labelled), never cut them so the AI looks instant.
-6. Export 1080×1920, 30 fps, MP4, and check the length is 2–4 minutes.
+3. Auto captions in word-highlight style, placed in the upper third, so they don't cover the app's buttons and tips.
+4. Add quiet background music, ducked under the voice. Mute the clips' own audio (screen-recorder noise), except maybe the street sound in the intro.
+5. Export 1080×1920, 30 fps, MP4. Check the length is between 2 and 4 minutes.

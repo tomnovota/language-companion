@@ -771,7 +771,8 @@ function CompanionApp({ supabase, userId, email }: { supabase: SupabaseClient; u
           pieces: done.pieces ?? []
         };
       });
-      const created: Encounter = { ...draft, title: finished.title, situation: finished.situation, pages, whatToDo: finished.whatToDo };
+      const title = finished.title.trim() || finished.situation.trim().split(/[.,;:!?]/)[0].slice(0, 60) || t("history.photos", { count: Math.max(1, photos.length) });
+      const created: Encounter = { ...draft, title, situation: finished.situation, pages, whatToDo: finished.whatToDo };
       setEncounters((items) => [created, ...items]);
       setActive((current) => (streamingRef.current === id && (!current || current.id === id) ? created : current));
       if (streamingRef.current === id) {

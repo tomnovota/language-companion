@@ -166,7 +166,7 @@ export function TranslateResult({ active, streaming, answerDraft, question, setQ
 
       {/* One compact headline for the encounter */}
       <div className="result-heading">
-        <h1 className={`page-title ${active.title ? "" : "pending-title"}`}>{active.title || t("camera.readingShort")}</h1>
+        <h1 className={`page-title ${active.title || !streaming ? "" : "pending-title"}`}>{active.title || (streaming ? t("camera.readingShort") : t("history.photos", { count: active.pages.length }))}</h1>
       </div>
 
       {/* The photos in the order taken, and the 💡 tips button on the right. The chosen photo is
