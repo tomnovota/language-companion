@@ -1353,3 +1353,29 @@ button.card-toggle { cursor: pointer; }
 .deck-dots button.new { border-style: dashed; color: var(--green); }
 .deck-dots button.new.active { border-style: solid; color: #fff; }
 .lesson-intro .result-toolbar .settings-button { margin-left: 8px; }
+
+/* ------------------------------------------------------------ Phone-width fixes (2026-12-01) */
+/* Translate top bar: the three buttons fit on one row of a phone (~360–412px). Smaller type and
+   padding; the prompt-mode button gives way first, its label ending in "…". */
+.camera-topbar { gap: 6px; }
+.camera-topbar .mode-button, .camera-topbar .lang-chip, .camera-topbar .profile-button { height: 40px; font-size: 14px; }
+.camera-topbar .mode-button { flex: 0 1 auto; min-width: 0; gap: 5px; padding: 0 12px; }
+.camera-topbar .mode-label { max-width: 112px; }
+.camera-topbar .lang-chip { flex: none; min-width: 0; padding: 0 2px; }
+.camera-topbar .lang-part { min-width: 38px; padding: 0 8px; }
+.camera-topbar .profile-button { flex: none; width: 40px; }
+@media (max-width: 370px) {
+  .camera-home .camera-topbar { padding-inline: 12px; }
+  .camera-topbar .mode-label { max-width: 84px; }
+}
+
+/* Lesson deck: the cards show only the headline, so they can be lower. The height follows the
+   free screen height (under the heading, above the dots and "My phrases"), 320px at the least. */
+.learn-home .deck { height: clamp(320px, calc(100dvh - 430px), 500px); }
+.deck { height: 400px; }
+@container lesson-card (max-height: 380px) {
+  .lesson-title { font-size: 26px; -webkit-line-clamp: 3; }
+  .new-lesson-hero { gap: 6px; }
+  .new-lesson-title { font-size: 22px; }
+  .new-lesson-explain { -webkit-line-clamp: 2; font-size: 13px; }
+}

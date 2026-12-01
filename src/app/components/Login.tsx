@@ -25,7 +25,11 @@ export function Login({ supabase }: { supabase: SupabaseClient }) {
   async function signInWithGoogle() {
     setBusy(true);
     setError("");
-    const { error: googleError } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } });
+    const { error: googleError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      // Google always asks which account to use, so another account (e.g. a demo one) can be chosen.
+      options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { prompt: "select_account" } }
+    });
     // On success the browser is already on its way to Google.
     if (googleError) {
       setError(googleError.message);
