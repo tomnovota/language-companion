@@ -9,6 +9,7 @@ footage is sped up to fit (the speed is shown in a corner whenever it is 1.4x or
 down a little, or held on a still frame. Nothing in the footage is changed.
 """
 import json, subprocess, sys, shutil
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -17,12 +18,19 @@ MEDIA = HERE.parent / "media"
 VOICE = HERE / "voice_trim"
 WORK = HERE / "work"
 FONTS = HERE / "fonts"
-OUT = HERE.parent / "GROUP_7_MILESTONE_3_DEMO.mp4"
+# Pavel's builds: every run gets its own file (date + time), so versions can be compared.
+OUT_DIR = HERE.parent / "videa_pavel"
+STAMP = datetime.now().strftime("%m%d-%H%M")
 
 W, H, FPS = 1080, 1920, 30
-FRAME_TOP, FRAME_H = 400, 1480          # the phone screen recordings: 1480 high, below the caption band
+# The phone frame is as large as possible: only the section label above it, the caption band below it.
+FRAME_TOP, FRAME_H = 125, 1565
+CAPTION_Y = (FRAME_TOP + FRAME_H + H) // 2  # narration captions: centred in the band below the phone
+STILL_W = round(FRAME_H * 864 / 1468 / 2) * 2  # images in the phone frame: as wide as the app recordings
 BG_TOP, BG_BOTTOM = (240, 244, 239), (220, 232, 224)
-LEAD, GAP, TAIL = 0.30, 0.30, 0.45      # silence before, between and after the lines of one shot
+KEEP_IN, KEEP_OUT = 0.03, 0.12          # silence kept at the start and end of each voice clip (fades, no click)
+# silence before, between and after the lines of one shot; the kept silence counts towards it
+LEAD, GAP, TAIL = 0.30 - KEEP_IN, 0.30 - KEEP_IN - KEEP_OUT, 0.45 - KEEP_OUT
 
 sys.path.insert(0, str(HERE))
 from narration import LINES
@@ -31,6 +39,7 @@ from narration import LINES
 # kind "clip": footage. segs: (start, end) in the source; hold: source time of the still frame used
 # when the narration is longer than the footage (default: the last frame). min_speed: how far the
 # footage may be slowed down before it is held instead. dur: the shot's least length.
+# ai_wait: (source start, source end, text) of a wait for the AI; only these sped-up stretches get a speed tag.
 # kind "card": a title card. kind "still": an image in the phone frame. kind "photo": full screen.
 SHOTS = [
     # 1. The problem
@@ -51,15 +60,15 @@ SHOTS = [
     # 4. Demo: the menu
     dict(section="2 · TRANSLATE A MENU", kind="clip", src="translate.mp4", segs=[(0, 15.3)], lines=["tr1"]),
     dict(kind="clip", src="translate.mp4", segs=[(15.3, 18.4)], lines=["tr2"], hold=16.4),
-    dict(kind="clip", src="translate.mp4", segs=[(18.4, 30)], lines=["tr3"]),
+    dict(kind="clip", src="translate.mp4", segs=[(18.4, 30)], lines=["tr3"], ai_wait=(18.4, 30, "AI is reading 4 photos")),
     dict(kind="clip", src="translate.mp4", segs=[(30, 37)], lines=["tr4"], min_speed=0.8),
     dict(kind="clip", src="translate.mp4", segs=[(37, 39.8), (43, 48.5)], lines=["tr5"]),
     dict(kind="clip", src="history.mp4", segs=[(6.6, 9.0)], lines=["tips"], hold=8.2),
     dict(kind="clip", src="translate.mp4", segs=[(51, 60)], lines=["fu1"]),
-    dict(kind="clip", src="translate.mp4", segs=[(60, 67.5)], lines=["fu2"]),
+    dict(kind="clip", src="translate.mp4", segs=[(60, 67.5)], lines=["fu2"], ai_wait=(61, 65, "AI is thinking")),
     # 5. Conversate
-    dict(section="3 · CONVERSATE", kind="clip", src="conversate.mp4", segs=[(0.5, 14)], lines=["conv1"]),
-    dict(kind="clip", src="conversate.mp4", segs=[(18, 29.5)], lines=["conv2"]),
+    dict(section="3 · CONVERSATE", kind="clip", src="conversate.mp4", segs=[(0.5, 14)], lines=["conv1"], ai_wait=(9, 13, "AI is translating")),
+    dict(kind="clip", src="conversate.mp4", segs=[(18, 29.5)], lines=["conv2"], ai_wait=(21, 25, "AI is translating")),
     # 6. Saved
     dict(section="4 · SAVED", kind="clip", src="history.mp4", segs=[(9.3, 12)], lines=["his1"], min_speed=0.8),
     dict(kind="clip", src="history.mp4", segs=[(12, 19.5)], lines=["his2"]),
@@ -83,7 +92,9 @@ SHOTS = [
 
 # ---------------------------------------------------------------------------------------- helpers
 def run(cmd):
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    # stdin=DEVNULL: ffmpeg otherwise takes over the terminal (it listens for "q"), and with several
+    # running in parallel the terminal is left without echo after the build.
+    result = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if result.returncode != 0:
         sys.exit(f"FAILED: {' '.join(map(str, cmd))}\n{result.stderr[-3000:]}")
     return result.stdout
@@ -114,12 +125,13 @@ def frame_size(src):
         probe = json.loads(run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", str(MEDIA / src)]))
         w, h = probe["streams"][0]["width"], probe["streams"][0]["height"]
     fw = round(FRAME_H * w / h / 2) * 2
-    return min(fw, 900), FRAME_H
+    return min(fw, 960), FRAME_H
 
 
 def background(size=None):
     """The backdrop (soft green gradient) with the drop shadow of a phone frame of `size`; cached as PNG."""
-    name = WORK / (f"bg_{size[0]}x{size[1]}.png" if size else "bg.png")
+    # FRAME_TOP is in the name: the cached shadow must move when the phone frame moves.
+    name = WORK / (f"bg_{size[0]}x{size[1]}_{FRAME_TOP}.png" if size else "bg.png")
     if name.exists():
         return name
     grad = "geq=r='{0}+({1}-{0})*Y/H':g='{2}+({3}-{2})*Y/H':b='{4}+({5}-{4})*Y/H'".format(BG_TOP[0], BG_BOTTOM[0], BG_TOP[1], BG_BOTTOM[1], BG_TOP[2], BG_BOTTOM[2])
@@ -160,12 +172,19 @@ def shade():
 def plan():
     """Durations of the narration, of each shot and the speed of its footage."""
     VOICE.mkdir(exist_ok=True)
+    # The TTS files start and end with silence; the pauses are set here instead (LEAD, GAP, TAIL).
+    # A hard cut at -45 dB lands in the middle of the voice's decay and clicks, so a little of the
+    # silence is kept (KEEP_IN / KEEP_OUT) and both ends fade to zero. Reversed: the second pass trims the end.
+    head = f"silenceremove=start_periods=1:start_threshold=-45dB:start_silence={KEEP_IN},afade=t=in:d=0.01"
+    tail = f"silenceremove=start_periods=1:start_threshold=-45dB:start_silence={KEEP_OUT},afade=t=in:d={KEEP_OUT}"
+    chain = f"{head},areverse,{tail},areverse,aresample=48000"
+    stamp = VOICE / ".filter"
+    fresh = stamp.exists() and stamp.read_text() == chain
     for name in LINES:
         raw, trimmed = HERE / "voice" / f"{name}.wav", VOICE / f"{name}.wav"
-        if not trimmed.exists() or trimmed.stat().st_mtime < raw.stat().st_mtime:
-            # The TTS files start and end with silence; the pauses are set here instead (LEAD, GAP, TAIL).
-            trim = "silenceremove=start_periods=1:start_threshold=-45dB"
-            run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"{trim},areverse,{trim},areverse,aresample=48000", "-ac", "1", str(trimmed)])
+        if not fresh or not trimmed.exists() or trimmed.stat().st_mtime < raw.stat().st_mtime:
+            run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", chain, "-ac", "1", str(trimmed)])
+    stamp.write_text(chain)
     voice = {name: duration(VOICE / f"{name}.wav") for name in LINES}
     t = 0.0
     for shot in SHOTS:
@@ -230,7 +249,7 @@ def render(index, shot):
         run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{total:.3f}", "-i", str(background(size)), "-i", str(MEDIA / shot["src"]), "-loop", "1", "-i", str(mask(size)),
              "-filter_complex", graph, "-map", "[v]", *enc])
     elif shot["kind"] == "still":
-        size = (884, FRAME_H)
+        size = (STILL_W, FRAME_H)
         pre = "crop={0}:{1}:{2}:{3},".format(*shot["crop"]) if shot.get("crop") else ""
         graph = (f"[1:v]{pre}scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase,crop={size[0]}:{size[1]},setsar=1,"
                  f"scale=iw*1.0:-1[img];[img][2:v]alphamerge[rounded];[0:v][rounded]overlay={(W - size[0]) // 2}:{FRAME_TOP},format=yuv420p{tail}[v]")
@@ -252,7 +271,7 @@ def ass_time(t):
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 
 
-def chunks(text, limit=44):
+def chunks(text, limit=26):
     """Splits a line into caption chunks of at most `limit` characters, preferring punctuation."""
     words, out, cur = text.split(), [], []
     for word in words:
@@ -288,10 +307,10 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Section,DM Sans,30,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,5,0,1,0,0,8,60,60,78,1
-Style: Big,DM Sans,52,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,8,60,60,70,1
-Style: Caption,DM Sans SemiBold,50,{ink},{faint},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,70,70,150,1
-Style: Speed,DM Sans,30,{white},{white},{green},{green},1,0,0,0,100,100,1,0,3,9,0,9,0,0,0,1
+Style: Section,DM Sans,42,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,4,0,1,0,0,8,40,40,40,1
+Style: Big,DM Sans,62,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,8,40,40,30,1
+Style: Caption,DM Sans,70,{ink},{faint},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,50,50,0,1
+Style: Speed,DM Sans,38,{white},{white},{green},{green},1,0,0,0,100,100,1,0,3,14,0,2,0,0,0,1
 Style: Title,DM Sans,86,{ink},{ink},&H00000000,&H00000000,1,0,0,0,100,100,-1,0,1,0,0,5,80,80,0,1
 Style: Sub,DM Sans,50,&H005F6A63,&H005F6A63,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
 Style: PhotoTitle,DM Sans,92,{white},{white},&H00000000,&H90000000,1,0,0,0,100,100,-1,0,1,0,3,5,80,80,0,1
@@ -319,13 +338,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             ty, sy = (1560, 1690) if shot["kind"] == "photo" else (880, 1060)
             events.append((s + 0.15, e, style_t, f"{{\\fad(300,0)\\pos(540,{ty})}}" + shot["title"].replace("\n", "\\N")))
             events.append((s + 0.45, e, style_s, f"{{\\fad(300,0)\\pos(540,{sy})}}" + sub))
-        # Speed tag, top right of the phone frame.
+        # Speed tag only while the AI is working (a sped-up wait would make the app look faster than it is).
+        # Typing, scrolling and walking are sped up without a tag, as in any edit.
         speed = shot.get("speed", 1)
-        if shot["kind"] == "clip" and speed >= 1.4:
-            size = frame_size(shot["src"])
-            label = f"{round(speed * 2) / 2:g}× speed"
-            events.append((s, e, "Speed", f"{{\\pos({(W + size[0]) // 2 - 6},{FRAME_TOP - 26})\\an3}}{label}"))
-        # Narration captions: one chunk at a time, each word filling in as it is (about) spoken.
+        if shot.get("ai_wait") and speed >= 1.4:
+            a, b, text = shot["ai_wait"]
+            seg_a = shot["segs"][0][0]
+            t0, t1 = s + (a - seg_a) / speed, s + (b - seg_a) / speed
+            label = f"{round(speed * 2) / 2:g}× speed · {text}"
+            events.append((t0, min(t1, e), "Speed", f"{{\\fad(200,200)\\an2\\pos(540,{FRAME_TOP + FRAME_H - 40})}}{label}"))
+        # Narration captions: one chunk at a time in the band below the phone, each word turning
+        # from grey to dark as it is (about) spoken.
         if shot["kind"] in ("card",) or shot.get("last"):
             t = s + LEAD
             for name, length in shot["voice"]:
@@ -336,12 +359,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             text = LINES[name]
             pieces = chunks(text)
             letters = sum(len(" ".join(p)) for p in pieces)
-            for p in pieces:
+            for j, p in enumerate(pieces):
                 share = len(" ".join(p)) / letters * length
-                words = p
-                total_chars = sum(len(w) + 1 for w in words)
-                k = "".join("{\\kf%d}%s " % (max(1, round((len(w) + 1) / total_chars * share * 100)), w) for w in words).rstrip()
-                events.append((t, t + share + 0.12, "Caption", k))
+                total_chars = sum(len(w) + 1 for w in p)
+                k = "".join("{\\kf%d}%s " % (max(1, round((len(w) + 1) / total_chars * share * 100)), w) for w in p).rstrip()
+                # A chunk ends exactly when the next one starts (no overlap, no jump); only the last
+                # chunk of a line stays a moment longer, into the pause before the next line.
+                end = t + share + (min(0.12, GAP) if j == len(pieces) - 1 else 0)
+                events.append((t, end, "Caption", f"{{\\an5\\pos(540,{CAPTION_Y})}}" + k))
                 t += share
             t += GAP
     if section:
@@ -389,29 +414,43 @@ def audio(total):
 
 
 # ------------------------------------------------------------------------------------------------ main
-def main():
+def main(limit=None):
+    """limit: render only the shots that start in the first `limit` seconds (quick test, see test.py)."""
     WORK.mkdir(exist_ok=True)
+    OUT_DIR.mkdir(exist_ok=True)
     total = plan()
     print(f"Planned length: {total:.1f} s")
+    shots = SHOTS
+    if limit:
+        shots = [shot for shot in SHOTS if shot["start"] < limit]
+        total = shots[-1]["start"] + shots[-1]["len"]
+        print(f"TEST: only the first {len(shots)} shots ({total:.1f} s)")
+    out = OUT_DIR / (f"test_{STAMP}.mp4" if limit else f"GROUP_7_MILESTONE_3_DEMO_pavel_{STAMP}.mp4")
     background()
-    for shot in SHOTS:
+    for shot in shots:
         if shot["kind"] == "clip":
             background(frame_size(shot["src"])); mask(frame_size(shot["src"]))
         if shot["kind"] == "still":
-            background((884, FRAME_H)); mask((884, FRAME_H))
+            background((STILL_W, FRAME_H)); mask((STILL_W, FRAME_H))
     with ThreadPoolExecutor(6) as pool:
-        files = list(pool.map(lambda item: render(*item), enumerate(SHOTS)))
+        files = list(pool.map(lambda item: render(*item), enumerate(shots)))
     (WORK / "list.txt").write_text("".join(f"file '{f.name}'\n" for f in files))
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK / "list.txt"), "-c", "copy", str(WORK / "video.mp4")])
     subs = captions(total)
+    print(f"Layout: phone frame y={FRAME_TOP}..{FRAME_TOP + FRAME_H} (height {FRAME_H}), captions centred at y={CAPTION_Y}, DM Sans Bold 70, grey -> dark word by word, no overlap")
+    for shot in shots:
+        if shot.get("ai_wait"):
+            a, b, text = shot["ai_wait"]
+            t0 = shot["start"] + (a - shot["segs"][0][0]) / shot["speed"]
+            print(f"Speed tag at {t0:5.1f}s for {(b - a) / shot['speed']:.1f}s: {round(shot['speed'] * 2) / 2:g}× speed · {text}")
     sound = audio(total)
     # The subtitles filter resolves the .ass path relative to the working directory.
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "video.mp4", "-i", "audio.wav",
                     "-vf", f"subtitles=captions.ass:fontsdir={FONTS}", "-map", "0:v", "-map", "1:a",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high", "-r", str(FPS),
-                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(OUT)], cwd=WORK, check=True)
-    print(f"Wrote {OUT} ({duration(OUT):.1f} s)")
-    for i, shot in enumerate(SHOTS):
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)], cwd=WORK, check=True, stdin=subprocess.DEVNULL)
+    print(f"Wrote {out} ({duration(out):.1f} s)")
+    for i, shot in enumerate(shots):
         print(f"{i:02d} {shot['start']:6.1f}s  {shot['len']:5.1f}s  {shot['kind']:5} {shot.get('src', ''):22} speed {shot.get('speed', 1):.2f}  {','.join(shot['lines'])}")
 
 
