@@ -1,0 +1,121 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Section,DM Sans,30,&H005B753B,&H005B753B,&H00000000,&H00000000,1,0,0,0,100,100,5,0,1,0,0,8,60,60,78,1
+Style: Big,DM Sans,52,&H005B753B,&H005B753B,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,8,60,60,70,1
+Style: Caption,DM Sans SemiBold,50,&H002D3125,&H00A0A8A2,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,70,70,150,1
+Style: Speed,DM Sans,30,&H00FFFFFF,&H00FFFFFF,&H005B753B,&H005B753B,1,0,0,0,100,100,1,0,3,9,0,9,0,0,0,1
+Style: Title,DM Sans,86,&H002D3125,&H002D3125,&H00000000,&H00000000,1,0,0,0,100,100,-1,0,1,0,0,5,80,80,0,1
+Style: Sub,DM Sans,50,&H005F6A63,&H005F6A63,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: PhotoTitle,DM Sans,92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,1,0,0,0,100,100,-1,0,1,0,3,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.38,Speed,,0,0,0,,{\pos(970,374)\an3}2× speed
+Dialogue: 0,0:00:00.30,0:00:02.05,Caption,,0,0,0,,{\kf78}Breakfast {\kf23}in {\kf62}Taipei.
+Dialogue: 0,0:00:02.68,0:00:05.74,Caption,,0,0,0,,{\kf35}And {\kf35}the {\kf52}whole {\kf43}menu {\kf26}is {\kf26}in {\kf78}Chinese.
+Dialogue: 0,0:00:00.00,0:00:06.07,Section,,0,0,0,,THE PROBLEM
+Dialogue: 0,0:00:06.07,0:00:11.57,Speed,,0,0,0,,{\pos(867,374)\an3}2.5× speed
+Dialogue: 0,0:00:06.37,0:00:08.53,Caption,,0,0,0,,{\kf13}A {\kf51}chatbot {\kf32}like {\kf45}Gemini {\kf26}can {\kf38}help.
+Dialogue: 0,0:00:08.41,0:00:11.24,Caption,,0,0,0,,{\kf26}But {\kf45}first, {\kf26}you {\kf39}write {\kf26}the {\kf45}prompt {\kf64}yourself,
+Dialogue: 0,0:00:11.57,0:00:14.81,Speed,,0,0,0,,{\pos(867,374)\an3}6.5× speed
+Dialogue: 0,0:00:11.87,0:00:14.48,Caption,,0,0,0,,{\kf37}add {\kf37}the {\kf65}photos {\kf37}one {\kf28}by {\kf46}one,
+Dialogue: 0,0:00:14.81,0:00:21.35,Speed,,0,0,0,,{\pos(867,374)\an3}4.5× speed
+Dialogue: 0,0:00:15.11,0:00:18.62,Caption,,0,0,0,,{\kf32}and {\kf57}scroll {\kf65}through {\kf16}a {\kf40}long {\kf40}wall {\kf24}of {\kf40}text {\kf24}to
+Dialogue: 0,0:00:18.50,0:00:21.02,Caption,,0,0,0,,{\kf40}find {\kf56}what's {\kf72}actually {\kf32}for {\kf40}you.
+Dialogue: 0,0:00:06.07,0:00:21.35,Section,,0,0,0,,TODAY: GEMINI
+Dialogue: 0,0:00:21.35,0:00:25.99,Speed,,0,0,0,,{\pos(867,374)\an3}2.5× speed
+Dialogue: 0,0:00:21.65,0:00:24.89,Caption,,0,0,0,,{\kf52}Google {\kf74}Translate {\kf45}swaps {\kf30}the {\kf45}words {\kf45}right {\kf22}on
+Dialogue: 0,0:00:24.77,0:00:25.66,Caption,,0,0,0,,{\kf28}the {\kf48}photo,
+Dialogue: 0,0:00:26.29,0:00:29.19,Caption,,0,0,0,,{\kf33}but {\kf33}one {\kf49}photo {\kf25}at {\kf16}a {\kf49}time, {\kf74}cramped,
+Dialogue: 0,0:00:29.07,0:00:31.72,Caption,,0,0,0,,{\kf33}and {\kf65}nothing {\kf25}is {\kf41}kept {\kf33}for {\kf57}later.
+Dialogue: 0,0:00:21.35,0:00:32.05,Section,,0,0,0,,TODAY: GOOGLE TRANSLATE
+Dialogue: 0,0:00:32.20,0:00:37.04,Title,,0,0,0,,{\fad(300,0)\pos(540,880)}Help here.\NLearning elsewhere.
+Dialogue: 0,0:00:32.50,0:00:37.04,Sub,,0,0,0,,{\fad(300,0)\pos(540,1060)}Two apps, and neither knows you.
+Dialogue: 0,0:00:32.05,0:00:37.04,Section,,0,0,0,, 
+Dialogue: 0,0:00:37.19,0:00:41.85,Title,,0,0,0,,{\fad(300,0)\pos(540,880)}Language Companion
+Dialogue: 0,0:00:37.49,0:00:41.85,Sub,,0,0,0,,{\fad(300,0)\pos(540,1060)}Help now, {\fnPlayfair Display\i1\fscx118\fscy118\c&H5B753B&}ready{\r} for next time.
+Dialogue: 0,0:00:37.04,0:00:41.85,Section,,0,0,0,,THE SOLUTION
+Dialogue: 0,0:00:41.85,0:00:44.40,Speed,,0,0,0,,{\pos(970,374)\an3}2.5× speed
+Dialogue: 0,0:00:42.15,0:00:44.07,Caption,,0,0,0,,{\kf27}It {\kf63}starts {\kf45}with {\kf45}you.
+Dialogue: 0,0:00:44.40,0:00:47.51,Speed,,0,0,0,,{\pos(970,374)\an3}2× speed
+Dialogue: 0,0:00:44.70,0:00:47.18,Caption,,0,0,0,,{\kf42}Your {\kf93}languages, {\kf42}your {\kf59}level,
+Dialogue: 0,0:00:47.51,0:00:52.26,Speed,,0,0,0,,{\pos(970,374)\an3}2× speed
+Dialogue: 0,0:00:47.81,0:00:49.79,Caption,,0,0,0,,{\kf28}and {\kf62}anything {\kf34}that {\kf62}matters,
+Dialogue: 0,0:00:49.67,0:00:51.93,Caption,,0,0,0,,{\kf35}like {\kf42}being {\kf55}lactose {\kf83}intolerant.
+Dialogue: 0,0:00:41.85,0:00:52.26,Section,,0,0,0,,1 · YOUR PROFILE
+Dialogue: 0,0:00:52.26,0:00:57.06,Speed,,0,0,0,,{\pos(970,374)\an3}3× speed
+Dialogue: 0,0:00:52.56,0:00:54.57,Caption,,0,0,0,,{\kf45}Back {\kf27}at {\kf36}the {\kf81}counter.
+Dialogue: 0,0:00:54.45,0:00:56.73,Caption,,0,0,0,,{\kf45}Four {\kf72}photos, {\kf27}no {\kf72}typing.
+Dialogue: 0,0:00:57.36,0:01:01.53,Caption,,0,0,0,,{\kf32}No {\kf75}prompt {\kf32}to {\kf75}write: {\kf53}just {\kf53}pick {\kf21}a {\kf64}mode.
+Dialogue: 0,0:01:01.86,0:01:05.50,Speed,,0,0,0,,{\pos(970,374)\an3}3× speed
+Dialogue: 0,0:01:02.16,0:01:05.17,Caption,,0,0,0,,{\kf34}All {\kf42}four {\kf59}photos {\kf34}are {\kf42}read {\kf25}at {\kf51}once.
+Dialogue: 0,0:01:05.80,0:01:09.38,Caption,,0,0,0,,{\kf34}The {\kf59}answer {\kf68}streams {\kf34}in, {\kf42}laid {\kf34}out {\kf42}like {\kf34}the
+Dialogue: 0,0:01:09.26,0:01:12.51,Caption,,0,0,0,,{\kf42}menu {\kf67}itself. {\kf34}Tap {\kf34}any {\kf42}line {\kf25}to {\kf34}see {\kf34}the
+Dialogue: 0,0:01:12.39,0:01:14.41,Caption,,0,0,0,,{\kf83}original, {\kf33}and {\kf41}hear {\kf33}it.
+Dialogue: 0,0:01:15.04,0:01:17.63,Caption,,0,0,0,,{\kf40}Each {\kf48}photo {\kf48}keeps {\kf32}its {\kf32}own {\kf48}page,
+Dialogue: 0,0:01:17.51,0:01:20.59,Caption,,0,0,0,,{\kf40}with {\kf48}every {\kf48}price {\kf64}exactly {\kf24}as {\kf72}written.
+Dialogue: 0,0:01:21.22,0:01:23.52,Caption,,0,0,0,,{\kf31}And {\kf31}the {\kf39}tips {\kf31}are {\kf47}about {\kf39}you:
+Dialogue: 0,0:01:23.40,0:01:26.17,Caption,,0,0,0,,{\kf39}skip {\kf31}the {\kf55}cheese {\kf31}and {\kf31}the {\kf39}milk {\kf39}tea,
+Dialogue: 0,0:01:26.05,0:01:29.54,Caption,,0,0,0,,{\kf39}take {\kf31}the {\kf31}soy {\kf47}milk, {\kf31}and {\kf39}just {\kf47}point {\kf31}and {\kf39}say:
+Dialogue: 0,0:01:29.42,0:01:30.83,Caption,,0,0,0,,{\kf15}I {\kf38}want {\kf38}this {\kf38}one.
+Dialogue: 0,0:01:31.16,0:01:35.15,Speed,,0,0,0,,{\pos(970,374)\an3}2.5× speed
+Dialogue: 0,0:01:31.46,0:01:34.01,Caption,,0,0,0,,{\kf35}Not {\kf43}sure {\kf43}what {\kf87}something {\kf35}is?
+Dialogue: 0,0:01:33.89,0:01:34.82,Caption,,0,0,0,,{\kf41}Just {\kf41}ask.
+Dialogue: 0,0:01:35.15,0:01:40.14,Speed,,0,0,0,,{\pos(970,374)\an3}1.5× speed
+Dialogue: 0,0:01:35.45,0:01:38.43,Caption,,0,0,0,,{\kf36}The {\kf62}answer {\kf62}builds {\kf27}on {\kf45}this {\kf54}menu,
+Dialogue: 0,0:01:38.31,0:01:39.81,Caption,,0,0,0,,{\kf26}in {\kf52}plain {\kf60}words.
+Dialogue: 0,0:00:52.26,0:01:40.14,Section,,0,0,0,,2 · TRANSLATE A MENU
+Dialogue: 0,0:01:40.14,0:01:48.10,Speed,,0,0,0,,{\pos(970,374)\an3}1.5× speed
+Dialogue: 0,0:01:40.44,0:01:42.40,Caption,,0,0,0,,{\kf37}Need {\kf22}to {\kf37}talk {\kf22}to {\kf66}someone?
+Dialogue: 0,0:01:42.28,0:01:45.55,Caption,,0,0,0,,{\kf82}Conversate {\kf45}turns {\kf37}your {\kf45}words {\kf37}into {\kf15}a {\kf52}polite
+Dialogue: 0,0:01:45.43,0:01:47.77,Caption,,0,0,0,,{\kf74}question, {\kf37}with {\kf30}how {\kf22}to {\kf30}say {\kf30}it.
+Dialogue: 0,0:01:48.10,0:01:54.31,Speed,,0,0,0,,{\pos(970,374)\an3}2× speed
+Dialogue: 0,0:01:48.40,0:01:51.63,Caption,,0,0,0,,{\kf44}Their {\kf52}answer {\kf44}comes {\kf37}back {\kf22}in {\kf37}your {\kf74}language,
+Dialogue: 0,0:01:51.51,0:01:53.98,Caption,,0,0,0,,{\kf37}with {\kf15}a {\kf29}tip {\kf22}on {\kf37}what {\kf22}to {\kf29}ask {\kf44}next.
+Dialogue: 0,0:01:40.14,0:01:54.31,Section,,0,0,0,,3 · CONVERSATE
+Dialogue: 0,0:01:54.61,0:01:56.42,Caption,,0,0,0,,{\kf93}Everything {\kf25}is {\kf51}kept.
+Dialogue: 0,0:01:56.30,0:01:59.53,Caption,,0,0,0,,{\kf52}Every {\kf43}menu {\kf35}you {\kf95}translated {\kf26}is {\kf61}saved,
+Dialogue: 0,0:01:59.41,0:02:00.96,Caption,,0,0,0,,{\kf42}with {\kf33}its {\kf67}photos,
+Dialogue: 0,0:02:01.59,0:02:04.22,Caption,,0,0,0,,{\kf30}and {\kf30}you {\kf30}can {\kf37}sort {\kf22}it {\kf37}into {\kf37}your {\kf30}own
+Dialogue: 0,0:02:04.10,0:02:06.36,Caption,,0,0,0,,{\kf88}categories, {\kf37}like {\kf88}Restaurant.
+Dialogue: 0,0:02:06.99,0:02:09.70,Caption,,0,0,0,,{\kf38}Your {\kf107}conversations {\kf31}are {\kf46}saved {\kf38}too,
+Dialogue: 0,0:02:09.58,0:02:11.43,Caption,,0,0,0,,{\kf45}ready {\kf23}to {\kf38}look {\kf38}back {\kf30}at.
+Dialogue: 0,0:01:54.31,0:02:11.76,Section,,0,0,0,,4 · SAVED
+Dialogue: 0,0:02:12.06,0:02:14.15,Caption,,0,0,0,,{\kf49}Later, {\kf14}a {\kf49}lesson {\kf21}is {\kf63}waiting,
+Dialogue: 0,0:02:14.03,0:02:16.69,Caption,,0,0,0,,{\kf35}made {\kf35}from {\kf35}that {\kf35}same {\kf71}breakfast {\kf42}menu.
+Dialogue: 0,0:02:17.32,0:02:20.37,Caption,,0,0,0,,{\kf20}It {\kf48}starts {\kf34}with {\kf14}a {\kf27}few {\kf41}short {\kf55}phrases {\kf27}you {\kf27}can
+Dialogue: 0,0:02:20.25,0:02:21.28,Caption,,0,0,0,,{\kf26}use {\kf65}anywhere.
+Dialogue: 0,0:02:21.61,0:02:25.41,Speed,,0,0,0,,{\pos(970,374)\an3}8× speed
+Dialogue: 0,0:02:21.91,0:02:23.57,Caption,,0,0,0,,{\kf18}A {\kf55}quick {\kf82}warm-up,
+Dialogue: 0,0:02:25.41,0:02:31.73,Speed,,0,0,0,,{\pos(970,374)\an3}3× speed
+Dialogue: 0,0:02:25.71,0:02:28.77,Caption,,0,0,0,,{\kf39}then {\kf16}a {\kf78}breakfast {\kf39}shop {\kf23}to {\kf70}practise {\kf31}in,
+Dialogue: 0,0:02:28.65,0:02:31.40,Caption,,0,0,0,,{\kf39}with {\kf15}a {\kf39}menu {\kf39}like {\kf31}the {\kf31}one {\kf31}you {\kf39}saw,
+Dialogue: 0,0:02:31.73,0:02:36.69,Speed,,0,0,0,,{\pos(970,374)\an3}1.5× speed
+Dialogue: 0,0:02:32.03,0:02:36.36,Caption,,0,0,0,,{\kf38}and {\kf57}small {\kf67}tasks, {\kf48}like {\kf76}finding {\kf38}the {\kf38}soy {\kf57}milk,
+Dialogue: 0,0:02:36.69,0:02:41.99,Speed,,0,0,0,,{\pos(970,374)\an3}5.5× speed
+Dialogue: 0,0:02:36.99,0:02:39.83,Caption,,0,0,0,,{\kf19}or {\kf57}ordering {\kf13}a {\kf38}whole {\kf63}breakfast {\kf19}on {\kf13}a {\kf51}budget.
+Dialogue: 0,0:02:41.99,0:02:48.20,Speed,,0,0,0,,{\pos(970,374)\an3}2× speed
+Dialogue: 0,0:02:42.29,0:02:44.83,Caption,,0,0,0,,{\kf27}The {\kf54}phrases {\kf34}stay {\kf34}with {\kf27}you {\kf20}as {\kf47}cards,
+Dialogue: 0,0:02:44.71,0:02:47.87,Caption,,0,0,0,,{\kf41}ready {\kf27}for {\kf27}the {\kf34}next {\kf34}time {\kf47}you're {\kf20}in {\kf27}the {\kf47}queue.
+Dialogue: 0,0:02:11.76,0:02:48.20,Section,,0,0,0,,5 · LEARN
+Dialogue: 0,0:02:48.50,0:02:50.30,Caption,,0,0,0,,{\kf24}No {\kf64}prompts {\kf24}to {\kf56}write.
+Dialogue: 0,0:02:48.20,0:02:51.20,Big,,0,0,0,,No prompt needed
+Dialogue: 0,0:02:51.50,0:02:54.20,Caption,,0,0,0,,{\kf93}Translations {\kf36}that {\kf36}know {\kf29}who {\kf29}you {\kf36}are.
+Dialogue: 0,0:02:51.20,0:02:54.53,Big,,0,0,0,,Personalised translation
+Dialogue: 0,0:02:54.83,0:02:57.95,Caption,,0,0,0,,{\kf14}A {\kf50}result {\kf50}screen {\kf50}that's {\kf43}clear {\kf21}at {\kf14}a {\kf57}glance,
+Dialogue: 0,0:02:57.83,0:03:00.44,Caption,,0,0,0,,{\kf36}with {\kf71}follow-up {\kf71}questions {\kf43}built {\kf28}in.
+Dialogue: 0,0:02:54.53,0:03:00.77,Big,,0,0,0,,Clear results + follow-up
+Dialogue: 0,0:03:01.07,0:03:03.82,Caption,,0,0,0,,{\kf54}Lessons {\kf34}made {\kf34}from {\kf34}what {\kf27}you {\kf47}really {\kf34}met.
+Dialogue: 0,0:03:00.77,0:03:04.15,Big,,0,0,0,,Lessons from your own day
+Dialogue: 0,0:03:04.45,0:03:06.76,Caption,,0,0,0,,{\kf27}And {\kf21}an {\kf21}AI {\kf48}that's {\kf34}kept {\kf21}on {\kf48}track,
+Dialogue: 0,0:03:06.64,0:03:09.46,Caption,,0,0,0,,{\kf35}with {\kf14}a {\kf48}memory {\kf28}you {\kf28}can {\kf35}read {\kf28}and {\kf55}change.
+Dialogue: 0,0:03:04.15,0:03:09.79,Big,,0,0,0,,Steered, transparent AI
+Dialogue: 0,0:03:09.94,0:03:16.29,PhotoTitle,,0,0,0,,{\fad(300,0)\pos(540,1560)}Language Companion
+Dialogue: 0,0:03:10.24,0:03:16.29,Sub,,0,0,0,,{\fad(300,0)\pos(540,1690)}{\c&HFFFFFF&\bord0\shad2}Help now, {\fnPlayfair Display\i1\fscx118\fscy118\c&HC8EBD5&}ready{\r\c&HFFFFFF&\bord0\shad2} for next time.
