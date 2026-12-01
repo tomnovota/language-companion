@@ -41,6 +41,9 @@ from narration import LINES
 # when the narration is longer than the footage (default: the last frame). min_speed: how far the
 # footage may be slowed down before it is held instead. dur: the shot's least length.
 # ai_wait: (source start, source end, text) of a wait for the AI; only these sped-up stretches get a speed tag.
+# kind "apps": three separate app icons (translate, chatbot, learning) that merge into the logo shot after it.
+# kind "outro": the previous still's phone frame closes back into the app icon, with the name (the last shot).
+# kind "logo": the app icon pops in with the name, then opens into the phone frame of the next shot.
 # kind "card": a title card. kind "still": an image in the phone frame. kind "photo": full screen.
 SHOTS = [
     # 1. The problem
@@ -52,9 +55,9 @@ SHOTS = [
     dict(kind="clip", src="gemini.mp4", segs=[(36, 64)], lines=["gem3"]),
     dict(section="TODAY: GOOGLE TRANSLATE", kind="clip", src="google translate.mp4", segs=[(0.3, 12)], lines=["gt1"]),
     dict(kind="clip", src="google translate.mp4", segs=[(12, 19.2)], lines=["gt2"]),   # stop before the notification shade
-    dict(section=" ", kind="card", lines=["gap"], title="Help here.\nLearning elsewhere.", sub="Two apps, and neither knows you."),
+    dict(section=" ", kind="apps", lines=["gap"]),   # three separate apps, merging into the logo
     # 3. The solution
-    dict(section="THE SOLUTION", kind="card", lines=["sol"], title="Language Companion", sub="Help now, *ready* for next time."),
+    dict(section="THE SOLUTION", kind="logo", lines=["sol"], title="Language Companion", sub="Help now, *ready* for next time."),
     dict(section="1 · YOUR PROFILE", kind="clip", src="settings.mp4", segs=[(0, 6)], lines=["set1"]),
     dict(kind="clip", src="settings.mp4", segs=[(6, 12)], lines=["set2"]),
     dict(kind="clip", src="settings.mp4", segs=[(27, 37)], lines=["set3"]),
@@ -88,7 +91,7 @@ SHOTS = [
     dict(section="Clear results + follow-up", big=True, kind="clip", src="translate.mp4", segs=[(66.4, 66.5)], lines=["end3"], hold=66.4),
     dict(section="Lessons from your own day", big=True, kind="still", src="end_lesson.jpg", lines=["end4"], dur=3.0),
     dict(section="Steered, transparent AI", big=True, kind="still", src="memory_1.jpg", crop=(1220, 2082, 0, 308), lines=["end5"]),
-    dict(kind="photo", src="end_food.jpg", lines=["end6"], title="Language Companion", sub="Help now, *ready* for next time.", dur=6.5, last=True),
+    dict(kind="outro", lines=["end6"], title="Language Companion", sub="Help now, *ready* for next time.", dur=6.0, last=True),
 ]
 
 # ---------------------------------------------------------------------------------------- helpers
@@ -191,6 +194,10 @@ def plan():
     for shot in SHOTS:
         talk = sum(voice[n] for n in shot["lines"]) + GAP * (len(shot["lines"]) - 1)
         need = max(LEAD + talk + TAIL, shot.get("dur", 0))
+        if shot["kind"] == "logo":
+            need += LOGO_EXPAND + LOGO_REVEAL
+        if shot["kind"] == "apps":
+            need += APPS_MERGE
         shot["voice"] = [(n, voice[n]) for n in shot["lines"]]
         if shot["kind"] == "clip":
             src_len = sum(b - a for a, b in shot["segs"])
@@ -211,10 +218,14 @@ def render(index, shot):
     out = WORK / f"shot_{index:02d}.mp4"
     total = shot["len"]
     fade = []
-    if shot.get("section") or index == 0:
-        fade.append(f"fade=t=in:st=0:d=0.25:color={hexrgb(BG_TOP)}")
+    prev = SHOTS[index - 1] if index > 0 else None
     nxt = SHOTS[index + 1] if index + 1 < len(SHOTS) else None
-    if nxt is None or nxt.get("section") or nxt["kind"] in ("card", "photo"):
+    # Apps → logo → the app opening → the next shot, and the last still → the outro, run on without fades.
+    seamless_in = prev is not None and prev["kind"] in ("logo", "apps")
+    seamless_out = shot["kind"] in ("logo", "apps") or (nxt is not None and nxt["kind"] == "outro")
+    if (shot.get("section") or index == 0) and not seamless_in:
+        fade.append(f"fade=t=in:st=0:d=0.25:color={hexrgb(BG_TOP)}")
+    if not seamless_out and (nxt is None or nxt.get("section") or nxt["kind"] in ("card", "photo", "logo", "apps")):
         fade.append(f"fade=t=out:st={total - (0.8 if nxt is None else 0.25):.3f}:d={0.8 if nxt is None else 0.25}:color={hexrgb(BG_TOP) if nxt else '0x000000'}")
     tail = ("," + ",".join(fade)) if fade else ""
     enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS), "-an", "-t", f"{total:.3f}", str(out)]
@@ -261,7 +272,35 @@ def render(index, shot):
         graph = (f"[0:v]scale=-2:3840,crop=2160:3840,zoompan=z='1+0.07*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps={FPS},"
                  f"format=rgba[p];[p][1:v]overlay=0:0,format=yuv420p{tail}[v]")
         run(["ffmpeg", "-v", "error", "-y", "-i", str(MEDIA / shot["src"]), "-loop", "1", "-i", str(shade()), "-filter_complex", graph, "-map", "[v]", *enc])
-    else:  # card
+    elif shot["kind"] == "logo":
+        # The backdrop, and for the last LOGO_REVEAL seconds the next shot's first frame in the phone
+        # frame: the icon (drawn in the captions) grows over it and then fades away to reveal it.
+        nxt = SHOTS[index + 1]
+        size, a = frame_size(nxt["src"]), nxt["segs"][0][0]
+        reveal_at = total - LOGO_REVEAL
+        graph = (f"[2:v]trim=start={a}:duration=0.2,setpts=PTS-STARTPTS,{crop_filter(nxt['src'])}scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase,"
+                 f"crop={size[0]}:{size[1]},setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration={LOGO_REVEAL + 1}[f];"
+                 f"[f][3:v]alphamerge[r];[1:v][r]overlay={(W - size[0]) // 2}:{FRAME_TOP}:shortest=1[scr];"
+                 f"[0:v]fps={FPS},trim=duration={reveal_at:.3f},format=yuv420p,setsar=1[p1];"
+                 f"[scr]fps={FPS},trim=duration={LOGO_REVEAL:.3f},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[p2];"
+                 f"[p1][p2]concat=n=2:v=1:a=0,format=yuv420p{tail}[v]")
+        run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{total:.3f}", "-i", str(background()),
+             "-loop", "1", "-t", f"{LOGO_REVEAL + 1:.3f}", "-i", str(background(size)), "-i", str(MEDIA / nxt["src"]),
+             "-loop", "1", "-i", str(mask(size)), "-filter_complex", graph, "-map", "[v]", *enc])
+    elif shot["kind"] == "outro" and SHOTS[index - 1]["kind"] == "still":
+        # The previous still in its phone frame for OUTRO_COVER seconds (the green frame of the closing
+        # app, drawn in the captions, fades in over it), then the plain backdrop.
+        prev = SHOTS[index - 1]
+        size = (STILL_W, FRAME_H)
+        pre = "crop={0}:{1}:{2}:{3},".format(*prev["crop"]) if prev.get("crop") else ""
+        graph = (f"[2:v]{pre}scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase,crop={size[0]}:{size[1]},setsar=1[img];"
+                 f"[img][3:v]alphamerge[r];[1:v][r]overlay={(W - size[0]) // 2}:{FRAME_TOP},fps={FPS},trim=duration={OUTRO_COVER:.3f},format=yuv420p,setsar=1[p1];"
+                 f"[0:v]fps={FPS},trim=duration={total - OUTRO_COVER:.3f},format=yuv420p,setsar=1[p2];"
+                 f"[p1][p2]concat=n=2:v=1:a=0,format=yuv420p{tail}[v]")
+        run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{total:.3f}", "-i", str(background()),
+             "-loop", "1", "-t", f"{OUTRO_COVER + 1:.3f}", "-i", str(background(size)), "-loop", "1", "-i", str(MEDIA / prev["src"]),
+             "-loop", "1", "-i", str(mask(size)), "-filter_complex", graph, "-map", "[v]", *enc])
+    else:  # card, apps (drawn in the captions), outro without a still before it
         run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{total:.3f}", "-i", str(background()), "-vf", f"format=yuv420p{tail}", *enc])
     return out
 
@@ -356,6 +395,185 @@ def speed_tag(length, speed):
             f"{{\\1a&H00&}} {speed}")
 
 
+# ------------------------------------------------------------------------------------------ logo
+# The app icon (as in src/app/appIcon.tsx): a green rounded square with a light speech bubble holding
+# a green and an orange line. It pops in, holds while the name shows, then grows into the phone frame
+# of the next shot (the app "opens") and fades to reveal that shot's first frame.
+LOGO_S, LOGO_CY = 300, 760                  # icon size and centre height on the 1080x1920 canvas
+LOGO_POP, LOGO_EXPAND, LOGO_REVEAL = 0.55, 0.6, 0.3
+ICON_GREEN, ICON_PAPER, ICON_ORANGE = "&H5B753B&", "&HF3F8F8&", "&H5EB3F4&"   # #3b755b, #f8f8f3, #f4b35e (BGR)
+
+
+def rrect(x, y, w, h, r):
+    """A rounded rectangle as an .ass drawing path (absolute coordinates)."""
+    r = min(r, w / 2, h / 2)
+    k = r * 0.552
+    f = lambda *v: " ".join(f"{n:.1f}" for n in v)
+    return (f"m {f(x + r, y)} l {f(x + w - r, y)} b {f(x + w - r + k, y, x + w, y + r - k, x + w, y + r)} "
+            f"l {f(x + w, y + h - r)} b {f(x + w, y + h - r + k, x + w - r + k, y + h, x + w - r, y + h)} "
+            f"l {f(x + r, y + h)} b {f(x + r - k, y + h, x, y + h - r + k, x, y + h - r)} "
+            f"l {f(x, y + r)} b {f(x, y + r - k, x + r - k, y, x + r, y)}")
+
+
+def bubble(cx, cy, s):
+    """The speech bubble of an icon of size s centred at cx, cy: (colour, path) pairs."""
+    bx, by, bw, bh = cx - 0.28 * s, cy - 0.21 * s, 0.56 * s, 0.42 * s
+    tx, ty, d = bx + 0.15 * s, by + bh - 0.005 * s, 0.0707 * s       # the tail: a square turned 45°
+    tail = f"m {tx:.1f} {ty - d:.1f} l {tx + d:.1f} {ty:.1f} l {tx:.1f} {ty + d:.1f} l {tx - d:.1f} {ty:.1f}"
+    lx, lw = bx + 0.08 * s, 0.40 * s
+    return [(ICON_PAPER, rrect(bx, by, bw, bh, 0.1 * s) + " " + tail),
+            (ICON_GREEN, rrect(lx, cy - 0.09 * s, lw, 0.06 * s, 0.03 * s)),
+            (ICON_ORANGE, rrect(lx, cy + 0.03 * s, lw * 0.62, 0.06 * s, 0.03 * s))]
+
+
+def ease_out_back(p):
+    c = 1.70158
+    return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
+
+
+def ease_in_out(p):
+    return 4 * p ** 3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
+
+
+def frame_slots(s, e):
+    """(time, slot start, slot end) of every video frame from s to e: an animation drawn frame by frame."""
+    for k in range(math.ceil(s * FPS), math.floor((e - 1e-6) * FPS) + 1):
+        yield k / FPS, max(s, (k - 0.5) / FPS), min(e, (k + 0.5) / FPS)
+
+
+def drawing(a, b, colour, alpha, path):
+    """An .ass event drawing `path` (absolute coordinates) in `colour` at opacity `alpha` (0..1)."""
+    return (a, b, "Logo", f"{{\\an7\\pos(0,0)\\p1\\1c{colour}\\1a&H{round((1 - alpha) * 255):02X}&}}{path}")
+
+
+def opening_parts(p, alpha, size):
+    """The app opening: p = 0 is the icon at the centre, p = 1 the green phone frame of `size`.
+    The bubble zooms in and fades in the first half. (colour, alpha, path) triples."""
+    fx, fw, fh = (W - size[0]) / 2, size[0], FRAME_H
+    mix = lambda u, v: u + (v - u) * p
+    x, y = mix(540 - LOGO_S / 2, fx), mix(LOGO_CY - LOGO_S / 2, FRAME_TOP)
+    w, h, r = mix(LOGO_S, fw), mix(LOGO_S, fh), mix(0.22 * LOGO_S, 44)
+    parts = [(ICON_GREEN, alpha, rrect(x, y, w, h, r))]
+    fade_bubble = max(0.0, 1 - p / 0.45)
+    if fade_bubble > 0:
+        parts += [(c, fade_bubble * alpha, path) for c, path in bubble(x + w / 2, y + h / 2, LOGO_S * (1 + 1.6 * p))]
+    return parts
+
+
+def logo_events(s, e, size):
+    """Pop in, hold, then open into the phone frame of `size` and fade to reveal it."""
+    open_at, reveal_at = e - LOGO_EXPAND - LOGO_REVEAL, e - LOGO_REVEAL
+    events = []
+    for t, a, b in frame_slots(s, e):
+        parts = []
+        if t < open_at:
+            p = min(1.0, (t - s) / LOGO_POP)
+            sc, alpha = max(0.0, ease_out_back(p)), min(1.0, (t - s) / 0.2)
+            size_ = LOGO_S * sc
+            if size_ > 1:
+                parts.append((ICON_GREEN, alpha, rrect(540 - size_ / 2, LOGO_CY - size_ / 2, size_, size_, 0.22 * size_)))
+                parts += [(c, alpha, path) for c, path in bubble(540, LOGO_CY, size_)]
+        else:
+            p = ease_in_out(min(1.0, (t - open_at) / LOGO_EXPAND))
+            alpha = 1.0 if t < reveal_at else max(0.0, 1 - (t - reveal_at) / LOGO_REVEAL)
+            parts = opening_parts(p, alpha, size)
+        events += [drawing(a, b, *part) for part in parts]
+    return events
+
+
+# The end: the reverse of the opening. The green frame fades in over the last still, closes into the icon.
+OUTRO_COVER = 0.3
+
+
+def outro_events(s, e, size):
+    events = []
+    for t, a, b in frame_slots(s, e):
+        r = t - s
+        if r < OUTRO_COVER:
+            p, alpha = 1.0, r / OUTRO_COVER
+        else:
+            p, alpha = 1 - ease_in_out(min(1.0, (r - OUTRO_COVER) / LOGO_EXPAND)), 1.0
+        events += [drawing(a, b, *part) for part in opening_parts(p, alpha, size)]
+    return events
+
+
+# ------------------------------------------------------------------------------------------ apps
+# "And learning the language? That happens in yet another app.": three app icons (generic, no real
+# brands) pop in; Learning arrives on "learning" and moves apart on "another"; at the end all three slide to the centre and shrink into the logo that pops in next.
+APPS = [("Translate", "&HA56F4A&", "camera"), ("Chatbot", "&H955B6B&", "chat"), ("Learning", "&H3A85C9&", "cap")]   # #4a6fa5 #6b5b95 #c9853a
+APPS_T, APPS_GAP, APPS_SPLIT, APPS_MERGE = 210, 290, 60, 0.5
+WHITE = "&HFFFFFF&"
+
+
+def circle(cx, cy, r):
+    k = r * 0.552
+    return (f"m {cx - r:.1f} {cy:.1f} b {cx - r:.1f} {cy - k:.1f} {cx - k:.1f} {cy - r:.1f} {cx:.1f} {cy - r:.1f} "
+            f"b {cx + k:.1f} {cy - r:.1f} {cx + r:.1f} {cy - k:.1f} {cx + r:.1f} {cy:.1f} "
+            f"b {cx + r:.1f} {cy + k:.1f} {cx + k:.1f} {cy + r:.1f} {cx:.1f} {cy + r:.1f} "
+            f"b {cx - k:.1f} {cy + r:.1f} {cx - r:.1f} {cy + k:.1f} {cx - r:.1f} {cy:.1f}")
+
+
+def glyph(kind, cx, cy, t, tile):
+    """A white symbol on a tile of size t: camera, chat bubble or graduation cap. (colour, path) pairs."""
+    if kind == "camera":
+        return [(WHITE, rrect(cx - .3 * t, cy - .17 * t, .6 * t, .4 * t, .07 * t)),
+                (WHITE, rrect(cx - .12 * t, cy - .25 * t, .24 * t, .12 * t, .03 * t)),
+                (tile, circle(cx, cy + .03 * t, .12 * t)), (WHITE, circle(cx, cy + .03 * t, .06 * t))]
+    if kind == "chat":
+        tail = f"m {cx - .17 * t:.1f} {cy + .12 * t:.1f} l {cx - .03 * t:.1f} {cy + .12 * t:.1f} l {cx - .2 * t:.1f} {cy + .28 * t:.1f}"
+        return ([(WHITE, rrect(cx - .3 * t, cy - .22 * t, .6 * t, .38 * t, .1 * t) + " " + tail)]
+                + [(tile, circle(cx + dx * t, cy - .03 * t, .045 * t)) for dx in (-.14, 0, .14)])
+    ccy = cy - .08 * t                                    # the cap: a rhombus on a band, with a tassel
+
+    def rhombus(g):
+        return f"m {cx:.1f} {ccy - .16 * t * g:.1f} l {cx + .34 * t * g:.1f} {ccy:.1f} l {cx:.1f} {ccy + .16 * t * g:.1f} l {cx - .34 * t * g:.1f} {ccy:.1f}"
+    return [(WHITE, rrect(cx - .2 * t, cy - .04 * t, .4 * t, .2 * t, .06 * t)), (tile, rhombus(1.2)), (WHITE, rhombus(1)),
+            (WHITE, rrect(cx + .25 * t, ccy, .03 * t, .22 * t, .015 * t)), (WHITE, circle(cx + .265 * t, ccy + .23 * t, .035 * t))]
+
+
+def clamp(x):
+    return min(1.0, max(0.0, x))
+
+
+def apps_events(shot):
+    s, e = shot["start"], shot["start"] + shot["len"]
+    name, length = shot["voice"][0]
+    words = [re.sub(r"[^a-z]", "", w.lower()) for w in LINES[name].split()]
+    times = word_times(name, length)
+
+    def at(prefix, share):
+        """When the first word starting with `prefix` is spoken (or a share of the line)."""
+        n = next((n for n, w in enumerate(words) if w.startswith(prefix)), None)
+        return s + LEAD + (times[n][0] if n is not None else share * length)
+
+    t_learn = max(s + 0.7, at("learning", 0.1))
+    t_split = max(t_learn + 0.45, at("another", 0.75))
+    merge = e - APPS_MERGE
+    pops = [s + 0.15, s + 0.4, t_learn]
+    label_y = LOGO_CY + APPS_T // 2 + 34
+    events = []
+    for n, (label, _, _) in enumerate(APPS):
+        x = 540 + (n - 1) * APPS_GAP
+        move = f"\\move({x},{label_y},{x + APPS_SPLIT},{label_y},{int((t_split - pops[n] - 0.15) * 1000)},{int((t_split - pops[n] + 0.2) * 1000)})" if n == 2 else f"\\pos({x},{label_y})"
+        events.append((pops[n] + 0.15, merge, "Label", f"{{\\fad(250,200){move}}}{label}"))
+    for t, a, b in frame_slots(s, e):
+        m = ease_in_out(clamp((t - merge) / APPS_MERGE))
+        split = ease_in_out(clamp((t - t_split) / 0.35))
+        for n, (_, colour, kind) in enumerate(APPS):
+            if t <= pops[n]:
+                continue
+            p = min(1.0, (t - pops[n]) / 0.45)
+            sc, alpha = max(0.0, ease_out_back(p)) * (1 - 0.5 * m), clamp((t - pops[n]) / 0.15) * (1 - m)
+            cx = 540 + (n - 1) * APPS_GAP + (APPS_SPLIT * split if n == 2 else 0)
+            cx += (540 - cx) * m
+            size_ = APPS_T * sc
+            if size_ < 1 or alpha <= 0:
+                continue
+            events.append(drawing(a, b, colour, alpha, rrect(cx - size_ / 2, LOGO_CY - size_ / 2, size_, size_, 0.22 * size_)))
+            events += [drawing(a, b, c, alpha, path) for c, path in glyph(kind, cx, LOGO_CY, size_, colour)]
+    return events
+
+
 def italic(text):
     """*word* → Playfair Display italic in green, like the app's headings."""
     parts = text.split("*")
@@ -377,6 +595,8 @@ Style: Section,DM Sans,42,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,
 Style: Big,DM Sans,62,{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,8,40,40,30,1
 Style: Caption,DM Sans,70,{ink},{faint},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,50,50,0,1
 Style: Speed,DM Sans,{TAG_SIZE},{green},{green},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,6,0,0,0,1
+Style: Label,DM Sans,40,{ink},{ink},&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,8,0,0,0,1
+Style: Logo,DM Sans,20,{white},{white},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Title,DM Sans,86,{ink},{ink},&H00000000,&H00000000,1,0,0,0,100,100,-1,0,1,0,0,5,80,80,0,1
 Style: Sub,DM Sans,50,&H005F6A63,&H005F6A63,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
 Style: PhotoTitle,DM Sans,92,{white},{white},&H00000000,&H90000000,1,0,0,0,100,100,-1,0,1,0,3,5,80,80,0,1
@@ -404,6 +624,23 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             ty, sy = (1560, 1690) if shot["kind"] == "photo" else (880, 1060)
             events.append((s + 0.15, e, style_t, f"{{\\fad(300,0)\\pos(540,{ty})}}" + shot["title"].replace("\n", "\\N")))
             events.append((s + 0.45, e, style_s, f"{{\\fad(300,0)\\pos(540,{sy})}}" + sub))
+        if shot["kind"] == "apps":
+            events += apps_events(shot)
+        if shot["kind"] == "outro":
+            if section:                                # the last label leaves as the frame closes
+                events.append((section_start, s + OUTRO_COVER, section_style, section)); section = None
+            shown = s + OUTRO_COVER + LOGO_EXPAND - 0.1
+            sub = italic(shot["sub"]).replace("{\\c&H5B753B&}", "")
+            events.append((shown, e, "Title", f"{{\\fad(300,0)\\pos(540,{LOGO_CY + LOGO_S // 2 + 130})}}" + shot["title"]))
+            events.append((shown + 0.3, e, "Sub", f"{{\\fad(300,0)\\pos(540,{LOGO_CY + LOGO_S // 2 + 240})}}" + sub))
+            events.append((shown + 0.9, e, "Sub", f"{{\\fad(400,0)\\fs34\\pos(540,{LOGO_CY + LOGO_S // 2 + 340})}}Group 7 · HAICO 2026"))
+            events += outro_events(s, e, (STILL_W, FRAME_H) if SHOTS[i - 1]["kind"] == "still" else frame_size(SHOTS[i - 1]["src"]))
+        if shot["kind"] == "logo":
+            gone = e - LOGO_EXPAND - LOGO_REVEAL       # name and slogan leave as the icon starts to open
+            sub = italic(shot["sub"]).replace("{\\c&H5B753B&}", "")
+            events.append((s + 0.45, gone, "Title", f"{{\\fad(300,250)\\pos(540,{LOGO_CY + LOGO_S // 2 + 130})}}" + shot["title"]))
+            events.append((s + 0.75, gone, "Sub", f"{{\\fad(300,250)\\pos(540,{LOGO_CY + LOGO_S // 2 + 240})}}" + sub))
+            events += logo_events(s, e, frame_size(SHOTS[i + 1]["src"]))
         # Speed tag only while the AI is working (a sped-up wait would make the app look faster than it is).
         # Typing, scrolling and walking are sped up without a tag, as in any edit.
         speed = shot.get("speed", 1)
@@ -414,7 +651,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             events.append((t0, min(t1, e), "Speed", speed_tag(t1 - t0, f"{round(speed * 2) / 2:g}×")))
         # Narration captions: one chunk at a time in the band below the phone, each word turning
         # from grey to dark as it is (about) spoken.
-        if shot["kind"] in ("card",) or shot.get("last"):
+        if shot["kind"] in ("card", "logo") or shot.get("last"):
             t = s + LEAD
             for name, length in shot["voice"]:
                 t += length + GAP
