@@ -4,9 +4,11 @@
 // notebook as three cards (who, skills, plan), each of which the learner may rewrite, and its
 // memories grouped by day, which they may filter and delete. In development it also lists the
 // last agent runs step by step (think, search, edit, plan, finish), kept only in the page.
+// Above the notebook it shows what the learner wrote in their profile: the AI gets that with
+// every request, so it belongs to what the app knows, but it is changed in the profile.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { formatNotebook, memoryKinds, notebookMaxLength, notebookSections, parseNotebook, type AgentStep, type AgentTriggerKind, type MemoryKind, type NotebookSection } from "../contract";
+import { formatNotebook, memoryKinds, type Profile, notebookMaxLength, notebookSections, parseNotebook, type AgentStep, type AgentTriggerKind, type MemoryKind, type NotebookSection } from "../contract";
 import { forgetMemories, loadAgentMemory, saveNotebook, type ShownMemory } from "../agentMemory";
 import { useI18n } from "../preferences";
 import { BackIcon, CloseIcon } from "./Icons";
@@ -17,6 +19,8 @@ export type AgentRun = { at: number; trigger: AgentTriggerKind; summary: string;
 const kindIcons: Record<MemoryKind, string> = { note: "📝", encounter: "🔤", lesson: "🎓" };
 const sectionLabels: Record<NotebookSection, "memory.who" | "memory.skills" | "memory.plan"> = { who: "memory.who", skills: "memory.skills", plan: "memory.plan" };
 const pageSize = 10;
+// The free-text profile fields shown above the notebook, in this order.
+const profileFacts = ["note", "reason", "occupation", "nationality", "age", "feedback"] as const;
 
 // A text field as tall as its text, without a scrollbar.
 function GrowingTextarea({ value, placeholder, onChange }: { value: string; placeholder: string; onChange: (value: string) => void }) {
@@ -41,7 +45,7 @@ const withoutDate = (text: string) => text.replace(/^\d{4}-\d{2}-\d{2},?\s*/, ""
 
 const dayKey = (time: number) => new Date(time).toDateString();
 
-export function AgentMemory({ runs, onBack }: { runs: AgentRun[]; onBack: () => void }) {
+export function AgentMemory({ profile, runs, onBack }: { profile: Profile; runs: AgentRun[]; onBack: () => void }) {
   const { t, locale } = useI18n();
   const [loaded, setLoaded] = useState<{ notebook: string; memories: ShownMemory[] } | null>(null);
   // At most one card is edited at a time.
@@ -65,6 +69,7 @@ export function AgentMemory({ runs, onBack }: { runs: AgentRun[]; onBack: () => 
   const text = formatNotebook(editing ? { ...notebook, [editing.section]: editing.text } : notebook);
   const tooLong = text.length > notebookMaxLength;
 
+  const facts = profileFacts.filter((key) => profile[key]?.trim());
   const memories = (loaded?.memories ?? []).filter((memory) => filter === "all" || memory.kind === filter);
   const visible = memories.slice(0, shownCount);
   // The visible memories by day, newest day first (they come newest first).
@@ -119,6 +124,17 @@ export function AgentMemory({ runs, onBack }: { runs: AgentRun[]; onBack: () => 
 
       {!loaded ? (!error && <p className="memory-note">{t("memory.loading")}</p>) : (
         <>
+          <article className="result-card notebook-card profile-facts">
+            <div className="result-label">
+              <span>{t("memory.profile")}</span>
+              <button className="notebook-edit" type="button" onClick={onBack}>✎ {t("memory.edit")}</button>
+            </div>
+            {facts.length === 0
+              ? <p className="memory-note">{t("memory.profileEmpty")}</p>
+              : <ul className="notebook-points">{facts.map((key) => <li key={key}><b>{t(`profile.${key}`)}:</b> {profile[key].trim()}</li>)}</ul>}
+            <p className="memory-note">{t("memory.profileHint")}</p>
+          </article>
+
           <div className="memory-heading-row">
             <h2 className="memory-heading">{t("memory.notebook")}</h2>
             <span className={tooLong ? "too-long" : ""}>{t("memory.length", { count: text.length, max: notebookMaxLength })}</span>

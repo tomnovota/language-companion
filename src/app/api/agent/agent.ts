@@ -40,9 +40,9 @@ export function agentSystemPrompt(profile?: Profile) {
     ]),
     block("Notebook", [
       "The notebook goes with every AI request of the app, so it holds only what is useful and current.",
-      "- who: lasting facts about the person: life, situation, interests, upcoming events with dates. Never single visits or translations; those are memories.",
+      "- who: lasting facts about the person: life, situation, interests, upcoming events with dates. Never single visits or translations; those are memories. Not what the learner's profile already says (it goes with every request anyway).",
       "- skills: what goes well and what keeps going wrong, with short examples.",
-      "- plan: what to practise next, and when.",
+      "- plan: what to practise next, and when. After a lesson with mistakes, write here what to practise next from them (\"- 我要這個 (wǒ yào zhège), 豆漿 (dòujiāng): again soon\").",
       "Write only what the facts show. A translation shows a situation the learner met, not what they can or cannot do: never add skills or plans from it alone. No invented dates or deadlines. Leave a section alone when nothing in it changes.",
       "Write short, note-like lines (\"- 3rd tone: 少, 買 wrong, again and again\"), no full sentences, no explanations why something matters, no filler like \"as soon as possible\".",
       `The whole notebook has at most ${notebookMaxLength} characters. Merge, shorten and remove old or done things instead of only adding. edit_notebook replaces a whole section, so write the complete section.`
@@ -73,6 +73,19 @@ export function agentSystemPrompt(profile?: Profile) {
   ].join("\n\n");
 }
 
+/**
+ * The memory of a new translation: date, title and situation, and only the start of the text, so
+ * the memory screen shows a readable line, not the whole menu. The trigger text is
+ * `New translation "title": situation\nText: original text` (encounterFact in app/page.tsx).
+ */
+export function encounterMemory(triggerText: string, now: Date) {
+  const [head, ...rest] = triggerText.replace(/^New translation\s*/, "").split(/\n\s*Text:\s*/);
+  const original = rest.join(" ").replace(/\s+/g, " ").trim();
+  const excerpt = original.length > 40 ? `${original.slice(0, 39)}…` : original;
+  const fact = `${now.toISOString().slice(0, 10)}, ${head.replace(/\s+/g, " ").trim()}${excerpt ? ` (${excerpt})` : ""}`;
+  return fact.slice(0, memoryMaxLength);
+}
+
 function today(date: Date) {
   return `${date.toISOString().slice(0, 10)} (${date.toLocaleDateString("en-US", { weekday: "long" })})`;
 }
@@ -93,7 +106,7 @@ export async function runAgent(options: {
   // the lessons request alone decides whether it is worth a lesson. The activity stays for that run.
   if (trigger.kind === "encounter") {
     if (trigger.encounterId) {
-      const fact = `${now.toISOString().slice(0, 10)}, ${trigger.text.replace(/^New translation\s*/, "")}`.replace(/\s+/g, " ").slice(0, memoryMaxLength);
+      const fact = encounterMemory(trigger.text, now);
       await remember(store, { kind: "encounter", text: fact, sourceId: trigger.encounterId }, { client, unique: true }).catch((error) => {
         console.warn("The encounter was not remembered:", error instanceof Error ? error.message : error);
       });

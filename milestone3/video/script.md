@@ -1,6 +1,6 @@
 # Demo video: edit plan and narration
 
-> **The finished video is built by a script:** `milestone3/video/GROUP_7_MILESTONE_3_DEMO.mp4` (3:25).
+> **The finished video is built by a script:** `milestone3/video/GROUP_7_MILESTONE_3_DEMO.mp4` (3:16).
 > The narration text is in `build/narration.py`, and the shots (cut points, holds, speeds) are in `SHOTS` in `build/build.py`.
 > The plan below was the starting point; the build follows it with small changes, e.g. title cards for the gap and the solution.
 >

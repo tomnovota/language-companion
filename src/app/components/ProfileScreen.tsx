@@ -111,7 +111,7 @@ export function ProfileScreen({ profile, setProfile, account, agentRuns }: { pro
   // The learner's two languages are suggested at the top of both language lists.
   const pinnedLanguages = [profile.learning, profile.native].filter(Boolean);
 
-  if (memoryOpen) return <AgentMemory runs={agentRuns} onBack={() => setMemoryOpen(false)} />;
+  if (memoryOpen) return <AgentMemory profile={profile} runs={agentRuns} onBack={() => setMemoryOpen(false)} />;
 
   return (
     <section className="profile-screen">
