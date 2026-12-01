@@ -1369,13 +1369,16 @@ button.card-toggle { cursor: pointer; }
   .camera-topbar .mode-label { max-width: 84px; }
 }
 
-/* Lesson deck: the cards show only the headline, so they can be lower. The height follows the
-   free screen height (under the heading, above the dots and "My phrases"), 320px at the least. */
-.learn-home .deck { height: clamp(320px, calc(100dvh - 430px), 500px); }
-.deck { height: 400px; }
+/* Lesson deck: the cards show only the headline, so they are short, one fixed size on every
+   screen (no longer stretched to fill the free height). The "+" card keeps its title and form;
+   its explanation is left out at this size. */
+.deck, .learn-home .deck { height: 290px; }
+.deck .deck-card { gap: 10px; padding: 14px 14px 12px; }
 @container lesson-card (max-height: 380px) {
+  .lesson-hero { gap: 6px; }
   .lesson-title { font-size: 26px; -webkit-line-clamp: 3; }
-  .new-lesson-hero { gap: 6px; }
-  .new-lesson-title { font-size: 22px; }
-  .new-lesson-explain { -webkit-line-clamp: 2; font-size: 13px; }
+  .new-lesson-title { font-size: 21px; }
+  .new-lesson-explain { display: none; }
 }
+/* While the first lessons are prepared, the placeholder card has the deck's size too. */
+.learn-home .lesson-card-loading { flex: none; height: 290px; }
