@@ -284,6 +284,7 @@ export function learnSystemPrompt(profile?: Profile) {
       "If encounters is empty, choose the most useful everyday phrases for the learner's destination and reason for staying.",
       "Follow the personalisation request in learner.feedback when it applies, and stay within the learner's level when the two conflict."
     ]),
+    block("Which phrases", phraseChoiceRules("card")),
     block("Output", [
       "One JSON object: {\"cards\": […]}, with at most count cards. Each card has:",
       `- target: only the phrase in ${learning}, in the script and regional variant of that language (Traditional Chinese means Traditional characters and Taiwan usage, never Simplified), without translation or brackets. It is ${phraseRule(profile)}.`,
@@ -300,6 +301,23 @@ export function learnSystemPrompt(profile?: Profile) {
 }
 
 // ---------------------------------------------------------------- lessons
+
+// Which words and phrases are worth learning from a situation: the ones the learner can reuse in
+// many places, and the things they would really buy or do, rather than every name on a menu.
+// Shared by lessons and flashcards.
+function phraseChoiceRules(unit: "lesson" | "card") {
+  const items = unit === "lesson" ? "the phrases of a lesson" : "the cards";
+  return [
+    `Choose ${items} for how often the learner will use them again, not for how often they appear in the encounter.`,
+    "1. Reusable first: the words and patterns that work at many places of this kind. Examples in Chinese (use the equivalents of the language being learned). At a drinks shop or café: size (大杯, 中杯, 小杯), hot or iced (熱的, 冰的), ice and sugar levels (去冰 no ice, 少冰 less ice, 無糖, 半糖), takeaway or eat here (外帶, 內用), how to order (我要…, 一杯…, 一份…) and how to ask (多少錢？, 有…嗎？). At a breakfast shop or restaurant: the order pattern, portions, the main kinds of food on the menu (蛋餅, 豆漿, 飯糰), takeaway or eat here, paying. At a machine, a sign or a form: the words that come back on every machine, sign or form of that kind (single, return, change, receipt; entrance, closed, no entry; name, date, signature).",
+    "2. Then at most two specific items, and only ones the learner would likely choose: common everyday items, items that fit their profile and notes (diet, allergies, budget, interests, occupation) and the memory, and items they asked about. Never teach an item the learner should avoid (with a lactose intolerance, no cheese or milk dishes; with a vegetarian diet, no meat dishes), except as the word to recognise and avoid (牛奶 milk, 起司 cheese) when it matters for them.",
+    "3. Leave out brand and shop names, one-shop specialities, decorative names, rare or long dish names and words only this menu or sign uses, unless the learner asked about one.",
+    "At least half of the phrases come from point 1, and among them the kinds of choice the place offers (when a menu has size or temperature columns, teach the sizes or hot and iced).",
+    "A question the learner asked is a strong hint of what they care about: cover it with one or two phrases, but keep the rest of the lesson general enough for the whole situation (a question about milk-free drinks makes one phrase about milk, not a lesson only about milk).",
+    "Phrases must be natural, correct and what a local really says; the meaning must be exact (去冰 is no ice, 少冰 is less ice).",
+    "Before you answer, check every phrase against the learner's notes: drop an item they cannot or would not have (起司蛋餅, a cheese crêpe, for someone lactose intolerant) and put a reusable phrase in its place."
+  ];
+}
 
 export function lessonsSystemPrompt(profile?: Profile) {
   const native = nativeLanguageOf(profile);
@@ -335,9 +353,10 @@ export function lessonsSystemPrompt(profile?: Profile) {
       "When encounters is empty (a new learner), keep stay lessons very general, useful anywhere in the first days: greeting and thanking, saying you do not understand or asking to repeat, asking where something is, asking how much something costs. Never pick a narrow scene such as one kind of shop or one dish.",
       "Never repeat the situation of a waiting lesson, and never return two lessons about the same situation.",
       "Dismissed lessons: never suggest a topic marked known or notInterested again, nor a close variant of a notInterested one. A topic marked notNow, or removed without a reason, may come back after a few days, not on the same day.",
-      "Phrases: never use an alreadyLearned target marked got-it. Phrases marked again may come back when they fit the situation. For a new lesson, build the phrases on the encounter's original text and on what the learner asked about it.",
+      "Phrases: never use an alreadyLearned target marked got-it. Phrases marked again may come back when they fit the situation.",
       "Follow the personalisation request in learner.feedback when it applies, and stay within the learner's level."
     ]),
+    block("Which phrases", phraseChoiceRules("lesson")),
     block("Output", [
       "One JSON object: {\"lessons\": […]}. Each lesson has:",
       `- title: at most 5 words in ${native}, naming the situation as an action, with the 1 to 3 key words wrapped in single asterisks, for example "Ordering *bubble tea*". Exactly one pair of asterisks.`,
