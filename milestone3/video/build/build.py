@@ -40,7 +40,6 @@ from narration import LINES
 # kind "clip": footage. segs: (start, end) in the source; hold: source time of the still frame used
 # when the narration is longer than the footage (default: the last frame). min_speed: how far the
 # footage may be slowed down before it is held instead. dur: the shot's least length.
-# ai_wait: (source start, source end, text) of a wait for the AI; only these sped-up stretches get a speed tag.
 # kind "apps": three separate app icons (translate, chatbot, learning) that merge into the logo shot after it.
 # kind "outro": the previous still's phone frame closes back into the app icon, with the name (the last shot).
 # kind "logo": the app icon pops in with the name, then opens into the phone frame of the next shot.
@@ -64,15 +63,15 @@ SHOTS = [
     # 4. Demo: the menu
     dict(section="2 · TRANSLATE A MENU", kind="clip", src="translate.mp4", segs=[(0, 15.3)], lines=["tr1"]),
     dict(kind="clip", src="translate.mp4", segs=[(15.3, 18.4)], lines=["tr2"], hold=16.4),
-    dict(kind="clip", src="translate.mp4", segs=[(18.4, 30)], lines=["tr3"], ai_wait=(18.4, 30, "AI is reading 4 photos")),
+    dict(kind="clip", src="translate.mp4", segs=[(18.4, 30)], lines=["tr3"]),
     dict(kind="clip", src="translate.mp4", segs=[(30, 37)], lines=["tr4"], min_speed=0.8),
     dict(kind="clip", src="translate.mp4", segs=[(37, 39.8), (43, 48.5)], lines=["tr5"]),
     dict(kind="clip", src="history.mp4", segs=[(6.6, 9.0)], lines=["tips"], hold=8.2),
     dict(kind="clip", src="translate.mp4", segs=[(51, 60)], lines=["fu1"]),
-    dict(kind="clip", src="translate.mp4", segs=[(60, 67.5)], lines=["fu2"], ai_wait=(61, 65, "AI is thinking")),
+    dict(kind="clip", src="translate.mp4", segs=[(60, 67.5)], lines=["fu2"]),
     # 5. Conversate
-    dict(section="3 · CONVERSATE", kind="clip", src="conversate.mp4", segs=[(0.5, 14)], lines=["conv1"], ai_wait=(9, 13, "AI is translating")),
-    dict(kind="clip", src="conversate.mp4", segs=[(18, 29.5)], lines=["conv2"], ai_wait=(21, 25, "AI is translating")),
+    dict(section="3 · CONVERSATE", kind="clip", src="conversate.mp4", segs=[(0.5, 14)], lines=["conv1"]),
+    dict(kind="clip", src="conversate.mp4", segs=[(18, 29.5)], lines=["conv2"]),
     # 6. Saved
     dict(section="4 · SAVED", kind="clip", src="history.mp4", segs=[(9.3, 12)], lines=["his1"], min_speed=0.8),
     dict(kind="clip", src="history.mp4", segs=[(12, 19.5)], lines=["his2"]),
@@ -314,7 +313,7 @@ def ass_time(t):
 WORDS = HERE / "words"      # word timings of the narration, made by align.py (Whisper)
 UNALIGNED = set()           # lines whose captions fall back to an estimate
 CAPTION_EARLY = 0.06        # captions run this much ahead of the voice: a word that lights up late feels slow
-SMOOTH = 0.5                # 0 = fill exactly as spoken (jerky), 1 = steady pace through the chunk
+SMOOTH = 0.65               # 0 = fill exactly as spoken (jerky), 1 = steady pace through the chunk
 
 
 def file_hash(path):
@@ -381,17 +380,38 @@ def split_even(words, n):
 TAG_SIZE, TAG_MARGIN = 74, 22
 
 
-def speed_tag(length, speed):
-    """The .ass text of the speed tag shown for `length` seconds."""
+TAG_MIN = 1.4                # footage sped up this much or more gets the tag
+TAG_BRIGHT, TAG_DIM = 0x00, 0xB0     # alpha of an arrow (00 = opaque)
+
+
+def tagged(n):
+    """Whether shot n gets the speed tag."""
+    return 0 <= n < len(SHOTS) and SHOTS[n]["kind"] == "clip" and SHOTS[n].get("speed", 1) >= TAG_MIN
+
+
+def speed_tag(s, e, speed, fade_in=True, fade_out=True):
+    """The .ass text of the speed tag from s to e. The arrows pulse on one clock for the whole video,
+    so the beat does not restart when the next sped-up shot follows straight on."""
     arrow = "m 0 0 l 32 23 l 0 46"
 
     def pulse(offset):
         """An arrow going bright and dim every 0.6 s; the second one is half a beat later."""
-        ms = int(length * 1000)
-        return "".join(f"\\t({c},{c + 300},\\1a&H00&)\\t({c + 300},{c + 600},\\1a&HB0&)" for c in range(offset, ms, 600))
+        start, length = round(s * 1000), round((e - s) * 1000)
+        pos = (start - offset) % 600
+        up = pos < 300                                       # in the dim → bright half of its beat
+        frac = (pos % 300) / 300
+        a0 = round(TAG_DIM + (TAG_BRIGHT - TAG_DIM) * frac) if up else round(TAG_BRIGHT + (TAG_DIM - TAG_BRIGHT) * frac)
+        t, target = 300 - pos % 300, TAG_BRIGHT if up else TAG_DIM
+        tags = f"\\1a&H{a0:02X}&\\t(0,{t},\\1a&H{target:02X}&)"
+        while t < length:
+            target = TAG_DIM if target == TAG_BRIGHT else TAG_BRIGHT
+            tags += f"\\t({t},{t + 300},\\1a&H{target:02X}&)"
+            t += 300
+        return tags
 
-    return (f"{{\\fad(200,200)\\an9\\pos({W - TAG_MARGIN},{TAG_MARGIN})}}"
-            f"{{\\p1\\1a&HB0&{pulse(0)}}}{arrow}{{\\p0}}{{\\p1\\1a&HB0&{pulse(300)}}}{arrow}{{\\p0}}"
+    fade = f"\\fad({200 if fade_in else 0},{200 if fade_out else 0})"
+    return (f"{{{fade}\\an9\\pos({W - TAG_MARGIN},{TAG_MARGIN})}}"
+            f"{{\\p1{pulse(0)}}}{arrow}{{\\p0}}{{\\p1{pulse(300)}}}{arrow}{{\\p0}}"
             f"{{\\1a&H00&}} {speed}")
 
 
@@ -499,9 +519,9 @@ def outro_events(s, e, size):
 
 # ------------------------------------------------------------------------------------------ apps
 # "And learning the language? That happens in yet another app.": three app icons (generic, no real
-# brands) pop in; Learning arrives on "learning" and moves apart on "another"; at the end all three slide to the centre and shrink into the logo that pops in next.
+# brands) pop in, Learning on the word "learning"; at the end all three slide to the centre and shrink into the logo that pops in next.
 APPS = [("Translate", "&HA56F4A&", "camera"), ("Chatbot", "&H955B6B&", "chat"), ("Learning", "&H3A85C9&", "cap")]   # #4a6fa5 #6b5b95 #c9853a
-APPS_T, APPS_GAP, APPS_SPLIT, APPS_MERGE = 210, 290, 60, 0.5
+APPS_T, APPS_GAP, APPS_MERGE = 210, 290, 0.5
 WHITE = "&HFFFFFF&"
 
 
@@ -547,24 +567,20 @@ def apps_events(shot):
         return s + LEAD + (times[n][0] if n is not None else share * length)
 
     t_learn = max(s + 0.7, at("learning", 0.1))
-    t_split = max(t_learn + 0.45, at("another", 0.75))
     merge = e - APPS_MERGE
     pops = [s + 0.15, s + 0.4, t_learn]
     label_y = LOGO_CY + APPS_T // 2 + 34
     events = []
     for n, (label, _, _) in enumerate(APPS):
-        x = 540 + (n - 1) * APPS_GAP
-        move = f"\\move({x},{label_y},{x + APPS_SPLIT},{label_y},{int((t_split - pops[n] - 0.15) * 1000)},{int((t_split - pops[n] + 0.2) * 1000)})" if n == 2 else f"\\pos({x},{label_y})"
-        events.append((pops[n] + 0.15, merge, "Label", f"{{\\fad(250,200){move}}}{label}"))
+        events.append((pops[n] + 0.15, merge, "Label", f"{{\\fad(250,200)\\pos({540 + (n - 1) * APPS_GAP},{label_y})}}{label}"))
     for t, a, b in frame_slots(s, e):
         m = ease_in_out(clamp((t - merge) / APPS_MERGE))
-        split = ease_in_out(clamp((t - t_split) / 0.35))
         for n, (_, colour, kind) in enumerate(APPS):
             if t <= pops[n]:
                 continue
             p = min(1.0, (t - pops[n]) / 0.45)
             sc, alpha = max(0.0, ease_out_back(p)) * (1 - 0.5 * m), clamp((t - pops[n]) / 0.15) * (1 - m)
-            cx = 540 + (n - 1) * APPS_GAP + (APPS_SPLIT * split if n == 2 else 0)
+            cx = 540 + (n - 1) * APPS_GAP
             cx += (540 - cx) * m
             size_ = APPS_T * sc
             if size_ < 1 or alpha <= 0:
@@ -641,14 +657,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             events.append((s + 0.45, gone, "Title", f"{{\\fad(300,250)\\pos(540,{LOGO_CY + LOGO_S // 2 + 130})}}" + shot["title"]))
             events.append((s + 0.75, gone, "Sub", f"{{\\fad(300,250)\\pos(540,{LOGO_CY + LOGO_S // 2 + 240})}}" + sub))
             events += logo_events(s, e, frame_size(SHOTS[i + 1]["src"]))
-        # Speed tag only while the AI is working (a sped-up wait would make the app look faster than it is).
-        # Typing, scrolling and walking are sped up without a tag, as in any edit.
-        speed = shot.get("speed", 1)
-        if shot.get("ai_wait") and speed >= 1.4:
-            a, b, text = shot["ai_wait"]
-            seg_a = shot["segs"][0][0]
-            t0, t1 = s + (a - seg_a) / speed, s + (b - seg_a) / speed
-            events.append((t0, min(t1, e), "Speed", speed_tag(t1 - t0, f"{round(speed * 2) / 2:g}×")))
+        # Speed tag on every sped-up clip. Sped-up shots that follow each other form one run: the tag
+        # fades in at the start of the run and out at its end, only the number changes in between.
+        if tagged(i):
+            label = f"{round(shot['speed'] * 2) / 2:g}×"
+            events.append((s, e, "Speed", speed_tag(s, e, label, fade_in=not tagged(i - 1), fade_out=not tagged(i + 1))))
         # Narration captions: one chunk at a time in the band below the phone, each word turning
         # from grey to dark as it is (about) spoken.
         if shot["kind"] in ("card", "logo") or shot.get("last"):
@@ -702,7 +715,9 @@ def audio(total):
             labels.append(f"[a{k}]")
             k += 1
             t += length + GAP
-    voice_mix = f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:dropout_transition=0,apad=whole_dur={total:.3f},loudnorm=I=-16:TP=-1.5:LRA=7[voice]"
+    # loudnorm keeps ~3 s of look-ahead and drops it at the very end: pad 4 s more than needed
+    # (the file is cut to `total` below), or the last line of the video is cut off.
+    voice_mix = f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0:dropout_transition=0,apad=whole_dur={total + 4:.3f},loudnorm=I=-16:TP=-1.5:LRA=7[voice]"
     # Ambient sound of the intro clips, at the clips' own speed.
     amb = []
     for shot in SHOTS:
@@ -757,16 +772,14 @@ def main(start=None, end=None):
     # Captions and sound are made for the whole video (fast) and cut to the tested stretch below.
     subs = captions(full)
     print(f"Layout: phone frame y={FRAME_TOP}..{FRAME_TOP + FRAME_H} (height {FRAME_H}), captions centred at y={CAPTION_Y}, DM Sans Bold 70, grey -> dark word by word, no overlap")
-    for _, shot in picked:
-        if shot.get("ai_wait"):
-            a, b, text = shot["ai_wait"]
-            t0 = shot["start"] + (a - shot["segs"][0][0]) / shot["speed"]
-            print(f"Speed tag (top right corner, arrows + speed) at {t0:5.1f}s for {(b - a) / shot['speed']:.1f}s: {round(shot['speed'] * 2) / 2:g}× speed · {text}")
+    sped = [i for i, _ in picked if tagged(i)]
+    print(f"Speed tags: {len(sped)} sped-up shots ({', '.join(f'{i:02d}' for i in sped)}), arrows + speed in the top right corner")
     if UNALIGNED:
         print(f"Captions: word timing ESTIMATED for {len(UNALIGNED)} lines (run align.py): {', '.join(sorted(UNALIGNED))}")
     else:
         print(f"Captions: word timing measured (Whisper) for all {len(LINES)} lines")
     sound = audio(full)
+    print(f"Audio: {duration(sound):.1f} s for {full:.1f} s of video" + ("" if duration(sound) >= full - 0.1 else "  <-- TOO SHORT, the end is cut off"))
     # The subtitles filter resolves the .ass path relative to the working directory. For a test of a
     # later stretch the frames are shifted to their real time for the captions, then back to 0.
     subtitles = f"subtitles=captions.ass:fontsdir={FONTS}"
