@@ -4,11 +4,12 @@
 import { NextResponse } from "next/server";
 import { photoBucket } from "../../supabaseClient";
 import { createAdminClient, createUserClient } from "../../supabaseServer";
+import { translateForRequest } from "../../i18n/server";
 
 export async function DELETE() {
   try {
     const { data: { user } } = await createUserClient().auth.getUser();
-    if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+    if (!user) return NextResponse.json({ error: translateForRequest("errors.signInAgain") }, { status: 401 });
 
     const admin = createAdminClient();
     // The photos are not part of the database, so they are removed first, page by page.

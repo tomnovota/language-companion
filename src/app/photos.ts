@@ -1,8 +1,11 @@
 // Photos taken or chosen by the learner, prepared for the AI and for the saved history.
 
-// Longer side of a photo in pixels. Phone photos are scaled down to this before use,
-// which keeps them small and cheap to send to the AI while the text stays readable.
-const maxPhotoSize = 1600;
+import { translateNow } from "./preferences";
+
+// Longer side of a photo in pixels. Phone photos are scaled down to this before use, which keeps
+// them small (about 1 MB) while small menu text stays readable. 2048 is the most the AI looks at
+// in its high-detail mode, so a larger photo would cost more without reading any better.
+const maxPhotoSize = 2048;
 
 // Draws an image or a video frame onto a canvas, scaled down to maxPhotoSize,
 // and returns it as a JPEG data URL ("data:image/jpeg;base64,...").
@@ -25,11 +28,35 @@ export function readPhotoFile(file: File) {
       URL.revokeObjectURL(url);
     };
     image.onerror = () => {
-      reject(new Error("This file could not be opened as a photo."));
+      reject(new Error(translateNow("errors.photoFile")));
       URL.revokeObjectURL(url);
     };
     image.src = url;
   });
+}
+
+/**
+ * A still photo from the camera (a Blob) as a resized JPEG. The browser turns it the right way up
+ * from its EXIF data; some phones still hand over a landscape picture for a portrait viewfinder,
+ * and that one is turned a quarter to the right.
+ */
+export async function photoFromBlob(blob: Blob, portrait: boolean) {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const { width, height } = bitmap;
+    if (!portrait || height >= width) return toResizedJpeg(bitmap, width, height);
+    const scale = Math.min(1, maxPhotoSize / width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(height * scale);
+    canvas.height = Math.round(width * scale);
+    const context = canvas.getContext("2d");
+    context?.translate(canvas.width, 0);
+    context?.rotate(Math.PI / 2);
+    context?.drawImage(bitmap, 0, 0, canvas.height, canvas.width);
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    bitmap.close();
+  }
 }
 
 // Longer side of the small previews kept with saved encounters and questions. The full photos are

@@ -11,8 +11,9 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CardStatus, Encounter } from "./contract";
-import { forToday, initialProfile, parseStoredData, stringifyData, upgradeEncounter, type AppData } from "./state";
+import { initialProfile, parseStoredData, stringifyData, upgradeEncounter, type AppData } from "./state";
 import { photoBucket } from "./supabaseClient";
+import { translateNow } from "./preferences";
 
 export type SyncStatus = "saved" | "saving" | "offline";
 
@@ -126,7 +127,7 @@ export class CloudSync {
   /** The user's data from the database; null for a new account that has nothing saved yet. */
   async loadRemote(): Promise<AppData | null> {
     const [profileResult, encounterResult, cardResult] = await Promise.all([
-      this.supabase.from("profiles").select("profile, categories, reviewed, reviewed_date").eq("user_id", this.userId).maybeSingle(),
+      this.supabase.from("profiles").select("profile, categories").eq("user_id", this.userId).maybeSingle(),
       this.supabase.from("encounters").select("data").eq("user_id", this.userId).order("created_at", { ascending: false }),
       this.supabase.from("cards").select("id, target, meaning, pronunciation, context, status, marked_at").eq("user_id", this.userId)
     ]);
@@ -141,16 +142,14 @@ export class CloudSync {
       if (row.status) cardStatus[row.id] = row.status as CardStatus;
       if (row.marked_at) cardMarkedAt[row.id] = Number(row.marked_at);
     }
-    return forToday({
+    return {
       profile: { ...initialProfile, ...(profileResult.data.profile as object) },
       categories: profileResult.data.categories ?? [],
       encounters: (encounterResult.data ?? []).map((row) => upgradeEncounter(row.data as Encounter)),
       cards: cardRows.map(({ id, target, meaning, pronunciation, context }) => ({ id, target, meaning, pronunciation, context })),
       cardStatus,
-      cardMarkedAt,
-      reviewed: profileResult.data.reviewed ?? 0,
-      reviewedDate: profileResult.data.reviewed_date ?? ""
-    });
+      cardMarkedAt
+    };
   }
 
   /** The database copy with the changes not sent yet (made offline or just now) applied on top. */
@@ -158,7 +157,7 @@ export class CloudSync {
     if (!local) return remote;
     const result: AppData = { ...remote };
     if (this.outbox.profile) {
-      Object.assign(result, { profile: local.profile, categories: local.categories, reviewed: local.reviewed, reviewedDate: local.reviewedDate });
+      Object.assign(result, { profile: local.profile, categories: local.categories });
     }
     const encounters = new Map(remote.encounters.map((item) => [item.id, item]));
     for (const [id, op] of Object.entries(this.outbox.encounters)) {
@@ -184,7 +183,7 @@ export class CloudSync {
       if (local.cardMarkedAt[id]) result.cardMarkedAt[id] = local.cardMarkedAt[id];
     }
     result.cards = Array.from(cards.values()).sort((a, b) => cardIdOrder(a.id) - cardIdOrder(b.id));
-    return forToday(result);
+    return result;
   }
 
   // ------------------------------------------------------------ app → database
@@ -201,7 +200,7 @@ export class CloudSync {
   /** Notes what changed between two versions of the data. The screens never mutate objects, so a changed item is a new object. */
   track(previous: AppData, next: AppData) {
     let changed = false;
-    if (previous.profile !== next.profile || previous.categories !== next.categories || previous.reviewed !== next.reviewed || previous.reviewedDate !== next.reviewedDate) {
+    if (previous.profile !== next.profile || previous.categories !== next.categories) {
       this.outbox.profile = { kind: "upsert" };
       changed = true;
     }
@@ -274,8 +273,6 @@ export class CloudSync {
           user_id: this.userId,
           profile: data.profile,
           categories: data.categories,
-          reviewed: data.reviewed,
-          reviewed_date: data.reviewedDate,
           updated_at: new Date().toISOString()
         });
         if (error) throw new Error(error.message);
@@ -353,7 +350,7 @@ export async function uploadPhoto(supabase: SupabaseClient, userId: string, data
   const blob = await (await fetch(dataUrl)).blob();
   const path = `${userId}/${crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from(photoBucket).upload(path, blob, { contentType: "image/jpeg" });
-  if (error) throw new Error("The photo could not be uploaded. Please check your connection and try again.");
+  if (error) throw new Error(translateNow("errors.photoUpload"));
   return path;
 }
 

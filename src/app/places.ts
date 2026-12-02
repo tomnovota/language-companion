@@ -1,6 +1,7 @@
 // Languages and countries offered in the profile and the Translate language picker, with the
-// flag shown next to each. The language names are what the model receives, so they stay plain
-// English names ("Chinese (Traditional)", not "繁體中文").
+// flag shown next to each. The language names are what is stored and what the model receives, so
+// they stay plain English names ("Chinese (Traditional)", not "繁體中文"); the screens show them in
+// the interface language with languageLabel() and countryLabel(), from the browser's Intl data.
 
 /** Flag emoji of an ISO 3166-1 alpha-2 country code ("TW" → 🇹🇼). */
 export function flagOf(countryCode: string) {
@@ -11,6 +12,8 @@ export function flagOf(countryCode: string) {
 
 export type LanguageInfo = {
   name: string;
+  /** BCP 47 code, used to name the language in the interface language. */
+  code: string;
   /** Short label for the language chip on the Translate screen. */
   short: string;
   /** Country whose flag stands for the language. */
@@ -20,41 +23,41 @@ export type LanguageInfo = {
 };
 
 export const languageList: LanguageInfo[] = [
-  { name: "Arabic", short: "AR", flagCountry: "SA", endonym: "العربية" },
-  { name: "Bengali", short: "BN", flagCountry: "BD", endonym: "বাংলা" },
-  { name: "Cantonese", short: "粵", flagCountry: "HK", endonym: "廣東話" },
-  { name: "Chinese (Simplified)", short: "简中", flagCountry: "CN", endonym: "简体中文" },
-  { name: "Chinese (Traditional)", short: "繁中", flagCountry: "TW", endonym: "繁體中文" },
-  { name: "Czech", short: "CS", flagCountry: "CZ", endonym: "Čeština" },
-  { name: "Danish", short: "DA", flagCountry: "DK", endonym: "Dansk" },
-  { name: "Dutch", short: "NL", flagCountry: "NL", endonym: "Nederlands" },
-  { name: "English", short: "EN", flagCountry: "GB", endonym: "English" },
-  { name: "Filipino", short: "FIL", flagCountry: "PH", endonym: "Filipino" },
-  { name: "Finnish", short: "FI", flagCountry: "FI", endonym: "Suomi" },
-  { name: "French", short: "FR", flagCountry: "FR", endonym: "Français" },
-  { name: "German", short: "DE", flagCountry: "DE", endonym: "Deutsch" },
-  { name: "Greek", short: "EL", flagCountry: "GR", endonym: "Ελληνικά" },
-  { name: "Hebrew", short: "HE", flagCountry: "IL", endonym: "עברית" },
-  { name: "Hindi", short: "HI", flagCountry: "IN", endonym: "हिन्दी" },
-  { name: "Hungarian", short: "HU", flagCountry: "HU", endonym: "Magyar" },
-  { name: "Indonesian", short: "ID", flagCountry: "ID", endonym: "Bahasa Indonesia" },
-  { name: "Italian", short: "IT", flagCountry: "IT", endonym: "Italiano" },
-  { name: "Japanese", short: "日本語", flagCountry: "JP", endonym: "日本語" },
-  { name: "Korean", short: "한국어", flagCountry: "KR", endonym: "한국어" },
-  { name: "Malay", short: "MS", flagCountry: "MY", endonym: "Bahasa Melayu" },
-  { name: "Norwegian", short: "NO", flagCountry: "NO", endonym: "Norsk" },
-  { name: "Persian", short: "FA", flagCountry: "IR", endonym: "فارسی" },
-  { name: "Polish", short: "PL", flagCountry: "PL", endonym: "Polski" },
-  { name: "Portuguese", short: "PT", flagCountry: "PT", endonym: "Português" },
-  { name: "Romanian", short: "RO", flagCountry: "RO", endonym: "Română" },
-  { name: "Russian", short: "RU", flagCountry: "RU", endonym: "Русский" },
-  { name: "Slovak", short: "SK", flagCountry: "SK", endonym: "Slovenčina" },
-  { name: "Spanish", short: "ES", flagCountry: "ES", endonym: "Español" },
-  { name: "Swedish", short: "SV", flagCountry: "SE", endonym: "Svenska" },
-  { name: "Thai", short: "ไทย", flagCountry: "TH", endonym: "ไทย" },
-  { name: "Turkish", short: "TR", flagCountry: "TR", endonym: "Türkçe" },
-  { name: "Ukrainian", short: "UK", flagCountry: "UA", endonym: "Українська" },
-  { name: "Vietnamese", short: "VI", flagCountry: "VN", endonym: "Tiếng Việt" }
+  { name: "Arabic", code: "ar", short: "AR", flagCountry: "SA", endonym: "العربية" },
+  { name: "Bengali", code: "bn", short: "BN", flagCountry: "BD", endonym: "বাংলা" },
+  { name: "Cantonese", code: "yue", short: "粵", flagCountry: "HK", endonym: "廣東話" },
+  { name: "Chinese (Simplified)", code: "zh-Hans", short: "简中", flagCountry: "CN", endonym: "简体中文" },
+  { name: "Chinese (Traditional)", code: "zh-Hant", short: "繁中", flagCountry: "TW", endonym: "繁體中文" },
+  { name: "Czech", code: "cs", short: "CS", flagCountry: "CZ", endonym: "Čeština" },
+  { name: "Danish", code: "da", short: "DA", flagCountry: "DK", endonym: "Dansk" },
+  { name: "Dutch", code: "nl", short: "NL", flagCountry: "NL", endonym: "Nederlands" },
+  { name: "English", code: "en", short: "EN", flagCountry: "GB", endonym: "English" },
+  { name: "Filipino", code: "fil", short: "FIL", flagCountry: "PH", endonym: "Filipino" },
+  { name: "Finnish", code: "fi", short: "FI", flagCountry: "FI", endonym: "Suomi" },
+  { name: "French", code: "fr", short: "FR", flagCountry: "FR", endonym: "Français" },
+  { name: "German", code: "de", short: "DE", flagCountry: "DE", endonym: "Deutsch" },
+  { name: "Greek", code: "el", short: "EL", flagCountry: "GR", endonym: "Ελληνικά" },
+  { name: "Hebrew", code: "he", short: "HE", flagCountry: "IL", endonym: "עברית" },
+  { name: "Hindi", code: "hi", short: "HI", flagCountry: "IN", endonym: "हिन्दी" },
+  { name: "Hungarian", code: "hu", short: "HU", flagCountry: "HU", endonym: "Magyar" },
+  { name: "Indonesian", code: "id", short: "ID", flagCountry: "ID", endonym: "Bahasa Indonesia" },
+  { name: "Italian", code: "it", short: "IT", flagCountry: "IT", endonym: "Italiano" },
+  { name: "Japanese", code: "ja", short: "日本語", flagCountry: "JP", endonym: "日本語" },
+  { name: "Korean", code: "ko", short: "한국어", flagCountry: "KR", endonym: "한국어" },
+  { name: "Malay", code: "ms", short: "MS", flagCountry: "MY", endonym: "Bahasa Melayu" },
+  { name: "Norwegian", code: "no", short: "NO", flagCountry: "NO", endonym: "Norsk" },
+  { name: "Persian", code: "fa", short: "FA", flagCountry: "IR", endonym: "فارسی" },
+  { name: "Polish", code: "pl", short: "PL", flagCountry: "PL", endonym: "Polski" },
+  { name: "Portuguese", code: "pt", short: "PT", flagCountry: "PT", endonym: "Português" },
+  { name: "Romanian", code: "ro", short: "RO", flagCountry: "RO", endonym: "Română" },
+  { name: "Russian", code: "ru", short: "RU", flagCountry: "RU", endonym: "Русский" },
+  { name: "Slovak", code: "sk", short: "SK", flagCountry: "SK", endonym: "Slovenčina" },
+  { name: "Spanish", code: "es", short: "ES", flagCountry: "ES", endonym: "Español" },
+  { name: "Swedish", code: "sv", short: "SV", flagCountry: "SE", endonym: "Svenska" },
+  { name: "Thai", code: "th", short: "ไทย", flagCountry: "TH", endonym: "ไทย" },
+  { name: "Turkish", code: "tr", short: "TR", flagCountry: "TR", endonym: "Türkçe" },
+  { name: "Ukrainian", code: "uk", short: "UK", flagCountry: "UA", endonym: "Українська" },
+  { name: "Vietnamese", code: "vi", short: "VI", flagCountry: "VN", endonym: "Tiếng Việt" }
 ];
 
 const languageByName = new Map(languageList.map((language) => [language.name, language]));
@@ -67,6 +70,31 @@ export function languageInfo(name: string): LanguageInfo | undefined {
 export function languageFlag(name: string) {
   const info = languageByName.get(name);
   return info ? flagOf(info.flagCountry) : "🌐";
+}
+
+// Intl.DisplayNames per interface language and kind, created once.
+const displayNames = new Map<string, Intl.DisplayNames | null>();
+function namesOf(locale: string, type: "language" | "region") {
+  const key = `${locale}:${type}`;
+  if (!displayNames.has(key)) {
+    try {
+      displayNames.set(key, new Intl.DisplayNames([locale], { type, fallback: "none" }));
+    } catch {
+      displayNames.set(key, null); // an old browser without Intl.DisplayNames shows the English names
+    }
+  }
+  return displayNames.get(key) ?? null;
+}
+
+/**
+ * A language of the list ("Chinese (Traditional)") named in the interface language `locale`
+ * ("čínština (tradiční)", "中文（繁體）"). English, and names outside the list, stay as they are.
+ */
+export function languageLabel(name: string, locale: string) {
+  const info = languageByName.get(name);
+  if (!info || locale === "en") return name;
+  const label = namesOf(locale, "language")?.of(info.code);
+  return label ? label.charAt(0).toLocaleUpperCase(locale) + label.slice(1) : name;
 }
 
 /** [ISO code, English name] of the countries offered as destinations. */
@@ -94,6 +122,13 @@ export const countryList: CountryInfo[] = countryEntries.map(([code, name]) => (
 
 const countryByName = new Map(countryList.map((country) => [country.name.toLowerCase(), country]));
 
+/** A destination country ("Taiwan") named in the interface language `locale`. */
+export function countryLabel(name: string, locale: string) {
+  const info = countryByName.get(name.trim().toLowerCase());
+  if (!info || locale === "en") return name;
+  return namesOf(locale, "region")?.of(info.code) ?? name;
+}
+
 /** Flag of a country by its name, or a globe for a country outside the list (typed by hand earlier). */
 export function countryFlag(name: string) {
   const info = countryByName.get(name.trim().toLowerCase());
@@ -104,11 +139,12 @@ export function countryFlag(name: string) {
 
 /**
  * Levels offered in the profile, from no knowledge at all. `value` is stored and sent to the
- * model, so it has to be self-explanatory; `label` is the short name on the level buttons.
+ * model, so it stays English and self-explanatory; the short name on the level buttons and the
+ * hint under the axis are the messages "level.<step>" and "level.<step>.hint" (app/i18n).
  */
 export const languageLevels = [
-  { value: "Absolute beginner", label: "None", step: "0", hint: "I don't know the language at all yet" },
-  { value: "Beginner", label: "Beginner", step: "1", hint: "A few words and greetings" },
-  { value: "Intermediate", label: "Intermediate", step: "2", hint: "Simple everyday conversations" },
-  { value: "Advanced", label: "Advanced", step: "3", hint: "Most situations, with some gaps" }
+  { value: "Absolute beginner", step: 0 },
+  { value: "Beginner", step: 1 },
+  { value: "Intermediate", step: 2 },
+  { value: "Advanced", step: 3 }
 ] as const;

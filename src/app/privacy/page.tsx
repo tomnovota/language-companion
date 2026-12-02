@@ -1,36 +1,43 @@
 import type { Metadata } from "next";
+import { translate, translateParts, type MessageKey } from "../i18n";
+import { requestLocale } from "../i18n/server";
 
 export const metadata: Metadata = { title: "Privacy · Language Companion" };
 
-// A short, plain statement of what the app stores and who processes it.
+// A short, plain statement of what the app stores and who processes it, in the interface language.
 export default function PrivacyPage() {
+  const locale = requestLocale();
+  const t = (key: MessageKey) => translate(locale, key);
+  // A processor's sentence with its name in bold.
+  const processor = (key: MessageKey, name: string) => translateParts(locale, key, { name: <strong key="name">{name}</strong> });
+  const deletePath = <strong key="path">{`${t("profile.title")} → ${t("profile.account")} → ${t("profile.deleteAccount")}`}</strong>;
   return (
     <main className="app-shell">
       <div className="phone-frame">
-        <header className="topbar"><a className="brand" href="/">Language Companion</a></header>
+        <header className="topbar"><a className="brand" href="/">{t("app.name")}</a></header>
         <article className="content privacy-page">
-          <p className="eyebrow">PRIVACY</p>
-          <h2>What we store and why</h2>
-          <p>Language Companion is a student project of National Taiwan University. To use it you sign in with your Google account; the app receives your name, email address and profile picture from Google and uses only the email address, to identify your account.</p>
-          <h3>What is saved to your account</h3>
+          <p className="eyebrow">{t("privacy.eyebrow").toLocaleUpperCase(locale)}</p>
+          <h2>{t("privacy.title")}</h2>
+          <p>{t("privacy.intro")}</p>
+          <h3>{t("privacy.savedTitle")}</h3>
           <ul>
-            <li>Your profile settings (languages, destination, level and the optional personal details you enter).</li>
-            <li>Your encounters: translated texts and photos, the follow-up questions you asked, and Talk conversations.</li>
-            <li>Your learning cards and how you marked them.</li>
-            <li>How many AI requests you made each day, to keep the service within its limits.</li>
+            <li>{t("privacy.saved1")}</li>
+            <li>{t("privacy.saved2")}</li>
+            <li>{t("privacy.saved3")}</li>
+            <li>{t("privacy.saved4")}</li>
           </ul>
-          <p>A copy of the same data is kept in your browser, so the app opens quickly and works with a weak connection. Signing out removes it from the browser.</p>
-          <h3>Who processes it</h3>
+          <p>{t("privacy.browserCopy")}</p>
+          <h3>{t("privacy.processorsTitle")}</h3>
           <ul>
-            <li><strong>Google</strong> confirms who you are when you sign in.</li>
-            <li><strong>Supabase</strong> stores the account, the data and the photos.</li>
-            <li><strong>OpenAI</strong> receives the text, photos and profile details of each request to produce the translation, answer or cards. It is not used to identify you.</li>
-            <li><strong>Vercel</strong> hosts the app.</li>
+            <li>{processor("privacy.google", "Google")}</li>
+            <li>{processor("privacy.supabase", "Supabase")}</li>
+            <li>{processor("privacy.openai", "OpenAI")}</li>
+            <li>{processor("privacy.vercel", "Vercel")}</li>
           </ul>
-          <p>Photos may show other people or personal documents: please take photos only of what you are allowed to share.</p>
-          <h3>Your choices</h3>
-          <p>You can delete single encounters and cards at any time. <strong>Profile → Account → Delete account and data</strong> removes your account, all your data and all your photos permanently.</p>
-          <p><a href="/">← Back to the app</a></p>
+          <p>{t("privacy.photos")}</p>
+          <h3>{t("privacy.choicesTitle")}</h3>
+          <p>{translateParts(locale, "privacy.choices", { path: deletePath })}</p>
+          <p><a href="/">{t("privacy.back")}</a></p>
         </article>
       </div>
     </main>
