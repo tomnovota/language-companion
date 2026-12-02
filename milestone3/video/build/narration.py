@@ -17,7 +17,7 @@ LINES = {
     "gt2": "but one photo at a time, cramped, and nothing is kept for later.",
     "gap": "And learning the language? That happens in yet another app.",
     # 3. The solution
-    "sol": "Language Companion: help now, practice later.",
+    "sol": "Language Companion: help now, ready for next time.",
     "set1": "It starts with you.",
     "set2": "Your languages, your level,",
     "set3": "and anything that matters, like being lactose intolerant.",
