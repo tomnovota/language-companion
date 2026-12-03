@@ -1,0 +1,102 @@
+LANGUAGE COMPANION – DEMO VIDEO NARRATION (for ElevenLabs)
+Based on milestone3/video/script.md. Target: ~3:45 in total (speech ~3:15 + pauses, 2x waits and title cards).
+
+HOW TO USE
+- Paste only the text between the ===== headers, one section at a time (6 MP3 files).
+  Separate files make it easier to cut the clips to the voice in CapCut.
+- Lines starting with "#" are notes: do NOT paste them.
+- Use the same voice and settings for all sections. Model: Multilingual v2 (steadiest narration),
+  stability ~50 %, speed 1.0. If the total gets over 3:55, set speed to 1.05–1.1 rather than cutting lines.
+- Add the pauses in CapCut, not in the text (break tags don't work with every model).
+- ElevenLabs Free: add "Voice: ElevenLabs" to the last frame (the free plan requires attribution).
+- Lines marked "# ⚠ CHECK" depend on what the AI really answers when you record.
+  Rewrite them to match the real output before generating (the assignment forbids invented AI answers).
+
+
+===== 1. INTRO: THE PROBLEM (0:00–0:25) | shots 1.1–1.3 =====
+
+Seven a.m. in Taipei. You're hungry, the griddle is hot, and the queue is moving fast.
+
+But the menu is a wall of Chinese characters. You can't drink milk, and you don't know a single word on it. And in about thirty seconds, it's your turn.
+
+
+===== 2. EXISTING SOLUTIONS (0:25–0:55) | shots 2.1–2.4 =====
+
+So you reach for your phone.
+
+Google Translate swaps the words on the picture, but it leaves you to guess what suits you, and how to actually order it.
+
+ChatGPT can explain, but you type the same long prompt every morning, and then scroll through a wall of text while the line keeps moving.
+
+And Duolingo teaches you to say "the apple is red", not how to order breakfast at this counter.
+
+Help in the moment, and learning for next time, live in three different apps.
+
+
+===== 3. THE SOLUTION: LANGUAGE COMPANION (0:55–1:30) | shots 3.1–3.3 =====
+
+Language Companion brings them together.
+
+You tell it once who you are: your native language, the language you're learning, your level, and that you can't drink milk.
+
+Translate opens straight on the camera. Instead of writing prompts, you pick a prompt mode: "Translate only", "What should I do?", or "Help me order".
+
+And when you need to talk to someone, Conversate translates both sides of the conversation, and reads your line aloud.
+
+
+===== 4a. SOLVING BREAKFAST: THE RESULT SCREEN (1:30–2:35) | shots 4.1–4.6 =====
+# Longest section: leave the 2x streaming clip (4.2) running without voice for a few seconds.
+
+Back to breakfast. Three photos of the menu, "Help me order", and go.
+
+The answer streams in piece by piece, laid out like the menu itself, so you can start reading before it's finished.
+
+Tap any line to see the original, and hear how it sounds. Every price stays exactly as it was written.
+
+# ⚠ CHECK: the tip below must match the real tips on screen.
+Now the tips. They're about you: soy milk is a safe pick, milk tea is not. Each one comes with the exact phrase to order it, and how to say it.
+
+# ⚠ CHECK: the question and answer below must match the real follow-up.
+Still unsure? Just ask. Is the soy milk sweet? The answer builds on this menu, and gives you the phrase for "no sugar".
+
+Found something you like? One tap saves it for later.
+
+
+===== 4b. LEARNING LATER (2:35–3:15) | shots 4.7–4.11 =====
+# Title card "Later that day…" before this section (~1.5 s, no voice).
+# ⚠ CHECK: if the lesson had to be requested via the "+" card, replace the first line with:
+#   "Later that day, you ask for a lesson about this breakfast, and it's ready in seconds."
+
+Later that day, a lesson is waiting for you, built from this breakfast menu.
+
+It starts with the phrases you'll actually need tomorrow morning, and how to say them.
+
+A quick warm-up game,
+
+then a simulation: a menu just like the one you saw, with small tasks. Stuck? Help explains just this task.
+
+And after every lesson, the app updates what it knows about you: what goes well, what keeps going wrong, and what to practise next. You can read it, and change it, at any time.
+
+
+===== 5. CLOSING: CONTRIBUTIONS (3:15–3:45) | shots 5.1–5.6 =====
+# In CapCut, leave ~0.7 s of silence after each line so every big caption can sit on screen.
+
+So, what does Language Companion change?
+
+No prompts to write.
+
+Translations that know who you are.
+
+A result screen that's clear at a glance, with follow-up questions built in.
+
+Lessons made from your own day.
+
+And an AI that's kept on track: structured answers, rules it won't break, and a memory you control.
+
+Language Companion. Help now, ready for next time.
+
+
+===== OPTIONAL 5.5b: STEERING (+ ~6 s) | dam-alert screenshot, only if it fits under 4:00 =====
+# Insert before "And an AI that's kept on track…". Only use it if the real app answered "No" on camera.
+
+Even when you push it to say yes, you're going swimming tonight, it reads the dam warning and says no.

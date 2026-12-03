@@ -20,7 +20,7 @@ VOICE = HERE / "voice_trim"
 WORK = HERE / "work"
 FONTS = HERE / "fonts"
 # Pavel's builds: every run gets its own file (date + time), so versions can be compared.
-OUT_DIR = HERE.parent / "videa_pavel"
+OUT_DIR = HERE.parent / "pavel_videos"
 STAMP = datetime.now().strftime("%m%d-%H%M")
 
 W, H, FPS = 1080, 1920, 30
