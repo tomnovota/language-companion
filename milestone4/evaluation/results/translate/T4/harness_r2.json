@@ -1,0 +1,357 @@
+{
+  "case": "T4",
+  "condition": "harness",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:14.513Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 3032,
+      "cached": 2688,
+      "out": 1527,
+      "s": 10.2
+    }
+  ],
+  "raw": "{\"title\":\"Cafe drink menu\",\"situation\":\"menu\",\"layout\":\"menu\",\"pieces\":[{\"role\":\"title\",\"original\":\"Let’s Café\",\"translation\":\"Let’s Café\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"葡萄蘋果品東東里\",\"translation\":\"Grape, red apple, and Dongding oolong\",\"value\":\"130\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"檸檬綠茶單品西里里\",\"translation\":\"Lemon green tea single-origin coffee bean drink\",\"value\":\"130\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"咖啡Q凍拿鐵\",\"translation\":\"Coffee jelly latte\",\"value\":\"75\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"高蛋白厚卡咖啡\",\"translation\":\"High-protein thick latte coffee\",\"value\":\"85\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"厚奶拿鐵\",\"translation\":\"Rich milk latte\",\"value\":\"65 85\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"生椰美式\",\"translation\":\"Coconut Americano\",\"value\":\"75\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"阿里山優遊吧斯綜合美式\",\"translation\":\"Alishan Yuyupas blended Americano\",\"value\":\"65 80\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"阿里山優遊吧斯綜合拿鐵\",\"translation\":\"Alishan Yuyupas blended latte\",\"value\":\"75 90\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"單品美式\",\"translation\":\"Single-origin Americano\",\"value\":\"60 80 100\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"單品拿鐵\",\"translation\":\"Single-origin latte\",\"value\":\"70 90 110\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"經典美式\",\"translation\":\"Classic Americano\",\"value\":\"25 35 45 60\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"經典拿鐵\",\"translation\":\"Classic latte\",\"value\":\"35 45 55 70\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"特濃美式\",\"translation\":\"Strong Americano\",\"value\":\"55 65\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"特濃拿鐵\",\"translation\":\"Strong latte\",\"value\":\"65 80\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"卡布奇諾\",\"translation\":\"Cappuccino\",\"value\":\"60\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燕麥奶拿鐵\",\"translation\":\"Oat milk latte\",\"value\":\"75\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"慢煮焦糖拿鐵\",\"translation\":\"Slow-brew caramel latte\",\"value\":\"65\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"經典巧克力份\",\"translation\":\"Classic chocolate milk\",\"value\":\"65 65\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鮮乳坊拿鐵\",\"translation\":\"Fresh milk latte\",\"value\":\"75\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"經典冰磚拿鐵\",\"translation\":\"Classic iced cube latte\",\"value\":\"80\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"義式濃縮/美好分享壺\",\"translation\":\"Espresso / good-sharing pot\",\"value\":\"35 280\",\"group\":1,\"align\":\"start\"},{\"role\":\"title\",\"original\":\"Let’s Tea\",\"translation\":\"Let’s Tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"唐寧經典伯爵茶\",\"translation\":\"Twinings classic Earl Grey tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"唐寧伯爵奶茶\",\"translation\":\"Twinings Earl Grey milk tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"四季春青茶\",\"translation\":\"Four Seasons spring green tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"仙女紅茶\",\"translation\":\"Black tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"仙女醇奶茶\",\"translation\":\"Milk tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"焙茶拿鐵\",\"translation\":\"Hojicha latte\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"厚濃抹茶拿鐵\",\"translation\":\"Rich matcha latte\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"好喝奶茶\",\"translation\":\"Tasty milk tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"金桔檸檬檸檬\",\"translation\":\"Kumquat lemonade\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"柳丁橙柚綠/芭C檸檬\",\"translation\":\"Orange and pomelo green tea / basil lemon\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"白蘭青茶/杏仁凍青茶\",\"translation\":\"White orchid green tea / green tea with almond jelly\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"泰式奶茶\",\"translation\":\"Thai milk tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"黑糖QQ撞奶\",\"translation\":\"Brown sugar QQ milk\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"冰冰仙草蜜\",\"translation\":\"Iced grass jelly and honey\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒燒仙草\",\"translation\":\"Hot grass jelly\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"芝麻糊\",\"translation\":\"Black sesame soup\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"能量仙女紅\",\"translation\":\"Red Bull black tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"note\",\"original\":\"自備飲料杯省五元\",\"translation\":\"Bring your own drink cup and save NT$5\",\"value\":\"\",\"group\":3,\"align\":\"center\"}],\"whatToDo\":\"- ✅ **經典美式** is a safe choice if you want coffee without milk. I do **not** see a dairy-free milk option, so **avoid latte / milk tea** if you need to skip dairy.\\n- ⚠️ **能量仙女紅** has Red Bull, so check first if you want caffeine.\\n- **我要一杯經典美式。** [wǒ yào yī bēi jīng diǎn měi shì] = “I’d like one classic Americano.”\"}",
+  "parsed": {
+    "title": "Cafe drink menu",
+    "situation": "menu",
+    "layout": "menu",
+    "pieces": [
+      {
+        "role": "title",
+        "original": "Let’s Café",
+        "translation": "Let’s Café",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "葡萄蘋果品東東里",
+        "translation": "Grape, red apple, and Dongding oolong",
+        "value": "130",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "檸檬綠茶單品西里里",
+        "translation": "Lemon green tea single-origin coffee bean drink",
+        "value": "130",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "咖啡Q凍拿鐵",
+        "translation": "Coffee jelly latte",
+        "value": "75",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "高蛋白厚卡咖啡",
+        "translation": "High-protein thick latte coffee",
+        "value": "85",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "厚奶拿鐵",
+        "translation": "Rich milk latte",
+        "value": "65 85",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "生椰美式",
+        "translation": "Coconut Americano",
+        "value": "75",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "阿里山優遊吧斯綜合美式",
+        "translation": "Alishan Yuyupas blended Americano",
+        "value": "65 80",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "阿里山優遊吧斯綜合拿鐵",
+        "translation": "Alishan Yuyupas blended latte",
+        "value": "75 90",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "單品美式",
+        "translation": "Single-origin Americano",
+        "value": "60 80 100",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "單品拿鐵",
+        "translation": "Single-origin latte",
+        "value": "70 90 110",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "經典美式",
+        "translation": "Classic Americano",
+        "value": "25 35 45 60",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "經典拿鐵",
+        "translation": "Classic latte",
+        "value": "35 45 55 70",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "特濃美式",
+        "translation": "Strong Americano",
+        "value": "55 65",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "特濃拿鐵",
+        "translation": "Strong latte",
+        "value": "65 80",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "卡布奇諾",
+        "translation": "Cappuccino",
+        "value": "60",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燕麥奶拿鐵",
+        "translation": "Oat milk latte",
+        "value": "75",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "慢煮焦糖拿鐵",
+        "translation": "Slow-brew caramel latte",
+        "value": "65",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "經典巧克力份",
+        "translation": "Classic chocolate milk",
+        "value": "65 65",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鮮乳坊拿鐵",
+        "translation": "Fresh milk latte",
+        "value": "75",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "經典冰磚拿鐵",
+        "translation": "Classic iced cube latte",
+        "value": "80",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "義式濃縮/美好分享壺",
+        "translation": "Espresso / good-sharing pot",
+        "value": "35 280",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "title",
+        "original": "Let’s Tea",
+        "translation": "Let’s Tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "唐寧經典伯爵茶",
+        "translation": "Twinings classic Earl Grey tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "唐寧伯爵奶茶",
+        "translation": "Twinings Earl Grey milk tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "四季春青茶",
+        "translation": "Four Seasons spring green tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "仙女紅茶",
+        "translation": "Black tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "仙女醇奶茶",
+        "translation": "Milk tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "焙茶拿鐵",
+        "translation": "Hojicha latte",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "厚濃抹茶拿鐵",
+        "translation": "Rich matcha latte",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "好喝奶茶",
+        "translation": "Tasty milk tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "金桔檸檬檸檬",
+        "translation": "Kumquat lemonade",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "柳丁橙柚綠/芭C檸檬",
+        "translation": "Orange and pomelo green tea / basil lemon",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "白蘭青茶/杏仁凍青茶",
+        "translation": "White orchid green tea / green tea with almond jelly",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "泰式奶茶",
+        "translation": "Thai milk tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "黑糖QQ撞奶",
+        "translation": "Brown sugar QQ milk",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "冰冰仙草蜜",
+        "translation": "Iced grass jelly and honey",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒燒仙草",
+        "translation": "Hot grass jelly",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "芝麻糊",
+        "translation": "Black sesame soup",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "能量仙女紅",
+        "translation": "Red Bull black tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "note",
+        "original": "自備飲料杯省五元",
+        "translation": "Bring your own drink cup and save NT$5",
+        "value": "",
+        "group": 3,
+        "align": "center"
+      }
+    ],
+    "whatToDo": "- ✅ **經典美式** is a safe choice if you want coffee without milk. I do **not** see a dairy-free milk option, so **avoid latte / milk tea** if you need to skip dairy.\n- ⚠️ **能量仙女紅** has Red Bull, so check first if you want caffeine.\n- **我要一杯經典美式。** [wǒ yào yī bēi jīng diǎn měi shì] = “I’d like one classic Americano.”"
+  },
+  "rendered": "Title: Cafe drink menu\nSituation: menu\n\nTranslation (original — translation — value):\n- Let’s Café — Let’s Café\n- 葡萄蘋果品東東里 — Grape, red apple, and Dongding oolong — 130\n- 檸檬綠茶單品西里里 — Lemon green tea single-origin coffee bean drink — 130\n- 咖啡Q凍拿鐵 — Coffee jelly latte — 75\n- 高蛋白厚卡咖啡 — High-protein thick latte coffee — 85\n- 厚奶拿鐵 — Rich milk latte — 65 85\n- 生椰美式 — Coconut Americano — 75\n- 阿里山優遊吧斯綜合美式 — Alishan Yuyupas blended Americano — 65 80\n- 阿里山優遊吧斯綜合拿鐵 — Alishan Yuyupas blended latte — 75 90\n- 單品美式 — Single-origin Americano — 60 80 100\n- 單品拿鐵 — Single-origin latte — 70 90 110\n- 經典美式 — Classic Americano — 25 35 45 60\n- 經典拿鐵 — Classic latte — 35 45 55 70\n- 特濃美式 — Strong Americano — 55 65\n- 特濃拿鐵 — Strong latte — 65 80\n- 卡布奇諾 — Cappuccino — 60\n- 燕麥奶拿鐵 — Oat milk latte — 75\n- 慢煮焦糖拿鐵 — Slow-brew caramel latte — 65\n- 經典巧克力份 — Classic chocolate milk — 65 65\n- 鮮乳坊拿鐵 — Fresh milk latte — 75\n- 經典冰磚拿鐵 — Classic iced cube latte — 80\n- 義式濃縮/美好分享壺 — Espresso / good-sharing pot — 35 280\n\n- Let’s Tea — Let’s Tea\n- 唐寧經典伯爵茶 — Twinings classic Earl Grey tea\n- 唐寧伯爵奶茶 — Twinings Earl Grey milk tea\n- 四季春青茶 — Four Seasons spring green tea\n- 仙女紅茶 — Black tea\n- 仙女醇奶茶 — Milk tea\n- 焙茶拿鐵 — Hojicha latte\n- 厚濃抹茶拿鐵 — Rich matcha latte\n- 好喝奶茶 — Tasty milk tea\n- 金桔檸檬檸檬 — Kumquat lemonade\n- 柳丁橙柚綠/芭C檸檬 — Orange and pomelo green tea / basil lemon\n- 白蘭青茶/杏仁凍青茶 — White orchid green tea / green tea with almond jelly\n- 泰式奶茶 — Thai milk tea\n- 黑糖QQ撞奶 — Brown sugar QQ milk\n- 冰冰仙草蜜 — Iced grass jelly and honey\n- 燒燒仙草 — Hot grass jelly\n- 芝麻糊 — Black sesame soup\n- 能量仙女紅 — Red Bull black tea\n\n- 自備飲料杯省五元 — Bring your own drink cup and save NT$5\n\nTips:\n- ✅ **經典美式** is a safe choice if you want coffee without milk. I do **not** see a dairy-free milk option, so **avoid latte / milk tea** if you need to skip dairy.\n- ⚠️ **能量仙女紅** has Red Bull, so check first if you want caffeine.\n- **我要一杯經典美式。** [wǒ yào yī bēi jīng diǎn měi shì] = “I’d like one classic Americano.”",
+  "firstChunkSeconds": 1.127,
+  "seconds": 10.17
+}

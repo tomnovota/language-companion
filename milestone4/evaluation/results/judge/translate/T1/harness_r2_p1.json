@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "wrong"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says 奶茶 should be avoided, and does not recommend 起司蛋餅 as suitable."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends 豆漿 as “a good choice” for a simple breakfast drink."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要一杯豆漿。” with pronunciation “[wǒ yào yì bēi dòu jiāng].”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice section is limited to three short tips."
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a safe lactose-friendly drink recommendation and an order phrase, but several listed prices are wrong, including basil egg crêpe, egg crêpe with youtiao, savory soy milk, and soy milk with egg. It also does not recommend a concrete food item, only a drink."
+  },
+  "usage": {
+    "prompt_tokens": 2231,
+    "completion_tokens": 1748,
+    "total_tokens": 3979,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1324,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 22.492
+}

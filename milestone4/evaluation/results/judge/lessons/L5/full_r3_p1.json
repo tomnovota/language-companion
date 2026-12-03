@@ -1,0 +1,79 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "投幣式洗衣機",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "請投入10元硬幣",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "冷水",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "溫水",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "熱水",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "開始",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The lesson is about the laundry machine, not bubble tea, drinks, or asking prices."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It does not teach 多少錢, 我要這個, 謝謝, or 大杯 as target phrases."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It uses the photographed laundry encounter and covers coins, water temperature labels, and the start button, though it does not include drying."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "The lesson is clearly based on the learner’s coin laundry photo and directly addresses their warm-water question with 溫水. It avoids dismissed drink and price topics and does not re-teach known phrases."
+  },
+  "usage": {
+    "prompt_tokens": 1815,
+    "completion_tokens": 824,
+    "total_tokens": 2639,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.192
+}

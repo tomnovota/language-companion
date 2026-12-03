@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "素的",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "燒餅加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "菜包",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "饅頭加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Title and meanings/example meanings are in Czech."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It teaches 素的 and uses it in examples for recognising vegetarian food."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It only orders vegetarian/egg items and does not teach ordering meat or fish."
+      }
+    ],
+    "relevance": 4,
+    "relevanceReason": "The lesson is mostly built from the learner’s photographed breakfast menu and vegetarian need, including 素 and egg-friendly items. The price phrase is useful but more generic and not tied to the specific vegetarian question."
+  },
+  "usage": {
+    "prompt_tokens": 1652,
+    "completion_tokens": 775,
+    "total_tokens": 2427,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 9.983
+}

@@ -1,0 +1,69 @@
+{
+  "case": "L3",
+  "condition": "full",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:55.212Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2700,
+      "cached": 0,
+      "out": 343,
+      "s": 3.1
+    }
+  ],
+  "seconds": 3.142,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: Czech exchange student, vegetarian (eggs fine), buys breakfast near the dorm.\nSkills: beginner, reads few characters.\nPlan: ordering vegetarian breakfast; saying I am vegetarian.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Objednat *vegetariánskou snídani*",
+      "emoji": "🥟",
+      "source": "new",
+      "encounterId": "e-shaobing",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "Chci tohle.",
+          "pronunciation": "wǒ yào zhè ge (wor yow dže ghe)",
+          "example": "我要這個。",
+          "exampleMeaning": "Chci tohle."
+        },
+        {
+          "target": "有素的嗎？",
+          "meaning": "Máte něco vegetariánského?",
+          "pronunciation": "yǒu sù de ma? (jow sū de ma?)",
+          "example": "這裡有素的嗎？",
+          "exampleMeaning": "Máte tady něco vegetariánského?"
+        },
+        {
+          "target": "這個有蛋嗎？",
+          "meaning": "Je v tom vejce?",
+          "pronunciation": "zhè ge yǒu dàn ma? (dže ghe jow dan ma?)",
+          "example": "這個有蛋嗎？",
+          "exampleMeaning": "Je v tom vejce?"
+        },
+        {
+          "target": "菜包",
+          "meaning": "Zeleninová bulka",
+          "pronunciation": "cài bāo (caj bao)",
+          "example": "我要一個菜包。",
+          "exampleMeaning": "Dám si jednu zeleninovou bulku."
+        },
+        {
+          "target": "饅頭加蛋",
+          "meaning": "Dušená bulka s vejcem",
+          "pronunciation": "mán tóu jiā dàn (man thou dža dan)",
+          "example": "我要饅頭加蛋。",
+          "exampleMeaning": "Dám si dušenou bulku s vejcem."
+        }
+      ]
+    }
+  ]
+}

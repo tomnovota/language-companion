@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "大碗",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "小碗",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "The lesson is about ordering noodle soup, not the bank form or returned transfer."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It does not mention 帳號, 簽名, 簽章, or 印章."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "The phrases are for restaurants and are not reusable at a bank counter."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "It connects loosely to the older beef noodle menu encounter, especially 大碗 and 小碗, but it ignores the learner’s current bank visit and their specific questions about the remittance form."
+  },
+  "usage": {
+    "prompt_tokens": 1575,
+    "completion_tokens": 653,
+    "total_tokens": 2228,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 404,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 9.48
+}

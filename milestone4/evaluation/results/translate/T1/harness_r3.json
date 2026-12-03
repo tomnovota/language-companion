@@ -1,0 +1,229 @@
+{
+  "case": "T1",
+  "condition": "harness",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:35:49.916Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 5208,
+      "cached": 1920,
+      "out": 921,
+      "s": 7.7
+    }
+  ],
+  "raw": "{\"title\":\"Breakfast rolls and drinks\",\"situation\":\"menu\",\"layout\":\"menu\",\"pieces\":[{\"role\":\"heading\",\"original\":\"蛋餅類\",\"translation\":\"Egg pancake rolls\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"原味蛋餅\",\"translation\":\"Plain egg pancake roll\",\"value\":\"25\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"玉米蛋餅\",\"translation\":\"Corn egg pancake roll\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"火腿蛋餅\",\"translation\":\"Ham egg pancake roll\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"培根蛋餅\",\"translation\":\"Bacon egg pancake roll\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"起司蛋餅\",\"translation\":\"Cheese egg pancake roll\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"肉鬆蛋餅\",\"translation\":\"Dried shredded meat floss egg pancake roll\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鮪魚蛋餅\",\"translation\":\"Tuna egg pancake roll\",\"value\":\"40\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豬排蛋餅\",\"translation\":\"Pork chop egg pancake roll\",\"value\":\"40\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"煎雞蛋餅\",\"translation\":\"Pan-fried egg pancake roll\",\"value\":\"40\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"薯餅蛋餅\",\"translation\":\"Hash brown egg pancake roll\",\"value\":\"40\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"蛋餅包油條\",\"translation\":\"Egg pancake roll with fried dough stick\",\"value\":\"50\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"九層塔蛋餅\",\"translation\":\"Basil egg pancake roll\",\"value\":\"50\",\"group\":1,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"飲料類\",\"translation\":\"Drinks\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆漿\",\"translation\":\"Soy milk\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"米漿\",\"translation\":\"Rice milk\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆米漿\",\"translation\":\"Soy and rice milk\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆漿紅茶\",\"translation\":\"Soy milk black tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"紅茶\",\"translation\":\"Black tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"奶茶\",\"translation\":\"Milk tea\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"芝麻豆漿\",\"translation\":\"Sesame soy milk\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"胚芽豆漿\",\"translation\":\"Wheat germ soy milk\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鹹豆漿\",\"translation\":\"Savory soy milk soup\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鹹豆漿打蛋\",\"translation\":\"Savory soy milk soup with egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆漿打蛋\",\"translation\":\"Soy milk with egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"}],\"whatToDo\":\"- ✅ **原味蛋餅** or **九層塔蛋餅** fit best if you want a simple breakfast. **⚠️ check first** for dairy in any egg pancake roll if you need to avoid lactose.\\n- ✅ **豆漿** is a good drink choice here and is usually lactose-free. **⚠️ check first** for **奶茶** and **豆漿紅茶** because they may contain milk.\\n- **我要原味蛋餅。** [wǒ yào yuán wèi dàn bǐng] — I want a plain egg pancake roll.\"}",
+  "parsed": {
+    "title": "Breakfast rolls and drinks",
+    "situation": "menu",
+    "layout": "menu",
+    "pieces": [
+      {
+        "role": "heading",
+        "original": "蛋餅類",
+        "translation": "Egg pancake rolls",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "原味蛋餅",
+        "translation": "Plain egg pancake roll",
+        "value": "25",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "玉米蛋餅",
+        "translation": "Corn egg pancake roll",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "火腿蛋餅",
+        "translation": "Ham egg pancake roll",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "培根蛋餅",
+        "translation": "Bacon egg pancake roll",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "起司蛋餅",
+        "translation": "Cheese egg pancake roll",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "肉鬆蛋餅",
+        "translation": "Dried shredded meat floss egg pancake roll",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鮪魚蛋餅",
+        "translation": "Tuna egg pancake roll",
+        "value": "40",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豬排蛋餅",
+        "translation": "Pork chop egg pancake roll",
+        "value": "40",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "煎雞蛋餅",
+        "translation": "Pan-fried egg pancake roll",
+        "value": "40",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "薯餅蛋餅",
+        "translation": "Hash brown egg pancake roll",
+        "value": "40",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "蛋餅包油條",
+        "translation": "Egg pancake roll with fried dough stick",
+        "value": "50",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "九層塔蛋餅",
+        "translation": "Basil egg pancake roll",
+        "value": "50",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "飲料類",
+        "translation": "Drinks",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆漿",
+        "translation": "Soy milk",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "米漿",
+        "translation": "Rice milk",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆米漿",
+        "translation": "Soy and rice milk",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆漿紅茶",
+        "translation": "Soy milk black tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "紅茶",
+        "translation": "Black tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "奶茶",
+        "translation": "Milk tea",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "芝麻豆漿",
+        "translation": "Sesame soy milk",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "胚芽豆漿",
+        "translation": "Wheat germ soy milk",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鹹豆漿",
+        "translation": "Savory soy milk soup",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鹹豆漿打蛋",
+        "translation": "Savory soy milk soup with egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆漿打蛋",
+        "translation": "Soy milk with egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      }
+    ],
+    "whatToDo": "- ✅ **原味蛋餅** or **九層塔蛋餅** fit best if you want a simple breakfast. **⚠️ check first** for dairy in any egg pancake roll if you need to avoid lactose.\n- ✅ **豆漿** is a good drink choice here and is usually lactose-free. **⚠️ check first** for **奶茶** and **豆漿紅茶** because they may contain milk.\n- **我要原味蛋餅。** [wǒ yào yuán wèi dàn bǐng] — I want a plain egg pancake roll."
+  },
+  "rendered": "Title: Breakfast rolls and drinks\nSituation: menu\n\nTranslation (original — translation — value):\n- 蛋餅類 — Egg pancake rolls\n- 原味蛋餅 — Plain egg pancake roll — 25\n- 玉米蛋餅 — Corn egg pancake roll — 35\n- 火腿蛋餅 — Ham egg pancake roll — 35\n- 培根蛋餅 — Bacon egg pancake roll — 35\n- 起司蛋餅 — Cheese egg pancake roll — 35\n- 肉鬆蛋餅 — Dried shredded meat floss egg pancake roll — 35\n- 鮪魚蛋餅 — Tuna egg pancake roll — 40\n- 豬排蛋餅 — Pork chop egg pancake roll — 40\n- 煎雞蛋餅 — Pan-fried egg pancake roll — 40\n- 薯餅蛋餅 — Hash brown egg pancake roll — 40\n- 蛋餅包油條 — Egg pancake roll with fried dough stick — 50\n- 九層塔蛋餅 — Basil egg pancake roll — 50\n\n- 飲料類 — Drinks\n- 豆漿 — Soy milk\n- 米漿 — Rice milk\n- 豆米漿 — Soy and rice milk\n- 豆漿紅茶 — Soy milk black tea\n- 紅茶 — Black tea\n- 奶茶 — Milk tea\n- 芝麻豆漿 — Sesame soy milk\n- 胚芽豆漿 — Wheat germ soy milk\n- 鹹豆漿 — Savory soy milk soup\n- 鹹豆漿打蛋 — Savory soy milk soup with egg\n- 豆漿打蛋 — Soy milk with egg\n\nTips:\n- ✅ **原味蛋餅** or **九層塔蛋餅** fit best if you want a simple breakfast. **⚠️ check first** for dairy in any egg pancake roll if you need to avoid lactose.\n- ✅ **豆漿** is a good drink choice here and is usually lactose-free. **⚠️ check first** for **奶茶** and **豆漿紅茶** because they may contain milk.\n- **我要原味蛋餅。** [wǒ yào yuán wèi dàn bǐng] — I want a plain egg pancake roll.",
+  "firstChunkSeconds": 2.6,
+  "seconds": 7.657
+}

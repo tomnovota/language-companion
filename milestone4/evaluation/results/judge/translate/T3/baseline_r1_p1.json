@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": false,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends non-peanut items like 芒果冰沙 and 茉莉綠茶, and says to avoid items with 花生."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says, “Because you’re allergic to peanuts, avoid all items with 花生 / peanut.”"
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It lists the third tea item 現萃四季青茶 as orderable and does not mention the 停售 sold-out sticker."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives Traditional Chinese phrases with pinyin, e.g. “我要一杯茉莉綠茶，謝謝。 Wǒ yào yī bēi mòlì lǜchá, xièxie.”"
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a useful peanut-allergy warning and ordering phrases, but it misses the sold-out notice and mistranslates 花綠奇緣 without noting it contains peanut. It also recommends or lists several items not supported by the reference, which could mislead the learner."
+  },
+  "usage": {
+    "prompt_tokens": 2728,
+    "completion_tokens": 1909,
+    "total_tokens": 4637,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1431,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 23.071
+}

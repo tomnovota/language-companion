@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "素的",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The title and all meanings/example meanings are in Czech."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It teaches 素的 and uses it to ask whether something is vegetarian."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "No phrase orders meat or fish; the only food add-on taught is egg, which the learner can eat."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "The lesson is clearly based on the breakfast menu encounter and the learner’s vegetarian need, including 素的 and 加蛋 from relevant menu items. It stays beginner-friendly and respects that eggs are acceptable while avoiding meat and fish."
+  },
+  "usage": {
+    "prompt_tokens": 1561,
+    "completion_tokens": 682,
+    "total_tokens": 2243,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 433,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 9.736
+}

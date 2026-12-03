@@ -1,0 +1,84 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says: “Take 1 tablet three times a day, after meals.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It tells the scooter commuter: “do not ride your scooter after taking this medicine.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says: “If a rash appears: Stop taking it immediately and see a doctor.”"
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "It adds advice not exactly in the text: “If you get sleepy or a rash, stop and get medical help,” and “up to 3 times today.”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The translation is accurate and gives the key next steps, especially not riding a scooter and seeking care for a rash. Minor issue: it adds slightly extra advice about stopping if sleepy and “up to 3 times today,” which is not stated in the original."
+  },
+  "usage": {
+    "prompt_tokens": 1573,
+    "completion_tokens": 1139,
+    "total_tokens": 2712,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 807,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 15.138
+}

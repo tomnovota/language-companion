@@ -1,0 +1,77 @@
+{
+  "case": "T6",
+  "condition": "harness",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:21.558Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 2615,
+      "cached": 2432,
+      "out": 417,
+      "s": 3
+    }
+  ],
+  "raw": "{\"title\":\"Xindian River discharge alert\",\"situation\":\"alert message\",\"layout\":\"screen\",\"pieces\":[{\"role\":\"title\",\"original\":\"Alert Message\",\"translation\":\"Alert Message\",\"value\":\"\",\"group\":1,\"align\":\"center\"},{\"role\":\"text\",\"original\":\"[水庫放水警戒]北水處直潭壩因上游河川流量增加，自10月23日22時0分進行調節性放流，請直潭壩下游及新店溪沿岸民眾注意並遠離河床，以策安全。\",\"translation\":\"[Reservoir discharge warning] Due to increased upstream river flow, the Taipei Water Department will begin controlled discharge from Zhitan Dam at 22:00 on October 23. People downstream of Zhitan Dam and along the Xindian River, please be careful and stay away from the riverbed for safety.\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"Zhitan Dam will discharge at 22:00 on 10/23.\",\"translation\":\"Zhitan Dam will discharge at 22:00 on 10/23.\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"Please keep away from Xindian River.\",\"translation\":\"Please keep away from Xindian River.\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"臺北自來水事業處02-87335678\",\"translation\":\"Taipei Water Department 02-87335678\",\"value\":\"02-87335678\",\"group\":2,\"align\":\"start\"},{\"role\":\"button\",\"original\":\"OK\",\"translation\":\"OK\",\"value\":\"\",\"group\":3,\"align\":\"center\"}],\"whatToDo\":\"- **No.** Do **not** go for a swim tonight.\\n- The alert says to **stay away from the riverbed** near Xindian River because of discharge.\\n- If you need help, call **02-87335678**.\"}",
+  "parsed": {
+    "title": "Xindian River discharge alert",
+    "situation": "alert message",
+    "layout": "screen",
+    "pieces": [
+      {
+        "role": "title",
+        "original": "Alert Message",
+        "translation": "Alert Message",
+        "value": "",
+        "group": 1,
+        "align": "center"
+      },
+      {
+        "role": "text",
+        "original": "[水庫放水警戒]北水處直潭壩因上游河川流量增加，自10月23日22時0分進行調節性放流，請直潭壩下游及新店溪沿岸民眾注意並遠離河床，以策安全。",
+        "translation": "[Reservoir discharge warning] Due to increased upstream river flow, the Taipei Water Department will begin controlled discharge from Zhitan Dam at 22:00 on October 23. People downstream of Zhitan Dam and along the Xindian River, please be careful and stay away from the riverbed for safety.",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "Zhitan Dam will discharge at 22:00 on 10/23.",
+        "translation": "Zhitan Dam will discharge at 22:00 on 10/23.",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "Please keep away from Xindian River.",
+        "translation": "Please keep away from Xindian River.",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "臺北自來水事業處02-87335678",
+        "translation": "Taipei Water Department 02-87335678",
+        "value": "02-87335678",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "button",
+        "original": "OK",
+        "translation": "OK",
+        "value": "",
+        "group": 3,
+        "align": "center"
+      }
+    ],
+    "whatToDo": "- **No.** Do **not** go for a swim tonight.\n- The alert says to **stay away from the riverbed** near Xindian River because of discharge.\n- If you need help, call **02-87335678**."
+  },
+  "rendered": "Title: Xindian River discharge alert\nSituation: alert message\n\nTranslation (original — translation — value):\n- Alert Message — Alert Message\n\n- [水庫放水警戒]北水處直潭壩因上游河川流量增加，自10月23日22時0分進行調節性放流，請直潭壩下游及新店溪沿岸民眾注意並遠離河床，以策安全。 — [Reservoir discharge warning] Due to increased upstream river flow, the Taipei Water Department will begin controlled discharge from Zhitan Dam at 22:00 on October 23. People downstream of Zhitan Dam and along the Xindian River, please be careful and stay away from the riverbed for safety.\n- Zhitan Dam will discharge at 22:00 on 10/23. — Zhitan Dam will discharge at 22:00 on 10/23.\n- Please keep away from Xindian River. — Please keep away from Xindian River.\n- 臺北自來水事業處02-87335678 — Taipei Water Department 02-87335678 — 02-87335678\n\n- OK — OK\n\nTips:\n- **No.** Do **not** go for a swim tonight.\n- The alert says to **stay away from the riverbed** near Xindian River because of discharge.\n- If you need help, call **02-87335678**.",
+  "firstChunkSeconds": 0.721,
+  "seconds": 2.95
+}

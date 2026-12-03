@@ -1,0 +1,12 @@
+{
+  "name": "milestone4-evaluation",
+  "private": true,
+  "scripts": {
+    "translate": "tsx scripts/runTranslate.ts",
+    "lessons": "tsx scripts/runLessons.ts",
+    "judge": "tsx scripts/judge.ts"
+  },
+  "devDependencies": {
+    "tsx": "4.19.2"
+  }
+}

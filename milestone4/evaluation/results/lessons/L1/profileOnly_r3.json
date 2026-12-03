@@ -1,0 +1,66 @@
+{
+  "case": "L1",
+  "condition": "profileOnly",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:50.363Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2192,
+      "cached": 2048,
+      "out": 279,
+      "s": 2.7
+    }
+  ],
+  "seconds": 2.651,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Ordering *breakfast*",
+      "emoji": "🥪",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "I want this one.",
+          "pronunciation": "wǒ yào zhè ge (wor yow jeh guh)",
+          "example": "我要這個，謝謝。",
+          "exampleMeaning": "I want this one, thank you."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "How much is it?",
+          "pronunciation": "duō shǎo qián? (dwor shao chyen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "How much is this?"
+        },
+        {
+          "target": "外帶",
+          "meaning": "To go; take away.",
+          "pronunciation": "wài dài (why dye)",
+          "example": "我要外帶。",
+          "exampleMeaning": "I want it to go."
+        },
+        {
+          "target": "內用",
+          "meaning": "Eat here; for here.",
+          "pronunciation": "nèi yòng (nuh-yong)",
+          "example": "內用可以嗎？",
+          "exampleMeaning": "Can I eat here?"
+        },
+        {
+          "target": "不用",
+          "meaning": "No, thanks / no need.",
+          "pronunciation": "bú yòng (boo yong)",
+          "example": "我要這個，不用牛奶。",
+          "exampleMeaning": "I want this, no milk."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to “avoid anything with 花生” and recommends non-peanut items like 芒果冰沙 and 茉莉綠茶."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It warns: “Because you’re allergic to peanuts, avoid anything with 花生” and gives an allergy sentence."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It labels the sticker-covered item as “likely another basic tea drink” and does not say it is sold out/停售."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives phrases such as “我要一杯芒果冰沙，去冰，微糖。” with pinyin pronunciation."
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "It gives a usable peanut-allergy warning and a safe mango slush ordering phrase. However, it omits all prices, fails to recognize the sold-out sticker, and includes some mistranslated or invented menu items, so it could confuse the learner."
+  },
+  "usage": {
+    "prompt_tokens": 2747,
+    "completion_tokens": 1847,
+    "total_tokens": 4594,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1396,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 21.873
+}

@@ -1,0 +1,61 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "請問洗手間在哪裡？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "請問＿＿在哪裡？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "可以告訴我嗎？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "The lesson is about asking where places are, not dealing with a bank form or returned transfer."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It does not mention 帳號, signature, seal, 簽章, or 印章."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "The phrases are generic location/help questions with bathroom/library examples, not reusable bank-counter phrases for forms."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "The lesson is generic beginner survival Chinese and ignores the learner’s immediate bank-form problem. It does not answer their questions about 帳號 or whether a signature/seal is needed."
+  },
+  "usage": {
+    "prompt_tokens": 1583,
+    "completion_tokens": 576,
+    "total_tokens": 2159,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 330,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 7.983
+}

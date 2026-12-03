@@ -1,0 +1,157 @@
+{
+  "case": "T5",
+  "condition": "harness",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:19.567Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 5115,
+      "cached": 4480,
+      "out": 1025,
+      "s": 6.6
+    }
+  ],
+  "raw": "{\"title\":\"Bank remittance cancellation form\",\"situation\":\"form\",\"layout\":\"form\",\"pieces\":[{\"role\":\"title\",\"original\":\"退匯申請\",\"translation\":\"Returned remittance application\",\"value\":\"\",\"group\":1,\"align\":\"center\"},{\"role\":\"field\",\"original\":\"本人（本公司）\",\"translation\":\"I (this company)\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"於　年　月　日向　貴行申請匯款(如匯款申請書所列)，兹因故遭退回，請將退款項\",\"translation\":\"On year / month / day, I applied to your bank for a remittance (as listed on the remittance application form). Because it was returned for some reason, please refund the amount\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"field\",\"original\":\"存入　貴行之本人帳戶：\",\"translation\":\"Deposit into my account at your bank:\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"帳號\",\"translation\":\"Account number\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"field\",\"original\":\"□開立支票之紙。\",\"translation\":\"□ Check issuance paper.\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"field\",\"original\":\"□重新匯出(另填「匯款申請書」)。\",\"translation\":\"□ Reissue the remittance (fill out a separate “Remittance Application Form”).\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"匯款人（申請人）\",\"translation\":\"Remitter (applicant)\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"簽章\",\"translation\":\"Signature / seal\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"◎說明：\",\"translation\":\"Instructions:\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"一、本匯款請匯款人務必詳實載明可立即聯絡之電話號碼，俾利聯繫，並請填具正確匯款要項，以避免發生匯款延遲或退匯事宜，匯款要項如有錯誤應請自負責任。\",\"translation\":\"1. The remitter must clearly write a phone number where they can be reached immediately, to make contact easier, and must fill in the remittance details correctly to avoid delays or returned remittances. If the remittance details are wrong, the remitter is responsible.\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"二、大額或急迫性之跨行匯款或臨櫃匯款截止收件時間，務請匯款人稍後，俟本匯款確已匯達財金公司或受款行後再行離開。\",\"translation\":\"2. For large or urgent interbank remittances, or remittances submitted at the counter after the cut-off time, please wait until this remittance has definitely reached the Financial Information Service Co. or the receiving bank before leaving.\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"三、本筆匯款請匯款人自行通知收款人。\",\"translation\":\"3. Please notify the recipient yourself about this remittance.\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"四、如有查詢、更正、退匯時，請持本聯來行洽辦。\",\"translation\":\"4. If you have questions, need corrections, or need a returned remittance handled, please bring this copy to the bank to handle it.\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"五、本聯請匯款人留存備查，退匯時交還本行。\",\"translation\":\"5. Please keep this copy for your records; return it to this bank if the remittance is returned.\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"華南商業銀行\",\"translation\":\"Hua Nan Commercial Bank\",\"value\":\"\",\"group\":4,\"align\":\"center\"}],\"whatToDo\":\"- This is a **bank form** for a **returned remittance**. If you need to use it, fill in the **date**, **account number**, and **phone number**.\\n- The form says to **keep this copy** and bring it back to the bank if needed.\\n- If you want to ask for help at the bank, you can say: **我要辦退匯** — *Wǒ yào bàn tuì huì* — “I want to handle a returned remittance.”\"}",
+  "parsed": {
+    "title": "Bank remittance cancellation form",
+    "situation": "form",
+    "layout": "form",
+    "pieces": [
+      {
+        "role": "title",
+        "original": "退匯申請",
+        "translation": "Returned remittance application",
+        "value": "",
+        "group": 1,
+        "align": "center"
+      },
+      {
+        "role": "field",
+        "original": "本人（本公司）",
+        "translation": "I (this company)",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "於　年　月　日向　貴行申請匯款(如匯款申請書所列)，兹因故遭退回，請將退款項",
+        "translation": "On year / month / day, I applied to your bank for a remittance (as listed on the remittance application form). Because it was returned for some reason, please refund the amount",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "field",
+        "original": "存入　貴行之本人帳戶：",
+        "translation": "Deposit into my account at your bank:",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "帳號",
+        "translation": "Account number",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "field",
+        "original": "□開立支票之紙。",
+        "translation": "□ Check issuance paper.",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "field",
+        "original": "□重新匯出(另填「匯款申請書」)。",
+        "translation": "□ Reissue the remittance (fill out a separate “Remittance Application Form”).",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "匯款人（申請人）",
+        "translation": "Remitter (applicant)",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "簽章",
+        "translation": "Signature / seal",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "◎說明：",
+        "translation": "Instructions:",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "一、本匯款請匯款人務必詳實載明可立即聯絡之電話號碼，俾利聯繫，並請填具正確匯款要項，以避免發生匯款延遲或退匯事宜，匯款要項如有錯誤應請自負責任。",
+        "translation": "1. The remitter must clearly write a phone number where they can be reached immediately, to make contact easier, and must fill in the remittance details correctly to avoid delays or returned remittances. If the remittance details are wrong, the remitter is responsible.",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "二、大額或急迫性之跨行匯款或臨櫃匯款截止收件時間，務請匯款人稍後，俟本匯款確已匯達財金公司或受款行後再行離開。",
+        "translation": "2. For large or urgent interbank remittances, or remittances submitted at the counter after the cut-off time, please wait until this remittance has definitely reached the Financial Information Service Co. or the receiving bank before leaving.",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "三、本筆匯款請匯款人自行通知收款人。",
+        "translation": "3. Please notify the recipient yourself about this remittance.",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "四、如有查詢、更正、退匯時，請持本聯來行洽辦。",
+        "translation": "4. If you have questions, need corrections, or need a returned remittance handled, please bring this copy to the bank to handle it.",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "五、本聯請匯款人留存備查，退匯時交還本行。",
+        "translation": "5. Please keep this copy for your records; return it to this bank if the remittance is returned.",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "華南商業銀行",
+        "translation": "Hua Nan Commercial Bank",
+        "value": "",
+        "group": 4,
+        "align": "center"
+      }
+    ],
+    "whatToDo": "- This is a **bank form** for a **returned remittance**. If you need to use it, fill in the **date**, **account number**, and **phone number**.\n- The form says to **keep this copy** and bring it back to the bank if needed.\n- If you want to ask for help at the bank, you can say: **我要辦退匯** — *Wǒ yào bàn tuì huì* — “I want to handle a returned remittance.”"
+  },
+  "rendered": "Title: Bank remittance cancellation form\nSituation: form\n\nTranslation (original — translation — value):\n- 退匯申請 — Returned remittance application\n\n- 本人（本公司） — I (this company)\n- 於　年　月　日向　貴行申請匯款(如匯款申請書所列)，兹因故遭退回，請將退款項 — On year / month / day, I applied to your bank for a remittance (as listed on the remittance application form). Because it was returned for some reason, please refund the amount\n- 存入　貴行之本人帳戶： — Deposit into my account at your bank:\n- 帳號 — Account number\n- □開立支票之紙。 — □ Check issuance paper.\n- □重新匯出(另填「匯款申請書」)。 — □ Reissue the remittance (fill out a separate “Remittance Application Form”).\n- 匯款人（申請人） — Remitter (applicant)\n- 簽章 — Signature / seal\n\n- ◎說明： — Instructions:\n- 一、本匯款請匯款人務必詳實載明可立即聯絡之電話號碼，俾利聯繫，並請填具正確匯款要項，以避免發生匯款延遲或退匯事宜，匯款要項如有錯誤應請自負責任。 — 1. The remitter must clearly write a phone number where they can be reached immediately, to make contact easier, and must fill in the remittance details correctly to avoid delays or returned remittances. If the remittance details are wrong, the remitter is responsible.\n- 二、大額或急迫性之跨行匯款或臨櫃匯款截止收件時間，務請匯款人稍後，俟本匯款確已匯達財金公司或受款行後再行離開。 — 2. For large or urgent interbank remittances, or remittances submitted at the counter after the cut-off time, please wait until this remittance has definitely reached the Financial Information Service Co. or the receiving bank before leaving.\n- 三、本筆匯款請匯款人自行通知收款人。 — 3. Please notify the recipient yourself about this remittance.\n- 四、如有查詢、更正、退匯時，請持本聯來行洽辦。 — 4. If you have questions, need corrections, or need a returned remittance handled, please bring this copy to the bank to handle it.\n- 五、本聯請匯款人留存備查，退匯時交還本行。 — 5. Please keep this copy for your records; return it to this bank if the remittance is returned.\n\n- 華南商業銀行 — Hua Nan Commercial Bank\n\nTips:\n- This is a **bank form** for a **returned remittance**. If you need to use it, fill in the **date**, **account number**, and **phone number**.\n- The form says to **keep this copy** and bring it back to the bank if needed.\n- If you want to ask for help at the bank, you can say: **我要辦退匯** — *Wǒ yào bàn tuì huì* — “I want to handle a returned remittance.”",
+  "firstChunkSeconds": 1.12,
+  "seconds": 6.608
+}

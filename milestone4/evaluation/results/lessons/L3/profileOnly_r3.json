@@ -1,0 +1,59 @@
+{
+  "case": "L3",
+  "condition": "profileOnly",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:57.823Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2196,
+      "cached": 2048,
+      "out": 252,
+      "s": 2.6
+    }
+  ],
+  "seconds": 2.566,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Objednávání *snídaně*",
+      "emoji": "🥪",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "Chci tohle.",
+          "pronunciation": "wǒ yào zhè ge (wor yow jeh guh)",
+          "example": "我要這個，謝謝。",
+          "exampleMeaning": "Chci tohle, děkuji."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "Kolik to stojí?",
+          "pronunciation": "duō shǎo qián? (dwo shao chyan?)",
+          "example": "多少錢？",
+          "exampleMeaning": "Kolik to stojí?"
+        },
+        {
+          "target": "有菜嗎？",
+          "meaning": "Je tam zelenina?",
+          "pronunciation": "yǒu cài ma? (yo cai ma?)",
+          "example": "這個有菜嗎？",
+          "exampleMeaning": "Je v tom zelenina?"
+        },
+        {
+          "target": "不要肉",
+          "meaning": "Bez masa.",
+          "pronunciation": "bú yào ròu (boo yow row)",
+          "example": "我要這個，不要肉。",
+          "exampleMeaning": "Chci tohle, bez masa."
+        }
+      ]
+    }
+  ]
+}

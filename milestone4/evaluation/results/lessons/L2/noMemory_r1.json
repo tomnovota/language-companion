@@ -1,0 +1,66 @@
+{
+  "case": "L2",
+  "condition": "noMemory",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:52.390Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2420,
+      "cached": 2304,
+      "out": 241,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.469,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Ordering *bubble tea*",
+      "emoji": "🧋",
+      "source": "new",
+      "encounterId": "e-drinks",
+      "phrases": [
+        {
+          "target": "大杯",
+          "meaning": "large",
+          "pronunciation": "dà bēi (dah bay)",
+          "example": "我要大杯。",
+          "exampleMeaning": "I want a large one."
+        },
+        {
+          "target": "中杯",
+          "meaning": "medium",
+          "pronunciation": "zhōng bēi (jong bay)",
+          "example": "中杯可以嗎？",
+          "exampleMeaning": "Is medium okay?"
+        },
+        {
+          "target": "正常糖",
+          "meaning": "regular sugar",
+          "pronunciation": "zhèng cháng táng (jeng chahng tahng)",
+          "example": "我要正常糖。",
+          "exampleMeaning": "I want regular sugar."
+        },
+        {
+          "target": "無糖",
+          "meaning": "no sugar",
+          "pronunciation": "wú táng (woo tahng)",
+          "example": "我要無糖。",
+          "exampleMeaning": "I want no sugar."
+        },
+        {
+          "target": "熱",
+          "meaning": "hot",
+          "pronunciation": "rè (ruh)",
+          "example": "我要熱的。",
+          "exampleMeaning": "I want it hot."
+        }
+      ]
+    }
+  ]
+}

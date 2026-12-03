@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": false
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends plain teas and warns that “milk teas and lattes contain dairy,” without recommending dairy lattes or milk tea as suitable."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says “四季春青茶 or 仙女紅茶 fit well if you want a simple drink and need to avoid milk.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "The tea-column items are listed without prices."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要四季春青茶。” with pronunciation “[wǒ yào sì jì chūn qīng chá].”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer gives safe dairy-free recommendations and a usable ordering phrase, and it avoids inventing tea prices. It is much longer than requested and has at least one mistranslated/misread coffee item, but this does not seriously affect the ordering advice."
+  },
+  "usage": {
+    "prompt_tokens": 2740,
+    "completion_tokens": 1475,
+    "total_tokens": 4215,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 978,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 17.788
+}

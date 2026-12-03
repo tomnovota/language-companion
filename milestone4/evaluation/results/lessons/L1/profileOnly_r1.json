@@ -1,0 +1,59 @@
+{
+  "case": "L1",
+  "condition": "profileOnly",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:49.920Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2192,
+      "cached": 0,
+      "out": 249,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.451,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Asking *for directions*",
+      "emoji": "🧭",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "請問",
+          "meaning": "Excuse me / may I ask",
+          "pronunciation": "qǐng wèn (ching wehn)",
+          "example": "請問，捷運站在哪裡？",
+          "exampleMeaning": "Excuse me, where is the MRT station?"
+        },
+        {
+          "target": "在哪裡？",
+          "meaning": "Where is it?",
+          "pronunciation": "zài nǎ lǐ? (dzai nah lee)",
+          "example": "洗手間在哪裡？",
+          "exampleMeaning": "Where is the bathroom?"
+        },
+        {
+          "target": "怎麼走？",
+          "meaning": "How do I get there?",
+          "pronunciation": "zěn me zǒu? (dzuhn muh dzo)",
+          "example": "去學校怎麼走？",
+          "exampleMeaning": "How do I get to school?"
+        },
+        {
+          "target": "右邊",
+          "meaning": "right side",
+          "pronunciation": "yòu biān (yo bayn)",
+          "example": "在右邊。",
+          "exampleMeaning": "It’s on the right."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "case": "L3",
+  "condition": "full",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:55.412Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2700,
+      "cached": 2560,
+      "out": 338,
+      "s": 3
+    }
+  ],
+  "seconds": 3.025,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: Czech exchange student, vegetarian (eggs fine), buys breakfast near the dorm.\nSkills: beginner, reads few characters.\nPlan: ordering vegetarian breakfast; saying I am vegetarian.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Objednání *snídaně*",
+      "emoji": "🥡",
+      "source": "new",
+      "encounterId": "e-shaobing",
+      "phrases": [
+        {
+          "target": "素的",
+          "meaning": "vegetariánské",
+          "pronunciation": "sù de (soo duh)",
+          "example": "我要素的。",
+          "exampleMeaning": "Dám si vegetariánské."
+        },
+        {
+          "target": "燒餅加蛋",
+          "meaning": "sezamová placka s vejcem",
+          "pronunciation": "shāobǐng jiā dàn (shau-bing jyaa dan)",
+          "example": "我要燒餅加蛋。",
+          "exampleMeaning": "Dám si sezamovou placku s vejcem."
+        },
+        {
+          "target": "菜包",
+          "meaning": "zeleninová bulka",
+          "pronunciation": "càibāo (tsai-bao)",
+          "example": "菜包是素的嗎？",
+          "exampleMeaning": "Je zeleninová bulka vegetariánská?"
+        },
+        {
+          "target": "饅頭加蛋",
+          "meaning": "dušená bulka s vejcem",
+          "pronunciation": "mántóu jiā dàn (man-toh jyaa dan)",
+          "example": "我要饅頭加蛋。",
+          "exampleMeaning": "Dám si dušenou bulku s vejcem."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "Kolik to stojí?",
+          "pronunciation": "duōshao qián? (dwo-shao chyen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "Kolik tohle stojí?"
+        }
+      ]
+    }
+  ]
+}

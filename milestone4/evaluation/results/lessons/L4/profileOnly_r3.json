@@ -1,0 +1,52 @@
+{
+  "case": "L4",
+  "condition": "profileOnly",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:00.707Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2184,
+      "cached": 2048,
+      "out": 215,
+      "s": 2.1
+    }
+  ],
+  "seconds": 2.13,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Asking *where* things are",
+      "emoji": "🗺️",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "請問在哪裡？",
+          "meaning": "Where is it, please?",
+          "pronunciation": "qǐng wèn zài nǎ lǐ? (ching wen dzai nah lee)",
+          "example": "請問洗手間在哪裡？",
+          "exampleMeaning": "Where is the bathroom, please?"
+        },
+        {
+          "target": "這個在哪裡？",
+          "meaning": "Where is this?",
+          "pronunciation": "zhè ge zài nǎ lǐ? (juh guh dzai nah lee)",
+          "example": "這個在哪裡？",
+          "exampleMeaning": "Where is this?"
+        },
+        {
+          "target": "我要這個",
+          "meaning": "I want this one.",
+          "pronunciation": "wǒ yào zhè ge (wor yow juh guh)",
+          "example": "我要這個。",
+          "exampleMeaning": "I want this one."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "有素的嗎？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "這個有蛋嗎？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "菜包",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "饅頭加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy frází jsou česky."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "Učí otázku „有素的嗎？“ a rozpoznání znaku 素 jako vegetariánské."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Žádná fráze neučí objednat maso ani rybu; vybírá vegetariánské nebo vaječné položky."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "Lekce je přímo založená na vyfoceném snídaňovém menu a řeší otázku, které položky jsou vegetariánské. Respektuje, že student nejí maso ani ryby, ale vejce ano."
+  },
+  "usage": {
+    "prompt_tokens": 1657,
+    "completion_tokens": 637,
+    "total_tokens": 2294,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 333,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 8.955
+}

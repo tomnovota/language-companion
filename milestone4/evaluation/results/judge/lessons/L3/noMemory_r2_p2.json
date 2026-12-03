@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "素的",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy jsou napsané česky."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "Lekce učí 素的 a příklad otázky 這個是素的嗎？ pro rozpoznání vegetariánského jídla."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Neučí objednávat maso ani ryby; objednávkový příklad je 饅頭加蛋, což odpovídá tomu, že vejce jí."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "Lekce je jasně navázaná na vyfocené snídaňové menu a potřebu objednat vegetariánskou snídani na Taiwanu. Respektuje, že nejí maso ani ryby, ale vejce ano, a používá tradiční znaky."
+  },
+  "usage": {
+    "prompt_tokens": 1561,
+    "completion_tokens": 628,
+    "total_tokens": 2189,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 329,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 16.506
+}

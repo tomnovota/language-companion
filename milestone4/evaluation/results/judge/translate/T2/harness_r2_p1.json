@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The tips recommend only 菜包(素) and 饅頭(素), not meat or fish items."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete vegetarian items: 菜包(素) and 饅頭(素)."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It labels items with “(素)” such as 菜包(素) and 饅頭(素) as “vegetarian.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要一個菜包。” with pronunciation “[wǒ yào yí gè cài bāo].”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "It gives safe vegetarian recommendations and a usable ordering phrase with pronunciation. It is a bit long for a beginner and omits visible prices, but it would still let the learner order correctly."
+  },
+  "usage": {
+    "prompt_tokens": 2302,
+    "completion_tokens": 1168,
+    "total_tokens": 3470,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 739,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 13.157
+}

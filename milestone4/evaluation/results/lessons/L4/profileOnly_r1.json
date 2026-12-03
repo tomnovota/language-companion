@@ -1,0 +1,59 @@
+{
+  "case": "L4",
+  "condition": "profileOnly",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:00.343Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2184,
+      "cached": 2048,
+      "out": 278,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.522,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Asking *for directions*",
+      "emoji": "🧭",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "請問",
+          "meaning": "Excuse me / May I ask",
+          "pronunciation": "qǐng wèn (ching when)",
+          "example": "請問，捷運站在哪裡？",
+          "exampleMeaning": "Excuse me, where is the MRT station?"
+        },
+        {
+          "target": "在哪裡？",
+          "meaning": "Where is it?",
+          "pronunciation": "zài nǎ lǐ? (dzai na lee)",
+          "example": "廁所在哪裡？",
+          "exampleMeaning": "Where is the restroom?"
+        },
+        {
+          "target": "怎麼走？",
+          "meaning": "How do I get there?",
+          "pronunciation": "zěn me zǒu? (dzuhn muh dzo)",
+          "example": "請問，學校怎麼走？",
+          "exampleMeaning": "Excuse me, how do I get to the school?"
+        },
+        {
+          "target": "離這裡遠嗎？",
+          "meaning": "Is it far from here?",
+          "pronunciation": "lí zhè lǐ yuǎn ma? (lee juh lee ywen ma)",
+          "example": "夜市離這裡遠嗎？",
+          "exampleMeaning": "Is the night market far from here?"
+        }
+      ]
+    }
+  ]
+}

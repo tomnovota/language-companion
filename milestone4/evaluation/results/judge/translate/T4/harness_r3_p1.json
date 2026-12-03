@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": false
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 生椰美式 as “no milk” and warns that 拿鐵 and 奶茶 usually have milk."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It gives a concrete dairy-free recommendation: “生椰美式 … no milk.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "The tea column items are listed without concrete prices."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要一杯生椰美式。” with pronunciation “[wǒ yào yì bēi shēng yē měi shì].”"
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a usable dairy-free recommendation and ordering phrase, but it is much longer than requested and has some misleading menu translations. In particular, 咖啡Q凍拿鐵 is mistranslated as just coffee with coffee jelly, which could matter for a lactose-intolerant learner."
+  },
+  "usage": {
+    "prompt_tokens": 2727,
+    "completion_tokens": 2806,
+    "total_tokens": 5533,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2284,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 37.953
+}

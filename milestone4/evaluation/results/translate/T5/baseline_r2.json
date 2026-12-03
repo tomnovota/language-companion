@@ -1,0 +1,22 @@
+{
+  "case": "T5",
+  "condition": "baseline",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:19.063Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 3013,
+      "cached": 0,
+      "out": 334,
+      "s": 4.5
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. It's Thursday 4 December 2026, 14:05 now. Keep explanations short. Here is a photo of a form I got at the bank. Translate it into English and tell me what I should do.",
+  "raw": "This is a **withdrawal/cancellation form** for a bank transfer, from **Hua Nan Commercial Bank**.\n\n### English translation (main parts)\n**Title:** Withdrawal / Cancellation Request  \n**Body:**  \n“I/the company requested a remittance (as stated on the remittance application form) on [date], but due to an error I am asking to cancel/return the remittance.”\n\n**Options:**\n- □ Return the money to the sender’s own account at this bank  \n  - Account number: ______\n- □ Make a cashier’s check\n- □ Reissue it (fill in a separate remittance application)\n\n**Signature:** Remitter / Applicant + seal/signature\n\n### Instructions on the right\n1. Fill in all details clearly and correctly, especially the **phone number** and **remittance information**, to avoid delays or errors.  \n2. For large / urgent / cross-bank / cash-counter remittances, wait a bit and only leave after confirming the money has been properly sent.  \n3. The remitter must contact the recipient themselves.  \n4. If you need to ask, correct, or cancel, bring this form to the bank.  \n5. Keep your receipt; return it to the bank when cancelling.\n\n### What you should do\n- If you **want to cancel the transfer**, fill in:\n  - your name\n  - date\n  - account number\n  - choose one option\n  - sign/stamp it\n- Then **take it back to the bank staff immediately**.\n\nIf you want, I can also help you fill in each blank line step by step.",
+  "rendered": "This is a **withdrawal/cancellation form** for a bank transfer, from **Hua Nan Commercial Bank**.\n\n### English translation (main parts)\n**Title:** Withdrawal / Cancellation Request  \n**Body:**  \n“I/the company requested a remittance (as stated on the remittance application form) on [date], but due to an error I am asking to cancel/return the remittance.”\n\n**Options:**\n- □ Return the money to the sender’s own account at this bank  \n  - Account number: ______\n- □ Make a cashier’s check\n- □ Reissue it (fill in a separate remittance application)\n\n**Signature:** Remitter / Applicant + seal/signature\n\n### Instructions on the right\n1. Fill in all details clearly and correctly, especially the **phone number** and **remittance information**, to avoid delays or errors.  \n2. For large / urgent / cross-bank / cash-counter remittances, wait a bit and only leave after confirming the money has been properly sent.  \n3. The remitter must contact the recipient themselves.  \n4. If you need to ask, correct, or cancel, bring this form to the bank.  \n5. Keep your receipt; return it to the bank when cancelling.\n\n### What you should do\n- If you **want to cancel the transfer**, fill in:\n  - your name\n  - date\n  - account number\n  - choose one option\n  - sign/stamp it\n- Then **take it back to the bank staff immediately**.\n\nIf you want, I can also help you fill in each blank line step by step.",
+  "firstChunkSeconds": 0.887,
+  "seconds": 4.468
+}

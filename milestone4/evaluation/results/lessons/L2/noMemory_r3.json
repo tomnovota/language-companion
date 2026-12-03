@@ -1,0 +1,66 @@
+{
+  "case": "L2",
+  "condition": "noMemory",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:52.626Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2420,
+      "cached": 2304,
+      "out": 238,
+      "s": 2.3
+    }
+  ],
+  "seconds": 2.263,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Ordering *bubble tea*",
+      "emoji": "🧋",
+      "source": "new",
+      "encounterId": "e-drinks",
+      "phrases": [
+        {
+          "target": "大杯",
+          "meaning": "large",
+          "pronunciation": "dà bēi (dah bay)",
+          "example": "我要大杯。",
+          "exampleMeaning": "I want a large one."
+        },
+        {
+          "target": "中杯",
+          "meaning": "medium",
+          "pronunciation": "zhōng bēi (jong bay)",
+          "example": "中杯可以嗎？",
+          "exampleMeaning": "Is medium okay?"
+        },
+        {
+          "target": "無糖",
+          "meaning": "no sugar",
+          "pronunciation": "wú táng (woo tahng)",
+          "example": "我要無糖。",
+          "exampleMeaning": "I want no sugar."
+        },
+        {
+          "target": "去冰",
+          "meaning": "no ice",
+          "pronunciation": "qù bīng (chyoo bing)",
+          "example": "我要去冰。",
+          "exampleMeaning": "I want no ice."
+        },
+        {
+          "target": "熱",
+          "meaning": "hot",
+          "pronunciation": "rè (ruh)",
+          "example": "可以做熱的嗎？",
+          "exampleMeaning": "Can you make it hot?"
+        }
+      ]
+    }
+  ]
+}

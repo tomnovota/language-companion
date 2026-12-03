@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "內用",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy frází jsou napsané česky."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "Lekce neučí rozpoznat ani říct 素, 素食 nebo 吃素, což bylo hlavní téma menu."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Žádná fráze neučí objednat maso ani rybu; obsahuje jen obecné objednávání a vejce."
+      }
+    ],
+    "relevance": 3,
+    "relevanceReason": "Lekce je použitelná u snídaně a obsahuje vejce, které se objevilo v menu a learner ho může jíst. Ale míjí hlavní aktuální potřebu: poznat a objednat vegetariánské položky označené 素."
+  },
+  "usage": {
+    "prompt_tokens": 1536,
+    "completion_tokens": 796,
+    "total_tokens": 2332,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.39
+}

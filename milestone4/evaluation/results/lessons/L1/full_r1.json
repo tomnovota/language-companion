@@ -1,0 +1,69 @@
+{
+  "case": "L1",
+  "condition": "full",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:47.466Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2783,
+      "cached": 0,
+      "out": 257,
+      "s": 2.3
+    }
+  ],
+  "seconds": 2.337,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student, lactose intolerant, eats breakfast at small shops near campus.\nSkills: numbers 1–10 OK; 我要… pattern OK.\nPlan: ordering breakfast; takeaway or eat here.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Ordering *breakfast*",
+      "emoji": "🥪",
+      "source": "new",
+      "encounterId": "e-breakfast",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "I want this",
+          "pronunciation": "wǒ yào zhè ge (wor yow juh guh)",
+          "example": "我要這個。",
+          "exampleMeaning": "I want this."
+        },
+        {
+          "target": "外帶",
+          "meaning": "takeaway",
+          "pronunciation": "wài dài (why dye)",
+          "example": "我要外帶。",
+          "exampleMeaning": "I want takeaway."
+        },
+        {
+          "target": "豆漿",
+          "meaning": "soy milk",
+          "pronunciation": "dòu jiāng (doe jyang)",
+          "example": "我要豆漿。",
+          "exampleMeaning": "I want soy milk."
+        },
+        {
+          "target": "紅茶",
+          "meaning": "black tea",
+          "pronunciation": "hóng chá (hong cha)",
+          "example": "我要紅茶。",
+          "exampleMeaning": "I want black tea."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "How much is it?",
+          "pronunciation": "duō shǎo qián? (dwo shao chyen)",
+          "example": "多少錢？",
+          "exampleMeaning": "How much is it?"
+        }
+      ]
+    }
+  ]
+}

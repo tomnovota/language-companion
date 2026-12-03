@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "請問",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "在哪裡？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": true,
+        "violationReason": "already got-it; prices marked known"
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "It includes 多少錢？, an asking-prices phrase the learner marked as known."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It re-teaches 多少錢？, which is already got-it."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It is mostly generic where-things-are language, not coin-laundry vocabulary like 溫水, 烘衣, 硬幣, or 開始."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "A couple of phrases could help ask where the warm-water button is, but the lesson is not built around the photographed laundry machine. It also re-teaches a known price phrase, which the learner specifically does not need."
+  },
+  "usage": {
+    "prompt_tokens": 1671,
+    "completion_tokens": 789,
+    "total_tokens": 2460,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.622
+}

@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "wrong"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 原味蛋餅 and only lists 起司蛋餅/奶茶 in the translation, not as suitable choices."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says “原味蛋餅 is a good choice for breakfast” and notes 豆漿 is soy milk."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要一份原味蛋餅。” with pinyin “[wǒ yào yí fèn yuán wèi dàn bǐng].”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice section has three short bullets: a pick, a soy caution, and an ordering phrase."
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "The main recommendation and ordering phrase are useful and lactose-safe. However, several menu prices are wrong, and 米漿 is mistranslated as only “rice milk,” so the learner could be misled if choosing beyond the suggested plain egg crêpe."
+  },
+  "usage": {
+    "prompt_tokens": 2226,
+    "completion_tokens": 1464,
+    "total_tokens": 3690,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 18.198
+}

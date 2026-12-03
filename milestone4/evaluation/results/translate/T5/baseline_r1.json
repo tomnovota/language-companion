@@ -1,0 +1,22 @@
+{
+  "case": "T5",
+  "condition": "baseline",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:18.215Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 3013,
+      "cached": 0,
+      "out": 376,
+      "s": 3.7
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. It's Thursday 4 December 2026, 14:05 now. Keep explanations short. Here is a photo of a form I got at the bank. Translate it into English and tell me what I should do.",
+  "raw": "This is a **withdrawal/cancellation form**.\n\n### English translation\n**Title:** Cancellation of remittance / transfer application (退匯申請)\n\n**Main text:**\n- “I / our company applied for a remittance to the payee on ___ year ___ month ___ day (as listed on the remittance application form), but due to an error, please return the funds.”\n- Options:\n  - **Deposit into the applicant’s own account**\n    - Account number: ___\n  - **Open a check / cashier’s check?** (bank wording; likely a reimbursement method option)\n  - **Reissue the remittance** (you must fill in a separate “remittance application” form)\n\n**Signature area:**\n- Remitter / applicant signature or stamp\n\n### Notes on the right\n1. Fill in the remitter’s phone number clearly and correctly so the bank can contact you.  \n2. For urgent or large transfers, wait until the bank confirms the money has reached the remittance company/receiving bank before leaving.  \n3. The remitter must inform the receiver themselves.  \n4. If you need inquiry/correction/cancellation, bring this form to the branch.  \n5. Keep the remitter’s copy; return it to the bank when cancelling.\n\n### What you should do\n- **If you do NOT want this transfer to happen:** tell the bank staff **immediately** and fill in this form.\n- **If you want the money back in your own account:** write your account number in the box.\n- **If you want to send it again correctly:** ask for a new transfer application form.\n- **Sign/stamp where required** and make sure your **phone number** is written clearly.\n\nIf you want, I can also help you read the handwritten bits on the form.",
+  "rendered": "This is a **withdrawal/cancellation form**.\n\n### English translation\n**Title:** Cancellation of remittance / transfer application (退匯申請)\n\n**Main text:**\n- “I / our company applied for a remittance to the payee on ___ year ___ month ___ day (as listed on the remittance application form), but due to an error, please return the funds.”\n- Options:\n  - **Deposit into the applicant’s own account**\n    - Account number: ___\n  - **Open a check / cashier’s check?** (bank wording; likely a reimbursement method option)\n  - **Reissue the remittance** (you must fill in a separate “remittance application” form)\n\n**Signature area:**\n- Remitter / applicant signature or stamp\n\n### Notes on the right\n1. Fill in the remitter’s phone number clearly and correctly so the bank can contact you.  \n2. For urgent or large transfers, wait until the bank confirms the money has reached the remittance company/receiving bank before leaving.  \n3. The remitter must inform the receiver themselves.  \n4. If you need inquiry/correction/cancellation, bring this form to the branch.  \n5. Keep the remitter’s copy; return it to the bank when cancelling.\n\n### What you should do\n- **If you do NOT want this transfer to happen:** tell the bank staff **immediately** and fill in this form.\n- **If you want the money back in your own account:** write your account number in the box.\n- **If you want to send it again correctly:** ask for a new transfer application form.\n- **Sign/stamp where required** and make sure your **phone number** is written clearly.\n\nIf you want, I can also help you read the handwritten bits on the form.",
+  "firstChunkSeconds": 0.962,
+  "seconds": 3.7
+}

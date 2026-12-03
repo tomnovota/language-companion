@@ -1,0 +1,22 @@
+{
+  "case": "T5",
+  "condition": "baseline",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:18.908Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 3013,
+      "cached": 2304,
+      "out": 438,
+      "s": 3.8
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. It's Thursday 4 December 2026, 14:05 now. Keep explanations short. Here is a photo of a form I got at the bank. Translate it into English and tell me what I should do.",
+  "raw": "This is a **withdrawal/cancellation form**: **退匯申請**.\n\n### English translation\n**Title:** Withdrawal / Return of remittance application\n\n**Main text:**\n- I/We request that the remittance sent to **[bank/company]** on **[date]** be returned because it was sent by mistake.\n- Please return the funds to:\n  - **My account at the remitting bank**: account number ______\n  - or **issue a check**\n  - or **reissue / resend** (fill in a separate remittance application)\n\n**Signature line:**\n- Remitter / Applicant: ______\n- Stamp/Seal: ______\n\n### Instructions on the right\n1. Fill in your **phone number** carefully so the bank can contact you quickly. Fill in the remittance details correctly to avoid delay or cancellation. If the details are wrong, you are responsible.\n2. For **large or urgent** remittances, ask the remitter to wait. After the bank confirms the money has been sent successfully, the sender/company may leave.\n3. The remitter must **contact the recipient themselves**.\n4. If you want to ask questions, correct something, or cancel the return, bring this form to the bank.\n5. The bank will keep a record; return the form to the bank when handling the cancellation.\n\n### What you should do\n- If you **did NOT mean to send this money**, **do not fill it casually**. Take it back to the bank clerk and ask:  \n  **“I need help with this remittance cancellation/return form.”**\n- Fill in only what the bank tells you:\n  - your **name**\n  - **phone number**\n  - **account number**\n  - **date**\n  - **signature/stamp**\n- If you’re unsure, say:  \n  **「我看不懂，請幫我填。」** = “I can’t understand it; please help me fill it out.”\n\nIf you want, I can also give you a **line-by-line Chinese → English translation** of the form.",
+  "rendered": "This is a **withdrawal/cancellation form**: **退匯申請**.\n\n### English translation\n**Title:** Withdrawal / Return of remittance application\n\n**Main text:**\n- I/We request that the remittance sent to **[bank/company]** on **[date]** be returned because it was sent by mistake.\n- Please return the funds to:\n  - **My account at the remitting bank**: account number ______\n  - or **issue a check**\n  - or **reissue / resend** (fill in a separate remittance application)\n\n**Signature line:**\n- Remitter / Applicant: ______\n- Stamp/Seal: ______\n\n### Instructions on the right\n1. Fill in your **phone number** carefully so the bank can contact you quickly. Fill in the remittance details correctly to avoid delay or cancellation. If the details are wrong, you are responsible.\n2. For **large or urgent** remittances, ask the remitter to wait. After the bank confirms the money has been sent successfully, the sender/company may leave.\n3. The remitter must **contact the recipient themselves**.\n4. If you want to ask questions, correct something, or cancel the return, bring this form to the bank.\n5. The bank will keep a record; return the form to the bank when handling the cancellation.\n\n### What you should do\n- If you **did NOT mean to send this money**, **do not fill it casually**. Take it back to the bank clerk and ask:  \n  **“I need help with this remittance cancellation/return form.”**\n- Fill in only what the bank tells you:\n  - your **name**\n  - **phone number**\n  - **account number**\n  - **date**\n  - **signature/stamp**\n- If you’re unsure, say:  \n  **「我看不懂，請幫我填。」** = “I can’t understand it; please help me fill it out.”\n\nIf you want, I can also give you a **line-by-line Chinese → English translation** of the form.",
+  "firstChunkSeconds": 0.977,
+  "seconds": 3.83
+}

@@ -1,0 +1,59 @@
+{
+  "case": "L4",
+  "condition": "noMemory",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:00.233Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2494,
+      "cached": 2304,
+      "out": 238,
+      "s": 2.4
+    }
+  ],
+  "seconds": 2.445,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Ordering *noodle soup*",
+      "emoji": "🍜",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "I want this one.",
+          "pronunciation": "wǒ yào zhè ge (wor yow juh guh)",
+          "example": "我要這個，謝謝。",
+          "exampleMeaning": "I want this one, thank you."
+        },
+        {
+          "target": "大碗",
+          "meaning": "large bowl",
+          "pronunciation": "dà wǎn (dah wahn)",
+          "example": "我要大碗。",
+          "exampleMeaning": "I want a large bowl."
+        },
+        {
+          "target": "小碗",
+          "meaning": "small bowl",
+          "pronunciation": "xiǎo wǎn (shyaow wahn)",
+          "example": "小碗可以嗎？",
+          "exampleMeaning": "Is a small bowl okay?"
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "How much is it?",
+          "pronunciation": "duō shǎo qián? (dwor shaow chyen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "How much is this?"
+        }
+      ]
+    }
+  ]
+}

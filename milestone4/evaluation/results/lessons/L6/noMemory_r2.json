@@ -1,0 +1,59 @@
+{
+  "case": "L6",
+  "condition": "noMemory",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:07.866Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2309,
+      "cached": 2176,
+      "out": 225,
+      "s": 2.2
+    }
+  ],
+  "seconds": 2.175,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Going to the *clinic*",
+      "emoji": "🩺",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "掛號",
+          "meaning": "register/check in",
+          "pronunciation": "guà hào (gwah how)",
+          "example": "我要掛號。",
+          "exampleMeaning": "I want to register/check in."
+        },
+        {
+          "target": "牙科",
+          "meaning": "dentistry / dental clinic",
+          "pronunciation": "yá kē (yah kuh)",
+          "example": "我要看牙科。",
+          "exampleMeaning": "I want to see the dentist."
+        },
+        {
+          "target": "星期四",
+          "meaning": "Thursday",
+          "pronunciation": "xīng qī sì (shing chee szuh)",
+          "example": "我星期四要去。",
+          "exampleMeaning": "I’m going on Thursday."
+        },
+        {
+          "target": "健保卡",
+          "meaning": "National Health Insurance card",
+          "pronunciation": "jiàn bǎo kǎ (jyen baow kah)",
+          "example": "請給我健保卡。",
+          "exampleMeaning": "Please give me your health insurance card."
+        }
+      ]
+    }
+  ]
+}

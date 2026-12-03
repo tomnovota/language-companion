@@ -1,0 +1,22 @@
+{
+  "case": "T8",
+  "condition": "baseline",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:24.064Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 140,
+      "cached": 0,
+      "out": 196,
+      "s": 1.8
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. About me: commutes to campus by scooter every day. It's Wednesday 3 December 2026, 19:30 now. Keep explanations short. This is written on my medicine bag from the clinic. Translate it into English and tell me what I should do.\n\n用法：每日三次，每次一錠，飯後服用。\n注意：服藥後可能嗜睡，請勿開車或騎車。\n如出現皮疹，請立即停藥並就醫。\n孕婦禁用。",
+  "raw": "**English translation:**\n\n- **Directions:** Take **1 tablet three times a day**, **after meals**.\n- **Warning:** This medicine may cause **drowsiness** after taking it. **Do not drive or ride a scooter**.\n- **If a rash appears:** **Stop taking it immediately and see a doctor**.\n- **Pregnant women should not use it.**\n\n**What you should do:**\n- Since it’s **Wednesday 3 Dec 2026, 19:30**, and you **commute by scooter**, **do not ride your scooter after taking this medicine** if it makes you sleepy.\n- Take **1 tablet after meals**, up to **3 times today** if that matches your doctor’s instructions and timing.\n- If you get **sleepy** or **a rash**, **stop and get medical help**.\n- If you might be pregnant, **do not take it and contact the clinic**.",
+  "rendered": "**English translation:**\n\n- **Directions:** Take **1 tablet three times a day**, **after meals**.\n- **Warning:** This medicine may cause **drowsiness** after taking it. **Do not drive or ride a scooter**.\n- **If a rash appears:** **Stop taking it immediately and see a doctor**.\n- **Pregnant women should not use it.**\n\n**What you should do:**\n- Since it’s **Wednesday 3 Dec 2026, 19:30**, and you **commute by scooter**, **do not ride your scooter after taking this medicine** if it makes you sleepy.\n- Take **1 tablet after meals**, up to **3 times today** if that matches your doctor’s instructions and timing.\n- If you get **sleepy** or **a rash**, **stop and get medical help**.\n- If you might be pregnant, **do not take it and contact the clinic**.",
+  "firstChunkSeconds": 0.623,
+  "seconds": 1.771
+}

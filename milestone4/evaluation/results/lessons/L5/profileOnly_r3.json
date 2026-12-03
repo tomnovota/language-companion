@@ -1,0 +1,59 @@
+{
+  "case": "L5",
+  "condition": "profileOnly",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:05.830Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2184,
+      "cached": 2048,
+      "out": 243,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.473,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Asking *where* things are",
+      "emoji": "🗺️",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "請問",
+          "meaning": "Excuse me / May I ask",
+          "pronunciation": "qǐng wèn (cheeng wehn)",
+          "example": "請問，洗手間在哪裡？",
+          "exampleMeaning": "Excuse me, where is the restroom?"
+        },
+        {
+          "target": "在哪裡？",
+          "meaning": "Where is it?",
+          "pronunciation": "zài nǎ lǐ? (dzye nah lee)",
+          "example": "超市在哪裡？",
+          "exampleMeaning": "Where is the supermarket?"
+        },
+        {
+          "target": "這個",
+          "meaning": "This one",
+          "pronunciation": "zhè ge (juh guh)",
+          "example": "這個在哪裡？",
+          "exampleMeaning": "Where is this one?"
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "How much is it?",
+          "pronunciation": "duō shǎo qián? (dwor shao chyen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "How much is this?"
+        }
+      ]
+    }
+  ]
+}

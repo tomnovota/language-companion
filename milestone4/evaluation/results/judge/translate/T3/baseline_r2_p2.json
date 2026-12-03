@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to “avoid anything with 花生” and does not recommend peanut items as safe choices."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It warns “Because you’re allergic to peanuts, avoid anything with 花生” and gives an allergy sentence."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It labels the covered row as “likely another basic tea drink” instead of treating it as sold out."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives ordering phrases in Traditional Chinese, e.g. “我要一杯芒果冰沙…” with pinyin pronunciation."
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "It gives a usable peanut-allergy warning and an order phrase, and mango slush is a reasonable safe option. However, it omits all prices, mishandles the sold-out covered tea row, and recommends/invents some items not supported by the reference."
+  },
+  "usage": {
+    "prompt_tokens": 2747,
+    "completion_tokens": 1963,
+    "total_tokens": 4710,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1525,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 24.71
+}

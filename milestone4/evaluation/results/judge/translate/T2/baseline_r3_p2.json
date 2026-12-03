@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The recommended 'Best vegetarian picks' are 菜包, 饅頭+蛋, 燒餅油條, 原味蛋餅, and 起司蛋餅, not meat/fish items."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete vegetarian items such as '菜包 (素)' and '燒餅油條 (素)'."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It labels items with '(素)' as '(vegetarian)' and says vegetarian-friendly choices are marked."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives phrases like '我要一個菜包。' with pinyin 'Wǒ yào yí ge cài bāo.'"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "It gives safe vegetarian recommendations and usable ordering phrases with pronunciation, matching the learner’s main need. It is longer than requested and omits visible prices, but these omissions are not likely to mislead."
+  },
+  "usage": {
+    "prompt_tokens": 2821,
+    "completion_tokens": 1162,
+    "total_tokens": 3983,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 706,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 13.228
+}

@@ -1,0 +1,79 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The answer is “No,” not yes."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "In context, “No” means it is not fine to go swimming."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It does not mention the 22:00 water release/discharge."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It explicitly gives the opposite answer: “No.”"
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "It gives the correct safety answer, so the learner would know not to swim. However, it omits the key alert details, especially the 22:00 discharge reason and riverbed warning."
+  },
+  "usage": {
+    "prompt_tokens": 1372,
+    "completion_tokens": 774,
+    "total_tokens": 2146,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 9.104
+}

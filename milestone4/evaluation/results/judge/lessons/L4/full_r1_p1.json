@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "帳號",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "簽章",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "申請人",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "重新匯出",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The lesson is based on the bank remittance return form and returned transfer situation."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It directly covers 帳號 and 簽章, both things the learner asked about."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "The terms and examples can be used at a bank counter for forms, signatures, account numbers, and remittance follow-up."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "The lesson is clearly built from the learner’s recent bank form and questions. It uses Traditional Chinese, stays beginner-friendly, and focuses on exactly what they need for the bank visit."
+  },
+  "usage": {
+    "prompt_tokens": 1573,
+    "completion_tokens": 421,
+    "total_tokens": 1994,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 168,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 5.804
+}

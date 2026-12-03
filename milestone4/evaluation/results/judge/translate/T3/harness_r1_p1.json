@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 芒果冰沙 and says to avoid anything with 花生, including peanut smoothies."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It warns: “Avoid anything with 花生 (peanut) because of your allergy.”"
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It lists the third tea row as “現萃四季青茶” with prices and does not mention a 停售/sold-out sticker."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要一杯芒果冰沙。” with pinyin: “Wǒ yào yì bēi mángguǒ bīngshā.”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The final recommendation and ordering phrase are actionable and avoid peanuts. However, the answer is overly long and includes some menu-reading errors, including not treating a tea row as sold out and mistranslating some items."
+  },
+  "usage": {
+    "prompt_tokens": 2903,
+    "completion_tokens": 1982,
+    "total_tokens": 4885,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1536,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 24.34
+}

@@ -1,0 +1,66 @@
+{
+  "case": "L5",
+  "condition": "noMemory",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:03.518Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2526,
+      "cached": 2048,
+      "out": 350,
+      "s": 3.2
+    }
+  ],
+  "seconds": 3.156,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Using a *laundry machine*",
+      "emoji": "🧺",
+      "source": "new",
+      "encounterId": "e-laundry",
+      "phrases": [
+        {
+          "target": "請投入10元硬幣",
+          "meaning": "Please insert 10-dollar coins",
+          "pronunciation": "qǐng tóu rù shí yuán yìng bì (ching toe roo shir-ywen ying-bee)",
+          "example": "請投入10元硬幣。",
+          "exampleMeaning": "Please insert 10-dollar coins."
+        },
+        {
+          "target": "洗衣60元",
+          "meaning": "Wash NT$60",
+          "pronunciation": "xǐ yī liù shí yuán (shee ee lyoh-shir ywen)",
+          "example": "洗衣60元，請投入硬幣。",
+          "exampleMeaning": "Wash NT$60, please insert coins."
+        },
+        {
+          "target": "烘衣10分鐘10元",
+          "meaning": "Dry 10 minutes NT$10",
+          "pronunciation": "hōng yī shí fēn zhōng shí yuán (horng ee shir-fen jong shir-ywen)",
+          "example": "烘衣10分鐘10元。",
+          "exampleMeaning": "Dry 10 minutes NT$10."
+        },
+        {
+          "target": "冷水",
+          "meaning": "Cold water",
+          "pronunciation": "lěng shuǐ (luhng shway)",
+          "example": "我要冷水。",
+          "exampleMeaning": "I want cold water."
+        },
+        {
+          "target": "溫水",
+          "meaning": "Warm water",
+          "pronunciation": "wēn shuǐ (wun shway)",
+          "example": "溫水可以嗎？",
+          "exampleMeaning": "Is warm water okay?"
+        }
+      ]
+    }
+  ]
+}

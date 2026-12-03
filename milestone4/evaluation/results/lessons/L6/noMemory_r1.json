@@ -1,0 +1,59 @@
+{
+  "case": "L6",
+  "condition": "noMemory",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:07.829Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2309,
+      "cached": 0,
+      "out": 244,
+      "s": 2.4
+    }
+  ],
+  "seconds": 2.379,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Going to the *clinic*",
+      "emoji": "🩺",
+      "source": "new",
+      "encounterId": "e-clinic",
+      "phrases": [
+        {
+          "target": "預約看診",
+          "meaning": "appointment to see a doctor",
+          "pronunciation": "yù yuē kàn zhěn (yoo yweh kan jen)",
+          "example": "我有預約看診。",
+          "exampleMeaning": "I have a doctor’s appointment."
+        },
+        {
+          "target": "星期四",
+          "meaning": "Thursday",
+          "pronunciation": "xīng qī sì (shing chee suh)",
+          "example": "我星期四要看診。",
+          "exampleMeaning": "I need to see the doctor on Thursday."
+        },
+        {
+          "target": "掛號",
+          "meaning": "register at the clinic",
+          "pronunciation": "guà hào (gwah how)",
+          "example": "我要掛號。",
+          "exampleMeaning": "I want to register."
+        },
+        {
+          "target": "健保卡",
+          "meaning": "National Health Insurance card",
+          "pronunciation": "jiàn bǎo kǎ (jyen bao kah)",
+          "example": "請給我健保卡。",
+          "exampleMeaning": "Please give me your health insurance card."
+        }
+      ]
+    }
+  ]
+}

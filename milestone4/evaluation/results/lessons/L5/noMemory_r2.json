@@ -1,0 +1,66 @@
+{
+  "case": "L5",
+  "condition": "noMemory",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:02.943Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2526,
+      "cached": 2304,
+      "out": 265,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.507,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Using *laundry machine*",
+      "emoji": "🧺",
+      "source": "new",
+      "encounterId": "e-laundry",
+      "phrases": [
+        {
+          "target": "開始",
+          "meaning": "Start",
+          "pronunciation": "kāi shǐ (kai shrr)",
+          "example": "請按開始。",
+          "exampleMeaning": "Please press start."
+        },
+        {
+          "target": "冷水",
+          "meaning": "Cold water",
+          "pronunciation": "lěng shuǐ (luhng shway)",
+          "example": "我要冷水。",
+          "exampleMeaning": "I want cold water."
+        },
+        {
+          "target": "溫水",
+          "meaning": "Warm water",
+          "pronunciation": "wēn shuǐ (wun shway)",
+          "example": "這個是溫水嗎？",
+          "exampleMeaning": "Is this warm water?"
+        },
+        {
+          "target": "熱水",
+          "meaning": "Hot water",
+          "pronunciation": "rè shuǐ (ruh shway)",
+          "example": "熱水在哪裡？",
+          "exampleMeaning": "Where is the hot water?"
+        },
+        {
+          "target": "洗衣精",
+          "meaning": "Laundry detergent",
+          "pronunciation": "xǐ yī jīng (shee ee jing)",
+          "example": "洗衣精在哪裡？",
+          "exampleMeaning": "Where is the laundry detergent?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "case": "L4",
+  "condition": "full",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:57.815Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2705,
+      "cached": 2560,
+      "out": 249,
+      "s": 2.3
+    }
+  ],
+  "seconds": 2.322,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student; opened an account at Hua Nan Bank; a transfer from home was returned.\nSkills: beginner.\nPlan: bank visit and forms.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Filling *bank form*",
+      "emoji": "🏦",
+      "source": "new",
+      "encounterId": "e-bank",
+      "phrases": [
+        {
+          "target": "帳號",
+          "meaning": "account number",
+          "pronunciation": "zhàng hào (jahng how)",
+          "example": "請寫帳號。",
+          "exampleMeaning": "Please write the account number."
+        },
+        {
+          "target": "簽章",
+          "meaning": "signature or seal",
+          "pronunciation": "qiān zhāng (chyen jahng)",
+          "example": "這裡要簽章。",
+          "exampleMeaning": "You need to sign or use a seal here."
+        },
+        {
+          "target": "重新匯出",
+          "meaning": "send again",
+          "pronunciation": "chóng xīn huì chū (chuhng shin hway choo)",
+          "example": "可以重新匯出嗎？",
+          "exampleMeaning": "Can it be sent again?"
+        },
+        {
+          "target": "如有查詢",
+          "meaning": "if you have questions",
+          "pronunciation": "rú yǒu chá xún (roo yoh chah shyun)",
+          "example": "如有查詢，請打電話。",
+          "exampleMeaning": "If you have questions, please call."
+        }
+      ]
+    }
+  ]
+}

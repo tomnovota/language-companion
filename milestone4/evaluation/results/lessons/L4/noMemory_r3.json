@@ -1,0 +1,59 @@
+{
+  "case": "L4",
+  "condition": "noMemory",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:00.435Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2494,
+      "cached": 2304,
+      "out": 253,
+      "s": 2.6
+    }
+  ],
+  "seconds": 2.619,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Ordering *beef noodles*",
+      "emoji": "🍜",
+      "source": "new",
+      "encounterId": "e-noodles",
+      "phrases": [
+        {
+          "target": "大碗",
+          "meaning": "large bowl",
+          "pronunciation": "dà wǎn (dah wahn)",
+          "example": "我要大碗。",
+          "exampleMeaning": "I want a large bowl."
+        },
+        {
+          "target": "小碗",
+          "meaning": "small bowl",
+          "pronunciation": "xiǎo wǎn (shyaow wahn)",
+          "example": "我想要小碗。",
+          "exampleMeaning": "I want a small bowl."
+        },
+        {
+          "target": "我要這個",
+          "meaning": "I want this one",
+          "pronunciation": "wǒ yào zhè ge (wor yow juh guh)",
+          "example": "我要這個。",
+          "exampleMeaning": "I want this one."
+        },
+        {
+          "target": "紅燒牛肉麵",
+          "meaning": "braised beef noodle soup",
+          "pronunciation": "hóng shāo niú ròu miàn (hong shau nyoh roh myen)",
+          "example": "我要紅燒牛肉麵。",
+          "exampleMeaning": "I want braised beef noodle soup."
+        }
+      ]
+    }
+  ]
+}

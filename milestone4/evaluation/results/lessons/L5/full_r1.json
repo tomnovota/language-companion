@@ -1,0 +1,69 @@
+{
+  "case": "L5",
+  "condition": "full",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:03.356Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2748,
+      "cached": 0,
+      "out": 320,
+      "s": 3.3
+    }
+  ],
+  "seconds": 3.341,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student, lives in a dorm without a washing machine; not interested in drink lessons.\nSkills: prices, 我要這個 and thanks are solid.\nPlan: daily-life machines (laundry).",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Using a *laundry machine*",
+      "emoji": "🧺",
+      "source": "new",
+      "encounterId": "e-laundry",
+      "phrases": [
+        {
+          "target": "投幣式洗衣機",
+          "meaning": "coin-operated washing machine",
+          "pronunciation": "tóu bì shì xǐ yī jī (toh bee shir shee ee jee)",
+          "example": "投幣式洗衣機在哪裡？",
+          "exampleMeaning": "Where is the coin-operated washing machine?"
+        },
+        {
+          "target": "請投入10元硬幣",
+          "meaning": "Please insert 10-dollar coins",
+          "pronunciation": "qǐng tóu rù shí yuán yìng bì (ching toh roo shir ywen ying bee)",
+          "example": "請投入10元硬幣。",
+          "exampleMeaning": "Please insert 10-dollar coins."
+        },
+        {
+          "target": "洗衣",
+          "meaning": "wash laundry",
+          "pronunciation": "xǐ yī (shee ee)",
+          "example": "洗衣60元。",
+          "exampleMeaning": "Wash laundry is NT$60."
+        },
+        {
+          "target": "烘衣",
+          "meaning": "dry clothes",
+          "pronunciation": "hōng yī (hong ee)",
+          "example": "烘衣10分鐘10元。",
+          "exampleMeaning": "Drying clothes for 10 minutes is NT$10."
+        },
+        {
+          "target": "開始",
+          "meaning": "start",
+          "pronunciation": "kāi shǐ (kai shrr)",
+          "example": "按開始。",
+          "exampleMeaning": "Press start."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要素的",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "菜包",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "饅頭",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy frází jsou napsané česky."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "Učí frázi 我要素的 a znak 素 pro vegetariánské jídlo."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Neučí objednávat maso ani ryby; vybírá vegetariánské položky z menu."
+      }
+    ],
+    "relevance": 4,
+    "relevanceReason": "Lekce dobře navazuje na skutečné snídaňové menu a potřebu objednávat vegetariánsky, včetně položek 菜包 a 饅頭. Jedna fráze o ceně je spíš obecná a méně přímo spojená s jeho otázkou."
+  },
+  "usage": {
+    "prompt_tokens": 1616,
+    "completion_tokens": 569,
+    "total_tokens": 2185,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 272,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 7.836
+}

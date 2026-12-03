@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says this is a “bank form for a returned remittance” and translates 退匯申請 as “Returned remittance application.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It lists the name/company field, original remittance date, the three options, account number if needed, and signature/seal."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It translates: “bring this copy to the bank” and “keep this copy for your records.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not add fees, return reasons, opening hours, or other unsupported facts; it only advises asking bank staff if unsure."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer is mostly complete and actionable: it identifies the form, translates the key fields, and gives sensible next steps. Minor issue: the practical tips do not explicitly remind the learner to fill in the name/date/signature, though these fields are translated above."
+  },
+  "usage": {
+    "prompt_tokens": 2602,
+    "completion_tokens": 1387,
+    "total_tokens": 3989,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 914,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 16.344
+}

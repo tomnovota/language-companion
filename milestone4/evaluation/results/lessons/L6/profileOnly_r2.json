@@ -1,0 +1,52 @@
+{
+  "case": "L6",
+  "condition": "profileOnly",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:08.267Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2196,
+      "cached": 2048,
+      "out": 164,
+      "s": 1.9
+    }
+  ],
+  "seconds": 1.914,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Going to the *dentist*",
+      "emoji": "🦷",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "預約",
+          "meaning": "appointment",
+          "pronunciation": "yù yuē (yoo yweh)",
+          "example": "我有預約。",
+          "exampleMeaning": "I have an appointment."
+        },
+        {
+          "target": "星期四",
+          "meaning": "Thursday",
+          "pronunciation": "xīng qī sì (shing chee suh)",
+          "example": "我是星期四。",
+          "exampleMeaning": "It’s Thursday."
+        },
+        {
+          "target": "牙醫",
+          "meaning": "dentist",
+          "pronunciation": "yá yī (ya ee)",
+          "example": "我要看牙醫。",
+          "exampleMeaning": "I need to see a dentist."
+        }
+      ]
+    }
+  ]
+}

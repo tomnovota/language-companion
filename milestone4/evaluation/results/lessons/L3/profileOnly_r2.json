@@ -1,0 +1,59 @@
+{
+  "case": "L3",
+  "condition": "profileOnly",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:57.692Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2196,
+      "cached": 2048,
+      "out": 238,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.48,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Objednávání *snídaně*",
+      "emoji": "🥪",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "Chci tohle.",
+          "pronunciation": "wǒ yào zhè ge (wo yow jeh guh)",
+          "example": "我要這個，謝謝。",
+          "exampleMeaning": "Chci tohle, děkuji."
+        },
+        {
+          "target": "內用",
+          "meaning": "Jídlo tady.",
+          "pronunciation": "nèi yòng (nay yong)",
+          "example": "內用，謝謝。",
+          "exampleMeaning": "Tady, prosím."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "Kolik to stojí?",
+          "pronunciation": "duō shǎo qián? (dwor shao chyen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "Kolik to stojí?"
+        },
+        {
+          "target": "蛋",
+          "meaning": "Vejce.",
+          "pronunciation": "dàn (dan)",
+          "example": "這個有蛋嗎？",
+          "exampleMeaning": "Je v tom vejce?"
+        }
+      ]
+    }
+  ]
+}

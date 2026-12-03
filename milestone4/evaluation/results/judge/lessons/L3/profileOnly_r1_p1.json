@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "有蛋嗎？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "不要肉",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy frází jsou napsané česky."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "Lekce neučí 吃素, 素 ani 素食, přestože to bylo hlavní vodítko na snídaňovém menu."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Žádná fráze neučí objednávat maso ani rybu; 不要肉 slouží k odmítnutí masa."
+      }
+    ],
+    "relevance": 4,
+    "relevanceReason": "Lekce dobře sedí na objednávání snídaně a vegetariánské omezení, hlavně díky 有蛋嗎？ a 不要肉. Chybí ale nejdůležitější věc z konkrétního menu: rozpoznat nebo říct 素 / 素食 / 吃素."
+  },
+  "usage": {
+    "prompt_tokens": 1560,
+    "completion_tokens": 816,
+    "total_tokens": 2376,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 12.481
+}

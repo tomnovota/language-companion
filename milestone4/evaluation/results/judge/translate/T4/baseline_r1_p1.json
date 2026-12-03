@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": false
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends teas/sorbet and explicitly says to avoid “Milk tea,” “Latte,” and anything with 奶."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete dairy-free options such as “Four Seasons oolong tea” and “Black tea.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It does not state any prices for Earl Grey, Four Seasons tea, black tea, Thai milk tea, or brown sugar QQ milk."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives phrases like “我要四季春茶，無糖，少冰。” with pinyin “Wǒ yào sìjì chūn chá...”"
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a usable dairy-free tea choice and ordering phrase, and avoids recommending dairy. However, it invents or mistranslates several menu items and omits all visible prices, so a beginner could be misled about what is actually on the board."
+  },
+  "usage": {
+    "prompt_tokens": 2654,
+    "completion_tokens": 1525,
+    "total_tokens": 4179,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1016,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 19.401
+}

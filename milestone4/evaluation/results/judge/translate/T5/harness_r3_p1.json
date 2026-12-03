@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says this is a “bank form” for a “returned remittance.”"
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It tells them to fill the date/account/phone and choose an option, and translates signature/seal, but does not clearly say to fill in the applicant name."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It translates “bring this copy to the bank” and “keep this copy for your records.”"
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "The title calls it a “Bill payment reversal form,” which is not stated on the form."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "Mostly actionable: it correctly explains the returned remittance form, the three handling options, signature/seal, phone number, and keeping/bringing the copy. Minor issues are the misleading title and not explicitly telling the learner to write their name."
+  },
+  "usage": {
+    "prompt_tokens": 2585,
+    "completion_tokens": 1426,
+    "total_tokens": 4011,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 971,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 17.37
+}

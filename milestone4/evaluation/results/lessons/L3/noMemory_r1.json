@@ -1,0 +1,66 @@
+{
+  "case": "L3",
+  "condition": "noMemory",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:55.257Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2483,
+      "cached": 0,
+      "out": 327,
+      "s": 2.7
+    }
+  ],
+  "seconds": 2.722,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Objednání *snídaně*",
+      "emoji": "🍳",
+      "source": "new",
+      "encounterId": "e-shaobing",
+      "phrases": [
+        {
+          "target": "菜包(素)",
+          "meaning": "zeleninová bulka",
+          "pronunciation": "cài bāo (sù) (tsai bao su)",
+          "example": "我要菜包(素)。",
+          "exampleMeaning": "Chtěl/a bych zeleninovou bulku."
+        },
+        {
+          "target": "饅頭(素)",
+          "meaning": "dušená bulka",
+          "pronunciation": "mán tou (sù) (man tou su)",
+          "example": "我要饅頭(素)。",
+          "exampleMeaning": "Chtěl/a bych dušenou bulku."
+        },
+        {
+          "target": "加蛋",
+          "meaning": "s vejcem",
+          "pronunciation": "jiā dàn (dža dan)",
+          "example": "我要饅頭加蛋。",
+          "exampleMeaning": "Chtěl/a bych dušenou bulku s vejcem."
+        },
+        {
+          "target": "素的",
+          "meaning": "vegetariánské",
+          "pronunciation": "sù de (su de)",
+          "example": "這個是素的嗎？",
+          "exampleMeaning": "Je to vegetariánské?"
+        },
+        {
+          "target": "這個是素的嗎？",
+          "meaning": "Je to vegetariánské?",
+          "pronunciation": "zhè ge shì sù de ma? (dže ge ši su de ma)",
+          "example": "這個是素的嗎？",
+          "exampleMeaning": "Je to vegetariánské?"
+        }
+      ]
+    }
+  ]
+}

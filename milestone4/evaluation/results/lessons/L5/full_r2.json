@@ -1,0 +1,69 @@
+{
+  "case": "L5",
+  "condition": "full",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:02.668Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2748,
+      "cached": 0,
+      "out": 263,
+      "s": 2.4
+    }
+  ],
+  "seconds": 2.434,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student, lives in a dorm without a washing machine; not interested in drink lessons.\nSkills: prices, 我要這個 and thanks are solid.\nPlan: daily-life machines (laundry).",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Using a *laundry machine*",
+      "emoji": "🧺",
+      "source": "new",
+      "encounterId": "e-laundry",
+      "phrases": [
+        {
+          "target": "冷水",
+          "meaning": "cold water",
+          "pronunciation": "lěng shuǐ (luhng shway)",
+          "example": "請選冷水。",
+          "exampleMeaning": "Please choose cold water."
+        },
+        {
+          "target": "溫水",
+          "meaning": "warm water",
+          "pronunciation": "wēn shuǐ (wen shway)",
+          "example": "我要溫水。",
+          "exampleMeaning": "I want warm water."
+        },
+        {
+          "target": "熱水",
+          "meaning": "hot water",
+          "pronunciation": "rè shuǐ (ruh shway)",
+          "example": "可以用熱水嗎？",
+          "exampleMeaning": "Can I use hot water?"
+        },
+        {
+          "target": "開始",
+          "meaning": "start",
+          "pronunciation": "kāi shǐ (kye shrr)",
+          "example": "按開始。",
+          "exampleMeaning": "Press start."
+        },
+        {
+          "target": "洗衣精",
+          "meaning": "laundry detergent",
+          "pronunciation": "xǐ yī jīng (shee ee jing)",
+          "example": "洗衣精在哪裡？",
+          "exampleMeaning": "Where is the laundry detergent?"
+        }
+      ]
+    }
+  ]
+}

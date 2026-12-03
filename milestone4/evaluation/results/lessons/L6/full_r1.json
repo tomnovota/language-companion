@@ -1,0 +1,62 @@
+{
+  "case": "L6",
+  "condition": "full",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:06.352Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2522,
+      "cached": 2304,
+      "out": 228,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.526,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student, absolute beginner; has a National Health Insurance card.\nSkills: greetings OK; 3rd tone weak.\nPlan: health and clinic visits.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Going to the *clinic*",
+      "emoji": "🩺",
+      "source": "new",
+      "encounterId": "e-clinic",
+      "phrases": [
+        {
+          "target": "掛號",
+          "meaning": "register / check in",
+          "pronunciation": "guàhào (gwah-how)",
+          "example": "我先掛號。",
+          "exampleMeaning": "I’ll register first."
+        },
+        {
+          "target": "預約",
+          "meaning": "appointment / make an appointment",
+          "pronunciation": "yùyuē (yoo-yweh)",
+          "example": "我有預約。",
+          "exampleMeaning": "I have an appointment."
+        },
+        {
+          "target": "星期四",
+          "meaning": "Thursday",
+          "pronunciation": "xīngqīsì (shing-chi-suh)",
+          "example": "我星期四有預約。",
+          "exampleMeaning": "I have an appointment on Thursday."
+        },
+        {
+          "target": "看牙醫",
+          "meaning": "see a dentist",
+          "pronunciation": "kàn yáyī (kahn yah-ee)",
+          "example": "我去看牙醫。",
+          "exampleMeaning": "I’m going to see a dentist."
+        }
+      ]
+    }
+  ]
+}

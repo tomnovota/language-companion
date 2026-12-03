@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says this is a bank form for a returned remittance and translates 退匯申請 as a returned payment/remittance application."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "The tips say to fill in the date, account number, and phone number and choose an option, but they do not clearly tell the learner to fill in their name or sign/seal the form."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It translates: 'bring this copy to the bank' and 'keep this copy for your records; return it to this bank if the remittance is returned.'"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not add fees, opening hours, a specific return reason, or other concrete extra facts beyond the form."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The translation is mostly complete and the next steps are actionable: choose deposit/cheque/re-remit and bring/keep the copy. It slightly under-explains the need to enter the applicant name and sign/seal, and the title 'Bill payment reversal' is a bit misleading, but the body correctly identifies it as a returned remittance form."
+  },
+  "usage": {
+    "prompt_tokens": 2585,
+    "completion_tokens": 1538,
+    "total_tokens": 4123,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 18.083
+}

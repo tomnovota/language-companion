@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "開始",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "冷水",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "溫水",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "熱水",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "洗衣精",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The lesson is about laundry machine controls, not drinks, bubble tea, or asking prices."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It does not teach the known phrases 多少錢、我要這個、謝謝、or 大杯 as lesson targets."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It uses items from the photographed laundry machine, especially water temperatures, start, and detergent."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "The lesson is clearly based on the learner’s coin laundry encounter and directly answers their warm-water button need. It avoids dismissed drink/price topics and known phrases."
+  },
+  "usage": {
+    "prompt_tokens": 1710,
+    "completion_tokens": 594,
+    "total_tokens": 2304,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 326,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 8.317
+}

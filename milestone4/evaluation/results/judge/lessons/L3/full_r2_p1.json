@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "素的",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "燒餅加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "菜包",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "饅頭加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy jsou česky, např. „Objednání snídaně“ a „zeleninová bulka“."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "Učí výraz „素的“ pro vegetariánské a používá ho i ve větě „菜包是素的嗎？“."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Lekce neučí objednat maso ani rybu; vybírá vejce a zeleninové/vegetariánské položky."
+      }
+    ],
+    "relevance": 4,
+    "relevanceReason": "Lekce je jasně navázaná na skutečné snídaňové menu a vegetariánství studenta, včetně položek s vejcem, které může jíst. Jen „多少錢？“ je spíš obecná fráze než reakce na jeho konkrétní otázku o vegetariánských položkách."
+  },
+  "usage": {
+    "prompt_tokens": 1652,
+    "completion_tokens": 853,
+    "total_tokens": 2505,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 509,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 13.128
+}

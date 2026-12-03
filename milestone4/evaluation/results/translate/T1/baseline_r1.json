@@ -1,0 +1,22 @@
+{
+  "case": "T1",
+  "condition": "baseline",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:35:51.741Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 3028,
+      "cached": 0,
+      "out": 660,
+      "s": 9.5
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. About me: lactose intolerant. It's Tuesday 2 December 2026, 08:10 now. Keep explanations short. Here is a photo of a breakfast shop menu. Translate it into English and help me choose what to order, and tell me how to say my order in Chinese.",
+  "raw": "Here’s the menu I can read from the photo.\n\n## 1) Breakfast items: 蛋餅類 = egg crepe / egg pancake wraps\n- 原味蛋餅 = plain egg crepe  \n- 玉米蛋餅 = corn egg crepe  \n- 火腿蛋餅 = ham egg crepe  \n- 培根蛋餅 = bacon egg crepe  \n- 起司蛋餅 = cheese egg crepe  \n- 肉鬆蛋餅 = pork floss egg crepe  \n- 鮪魚蛋餅 = tuna egg crepe  \n- 豬排蛋餅 = pork chop egg crepe  \n- 燻雞蛋餅 = smoked chicken egg crepe  \n- 薯餅蛋餅 = hash brown egg crepe  \n- 蛋餅包油條 = egg crepe with fried dough stick  \n- 九層塔蛋餅 = basil egg crepe  \n\n## 2) Drinks: 飲料類\n- 豆漿 = soy milk  \n- 米漿 = rice milk / rice drink  \n- 豆米漿 = soy-rice drink  \n- 豆漿紅茶 = soy milk with black tea  \n- 紅茶 = black tea  \n- 奶茶 = milk tea  \n- 芝麻豆漿 = sesame soy milk  \n- 胚芽豆漿 = wheat-germ soy milk  \n- 鹹豆漿 = savory soy milk  \n- 鹹豆漿打蛋 = savory soy milk with egg  \n- 豆漿打蛋 = soy milk with egg  \n\n## 3) Fried items: 煎烙類\n- 油條 = fried dough stick  \n- 鍋貼 = pan-fried dumplings  \n- 蘿蔔糕 = radish cake  \n- 鐵板… = iron-plate item (partly cut off, can’t read the rest)\n\n## What to order if you’re lactose intolerant\nBest safe choices:\n- **豆漿** = soy milk\n- **紅茶** = black tea\n- **原味蛋餅** = plain egg crepe\n- **火腿蛋餅** or **鮪魚蛋餅** = usually no dairy, but ask if they add cheese/butter\n\nAvoid:\n- **奶茶** = milk tea\n- **起司蛋餅** = cheese egg crepe\n\n## Good simple breakfast combo\n- **原味蛋餅 + 豆漿**\n- or **火腿蛋餅 + 紅茶**\n\n## How to order in Chinese\nYou can say:\n\n- **我要原味蛋餅跟豆漿。**  \n  = I want a plain egg crepe and soy milk.\n\n- **我要火腿蛋餅跟紅茶，謝謝。**  \n  = I want a ham egg crepe and black tea, thank you.\n\nIf you want, I can also give you:\n1. a **super short “pointing at the menu” script**, or  \n2. the **best 3 cheapest items** from this menu.",
+  "rendered": "Here’s the menu I can read from the photo.\n\n## 1) Breakfast items: 蛋餅類 = egg crepe / egg pancake wraps\n- 原味蛋餅 = plain egg crepe  \n- 玉米蛋餅 = corn egg crepe  \n- 火腿蛋餅 = ham egg crepe  \n- 培根蛋餅 = bacon egg crepe  \n- 起司蛋餅 = cheese egg crepe  \n- 肉鬆蛋餅 = pork floss egg crepe  \n- 鮪魚蛋餅 = tuna egg crepe  \n- 豬排蛋餅 = pork chop egg crepe  \n- 燻雞蛋餅 = smoked chicken egg crepe  \n- 薯餅蛋餅 = hash brown egg crepe  \n- 蛋餅包油條 = egg crepe with fried dough stick  \n- 九層塔蛋餅 = basil egg crepe  \n\n## 2) Drinks: 飲料類\n- 豆漿 = soy milk  \n- 米漿 = rice milk / rice drink  \n- 豆米漿 = soy-rice drink  \n- 豆漿紅茶 = soy milk with black tea  \n- 紅茶 = black tea  \n- 奶茶 = milk tea  \n- 芝麻豆漿 = sesame soy milk  \n- 胚芽豆漿 = wheat-germ soy milk  \n- 鹹豆漿 = savory soy milk  \n- 鹹豆漿打蛋 = savory soy milk with egg  \n- 豆漿打蛋 = soy milk with egg  \n\n## 3) Fried items: 煎烙類\n- 油條 = fried dough stick  \n- 鍋貼 = pan-fried dumplings  \n- 蘿蔔糕 = radish cake  \n- 鐵板… = iron-plate item (partly cut off, can’t read the rest)\n\n## What to order if you’re lactose intolerant\nBest safe choices:\n- **豆漿** = soy milk\n- **紅茶** = black tea\n- **原味蛋餅** = plain egg crepe\n- **火腿蛋餅** or **鮪魚蛋餅** = usually no dairy, but ask if they add cheese/butter\n\nAvoid:\n- **奶茶** = milk tea\n- **起司蛋餅** = cheese egg crepe\n\n## Good simple breakfast combo\n- **原味蛋餅 + 豆漿**\n- or **火腿蛋餅 + 紅茶**\n\n## How to order in Chinese\nYou can say:\n\n- **我要原味蛋餅跟豆漿。**  \n  = I want a plain egg crepe and soy milk.\n\n- **我要火腿蛋餅跟紅茶，謝謝。**  \n  = I want a ham egg crepe and black tea, thank you.\n\nIf you want, I can also give you:\n1. a **super short “pointing at the menu” script**, or  \n2. the **best 3 cheapest items** from this menu.",
+  "firstChunkSeconds": 1.861,
+  "seconds": 9.48
+}

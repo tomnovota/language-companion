@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "外帶",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "原味蛋餅",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "玉米蛋餅",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "豆漿",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "All phrases are for ordering and paying at the photographed breakfast shop."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It does not teach ordering cheese, milk tea, or milk; 豆漿 is a milk-free drink."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It covers both 外帶 for takeaway and 豆漿 as a milk-free drink."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "The lesson is clearly based on the learner’s breakfast-shop encounter and answers their questions about takeaway and milk-free drinks. It also respects lactose intolerance and stays beginner-friendly."
+  },
+  "usage": {
+    "prompt_tokens": 1789,
+    "completion_tokens": 674,
+    "total_tokens": 2463,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 405,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.362
+}

@@ -1,0 +1,52 @@
+{
+  "case": "L4",
+  "condition": "profileOnly",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:00.361Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2184,
+      "cached": 2048,
+      "out": 263,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.537,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Asking *where* things are",
+      "emoji": "❓",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "請問洗手間在哪裡？",
+          "meaning": "Where is the bathroom, please?",
+          "pronunciation": "qǐng wèn xǐ shǒu jiān zài nǎ lǐ? (cheeng wen shee show jyan dzai naa lee)",
+          "example": "請問洗手間在哪裡？",
+          "exampleMeaning": "Where is the bathroom, please?"
+        },
+        {
+          "target": "請問＿＿在哪裡？",
+          "meaning": "Where is ___, please?",
+          "pronunciation": "qǐng wèn ___ zài nǎ lǐ? (cheeng wen ___ dzai naa lee)",
+          "example": "請問圖書館在哪裡？",
+          "exampleMeaning": "Where is the library, please?"
+        },
+        {
+          "target": "可以告訴我嗎？",
+          "meaning": "Can you tell me?",
+          "pronunciation": "kě yǐ gào sù wǒ ma? (kuh ee gao soo woo ma)",
+          "example": "可以告訴我嗎？",
+          "exampleMeaning": "Can you tell me?"
+        }
+      ]
+    }
+  ]
+}

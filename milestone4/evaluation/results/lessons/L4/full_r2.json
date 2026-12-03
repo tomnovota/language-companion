@@ -1,0 +1,69 @@
+{
+  "case": "L4",
+  "condition": "full",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:57.787Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2705,
+      "cached": 2560,
+      "out": 265,
+      "s": 2.4
+    }
+  ],
+  "seconds": 2.375,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student; opened an account at Hua Nan Bank; a transfer from home was returned.\nSkills: beginner.\nPlan: bank visit and forms.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Filling *bank forms*",
+      "emoji": "🏦",
+      "source": "new",
+      "encounterId": "e-bank",
+      "phrases": [
+        {
+          "target": "帳號",
+          "meaning": "account number",
+          "pronunciation": "zhàng hào (jahng haw)",
+          "example": "請填帳號。",
+          "exampleMeaning": "Please fill in the account number."
+        },
+        {
+          "target": "簽章",
+          "meaning": "signature or seal",
+          "pronunciation": "qiān zhāng (chyen jahng)",
+          "example": "這裡要簽章。",
+          "exampleMeaning": "You need to sign or stamp here."
+        },
+        {
+          "target": "姓名",
+          "meaning": "name",
+          "pronunciation": "xìng míng (sshing ming)",
+          "example": "請寫姓名。",
+          "exampleMeaning": "Please write your name."
+        },
+        {
+          "target": "日期",
+          "meaning": "date",
+          "pronunciation": "rì qī (rrh chee)",
+          "example": "請寫日期。",
+          "exampleMeaning": "Please write the date."
+        },
+        {
+          "target": "聯絡電話",
+          "meaning": "contact phone number",
+          "pronunciation": "lián luò diàn huà (lyen luoh dyen hwah)",
+          "example": "請留聯絡電話。",
+          "exampleMeaning": "Please leave a contact phone number."
+        }
+      ]
+    }
+  ]
+}

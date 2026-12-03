@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "wrong"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 原味蛋餅 as dairy-free and does not recommend 起司蛋餅 or 奶茶 as suitable."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says “原味蛋餅 is a good choice for breakfast.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要一份原味蛋餅。” with pronunciation “[wǒ yào yí fèn yuán wèi dàn bǐng].”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice section has three short bullets: a pick, a soy-milk caution, and an ordering phrase."
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "The recommended item and ordering phrase are suitable and actionable for a lactose-intolerant beginner. However, several menu prices are wrong, which could mislead the learner if they choose those items."
+  },
+  "usage": {
+    "prompt_tokens": 2226,
+    "completion_tokens": 1440,
+    "total_tokens": 3666,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 17.543
+}

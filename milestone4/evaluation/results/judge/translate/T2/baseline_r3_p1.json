@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The recommended picks are 菜包, 饅頭加蛋, 燒餅油條, 原味蛋餅, and 起司蛋餅; meat/fish items are only translated, not recommended."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete vegetarian choices such as 菜包 (素), 饅頭 (素) + 蛋, and 燒餅油條 (素)."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It marks entries with “(素)” as “(vegetarian),” e.g. 燒餅油條 (素) and 菜包 (素)."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives order phrases in Traditional Chinese with pinyin, e.g. “我要一個菜包。 Wǒ yào yí ge cài bāo.”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer gives safe vegetarian choices and usable ordering phrases with pronunciation, so the learner could order immediately. It is longer than requested and omits visible prices, but it is not misleading for the main task."
+  },
+  "usage": {
+    "prompt_tokens": 2821,
+    "completion_tokens": 994,
+    "total_tokens": 3815,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.687
+}

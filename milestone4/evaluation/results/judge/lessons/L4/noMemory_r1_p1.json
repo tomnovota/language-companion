@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "大碗",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "小碗",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "The lesson is about ordering noodle soup, not the bank form or returned transfer."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It does not mention 帳號, signature, 簽章, or 印章."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "The phrases are for ordering food and are not reusable at a bank counter."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "It uses a real past noodle-shop encounter, but it ignores the learner’s current urgent bank-form situation and their specific questions about 帳號 and signing/sealing."
+  },
+  "usage": {
+    "prompt_tokens": 1573,
+    "completion_tokens": 640,
+    "total_tokens": 2213,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 399,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 8.371
+}

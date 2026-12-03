@@ -1,0 +1,59 @@
+{
+  "case": "L3",
+  "condition": "noMemory",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:55.492Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2483,
+      "cached": 2304,
+      "out": 265,
+      "s": 2.9
+    }
+  ],
+  "seconds": 2.863,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Objednání *snídaně*",
+      "emoji": "🥪",
+      "source": "new",
+      "encounterId": "e-shaobing",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "Chtěl(a) bych tohle.",
+          "pronunciation": "wǒ yào zhè ge (wo jiao dżə gə)",
+          "example": "我要這個。",
+          "exampleMeaning": "Chtěl(a) bych tohle."
+        },
+        {
+          "target": "素的",
+          "meaning": "vegetariánské",
+          "pronunciation": "sù de (su də)",
+          "example": "這個是素的嗎？",
+          "exampleMeaning": "Je tohle vegetariánské?"
+        },
+        {
+          "target": "加蛋",
+          "meaning": "s vejcem",
+          "pronunciation": "jiā dàn (džia dàn)",
+          "example": "我要饅頭加蛋。",
+          "exampleMeaning": "Chtěl(a) bych dušenou bulku s vejcem."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "Kolik to stojí?",
+          "pronunciation": "duō shao qián? (tuo-šao čchiɛn)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "Kolik tohle stojí?"
+        }
+      ]
+    }
+  ]
+}

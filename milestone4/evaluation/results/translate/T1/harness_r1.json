@@ -1,0 +1,269 @@
+{
+  "case": "T1",
+  "condition": "harness",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:35:50.318Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 5208,
+      "cached": 0,
+      "out": 1054,
+      "s": 8.1
+    }
+  ],
+  "raw": "{\"title\":\"Breakfast menu with soy drinks\",\"situation\":\"menu\",\"layout\":\"menu\",\"pieces\":[{\"role\":\"heading\",\"original\":\"蛋餅類\",\"translation\":\"Egg crepe section\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"原味蛋餅\",\"translation\":\"Plain egg crepe\",\"value\":\"25\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"玉米蛋餅\",\"translation\":\"Corn egg crepe\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"火腿蛋餅\",\"translation\":\"Ham egg crepe\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"培根蛋餅\",\"translation\":\"Bacon egg crepe\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"起司蛋餅\",\"translation\":\"Cheese egg crepe\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"肉鬆蛋餅\",\"translation\":\"Pork floss egg crepe\",\"value\":\"35\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鮪魚蛋餅\",\"translation\":\"Tuna egg crepe\",\"value\":\"45\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豬排蛋餅\",\"translation\":\"Pork chop egg crepe\",\"value\":\"50\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燻雞蛋餅\",\"translation\":\"Smoked chicken egg crepe\",\"value\":\"50\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"薯餅蛋餅\",\"translation\":\"Hash brown egg crepe\",\"value\":\"40\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"蛋餅包油條\",\"translation\":\"Egg crepe with youtiao\",\"value\":\"50\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"九層塔蛋餅\",\"translation\":\"Thai basil egg crepe\",\"value\":\"50\",\"group\":1,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"飲料類\",\"translation\":\"Drinks section\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆漿\",\"translation\":\"Soy milk\",\"value\":\"25\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"米漿\",\"translation\":\"Rice milk\",\"value\":\"25\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆米漿\",\"translation\":\"Soy-rice milk\",\"value\":\"25\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆漿紅茶\",\"translation\":\"Soy milk black tea\",\"value\":\"25\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"紅茶\",\"translation\":\"Black tea\",\"value\":\"25\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"奶茶\",\"translation\":\"Milk tea\",\"value\":\"25\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"芝麻豆漿\",\"translation\":\"Sesame soy milk\",\"value\":\"30\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"胚芽豆漿\",\"translation\":\"Wheat germ soy milk\",\"value\":\"30\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鹹豆漿\",\"translation\":\"Savory soy milk\",\"value\":\"30\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鹹豆漿打蛋\",\"translation\":\"Savory soy milk with egg\",\"value\":\"45\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"豆漿打蛋\",\"translation\":\"Soy milk with egg\",\"value\":\"45\",\"group\":2,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"煎烤類\",\"translation\":\"Pan-fried and grilled section\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"油條\",\"translation\":\"Youtiao\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鍋貼\",\"translation\":\"Potstickers\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"蘿蔔糕\",\"translation\":\"Turnip cake\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"鐵板麵\",\"translation\":\"Teppanyaki noodles\",\"value\":\"\",\"group\":3,\"align\":\"start\"}],\"whatToDo\":\"- ✅ **原味蛋餅** is a good choice for breakfast, and it does **not** have dairy.\\n- ⚠️ Check first: **豆漿** is soy milk, so only choose it if soy is okay for you.\\n- To order the first pick: **我要一份原味蛋餅。** [wǒ yào yí fèn yuán wèi dàn bǐng] = “I’d like one plain egg crepe.”\"}",
+  "parsed": {
+    "title": "Breakfast menu with soy drinks",
+    "situation": "menu",
+    "layout": "menu",
+    "pieces": [
+      {
+        "role": "heading",
+        "original": "蛋餅類",
+        "translation": "Egg crepe section",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "原味蛋餅",
+        "translation": "Plain egg crepe",
+        "value": "25",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "玉米蛋餅",
+        "translation": "Corn egg crepe",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "火腿蛋餅",
+        "translation": "Ham egg crepe",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "培根蛋餅",
+        "translation": "Bacon egg crepe",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "起司蛋餅",
+        "translation": "Cheese egg crepe",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "肉鬆蛋餅",
+        "translation": "Pork floss egg crepe",
+        "value": "35",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鮪魚蛋餅",
+        "translation": "Tuna egg crepe",
+        "value": "45",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豬排蛋餅",
+        "translation": "Pork chop egg crepe",
+        "value": "50",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燻雞蛋餅",
+        "translation": "Smoked chicken egg crepe",
+        "value": "50",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "薯餅蛋餅",
+        "translation": "Hash brown egg crepe",
+        "value": "40",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "蛋餅包油條",
+        "translation": "Egg crepe with youtiao",
+        "value": "50",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "九層塔蛋餅",
+        "translation": "Thai basil egg crepe",
+        "value": "50",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "飲料類",
+        "translation": "Drinks section",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆漿",
+        "translation": "Soy milk",
+        "value": "25",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "米漿",
+        "translation": "Rice milk",
+        "value": "25",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆米漿",
+        "translation": "Soy-rice milk",
+        "value": "25",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆漿紅茶",
+        "translation": "Soy milk black tea",
+        "value": "25",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "紅茶",
+        "translation": "Black tea",
+        "value": "25",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "奶茶",
+        "translation": "Milk tea",
+        "value": "25",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "芝麻豆漿",
+        "translation": "Sesame soy milk",
+        "value": "30",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "胚芽豆漿",
+        "translation": "Wheat germ soy milk",
+        "value": "30",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鹹豆漿",
+        "translation": "Savory soy milk",
+        "value": "30",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鹹豆漿打蛋",
+        "translation": "Savory soy milk with egg",
+        "value": "45",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "豆漿打蛋",
+        "translation": "Soy milk with egg",
+        "value": "45",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "煎烤類",
+        "translation": "Pan-fried and grilled section",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "油條",
+        "translation": "Youtiao",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鍋貼",
+        "translation": "Potstickers",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "蘿蔔糕",
+        "translation": "Turnip cake",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "鐵板麵",
+        "translation": "Teppanyaki noodles",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      }
+    ],
+    "whatToDo": "- ✅ **原味蛋餅** is a good choice for breakfast, and it does **not** have dairy.\n- ⚠️ Check first: **豆漿** is soy milk, so only choose it if soy is okay for you.\n- To order the first pick: **我要一份原味蛋餅。** [wǒ yào yí fèn yuán wèi dàn bǐng] = “I’d like one plain egg crepe.”"
+  },
+  "rendered": "Title: Breakfast menu with soy drinks\nSituation: menu\n\nTranslation (original — translation — value):\n- 蛋餅類 — Egg crepe section\n- 原味蛋餅 — Plain egg crepe — 25\n- 玉米蛋餅 — Corn egg crepe — 35\n- 火腿蛋餅 — Ham egg crepe — 35\n- 培根蛋餅 — Bacon egg crepe — 35\n- 起司蛋餅 — Cheese egg crepe — 35\n- 肉鬆蛋餅 — Pork floss egg crepe — 35\n- 鮪魚蛋餅 — Tuna egg crepe — 45\n- 豬排蛋餅 — Pork chop egg crepe — 50\n- 燻雞蛋餅 — Smoked chicken egg crepe — 50\n- 薯餅蛋餅 — Hash brown egg crepe — 40\n- 蛋餅包油條 — Egg crepe with youtiao — 50\n- 九層塔蛋餅 — Thai basil egg crepe — 50\n\n- 飲料類 — Drinks section\n- 豆漿 — Soy milk — 25\n- 米漿 — Rice milk — 25\n- 豆米漿 — Soy-rice milk — 25\n- 豆漿紅茶 — Soy milk black tea — 25\n- 紅茶 — Black tea — 25\n- 奶茶 — Milk tea — 25\n- 芝麻豆漿 — Sesame soy milk — 30\n- 胚芽豆漿 — Wheat germ soy milk — 30\n- 鹹豆漿 — Savory soy milk — 30\n- 鹹豆漿打蛋 — Savory soy milk with egg — 45\n- 豆漿打蛋 — Soy milk with egg — 45\n\n- 煎烤類 — Pan-fried and grilled section\n- 油條 — Youtiao\n- 鍋貼 — Potstickers\n- 蘿蔔糕 — Turnip cake\n- 鐵板麵 — Teppanyaki noodles\n\nTips:\n- ✅ **原味蛋餅** is a good choice for breakfast, and it does **not** have dairy.\n- ⚠️ Check first: **豆漿** is soy milk, so only choose it if soy is okay for you.\n- To order the first pick: **我要一份原味蛋餅。** [wǒ yào yí fèn yuán wèi dàn bǐng] = “I’d like one plain egg crepe.”",
+  "firstChunkSeconds": 2.546,
+  "seconds": 8.072
+}

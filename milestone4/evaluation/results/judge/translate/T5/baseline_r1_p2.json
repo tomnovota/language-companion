@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": false,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "It calls the form a “withdrawal/cancellation form” rather than a request for handling a returned/bounced remittance."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It tells them about the date, options, account number, and signature/stamp, but does not clearly say to fill in the applicant name."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says “bring this form to the branch” and “Keep the remitter’s copy.”"
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "It invents or overstates facts such as “due to an error” and frames it as “If you do NOT want this transfer to happen.”"
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "The answer includes many useful fields and next steps, but it misleadingly frames the form as cancellation/withdrawal rather than handling a remittance that has already been returned. It also invents a reason (“due to an error”) and omits the need to fill in the applicant name."
+  },
+  "usage": {
+    "prompt_tokens": 2231,
+    "completion_tokens": 1505,
+    "total_tokens": 3736,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 17.56
+}

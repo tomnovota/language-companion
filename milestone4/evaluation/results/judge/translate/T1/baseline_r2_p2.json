@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The safe choices exclude 起司蛋餅 and 奶茶; milk tea is only translated in the menu."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends 原味蛋餅, 玉米蛋餅, and 豆漿 as safe choices."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Gives phrases such as “我要一份燻雞蛋餅，還有一杯豆漿。” with pinyin."
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "The advice section includes several lists and multiple suggestions beyond about 3 focused points."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "It gives suitable lactose-aware recommendations and order phrases with pronunciation, so the learner can act on it. It omits all visible prices and is a bit longer than requested, with some extra menu items not in the reference."
+  },
+  "usage": {
+    "prompt_tokens": 2284,
+    "completion_tokens": 401,
+    "total_tokens": 2685,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 4.839
+}

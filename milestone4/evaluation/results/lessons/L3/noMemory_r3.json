@@ -1,0 +1,59 @@
+{
+  "case": "L3",
+  "condition": "noMemory",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:55.184Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2483,
+      "cached": 2304,
+      "out": 249,
+      "s": 2.3
+    }
+  ],
+  "seconds": 2.321,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Objednání *snídaně*",
+      "emoji": "🥟",
+      "source": "new",
+      "encounterId": "e-shaobing",
+      "phrases": [
+        {
+          "target": "素的",
+          "meaning": "vegetariánské",
+          "pronunciation": "sù de (soo duh)",
+          "example": "這個是素的嗎？",
+          "exampleMeaning": "Je to vegetariánské?"
+        },
+        {
+          "target": "我要這個",
+          "meaning": "Dám si tohle",
+          "pronunciation": "wǒ yào zhè ge (wor yow jeh guh)",
+          "example": "我要這個。",
+          "exampleMeaning": "Dám si tohle."
+        },
+        {
+          "target": "加蛋",
+          "meaning": "s vejcem",
+          "pronunciation": "jiā dàn (jyaa dan)",
+          "example": "燒餅加蛋。",
+          "exampleMeaning": "Sezamová placka s vejcem."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "Kolik to stojí?",
+          "pronunciation": "duō shǎo qián? (duoh shao cchjen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "Kolik to stojí?"
+        }
+      ]
+    }
+  ]
+}

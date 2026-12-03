@@ -1,0 +1,69 @@
+{
+  "case": "L3",
+  "condition": "full",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:55.299Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2700,
+      "cached": 2560,
+      "out": 303,
+      "s": 2.9
+    }
+  ],
+  "seconds": 2.908,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: Czech exchange student, vegetarian (eggs fine), buys breakfast near the dorm.\nSkills: beginner, reads few characters.\nPlan: ordering vegetarian breakfast; saying I am vegetarian.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Objednání *snídaně*",
+      "emoji": "🥐",
+      "source": "new",
+      "encounterId": "e-shaobing",
+      "phrases": [
+        {
+          "target": "我要素的",
+          "meaning": "Chci vegetariánské.",
+          "pronunciation": "wǒ yào sù de (wo jow su duh)",
+          "example": "我要素的，謝謝。",
+          "exampleMeaning": "Chci vegetariánské, děkuji."
+        },
+        {
+          "target": "這個",
+          "meaning": "Toto",
+          "pronunciation": "zhè ge (džə gə)",
+          "example": "我要這個。",
+          "exampleMeaning": "Chci toto."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "Kolik to stojí?",
+          "pronunciation": "duō shǎo qián? (duo šao ťien)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "Kolik stojí toto?"
+        },
+        {
+          "target": "菜包",
+          "meaning": "Zeleninová bulka",
+          "pronunciation": "cài bāo (caj bao)",
+          "example": "我要一個菜包。",
+          "exampleMeaning": "Dám si jednu zeleninovou bulku."
+        },
+        {
+          "target": "饅頭",
+          "meaning": "Dušená bulka",
+          "pronunciation": "mán tou (man tchou)",
+          "example": "我要一個饅頭。",
+          "exampleMeaning": "Dám si jednu dušenou bulku."
+        }
+      ]
+    }
+  ]
+}

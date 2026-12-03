@@ -1,0 +1,59 @@
+{
+  "case": "L6",
+  "condition": "profileOnly",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:08.764Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2196,
+      "cached": 2048,
+      "out": 228,
+      "s": 2.3
+    }
+  ],
+  "seconds": 2.264,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Going to the *dentist*",
+      "emoji": "🦷",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我有預約",
+          "meaning": "I have an appointment",
+          "pronunciation": "wǒ yǒu yù yuē (wo yo yü yüe)",
+          "example": "我有預約。",
+          "exampleMeaning": "I have an appointment."
+        },
+        {
+          "target": "牙醫",
+          "meaning": "dentist",
+          "pronunciation": "yá yī (ya ee)",
+          "example": "我明天要去牙醫。",
+          "exampleMeaning": "I’m going to the dentist tomorrow."
+        },
+        {
+          "target": "今天",
+          "meaning": "today",
+          "pronunciation": "jīn tiān (jin tyen)",
+          "example": "我今天有預約。",
+          "exampleMeaning": "I have an appointment today."
+        },
+        {
+          "target": "星期四",
+          "meaning": "Thursday",
+          "pronunciation": "xīng qī sì (shing chee suh)",
+          "example": "我星期四有預約。",
+          "exampleMeaning": "I have an appointment on Thursday."
+        }
+      ]
+    }
+  ]
+}

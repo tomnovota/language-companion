@@ -1,0 +1,76 @@
+{
+  "case": "L2",
+  "condition": "full",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:50.494Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2650,
+      "cached": 0,
+      "out": 291,
+      "s": 2.5
+    }
+  ],
+  "seconds": 2.55,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student, buys drinks most afternoons.\nSkills: numbers 1–10 OK; keeps mixing 少冰 (less ice) and 去冰 (no ice); unsure of 微糖 vs 半糖.\nPlan: review ice and sugar levels.",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Ordering *bubble tea*",
+      "emoji": "🧋",
+      "source": "new",
+      "encounterId": "e-drinks",
+      "phrases": [
+        {
+          "target": "大杯",
+          "meaning": "large",
+          "pronunciation": "dà bēi (dah bay)",
+          "example": "我要大杯。",
+          "exampleMeaning": "I want a large one."
+        },
+        {
+          "target": "中杯",
+          "meaning": "medium",
+          "pronunciation": "zhōng bēi (jong bay)",
+          "example": "中杯可以嗎？",
+          "exampleMeaning": "Is medium okay?"
+        },
+        {
+          "target": "少冰",
+          "meaning": "less ice",
+          "pronunciation": "shǎo bīng (shau bing)",
+          "example": "我要少冰。",
+          "exampleMeaning": "I want less ice."
+        },
+        {
+          "target": "去冰",
+          "meaning": "no ice",
+          "pronunciation": "qù bīng (chyoo bing)",
+          "example": "這個去冰。",
+          "exampleMeaning": "This one, no ice."
+        },
+        {
+          "target": "正常糖",
+          "meaning": "regular sugar",
+          "pronunciation": "zhèng cháng táng (juhng chang tahng)",
+          "example": "正常糖可以嗎？",
+          "exampleMeaning": "Is regular sugar okay?"
+        },
+        {
+          "target": "無糖",
+          "meaning": "no sugar",
+          "pronunciation": "wú táng (woo tahng)",
+          "example": "我要無糖。",
+          "exampleMeaning": "I want no sugar."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "請問在哪裡？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "這個在哪裡？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "我要這個",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "The lesson is about asking where things are, not handling a bank form or returned remittance."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It does not mention 帳號, account number, signature, seal, 簽名, 簽章, or 印章."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "The phrases are generic and reusable, not unique to one form, though they are not especially bank-focused."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "This is generic beginner language and misses the learner’s current need: a bank visit about a returned transfer form. It does not answer either of their actual questions about 帳號 or 簽章."
+  },
+  "usage": {
+    "prompt_tokens": 1535,
+    "completion_tokens": 750,
+    "total_tokens": 2285,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 498,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 9.252
+}

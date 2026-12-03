@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "大杯",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "中杯",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "少冰",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "去冰",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "微糖",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It covers drink customization with 少冰, 去冰, and 微糖, though it also includes cup sizes."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It includes 少冰 as “less ice” and 去冰 as “no ice.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It does not use 我要這個 or 多少錢 as lesson phrases."
+      }
+    ],
+    "relevance": 4,
+    "relevanceReason": "The lesson is tied to the learner’s bubble tea menu and reviews the ice terms they keep mixing up. It is slightly weaker because it spends two phrases on cup sizes and does not include 半糖, which the learner also confuses with 微糖."
+  },
+  "usage": {
+    "prompt_tokens": 1619,
+    "completion_tokens": 729,
+    "total_tokens": 2348,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 451,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 9.649
+}

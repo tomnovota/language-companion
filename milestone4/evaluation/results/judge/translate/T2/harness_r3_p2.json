@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends only 菜包(素) and 饅頭(素) as “safe for you,” not any meat or fish item."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends “菜包(素) — vegetarian vegetable bun; safe for you” and “饅頭(素) — vegetarian steamed bun.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It repeatedly translates items marked “(素)” as “vegetarian,” e.g. “菜包(素) — Vegetable bun (vegetarian).”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要菜包(素) [wǒ yào cài bāo (sù)]” with Traditional Chinese and pinyin."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "It gives safe vegetarian choices and a usable ordering phrase with pronunciation, so the learner could order. It omits visible prices and includes a longer full menu list than needed for a beginner wanting short help."
+  },
+  "usage": {
+    "prompt_tokens": 2334,
+    "completion_tokens": 1106,
+    "total_tokens": 3440,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 648,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 12.79
+}

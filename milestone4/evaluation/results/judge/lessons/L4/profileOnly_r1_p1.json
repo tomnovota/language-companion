@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "請問",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "在哪裡？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "怎麼走？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "離這裡遠嗎？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "The lesson is about asking for directions, not a bank form or returned transfer."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It does not mention 帳號, 簽名, 簽章, or 印章."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "Most phrases are for locations and directions, not reusable bank-counter interactions."
+      }
+    ],
+    "relevance": 1,
+    "relevanceReason": "The learner’s current need is a bank visit about a returned remittance form, but this lesson teaches generic directions. It ignores both questions they asked about 帳號 and signature/seal."
+  },
+  "usage": {
+    "prompt_tokens": 1615,
+    "completion_tokens": 764,
+    "total_tokens": 2379,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 9.96
+}

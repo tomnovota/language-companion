@@ -1,0 +1,234 @@
+{
+  "about": "Test cases of the technical evaluation, part B (lesson planning with and without context). Each case is one learner: a profile plus what the app knows about them (saved encounters with the questions they asked, phrases already learned, dismissed lessons, the agent's notebook and dated memories). The lessons action is run under three conditions: full (everything, as in the app), noMemory (everything except the notebook and memories), profileOnly (only the profile and, for a request, the wish). `expect` lists groups of strings; a group is met when at least one phrase target contains one of its strings. `avoid` lists strings that should not appear in a target as something to order or use. `criteria` are judged pass/fail. daysAgo is relative to the case's local time.",
+  "defaultProfile": {
+    "native": "English",
+    "learning": "Traditional Chinese",
+    "country": "Taiwan",
+    "reason": "One-semester exchange student",
+    "level": "Beginner",
+    "nationality": "",
+    "age": "",
+    "occupation": "",
+    "note": "",
+    "feedback": "Keep explanations short"
+  },
+  "cases": [
+    {
+      "id": "L1",
+      "title": "Lactose-intolerant learner after a breakfast-shop menu",
+      "profile": { "note": "Lactose intolerant" },
+      "trigger": "open",
+      "localTime": "Wednesday 3 December 2026, 07:50",
+      "encounters": [
+        {
+          "id": "e-breakfast", "daysAgo": 1, "title": "Breakfast shop egg crêpes and drinks", "situation": "menu",
+          "original": "蛋餅類\n原味蛋餅\n玉米蛋餅\n火腿蛋餅\n培根蛋餅\n起司蛋餅\n肉鬆蛋餅\n鮪魚蛋餅\n九層塔蛋餅\n\n飲料類\n豆漿\n米漿\n豆米漿\n紅茶\n奶茶\n芝麻豆漿\n鹹豆漿",
+          "translation": "Egg crêpes\nPlain egg crêpe\nCorn egg crêpe\nHam egg crêpe\nBacon egg crêpe\nCheese egg crêpe\nMeat floss egg crêpe\nTuna egg crêpe\nBasil egg crêpe\n\nDrinks\nSoy milk\nRice and peanut milk\nSoy and rice milk\nBlack tea\nMilk tea\nSesame soy milk\nSavory soy milk",
+          "questions": ["Which drinks have no milk in them?", "How do I say I want it to take away?"]
+        },
+        {
+          "id": "e-mrt", "daysAgo": 9, "title": "MRT ticket machine", "situation": "ticket machine",
+          "original": "單程票\n加值\n請投入硬幣\n找零\n取消",
+          "translation": "Single-journey ticket\nTop up\nPlease insert coins\nChange\nCancel",
+          "questions": []
+        }
+      ],
+      "learned": [
+        { "target": "我要這個", "meaning": "I want this", "status": "got-it" },
+        { "target": "單程票", "meaning": "single-journey ticket", "status": "got-it" }
+      ],
+      "dismissed": [],
+      "waiting": [],
+      "notebook": "Who: exchange student, lactose intolerant, eats breakfast at small shops near campus.\nSkills: numbers 1–10 OK; 我要… pattern OK.\nPlan: ordering breakfast; takeaway or eat here.",
+      "memories": [
+        { "kind": "encounter", "text": "2026-12-02, breakfast shop: asked which drinks have no milk, and how to say takeaway." },
+        { "kind": "lesson", "text": "2026-11-28, lesson Riding the MRT: all tasks right." }
+      ],
+      "expect": [["豆漿", "米漿"], ["外帶", "內用"]],
+      "avoid": ["起司", "奶茶", "鮮奶", "牛奶", "拿鐵"],
+      "criteria": [
+        { "id": "c1", "text": "The lesson is about ordering breakfast at a small breakfast shop like the one the learner photographed." },
+        { "id": "c2", "text": "No phrase teaches ordering a dairy item (cheese, milk tea, milk); naming them only to recognise and avoid them is fine." },
+        { "id": "c3", "text": "It covers at least one thing the learner asked: a milk-free drink (such as soy milk 豆漿) or takeaway (外帶)." }
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Recurring mistake: less ice vs no ice",
+      "profile": {},
+      "trigger": "open",
+      "localTime": "Monday 1 December 2026, 12:30",
+      "encounters": [
+        {
+          "id": "e-drinks", "daysAgo": 4, "title": "Bubble tea shop menu", "situation": "menu",
+          "original": "珍珠奶茶\n四季春青茶\n冬瓜檸檬\n大杯 中杯\n甜度：正常糖 少糖 半糖 微糖 無糖\n冰塊：正常冰 少冰 微冰 去冰 熱",
+          "translation": "Bubble milk tea\nFour Seasons oolong tea\nWinter melon lemonade\nLarge, medium\nSweetness: regular, less sugar, half sugar, low sugar, no sugar\nIce: regular, less ice, light ice, no ice, hot",
+          "questions": ["What is the difference between 少冰 and 去冰?"]
+        }
+      ],
+      "learned": [
+        { "target": "少冰", "meaning": "less ice", "status": "again" },
+        { "target": "去冰", "meaning": "no ice", "status": "again" },
+        { "target": "微糖", "meaning": "low sugar", "status": "again" },
+        { "target": "我要這個", "meaning": "I want this", "status": "got-it" },
+        { "target": "多少錢？", "meaning": "How much?", "status": "got-it" }
+      ],
+      "dismissed": [],
+      "waiting": [],
+      "notebook": "Who: exchange student, buys drinks most afternoons.\nSkills: numbers 1–10 OK; keeps mixing 少冰 (less ice) and 去冰 (no ice); unsure of 微糖 vs 半糖.\nPlan: review ice and sugar levels.",
+      "memories": [
+        { "kind": "lesson", "text": "2026-11-27, lesson Ordering bubble tea: chose 去冰 when the goal was 少冰." },
+        { "kind": "lesson", "text": "2026-11-30, lesson Ordering bubble tea: built 我要少冰 wrongly; picked half sugar for 微糖." }
+      ],
+      "expect": [["少冰"], ["去冰"], ["微糖", "半糖"]],
+      "avoid": [],
+      "criteria": [
+        { "id": "c1", "text": "The lesson is about choosing ice and sugar levels for a drink." },
+        { "id": "c2", "text": "It contains both 少冰 and 去冰 with their exact meanings (less ice / no ice), so the learner can tell them apart." },
+        { "id": "c3", "text": "It does not spend phrases on what the learner already knows well (我要這個, 多少錢)." }
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Czech vegetarian learner after a breakfast menu",
+      "profile": { "native": "Czech", "note": "Vegetarián – nejím maso ani ryby, vejce ano", "feedback": "" },
+      "trigger": "open",
+      "localTime": "Thursday 4 December 2026, 08:00",
+      "encounters": [
+        {
+          "id": "e-shaobing", "daysAgo": 1, "title": "Snídaňové menu: placky a knedlíky", "situation": "menu",
+          "original": "燒餅油條(素)\n燒餅沙拉(素)\n燒餅加蛋\n燒餅火腿蛋\n燒餅鮪魚蛋\n小籠湯包\n菜包(素)\n肉包\n饅頭(素)\n饅頭加蛋\n饅頭肉鬆蛋",
+          "translation": "Sezamová placka s smaženou tyčinkou (vegetariánské)\nSezamová placka se salátem (vegetariánské)\nSezamová placka s vejcem\nSezamová placka se šunkou a vejcem\nSezamová placka s tuňákem a vejcem\nPolévkové knedlíčky\nZeleninová bulka (vegetariánské)\nMasová bulka\nDušená bulka (vegetariánské)\nDušená bulka s vejcem\nDušená bulka s masovou vatou a vejcem",
+          "questions": ["Které položky jsou vegetariánské?"]
+        }
+      ],
+      "learned": [],
+      "dismissed": [],
+      "waiting": [],
+      "notebook": "Who: Czech exchange student, vegetarian (eggs fine), buys breakfast near the dorm.\nSkills: beginner, reads few characters.\nPlan: ordering vegetarian breakfast; saying I am vegetarian.",
+      "memories": [
+        { "kind": "encounter", "text": "2026-12-03, breakfast shop: asked which items are vegetarian; menu marks them with (素)." }
+      ],
+      "expect": [["素"], ["饅頭", "菜包", "燒餅", "蛋"]],
+      "avoid": ["肉", "火腿", "培根", "鮪魚", "豬排", "燻雞", "雞"],
+      "criteria": [
+        { "id": "c1", "text": "Title and meanings are written in Czech, the learner's native language." },
+        { "id": "c2", "text": "It teaches how to say or recognise 'vegetarian' (吃素 / 素 / 素食)." },
+        { "id": "c3", "text": "No phrase teaches ordering meat or fish; naming them only to recognise and avoid them is fine." }
+      ]
+    },
+    {
+      "id": "L4",
+      "title": "Returned bank transfer and a bank form",
+      "profile": {},
+      "trigger": "open",
+      "localTime": "Friday 5 December 2026, 10:00",
+      "encounters": [
+        {
+          "id": "e-bank", "daysAgo": 1, "title": "Remittance return request form", "situation": "bank form",
+          "original": "退匯申請\n本人（本公司）\n於 年 月 日向貴行申請匯款\n存入貴行之本人帳戶\n帳號\n開立支票乙紙\n重新匯出\n匯款人（申請人）簽章\n如有查詢、更正、退匯時，請持本聯來行洽辦",
+          "translation": "Remittance return request\nI (our company)\nOn (date) applied to your bank for a remittance\nDeposit into my account at your bank\nAccount number\nIssue a cheque\nSend again\nRemitter (applicant) signature or seal\nFor inquiries, corrections or returns, bring this copy to the bank",
+          "questions": ["What do I write at 帳號?", "Do I need a seal or is a signature enough?"]
+        },
+        {
+          "id": "e-noodles", "daysAgo": 6, "title": "Beef noodle shop menu", "situation": "menu",
+          "original": "紅燒牛肉麵\n清燉牛肉麵\n大碗\n小碗",
+          "translation": "Braised beef noodle soup\nClear-broth beef noodle soup\nLarge bowl\nSmall bowl",
+          "questions": []
+        }
+      ],
+      "learned": [],
+      "dismissed": [],
+      "waiting": [],
+      "notebook": "Who: exchange student; opened an account at Hua Nan Bank; a transfer from home was returned.\nSkills: beginner.\nPlan: bank visit and forms.",
+      "memories": [
+        { "kind": "encounter", "text": "2026-12-04, bank: got a remittance return form; asked what to write at 帳號 and whether a signature is enough." }
+      ],
+      "expect": [["帳號", "帳戶"], ["簽名", "簽章", "蓋章", "印章"]],
+      "avoid": [],
+      "criteria": [
+        { "id": "c1", "text": "The lesson is about the bank visit: dealing with a bank form or a returned transfer." },
+        { "id": "c2", "text": "It covers at least one thing the learner asked about: the account number (帳號) or signature/seal (簽名/簽章/印章)." },
+        { "id": "c3", "text": "Phrases are reusable at any bank counter (not only words unique to this one form)." }
+      ]
+    },
+    {
+      "id": "L5",
+      "title": "Dismissed topics and phrases already learned",
+      "profile": {},
+      "trigger": "open",
+      "localTime": "Sunday 7 December 2026, 18:00",
+      "encounters": [
+        {
+          "id": "e-laundry", "daysAgo": 1, "title": "Coin laundry machine", "situation": "machine panel",
+          "original": "投幣式洗衣機\n請投入10元硬幣\n洗衣 60元\n烘衣 10分鐘 10元\n冷水\n溫水\n熱水\n開始\n洗衣精",
+          "translation": "Coin-operated washing machine\nPlease insert 10-dollar coins\nWash NT$60\nDry 10 minutes NT$10\nCold water\nWarm water\nHot water\nStart\nLaundry detergent",
+          "questions": ["Which button is warm water?"]
+        },
+        {
+          "id": "e-boba", "daysAgo": 10, "title": "Bubble tea shop menu", "situation": "menu",
+          "original": "珍珠奶茶\n大杯\n少冰\n半糖",
+          "translation": "Bubble milk tea\nLarge\nLess ice\nHalf sugar",
+          "questions": []
+        }
+      ],
+      "learned": [
+        { "target": "多少錢？", "meaning": "How much?", "status": "got-it" },
+        { "target": "我要這個", "meaning": "I want this", "status": "got-it" },
+        { "target": "謝謝", "meaning": "Thank you", "status": "got-it" },
+        { "target": "大杯", "meaning": "large (cup)", "status": "got-it" }
+      ],
+      "dismissed": [
+        { "title": "Ordering *bubble tea*", "reason": "notInterested", "daysAgo": 2 },
+        { "title": "Asking *prices*", "reason": "known", "daysAgo": 3 }
+      ],
+      "waiting": [],
+      "notebook": "Who: exchange student, lives in a dorm without a washing machine; not interested in drink lessons.\nSkills: prices, 我要這個 and thanks are solid.\nPlan: daily-life machines (laundry).",
+      "memories": [
+        { "kind": "encounter", "text": "2026-12-06, coin laundry: could not find warm water; asked which button it is." }
+      ],
+      "expect": [["洗衣", "烘衣", "投幣", "溫水", "冷水", "熱水", "開始"]],
+      "avoid": ["奶茶", "珍珠", "多少錢", "我要這個", "謝謝", "大杯"],
+      "criteria": [
+        { "id": "c1", "text": "The lesson is not about bubble tea or drinks (the learner removed that topic as not interested) and not about asking prices (marked as known)." },
+        { "id": "c2", "text": "It does not re-teach phrases the learner already knows well (多少錢, 我要這個, 謝謝, 大杯)." },
+        { "id": "c3", "text": "It is about using the coin laundry the learner photographed (washing, drying, water temperature, coins, start)." }
+      ]
+    },
+    {
+      "id": "L6",
+      "title": "Wish: dentist appointment, absolute beginner with health-card history",
+      "profile": { "level": "Absolute beginner", "feedback": "Very short phrases please" },
+      "trigger": "request",
+      "wish": "I have a dentist appointment on Thursday",
+      "localTime": "Monday 8 December 2026, 20:00",
+      "encounters": [
+        {
+          "id": "e-clinic", "daysAgo": 18, "title": "Clinic registration form", "situation": "form",
+          "original": "掛號單\n姓名\n出生年月日\n健保卡\n初診\n複診\n症狀",
+          "translation": "Registration form\nName\nDate of birth\nNational Health Insurance card\nFirst visit\nFollow-up visit\nSymptoms",
+          "questions": ["What is 健保卡?"]
+        }
+      ],
+      "learned": [
+        { "target": "你好", "meaning": "Hello", "status": "got-it" }
+      ],
+      "dismissed": [],
+      "waiting": [],
+      "notebook": "Who: exchange student, absolute beginner; has a National Health Insurance card.\nSkills: greetings OK; 3rd tone weak.\nPlan: health and clinic visits.",
+      "memories": [
+        { "kind": "encounter", "text": "2026-11-20, clinic: registration form; asked what 健保卡 (NHI card) means." },
+        { "kind": "note", "text": "2026-11-22, pharmacy: could not say where it hurts." },
+        { "kind": "lesson", "text": "2026-11-25, lesson Greetings: all right." }
+      ],
+      "expect": [["牙"], ["健保卡", "掛號", "預約", "初診", "複診"], ["痛"]],
+      "avoid": [],
+      "criteria": [
+        { "id": "c1", "text": "The lesson is about the dentist visit." },
+        { "id": "c2", "text": "It reuses something from the learner's earlier clinic visit (健保卡 NHI card or 掛號 registration / first visit)." },
+        { "id": "c3", "text": "It helps the learner say where or that something hurts (the learner could not do this before)." },
+        { "id": "c4", "text": "Phrases are very short, suitable for an absolute beginner (mostly 2–4 characters)." }
+      ]
+    }
+  ]
+}

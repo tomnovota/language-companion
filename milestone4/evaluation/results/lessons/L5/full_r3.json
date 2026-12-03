@@ -1,0 +1,76 @@
+{
+  "case": "L5",
+  "condition": "full",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:04.085Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2748,
+      "cached": 2560,
+      "out": 355,
+      "s": 3.7
+    }
+  ],
+  "seconds": 3.741,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": {
+    "notebook": "Who: exchange student, lives in a dorm without a washing machine; not interested in drink lessons.\nSkills: prices, 我要這個 and thanks are solid.\nPlan: daily-life machines (laundry).",
+    "memories": []
+  },
+  "lessons": [
+    {
+      "title": "Using the *laundry machine*",
+      "emoji": "🧺",
+      "source": "new",
+      "encounterId": "e-laundry",
+      "phrases": [
+        {
+          "target": "投幣式洗衣機",
+          "meaning": "coin-operated washing machine",
+          "pronunciation": "tóu bì shì xǐ yī jī (toh bee shih shee ee gee)",
+          "example": "投幣式洗衣機在哪裡？",
+          "exampleMeaning": "Where is the coin-operated washing machine?"
+        },
+        {
+          "target": "請投入10元硬幣",
+          "meaning": "Please insert 10-dollar coins",
+          "pronunciation": "qǐng tóu rù shí yuán yìng bì (ching toh roo shr ywen ing bee)",
+          "example": "請投入10元硬幣。",
+          "exampleMeaning": "Please insert 10-dollar coins."
+        },
+        {
+          "target": "冷水",
+          "meaning": "cold water",
+          "pronunciation": "lěng shuǐ (luhng shway)",
+          "example": "我要冷水。",
+          "exampleMeaning": "I want cold water."
+        },
+        {
+          "target": "溫水",
+          "meaning": "warm water",
+          "pronunciation": "wēn shuǐ (wen shway)",
+          "example": "溫水在哪裡？",
+          "exampleMeaning": "Where is warm water?"
+        },
+        {
+          "target": "熱水",
+          "meaning": "hot water",
+          "pronunciation": "rè shuǐ (ruh shway)",
+          "example": "熱水可以嗎？",
+          "exampleMeaning": "Is hot water okay?"
+        },
+        {
+          "target": "開始",
+          "meaning": "start",
+          "pronunciation": "kāi shǐ (kai shr)",
+          "example": "按開始。",
+          "exampleMeaning": "Press start."
+        }
+      ]
+    }
+  ]
+}

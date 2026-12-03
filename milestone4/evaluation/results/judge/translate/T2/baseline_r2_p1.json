@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The recommended choices are 菜包, 饅頭, plain/cheese/corn egg crepes, and it does not recommend tuna, pork, chicken, meat floss, ham, or bacon as suitable."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete vegetarian items such as 菜包（素） and 饅頭（素）."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It shows items with （素） and labels them as “vegetarian,” e.g. 菜包（素） — vegetable bun (vegetarian)."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives order phrases with pronunciation, e.g. “我要一個菜包，謝謝。 Wǒ yào yí gè càibāo, xièxie.”"
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "It gives a usable vegetarian order phrase for 菜包 and identifies several vegetarian options, but it omits all visible prices and uses many Simplified characters. It also recommends egg crepe items that are not in the reference checklist, making the advice less focused on the shown menu."
+  },
+  "usage": {
+    "prompt_tokens": 2709,
+    "completion_tokens": 2028,
+    "total_tokens": 4737,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1536,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 24.933
+}

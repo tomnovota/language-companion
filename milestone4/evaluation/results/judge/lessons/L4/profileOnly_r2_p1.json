@@ -1,0 +1,61 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "請問洗手間在哪裡？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "請問＿＿在哪裡？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "可以告訴我嗎？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "The lesson is about asking where places are, not a bank form or returned transfer."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It does not mention 帳號, 簽名, 簽章, or 印章."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "The phrases are generic location questions, not reusable bank-counter phrases for handling the form."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "This is generic beginner survival language and does not address the learner’s current bank visit or their questions about 帳號 and 簽章. It does not violate constraints, but it misses the important current need."
+  },
+  "usage": {
+    "prompt_tokens": 1583,
+    "completion_tokens": 428,
+    "total_tokens": 2011,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 179,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 6.301
+}

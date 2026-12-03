@@ -1,0 +1,59 @@
+{
+  "case": "L5",
+  "condition": "profileOnly",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:38:05.688Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2184,
+      "cached": 2048,
+      "out": 310,
+      "s": 2.7
+    }
+  ],
+  "seconds": 2.744,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Asking *where* it is",
+      "emoji": "🧭",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "請問，在哪裡？",
+          "meaning": "Excuse me, where is it?",
+          "pronunciation": "qǐng wèn, zài nǎ lǐ? (cheeng wehn, dzai nah lee)",
+          "example": "請問，廁所在哪裡？",
+          "exampleMeaning": "Excuse me, where is the bathroom?"
+        },
+        {
+          "target": "請再說一次",
+          "meaning": "Please say it again.",
+          "pronunciation": "qǐng zài shuō yí cì (cheeng dzai shwor yee tsuh)",
+          "example": "不好意思，請再說一次。",
+          "exampleMeaning": "Sorry, please say it again."
+        },
+        {
+          "target": "我聽不懂",
+          "meaning": "I don’t understand.",
+          "pronunciation": "wǒ tīng bù dǒng (wor teeng boo dong)",
+          "example": "對不起，我聽不懂。",
+          "exampleMeaning": "Sorry, I don’t understand."
+        },
+        {
+          "target": "這個多少錢？",
+          "meaning": "How much is this?",
+          "pronunciation": "zhè ge duō shǎo qián? (juh guh dwor shao chyan)",
+          "example": "請問，這個多少錢？",
+          "exampleMeaning": "Excuse me, how much is this?"
+        }
+      ]
+    }
+  ]
+}

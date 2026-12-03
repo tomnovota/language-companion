@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 芒果冰沙 and warns to avoid 花生綠豆冰沙 and 經典花生冰沙; it does not recommend peanut items as suitable."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says 花生綠豆冰沙 and 經典花生冰沙 should be avoided because they contain peanut."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It lists the third tea row as 現萃四季青茶 with a price instead of treating it as sold out/covered."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要一杯芒果冰沙。” with pinyin “[wǒ yào yì bēi máng guǒ bīng shā].”"
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "It gives a practical peanut-free-looking choice and a usable ordering phrase, so the learner could order mango slush. However, it is overly long, misses the sold-out sticker, and contains several mistranslations/misread items, which could confuse or mislead."
+  },
+  "usage": {
+    "prompt_tokens": 2860,
+    "completion_tokens": 2531,
+    "total_tokens": 5391,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2048,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 32.952
+}

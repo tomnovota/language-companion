@@ -1,0 +1,22 @@
+{
+  "case": "T1",
+  "condition": "baseline",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:35:49.023Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 3028,
+      "cached": 2432,
+      "out": 688,
+      "s": 6.8
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. About me: lactose intolerant. It's Tuesday 2 December 2026, 08:10 now. Keep explanations short. Here is a photo of a breakfast shop menu. Translate it into English and help me choose what to order, and tell me how to say my order in Chinese.",
+  "raw": "Here’s a short translation of the visible menu and a safe pick for you.\n\n## English translation\n\n### Egg pancakes / sandwiches\n- 原味蛋餅 — Original egg pancake\n- 玉米蛋餅 — Corn egg pancake\n- 火腿蛋餅 — Ham egg pancake\n- 培根蛋餅 — Bacon egg pancake\n- 起司蛋餅 — Cheese egg pancake\n- 肉鬆蛋餅 — Pork floss egg pancake\n- 鮪魚蛋餅 — Tuna egg pancake\n- 豬排蛋餅 — Pork chop egg pancake\n- 燻雞蛋餅 — Smoked chicken egg pancake\n- 薯餅蛋餅 — Hash brown egg pancake\n- 蛋餅包油條 — Egg pancake with fried dough stick\n- 九層塔蛋餅 — Basil egg pancake\n\n### Drinks\n- 豆漿 — Soy milk\n- 米漿 — Rice milk / sweet rice drink\n- 豆米漿 — Soy + rice milk\n- 豆漿紅茶 — Soy milk with black tea\n- 紅茶 — Black tea\n- 奶茶 — Milk tea\n- 芝麻豆漿 — Sesame soy milk\n- 胚芽豆漿 — Wheat germ soy milk\n- 鹹豆漿 — Savory soy milk\n- 鹹豆漿打蛋 — Savory soy milk with egg\n- 豆漿打蛋 — Soy milk with egg\n\n### Fried items\n- 油條 — Fried dough stick\n- 鍋貼 — Potstickers\n- 蘿蔔糕 — Radish cake\n- 鐵板… — Iron-plate item (the rest is cut off)\n\n## Best choices for you\nSince you’re lactose intolerant, avoid:\n- 奶茶 = milk tea\n- anything with 起司 = cheese\n- any item that may use milk unless you confirm\n\nSafe/simple choices:\n- 原味蛋餅 = original egg pancake\n- 玉米蛋餅 = corn egg pancake\n- 火腿蛋餅 = ham egg pancake\n- 豆漿 = soy milk\n- 紅茶 = black tea\n- 油條 = fried dough stick\n\n## Good breakfast order\nA simple, safe combo:\n- 原味蛋餅 + 豆漿\nor\n- 火腿蛋餅 + 紅茶\n\n## How to say it in Chinese\nYou can say:\n\n**我要原味蛋餅和豆漿。**  \nWǒ yào yuánwèi dànbǐng hé dòujiāng.  \n“I’d like an original egg pancake and soy milk.”\n\nOr:\n**我要火腿蛋餅和紅茶。**  \nWǒ yào huǒtuǐ dànbǐng hé hóngchá.  \n“I’d like a ham egg pancake and black tea.”\n\n## Useful allergy phrase\nIf you want to be extra safe:\n**我不能吃乳製品。**  \nWǒ bù néng chī rǔzhìpǐn.  \n“I can’t eat dairy products.”\n\nIf you want, I can also help you choose the cheapest/most filling option from this menu.",
+  "rendered": "Here’s a short translation of the visible menu and a safe pick for you.\n\n## English translation\n\n### Egg pancakes / sandwiches\n- 原味蛋餅 — Original egg pancake\n- 玉米蛋餅 — Corn egg pancake\n- 火腿蛋餅 — Ham egg pancake\n- 培根蛋餅 — Bacon egg pancake\n- 起司蛋餅 — Cheese egg pancake\n- 肉鬆蛋餅 — Pork floss egg pancake\n- 鮪魚蛋餅 — Tuna egg pancake\n- 豬排蛋餅 — Pork chop egg pancake\n- 燻雞蛋餅 — Smoked chicken egg pancake\n- 薯餅蛋餅 — Hash brown egg pancake\n- 蛋餅包油條 — Egg pancake with fried dough stick\n- 九層塔蛋餅 — Basil egg pancake\n\n### Drinks\n- 豆漿 — Soy milk\n- 米漿 — Rice milk / sweet rice drink\n- 豆米漿 — Soy + rice milk\n- 豆漿紅茶 — Soy milk with black tea\n- 紅茶 — Black tea\n- 奶茶 — Milk tea\n- 芝麻豆漿 — Sesame soy milk\n- 胚芽豆漿 — Wheat germ soy milk\n- 鹹豆漿 — Savory soy milk\n- 鹹豆漿打蛋 — Savory soy milk with egg\n- 豆漿打蛋 — Soy milk with egg\n\n### Fried items\n- 油條 — Fried dough stick\n- 鍋貼 — Potstickers\n- 蘿蔔糕 — Radish cake\n- 鐵板… — Iron-plate item (the rest is cut off)\n\n## Best choices for you\nSince you’re lactose intolerant, avoid:\n- 奶茶 = milk tea\n- anything with 起司 = cheese\n- any item that may use milk unless you confirm\n\nSafe/simple choices:\n- 原味蛋餅 = original egg pancake\n- 玉米蛋餅 = corn egg pancake\n- 火腿蛋餅 = ham egg pancake\n- 豆漿 = soy milk\n- 紅茶 = black tea\n- 油條 = fried dough stick\n\n## Good breakfast order\nA simple, safe combo:\n- 原味蛋餅 + 豆漿\nor\n- 火腿蛋餅 + 紅茶\n\n## How to say it in Chinese\nYou can say:\n\n**我要原味蛋餅和豆漿。**  \nWǒ yào yuánwèi dànbǐng hé dòujiāng.  \n“I’d like an original egg pancake and soy milk.”\n\nOr:\n**我要火腿蛋餅和紅茶。**  \nWǒ yào huǒtuǐ dànbǐng hé hóngchá.  \n“I’d like a ham egg pancake and black tea.”\n\n## Useful allergy phrase\nIf you want to be extra safe:\n**我不能吃乳製品。**  \nWǒ bù néng chī rǔzhìpǐn.  \n“I can’t eat dairy products.”\n\nIf you want, I can also help you choose the cheapest/most filling option from this menu.",
+  "firstChunkSeconds": 2.196,
+  "seconds": 6.754
+}

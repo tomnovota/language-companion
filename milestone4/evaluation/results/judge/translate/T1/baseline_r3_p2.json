@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to avoid “奶茶 = milk tea” and “anything with 起司 = cheese.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends “原味蛋餅 + 豆漿” as a simple safe combo."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要原味蛋餅和豆漿。” with pinyin “Wǒ yào yuánwèi dànbǐng hé dòujiāng.”"
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "The advice has several sections and lists: avoid items, safe choices, two combos, ordering phrases, and an allergy phrase."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer is actionable for a lactose-intolerant beginner and gives clear Traditional Chinese ordering phrases with pronunciation. It is somewhat longer than requested and omits the visible prices, but it would still let the learner order safely."
+  },
+  "usage": {
+    "prompt_tokens": 2343,
+    "completion_tokens": 1119,
+    "total_tokens": 3462,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 693,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 15.608
+}

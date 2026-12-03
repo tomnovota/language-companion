@@ -1,0 +1,22 @@
+{
+  "case": "T8",
+  "condition": "baseline",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:24.503Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 140,
+      "cached": 0,
+      "out": 209,
+      "s": 2
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. About me: commutes to campus by scooter every day. It's Wednesday 3 December 2026, 19:30 now. Keep explanations short. This is written on my medicine bag from the clinic. Translate it into English and tell me what I should do.\n\n用法：每日三次，每次一錠，飯後服用。\n注意：服藥後可能嗜睡，請勿開車或騎車。\n如出現皮疹，請立即停藥並就醫。\n孕婦禁用。",
+  "raw": "Here’s the English translation:\n\n- **Directions:** Take **1 tablet, 3 times a day**, **after meals**.\n- **Warning:** This medicine may cause **drowsiness**. **Do not drive or ride a scooter** after taking it.\n- **If a rash appears:** **Stop taking it immediately** and **see a doctor**.\n- **Do not use if pregnant.**\n\n### What you should do\n- Take **1 tablet after each meal**: breakfast, lunch, and dinner.\n- **Do not scooter after taking it** if you feel sleepy.\n- Since it’s **7:30 pm now**, if you haven’t taken today’s doses yet, **take it only if it’s time after dinner**.\n- If you get a **rash**, stop and go to a clinic/pharmacy/doctor right away.\n- If you are **pregnant**, do not take it.\n\nIf you want, I can also help you say this in simple Chinese at a pharmacy or clinic.",
+  "rendered": "Here’s the English translation:\n\n- **Directions:** Take **1 tablet, 3 times a day**, **after meals**.\n- **Warning:** This medicine may cause **drowsiness**. **Do not drive or ride a scooter** after taking it.\n- **If a rash appears:** **Stop taking it immediately** and **see a doctor**.\n- **Do not use if pregnant.**\n\n### What you should do\n- Take **1 tablet after each meal**: breakfast, lunch, and dinner.\n- **Do not scooter after taking it** if you feel sleepy.\n- Since it’s **7:30 pm now**, if you haven’t taken today’s doses yet, **take it only if it’s time after dinner**.\n- If you get a **rash**, stop and go to a clinic/pharmacy/doctor right away.\n- If you are **pregnant**, do not take it.\n\nIf you want, I can also help you say this in simple Chinese at a pharmacy or clinic.",
+  "firstChunkSeconds": 0.773,
+  "seconds": 2.038
+}

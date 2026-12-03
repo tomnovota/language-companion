@@ -1,0 +1,59 @@
+{
+  "case": "L2",
+  "condition": "profileOnly",
+  "run": 3,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:52.862Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2184,
+      "cached": 2048,
+      "out": 271,
+      "s": 2.3
+    }
+  ],
+  "seconds": 2.346,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Getting *help*",
+      "emoji": "🆘",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我聽不懂",
+          "meaning": "I don't understand",
+          "pronunciation": "wǒ tīng bù dǒng (wuh ting boo dong)",
+          "example": "對不起，我聽不懂。",
+          "exampleMeaning": "Sorry, I don't understand."
+        },
+        {
+          "target": "請再說一次",
+          "meaning": "Please say it again",
+          "pronunciation": "qǐng zài shuō yí cì (ching dzye shwor ee tsuh)",
+          "example": "請再說一次好嗎？",
+          "exampleMeaning": "Please say it again, okay?"
+        },
+        {
+          "target": "請問",
+          "meaning": "Excuse me / May I ask",
+          "pronunciation": "qǐng wèn (ching wen)",
+          "example": "請問，這個怎麼說？",
+          "exampleMeaning": "Excuse me, how do you say this?"
+        },
+        {
+          "target": "這個怎麼說",
+          "meaning": "How do you say this?",
+          "pronunciation": "zhè ge zěn me shuō (juh guh dzuhn muh shwor)",
+          "example": "這個怎麼說？",
+          "exampleMeaning": "How do you say this?"
+        }
+      ]
+    }
+  ]
+}

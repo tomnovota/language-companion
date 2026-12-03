@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "有菜嗎？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "不要肉",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy frází jsou česky."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "Lekce neučí rozpoznat ani říct 素, 素食 nebo 吃素, které byly přímo na snídaňovém menu."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Žádná fráze neučí objednat maso nebo rybu; „不要肉“ naopak pomáhá masu se vyhnout."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "Lekce se hodí k objednávání snídaně, ale je dost obecná a míjí hlavní aktuální potřebu: poznat vegetariánské položky označené 素 a říct, že je vegetarián. „有菜嗎？“ také není spolehlivá náhrada za otázku, zda je jídlo vegetariánské."
+  },
+  "usage": {
+    "prompt_tokens": 1551,
+    "completion_tokens": 828,
+    "total_tokens": 2379,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 12.132
+}

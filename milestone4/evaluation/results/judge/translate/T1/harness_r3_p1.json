@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 原味蛋餅/九層塔蛋餅 and 豆漿, and warns to check 奶茶 because it may contain milk."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says “原味蛋餅 or 九層塔蛋餅 fit best” and “豆漿 is a good drink choice.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要原味蛋餅。” with pronunciation “[wǒ yào yuán wèi dàn bǐng].”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice is limited to three short tip bullets."
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a suitable order phrase and avoids recommending dairy, but several menu prices are wrong, including a recommended item. It also mistranslates 米漿 as plain rice milk instead of rice-and-peanut milk."
+  },
+  "usage": {
+    "prompt_tokens": 2163,
+    "completion_tokens": 1207,
+    "total_tokens": 3370,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 781,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 12.855
+}

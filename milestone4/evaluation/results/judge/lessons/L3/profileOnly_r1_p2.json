@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "有蛋嗎？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "不要肉",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Title and phrase meanings are in Czech, e.g. “Objednání snídaně” and “Bez masa, prosím.”"
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It does not teach or recognise 吃素, 素, or 素食 from the breakfast menu."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "No phrase orders meat or fish; 肉 is only used in “不要肉” to avoid meat."
+      }
+    ],
+    "relevance": 3,
+    "relevanceReason": "The lesson partly fits the breakfast-ordering situation and the learner’s vegetarian needs with “不要肉” and an egg question. However, it misses the key thing they asked about: recognising or saying vegetarian/素 on the actual menu."
+  },
+  "usage": {
+    "prompt_tokens": 1560,
+    "completion_tokens": 789,
+    "total_tokens": 2349,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 11.36
+}

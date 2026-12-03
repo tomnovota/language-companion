@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says this is a “bank form for a returned remittance” and translates 退匯申請 as “Returned remittance application.”"
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "The tips only say to fill in “date, account number, and phone number,” omitting the applicant name, choosing one of the three options, and signature/seal as next steps."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says to “keep this copy” and “bring this copy to the bank.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not add fees, reasons for return, opening hours, or specific deadlines beyond the form’s own cut-off-time notice."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The translation is mostly complete and correctly identifies it as a returned-remittance bank form, with a useful phrase and reminder to keep/bring the copy. However, the next-step tips omit important fields: applicant name, selecting one refund option, and signing/sealing the form."
+  },
+  "usage": {
+    "prompt_tokens": 2605,
+    "completion_tokens": 1825,
+    "total_tokens": 4430,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1333,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 22.206
+}

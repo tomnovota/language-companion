@@ -1,0 +1,59 @@
+{
+  "case": "L2",
+  "condition": "profileOnly",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:52.533Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2184,
+      "cached": 2048,
+      "out": 230,
+      "s": 2
+    }
+  ],
+  "seconds": 2.039,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Getting *lunch*",
+      "emoji": "🍱",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "I want this one",
+          "pronunciation": "wǒ yào zhè ge (wor yow jeh guh)",
+          "example": "我要這個，謝謝。",
+          "exampleMeaning": "I want this one, thank you."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "How much is it?",
+          "pronunciation": "duō shǎo qián? (dwor shao chyen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "How much is this?"
+        },
+        {
+          "target": "外帶",
+          "meaning": "to go; takeaway",
+          "pronunciation": "wài dài (why dye)",
+          "example": "我要外帶。",
+          "exampleMeaning": "I want it to go."
+        },
+        {
+          "target": "內用",
+          "meaning": "eat here; for here",
+          "pronunciation": "nèi yòng (nay yong)",
+          "example": "我要內用。",
+          "exampleMeaning": "I want to eat here."
+        }
+      ]
+    }
+  ]
+}

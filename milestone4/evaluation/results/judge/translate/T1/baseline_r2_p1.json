@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It lists cheese and milk tea only in the menu translation, not under “Best safe choices” or suggestions."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends suitable items such as “原味蛋餅” and “豆漿.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives Traditional Chinese phrases like “我要一份原味蛋餅，一杯紅茶。” with pinyin."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice is short: safe choices, suggested combos, and ordering phrases, without long general explanation."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "It gives actionable lactose-friendly choices and clear ordering phrases with pronunciation. However, it omits all visible prices and recommends some items not in the reference menu, which could slightly confuse the learner."
+  },
+  "usage": {
+    "prompt_tokens": 2284,
+    "completion_tokens": 1426,
+    "total_tokens": 3710,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 17.396
+}

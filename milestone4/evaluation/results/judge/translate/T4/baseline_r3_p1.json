@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": true
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to avoid “latte, milk tea, milk drinks… Thai milk tea, brown sugar QQ milk” and does not recommend those as safe."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete dairy-free options such as “Classic Americano,” “Single Origin Americano,” “Four Seasons Green Tea,” and “Black Tea.”"
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It gives a tea-column price: “Earl Grey Tea — 30-ish?” even though the price is not visible."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives Traditional Chinese ordering phrases with pinyin, e.g. “我要一杯美式，不要糖，不要奶。 Wǒ yào…”"
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "The answer gives safe lactose-free choices and usable ordering phrases, so the learner could order an Americano correctly. However, it is long, includes several mistranslated or unsupported menu items, and invents an approximate tea price despite the cut-off photo."
+  },
+  "usage": {
+    "prompt_tokens": 2876,
+    "completion_tokens": 2063,
+    "total_tokens": 4939,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1536,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 26.758
+}

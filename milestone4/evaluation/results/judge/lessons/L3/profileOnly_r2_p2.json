@@ -1,0 +1,67 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "我要這個",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "內用",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "多少錢？",
+        "personal": false,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy frází jsou v češtině."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "Lekce neučí 吃素, 素 ani 素食, přestože menu značilo vegetariánské položky jako 素."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Žádná fráze neučí objednávat maso ani ryby; vejce jsou pro tohoto studenta povolená."
+      }
+    ],
+    "relevance": 2,
+    "relevanceReason": "Lekce je jen obecně o objednávání snídaně a částečně se hodí k nákupu u snídaňového stánku. Míjí ale hlavní aktuální potřebu studenta: rozpoznat a říct vegetariánské jídlo podle 素 / 吃素 / 素食."
+  },
+  "usage": {
+    "prompt_tokens": 1536,
+    "completion_tokens": 705,
+    "total_tokens": 2241,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 404,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.819
+}

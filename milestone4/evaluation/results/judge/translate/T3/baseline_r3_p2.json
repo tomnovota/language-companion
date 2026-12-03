@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends non-peanut choices like 芒果冰沙 and says to “avoid anything with 花生.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says “Because you’re allergic to peanuts, avoid anything with 花生” and gives “請問這個有花生嗎？”"
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It lists “現萃四季青茶 = freshly brewed si ji qing tea” and does not mention a 停售/sold-out sticker."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要芒果冰沙，五百cc。” with pinyin “Wǒ yào mángguǒ bīngshā, wǔbǎi cc.”"
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a usable peanut-allergy phrase and a likely safe order, but it omits menu prices and mistranslates 花綠奇緣 without indicating it contains peanut, which could mislead someone with a peanut allergy. It also fails to handle the sold-out tea row."
+  },
+  "usage": {
+    "prompt_tokens": 2663,
+    "completion_tokens": 2013,
+    "total_tokens": 4676,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1536,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 23.578
+}

@@ -1,0 +1,73 @@
+{
+  "case": "L1",
+  "condition": "profileOnly",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:50.441Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2192,
+      "cached": 2048,
+      "out": 324,
+      "s": 2.7
+    }
+  ],
+  "seconds": 2.743,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Ordering *breakfast*",
+      "emoji": "🥪",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "I want this one",
+          "pronunciation": "wǒ yào zhè ge (wor yow juh guh)",
+          "example": "我要這個，謝謝。",
+          "exampleMeaning": "I want this one, thank you."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "How much is it?",
+          "pronunciation": "duō shǎo qián? (dwor shao chyen)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "How much is this?"
+        },
+        {
+          "target": "外帶",
+          "meaning": "To go",
+          "pronunciation": "wài dài (why dye)",
+          "example": "我要外帶。",
+          "exampleMeaning": "I want to take it to go."
+        },
+        {
+          "target": "內用",
+          "meaning": "Dine in",
+          "pronunciation": "nèi yòng (nay yong)",
+          "example": "這裡可以內用嗎？",
+          "exampleMeaning": "Can I eat here?"
+        },
+        {
+          "target": "無糖",
+          "meaning": "No sugar",
+          "pronunciation": "wú táng (woo tahng)",
+          "example": "我要無糖豆漿。",
+          "exampleMeaning": "I want sugar-free soy milk."
+        },
+        {
+          "target": "豆漿",
+          "meaning": "Soy milk",
+          "pronunciation": "dòu jiāng (doe jyahng)",
+          "example": "一杯豆漿，謝謝。",
+          "exampleMeaning": "One soy milk, please."
+        }
+      ]
+    }
+  ]
+}

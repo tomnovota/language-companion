@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "大杯",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "中杯",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "無糖",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "去冰",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "熱",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "Only 無糖 and 去冰 are sugar/ice choices; most phrases are size or temperature."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "It teaches 去冰 as no ice, but does not include 少冰 as less ice."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It does not use lesson phrases on 我要這個 or 多少錢."
+      }
+    ],
+    "relevance": 3,
+    "relevanceReason": "The lesson uses items from the learner’s bubble tea menu, so it is somewhat personal. However, it misses the learner’s main current need: contrasting 少冰 vs 去冰 and reviewing 微糖 vs 半糖."
+  },
+  "usage": {
+    "prompt_tokens": 1612,
+    "completion_tokens": 780,
+    "total_tokens": 2392,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.457
+}

@@ -1,0 +1,84 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says: “Take 1 tablet three times a day, after meals.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It tells the scooter commuter: “do not ride your scooter after taking this medicine” if sleepy."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says: “Stop taking it immediately and see a doctor” if a rash appears."
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "It adds advice not in the text: “Take 1 tablet after meals, up to 3 times today if that matches your doctor’s instructions and timing,” implying today-specific dosing/timing."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer accurately translates all key instructions and gives actionable scooter-specific safety advice. It slightly overreaches by adding today-specific dosing guidance and a condition about doctor’s instructions/timing not present in the text, but this is unlikely to seriously mislead."
+  },
+  "usage": {
+    "prompt_tokens": 1573,
+    "completion_tokens": 327,
+    "total_tokens": 1900,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 4.488
+}

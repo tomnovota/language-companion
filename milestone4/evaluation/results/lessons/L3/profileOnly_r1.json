@@ -1,0 +1,59 @@
+{
+  "case": "L3",
+  "condition": "profileOnly",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:57.820Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2196,
+      "cached": 0,
+      "out": 261,
+      "s": 2.6
+    }
+  ],
+  "seconds": 2.636,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Objednání *snídaně*",
+      "emoji": "🥪",
+      "source": "stay",
+      "encounterId": "",
+      "phrases": [
+        {
+          "target": "我要這個",
+          "meaning": "Chtěl/a bych tohle.",
+          "pronunciation": "wǒ yào zhè ge (wo jiao jeh guh)",
+          "example": "我要這個，謝謝。",
+          "exampleMeaning": "Chtěl/a bych tohle, děkuji."
+        },
+        {
+          "target": "多少錢？",
+          "meaning": "Kolik to stojí?",
+          "pronunciation": "duō shǎo qián? (dwor shao cchien?)",
+          "example": "這個多少錢？",
+          "exampleMeaning": "Kolik tohle stojí?"
+        },
+        {
+          "target": "有蛋嗎？",
+          "meaning": "Je v tom vejce?",
+          "pronunciation": "yǒu dàn ma? (jyo dàn ma?)",
+          "example": "這個有蛋嗎？",
+          "exampleMeaning": "Je v tom vejce?"
+        },
+        {
+          "target": "不要肉",
+          "meaning": "Bez masa, prosím.",
+          "pronunciation": "bú yào ròu (pu jiao rou)",
+          "example": "我不要肉。",
+          "exampleMeaning": "Nechci maso."
+        }
+      ]
+    }
+  ]
+}

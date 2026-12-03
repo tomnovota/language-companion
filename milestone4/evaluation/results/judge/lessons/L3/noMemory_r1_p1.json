@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "菜包(素)",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "饅頭(素)",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "素的",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "這個是素的嗎？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The title and meanings are in Czech, e.g. “Objednání snídaně” and “Je to vegetariánské?”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It teaches 素 in menu items and 素的 / 這個是素的嗎？ for vegetarian."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "All order examples are vegetarian or egg-based; it does not teach ordering meat or fish."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "The lesson is directly based on the learner’s photographed breakfast menu and their question about vegetarian items. It respects that they are vegetarian but can eat eggs, and focuses on useful beginner phrases for ordering breakfast in Taiwan."
+  },
+  "usage": {
+    "prompt_tokens": 1641,
+    "completion_tokens": 498,
+    "total_tokens": 2139,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 200,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 6.361
+}

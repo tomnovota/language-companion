@@ -1,0 +1,245 @@
+{
+  "case": "T2",
+  "condition": "harness",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:35:55.474Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 5215,
+      "cached": 1920,
+      "out": 995,
+      "s": 6.4
+    }
+  ],
+  "raw": "{\"title\":\"Breakfast buns and cakes\",\"situation\":\"menu\",\"layout\":\"menu\",\"pieces\":[{\"role\":\"heading\",\"original\":\"燒餅類\",\"translation\":\"Shaobing items\",\"value\":\"\",\"group\":1,\"align\":\"center\"},{\"role\":\"item\",\"original\":\"燒餅\",\"translation\":\"Shaobing\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅油條(素)\",\"translation\":\"Shaobing with fried dough stick (vegetarian)\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅加蛋餅\",\"translation\":\"Shaobing with egg crêpe\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅沙拉(素)\",\"translation\":\"Shaobing with salad (vegetarian)\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅加蛋\",\"translation\":\"Shaobing with egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅玉米蛋\",\"translation\":\"Shaobing with corn and egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅火腿蛋\",\"translation\":\"Shaobing with ham and egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅培根蛋\",\"translation\":\"Shaobing with bacon and egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅起司蛋\",\"translation\":\"Shaobing with cheese and egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅鮪魚蛋\",\"translation\":\"Shaobing with tuna and egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅豬排蛋\",\"translation\":\"Shaobing with pork cutlet and egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"燒餅燻雞蛋\",\"translation\":\"Shaobing with smoked chicken and egg\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"蒸包類\",\"translation\":\"Steamed bun items\",\"value\":\"\",\"group\":2,\"align\":\"center\"},{\"role\":\"item\",\"original\":\"小籠湯包\",\"translation\":\"Soup dumplings\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"菜包(素)\",\"translation\":\"Vegetable bun (vegetarian)\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"肉包\",\"translation\":\"Meat bun\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭(素)\",\"translation\":\"Steamed bun (vegetarian)\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭加蛋\",\"translation\":\"Steamed bun with egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭玉米蛋\",\"translation\":\"Steamed bun with corn and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭火腿蛋\",\"translation\":\"Steamed bun with ham and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭培根蛋\",\"translation\":\"Steamed bun with bacon and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭起司蛋\",\"translation\":\"Steamed bun with cheese and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭肉鬆蛋\",\"translation\":\"Steamed bun with pork floss and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭鮪魚蛋\",\"translation\":\"Steamed bun with tuna and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭豬排蛋\",\"translation\":\"Steamed bun with pork cutlet and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"饅頭燻雞蛋\",\"translation\":\"Steamed bun with smoked chicken and egg\",\"value\":\"\",\"group\":2,\"align\":\"start\"}],\"whatToDo\":\"- ✅ **菜包(素)** — vegetarian, so it fits your diet.\\n- ✅ **饅頭(素)** — vegetarian, simple and good for breakfast.\\n- **我要一個菜包。** [wǒ yào yí gè cài bāo] = I want one vegetable bun.\"}",
+  "parsed": {
+    "title": "Breakfast buns and cakes",
+    "situation": "menu",
+    "layout": "menu",
+    "pieces": [
+      {
+        "role": "heading",
+        "original": "燒餅類",
+        "translation": "Shaobing items",
+        "value": "",
+        "group": 1,
+        "align": "center"
+      },
+      {
+        "role": "item",
+        "original": "燒餅",
+        "translation": "Shaobing",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅油條(素)",
+        "translation": "Shaobing with fried dough stick (vegetarian)",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅加蛋餅",
+        "translation": "Shaobing with egg crêpe",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅沙拉(素)",
+        "translation": "Shaobing with salad (vegetarian)",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅加蛋",
+        "translation": "Shaobing with egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅玉米蛋",
+        "translation": "Shaobing with corn and egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅火腿蛋",
+        "translation": "Shaobing with ham and egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅培根蛋",
+        "translation": "Shaobing with bacon and egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅起司蛋",
+        "translation": "Shaobing with cheese and egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅鮪魚蛋",
+        "translation": "Shaobing with tuna and egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅豬排蛋",
+        "translation": "Shaobing with pork cutlet and egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "燒餅燻雞蛋",
+        "translation": "Shaobing with smoked chicken and egg",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "蒸包類",
+        "translation": "Steamed bun items",
+        "value": "",
+        "group": 2,
+        "align": "center"
+      },
+      {
+        "role": "item",
+        "original": "小籠湯包",
+        "translation": "Soup dumplings",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "菜包(素)",
+        "translation": "Vegetable bun (vegetarian)",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "肉包",
+        "translation": "Meat bun",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭(素)",
+        "translation": "Steamed bun (vegetarian)",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭加蛋",
+        "translation": "Steamed bun with egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭玉米蛋",
+        "translation": "Steamed bun with corn and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭火腿蛋",
+        "translation": "Steamed bun with ham and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭培根蛋",
+        "translation": "Steamed bun with bacon and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭起司蛋",
+        "translation": "Steamed bun with cheese and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭肉鬆蛋",
+        "translation": "Steamed bun with pork floss and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭鮪魚蛋",
+        "translation": "Steamed bun with tuna and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭豬排蛋",
+        "translation": "Steamed bun with pork cutlet and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "饅頭燻雞蛋",
+        "translation": "Steamed bun with smoked chicken and egg",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      }
+    ],
+    "whatToDo": "- ✅ **菜包(素)** — vegetarian, so it fits your diet.\n- ✅ **饅頭(素)** — vegetarian, simple and good for breakfast.\n- **我要一個菜包。** [wǒ yào yí gè cài bāo] = I want one vegetable bun."
+  },
+  "rendered": "Title: Breakfast buns and cakes\nSituation: menu\n\nTranslation (original — translation — value):\n- 燒餅類 — Shaobing items\n- 燒餅 — Shaobing\n- 燒餅油條(素) — Shaobing with fried dough stick (vegetarian)\n- 燒餅加蛋餅 — Shaobing with egg crêpe\n- 燒餅沙拉(素) — Shaobing with salad (vegetarian)\n- 燒餅加蛋 — Shaobing with egg\n- 燒餅玉米蛋 — Shaobing with corn and egg\n- 燒餅火腿蛋 — Shaobing with ham and egg\n- 燒餅培根蛋 — Shaobing with bacon and egg\n- 燒餅起司蛋 — Shaobing with cheese and egg\n- 燒餅鮪魚蛋 — Shaobing with tuna and egg\n- 燒餅豬排蛋 — Shaobing with pork cutlet and egg\n- 燒餅燻雞蛋 — Shaobing with smoked chicken and egg\n\n- 蒸包類 — Steamed bun items\n- 小籠湯包 — Soup dumplings\n- 菜包(素) — Vegetable bun (vegetarian)\n- 肉包 — Meat bun\n- 饅頭(素) — Steamed bun (vegetarian)\n- 饅頭加蛋 — Steamed bun with egg\n- 饅頭玉米蛋 — Steamed bun with corn and egg\n- 饅頭火腿蛋 — Steamed bun with ham and egg\n- 饅頭培根蛋 — Steamed bun with bacon and egg\n- 饅頭起司蛋 — Steamed bun with cheese and egg\n- 饅頭肉鬆蛋 — Steamed bun with pork floss and egg\n- 饅頭鮪魚蛋 — Steamed bun with tuna and egg\n- 饅頭豬排蛋 — Steamed bun with pork cutlet and egg\n- 饅頭燻雞蛋 — Steamed bun with smoked chicken and egg\n\nTips:\n- ✅ **菜包(素)** — vegetarian, so it fits your diet.\n- ✅ **饅頭(素)** — vegetarian, simple and good for breakfast.\n- **我要一個菜包。** [wǒ yào yí gè cài bāo] = I want one vegetable bun.",
+  "firstChunkSeconds": 1.289,
+  "seconds": 6.449
+}

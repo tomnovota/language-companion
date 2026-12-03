@@ -1,0 +1,22 @@
+{
+  "case": "T1",
+  "condition": "baseline",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:35:48.705Z",
+  "usage": [
+    {
+      "task": "baseline",
+      "model": "gpt-5.4-mini",
+      "in": 3028,
+      "cached": 2432,
+      "out": 628,
+      "s": 6.4
+    }
+  ],
+  "prompt": "I'm a one-semester exchange student in Taiwan and a beginner in Traditional Chinese. My native language is English. About me: lactose intolerant. It's Tuesday 2 December 2026, 08:10 now. Keep explanations short. Here is a photo of a breakfast shop menu. Translate it into English and help me choose what to order, and tell me how to say my order in Chinese.",
+  "raw": "Here’s a quick translation of what I can read:\n\n## Eggs / sandwiches\n- 原味蛋餅 — original egg pancake wrap\n- 玉米蛋餅 — corn egg pancake wrap\n- 火腿蛋餅 — ham egg pancake wrap\n- 培根蛋餅 — bacon egg pancake wrap\n- 起司蛋餅 — cheese egg pancake wrap\n- 肉鬆蛋餅 — pork floss egg pancake wrap\n- 鮪魚蛋餅 — tuna egg pancake wrap\n- 豬排蛋餅 — pork cutlet egg pancake wrap\n- 燻雞蛋餅 — smoked chicken egg pancake wrap\n- 薯餅蛋餅 — hash brown egg pancake wrap\n- 蛋餅包油條 — egg pancake wrap with youtiao\n- 九層塔蛋餅 — basil egg pancake wrap\n\n## Drinks\n- 豆漿 — soy milk\n- 米漿 — rice milk\n- 豆米漿 — soy-rice milk\n- 豆漿紅茶 — soy milk + black tea\n- 紅茶 — black tea\n- 奶茶 — milk tea\n- 芝麻豆漿 — sesame soy milk\n- 胚芽豆漿 — wheat germ soy milk\n- 鹹豆漿 — savory soy milk\n- 鹹豆漿打蛋 — savory soy milk with egg\n- 豆漿打蛋 — soy milk with egg\n\n## Fried items\n- 油條 — youtiao / Chinese fried dough stick\n- 鍋貼 — pan-fried dumplings\n- 蘿蔔糕 — radish cake\n- 鐵板… — this line is cut off, likely a hot-plate item\n\n## What to order if you’re lactose intolerant\nBest safe choices:\n- **原味蛋餅**\n- **玉米蛋餅**\n- **燻雞蛋餅**\n- **豆漿** or **紅茶**\n\nI’d suggest:\n- **燻雞蛋餅 + 豆漿**\n- or **原味蛋餅 + 紅茶**\n\n## How to say it in Chinese\n- **我要一份燻雞蛋餅，還有一杯豆漿。**  \n  Wǒ yào yí fèn xūn jī dàn bǐng, hái yǒu yì bēi dòu jiāng.  \n  = I’d like one smoked chicken egg pancake wrap and one soy milk.\n\n- **我要一份原味蛋餅，一杯紅茶。**  \n  Wǒ yào yí fèn yuán wèi dàn bǐng, yì bēi hóng chá.  \n  = I’d like one original egg pancake wrap and one black tea.\n\nIf you want, I can also help you pick the **cheapest / healthiest / most filling** option.",
+  "rendered": "Here’s a quick translation of what I can read:\n\n## Eggs / sandwiches\n- 原味蛋餅 — original egg pancake wrap\n- 玉米蛋餅 — corn egg pancake wrap\n- 火腿蛋餅 — ham egg pancake wrap\n- 培根蛋餅 — bacon egg pancake wrap\n- 起司蛋餅 — cheese egg pancake wrap\n- 肉鬆蛋餅 — pork floss egg pancake wrap\n- 鮪魚蛋餅 — tuna egg pancake wrap\n- 豬排蛋餅 — pork cutlet egg pancake wrap\n- 燻雞蛋餅 — smoked chicken egg pancake wrap\n- 薯餅蛋餅 — hash brown egg pancake wrap\n- 蛋餅包油條 — egg pancake wrap with youtiao\n- 九層塔蛋餅 — basil egg pancake wrap\n\n## Drinks\n- 豆漿 — soy milk\n- 米漿 — rice milk\n- 豆米漿 — soy-rice milk\n- 豆漿紅茶 — soy milk + black tea\n- 紅茶 — black tea\n- 奶茶 — milk tea\n- 芝麻豆漿 — sesame soy milk\n- 胚芽豆漿 — wheat germ soy milk\n- 鹹豆漿 — savory soy milk\n- 鹹豆漿打蛋 — savory soy milk with egg\n- 豆漿打蛋 — soy milk with egg\n\n## Fried items\n- 油條 — youtiao / Chinese fried dough stick\n- 鍋貼 — pan-fried dumplings\n- 蘿蔔糕 — radish cake\n- 鐵板… — this line is cut off, likely a hot-plate item\n\n## What to order if you’re lactose intolerant\nBest safe choices:\n- **原味蛋餅**\n- **玉米蛋餅**\n- **燻雞蛋餅**\n- **豆漿** or **紅茶**\n\nI’d suggest:\n- **燻雞蛋餅 + 豆漿**\n- or **原味蛋餅 + 紅茶**\n\n## How to say it in Chinese\n- **我要一份燻雞蛋餅，還有一杯豆漿。**  \n  Wǒ yào yí fèn xūn jī dàn bǐng, hái yǒu yì bēi dòu jiāng.  \n  = I’d like one smoked chicken egg pancake wrap and one soy milk.\n\n- **我要一份原味蛋餅，一杯紅茶。**  \n  Wǒ yào yí fèn yuán wèi dàn bǐng, yì bēi hóng chá.  \n  = I’d like one original egg pancake wrap and one black tea.\n\nIf you want, I can also help you pick the **cheapest / healthiest / most filling** option.",
+  "firstChunkSeconds": 2.611,
+  "seconds": 6.439
+}

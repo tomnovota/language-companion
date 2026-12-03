@@ -1,0 +1,66 @@
+{
+  "case": "L1",
+  "condition": "noMemory",
+  "run": 1,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:37:47.943Z",
+  "usage": [
+    {
+      "task": "lessons",
+      "model": "gpt-5.4-mini",
+      "in": 2562,
+      "cached": 2432,
+      "out": 296,
+      "s": 2.8
+    }
+  ],
+  "seconds": 2.819,
+  "retriedForSimplified": false,
+  "simplifiedAfterRetry": false,
+  "memorySent": null,
+  "lessons": [
+    {
+      "title": "Ordering *breakfast*",
+      "emoji": "🥟",
+      "source": "new",
+      "encounterId": "e-breakfast",
+      "phrases": [
+        {
+          "target": "原味蛋餅",
+          "meaning": "plain egg crêpe",
+          "pronunciation": "yuán wèi dàn bǐng (yuan-way dan-bing)",
+          "example": "我要原味蛋餅。",
+          "exampleMeaning": "I want a plain egg crêpe."
+        },
+        {
+          "target": "玉米蛋餅",
+          "meaning": "corn egg crêpe",
+          "pronunciation": "yù mǐ dàn bǐng (yoo-mee dan-bing)",
+          "example": "請給我玉米蛋餅。",
+          "exampleMeaning": "Please give me a corn egg crêpe."
+        },
+        {
+          "target": "豆漿",
+          "meaning": "soy milk",
+          "pronunciation": "dòu jiāng (doh jyang)",
+          "example": "我要豆漿。",
+          "exampleMeaning": "I want soy milk."
+        },
+        {
+          "target": "紅茶",
+          "meaning": "black tea",
+          "pronunciation": "hóng chá (hong chah)",
+          "example": "一杯紅茶，謝謝。",
+          "exampleMeaning": "One black tea, thank you."
+        },
+        {
+          "target": "外帶",
+          "meaning": "to go",
+          "pronunciation": "wài dài (why-dye)",
+          "example": "我要外帶。",
+          "exampleMeaning": "I want it to go."
+        }
+      ]
+    }
+  ]
+}

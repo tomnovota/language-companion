@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 原味蛋餅/九層塔蛋餅 and 豆漿, while warning to check 奶茶 because it may contain milk; it does not recommend 起司蛋餅 or 奶茶."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It concretely recommends 原味蛋餅 and 豆漿 as suitable choices."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要原味蛋餅。” with pronunciation “[wǒ yào yuán wèi dàn bǐng].”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice section is three short bullet points: food choice, drink warning, and ordering phrase."
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a suitable order phrase and avoids recommending dairy items, so the learner can order plain egg crêpe. However, several menu prices are wrong, including a recommended basil egg crêpe, which could mislead the learner."
+  },
+  "usage": {
+    "prompt_tokens": 2163,
+    "completion_tokens": 1340,
+    "total_tokens": 3503,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 898,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 15.444
+}

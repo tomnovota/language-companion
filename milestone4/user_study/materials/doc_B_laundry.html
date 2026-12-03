@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Set B: coin laundry panel (print)</title>
+<style>
+  @page { size: A5 portrait; margin: 12mm; }
+  body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; background: #fff; color: #111; margin: 0; }
+  .panel { background: #eef1f4; border: 2px solid #5b6b7a; border-radius: 10px; padding: 14px 18px; width: 120mm; margin: 10mm auto; }
+  h1 { font-size: 22px; margin: 0 0 6px; text-align: center; }
+  .coin { text-align: center; background: #fff7d6; border: 1.5px solid #c9a227; padding: 6px; font-size: 17px; margin-bottom: 10px; }
+  .prices { display: flex; justify-content: space-around; font-size: 18px; margin: 8px 0 12px; }
+  .buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+  .btn { background: #fff; border: 2px solid #5b6b7a; border-radius: 50px; padding: 10px 0; text-align: center; font-size: 18px; font-weight: 700; }
+  .start { grid-column: 1 / -1; background: #2f7d4f; color: #fff; border-color: #2f7d4f; }
+  .note { font-size: 14px; color: #333; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>投幣式洗衣機</h1>
+  <div class="coin">請投入10元硬幣</div>
+  <div class="prices"><span>洗衣 60元</span><span>烘衣 10分鐘 10元</span></div>
+  <div class="buttons">
+    <div class="btn">冷水</div>
+    <div class="btn">溫水</div>
+    <div class="btn">熱水</div>
+    <div class="btn start">開始</div>
+  </div>
+  <div class="note">洗衣精請放入左上方投入口。</div>
+</div>
+</body>
+</html>

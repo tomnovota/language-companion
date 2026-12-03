@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": false
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends 經典美式 as safe and says to avoid latte / milk tea if skipping dairy."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends 經典美式, a milk-free Americano."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "The tea items are listed without prices, including 四季春青茶 and 仙女紅茶."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要一杯經典美式。” with pinyin “[wǒ yào yī bēi jīng diǎn měi shì]”."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer gives a concrete dairy-free order and a usable Traditional Chinese phrase with pronunciation, and avoids inventing tea prices. However, it incorrectly says it does not see a dairy-free milk option despite listing 燕麥奶拿鐵, and it includes some mistranscribed/mistranslated menu items."
+  },
+  "usage": {
+    "prompt_tokens": 2743,
+    "completion_tokens": 498,
+    "total_tokens": 3241,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 5.995
+}

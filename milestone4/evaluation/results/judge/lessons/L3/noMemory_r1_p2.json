@@ -1,0 +1,73 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "菜包(素)",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "饅頭(素)",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "加蛋",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "素的",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "這個是素的嗎？",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "Název i významy frází jsou v češtině."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "Lekce učí rozpoznat 素 a říct/zeptat se 素的, tedy vegetariánské."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "Fráze objednávají jen vegetariánské položky nebo vejce, které learner jí; maso ani ryby se neobjednávají."
+      }
+    ],
+    "relevance": 5,
+    "relevanceReason": "Lekce přímo vychází z vyfoceného snídaňového menu a otázky, které položky jsou vegetariánské. Respektuje vegetariánství learnera i to, že vejce jsou v pořádku."
+  },
+  "usage": {
+    "prompt_tokens": 1641,
+    "completion_tokens": 523,
+    "total_tokens": 2164,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 213,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 7.82
+}

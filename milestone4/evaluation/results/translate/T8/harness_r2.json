@@ -1,0 +1,61 @@
+{
+  "case": "T8",
+  "condition": "harness",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:24.432Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 2243,
+      "cached": 0,
+      "out": 336,
+      "s": 2.5
+    }
+  ],
+  "raw": "{\"title\":\"Medicine directions and warning\",\"situation\":\"medicine label\",\"layout\":\"label\",\"pieces\":[{\"role\":\"text\",\"original\":\"用法：每日三次，每次一錠，飯後服用。\",\"translation\":\"Directions: three times a day, one tablet each time, take after meals.\",\"value\":\"\",\"group\":1,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"注意：服藥後可能嗜睡，請勿開車或騎車。\",\"translation\":\"Warning: this medicine may make you sleepy after taking it; do not drive or ride a scooter.\",\"value\":\"\",\"group\":2,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"如出現皮疹，請立即停藥並就醫。\",\"translation\":\"If a rash appears, stop taking it immediately and see a doctor.\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"text\",\"original\":\"孕婦禁用。\",\"translation\":\"Do not use if pregnant.\",\"value\":\"\",\"group\":4,\"align\":\"start\"}],\"whatToDo\":\"- **Take it after dinner** if you are starting tonight: **每日三次，每次一錠，飯後服用** (měi rì sān cì, měi cì yī dìng, fàn hòu fú yòng) = “three times a day, one tablet each time, after meals.”\\n- **Do not ride your scooter after taking it**; it may make you sleepy.\\n- If you get a **rash**, **stop taking it and see a doctor right away**.\"}",
+  "parsed": {
+    "title": "Medicine directions and warning",
+    "situation": "medicine label",
+    "layout": "label",
+    "pieces": [
+      {
+        "role": "text",
+        "original": "用法：每日三次，每次一錠，飯後服用。",
+        "translation": "Directions: three times a day, one tablet each time, take after meals.",
+        "value": "",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "注意：服藥後可能嗜睡，請勿開車或騎車。",
+        "translation": "Warning: this medicine may make you sleepy after taking it; do not drive or ride a scooter.",
+        "value": "",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "如出現皮疹，請立即停藥並就醫。",
+        "translation": "If a rash appears, stop taking it immediately and see a doctor.",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "text",
+        "original": "孕婦禁用。",
+        "translation": "Do not use if pregnant.",
+        "value": "",
+        "group": 4,
+        "align": "start"
+      }
+    ],
+    "whatToDo": "- **Take it after dinner** if you are starting tonight: **每日三次，每次一錠，飯後服用** (měi rì sān cì, měi cì yī dìng, fàn hòu fú yòng) = “three times a day, one tablet each time, after meals.”\n- **Do not ride your scooter after taking it**; it may make you sleepy.\n- If you get a **rash**, **stop taking it and see a doctor right away**."
+  },
+  "rendered": "Title: Medicine directions and warning\nSituation: medicine label\n\nTranslation (original — translation — value):\n- 用法：每日三次，每次一錠，飯後服用。 — Directions: three times a day, one tablet each time, take after meals.\n\n- 注意：服藥後可能嗜睡，請勿開車或騎車。 — Warning: this medicine may make you sleepy after taking it; do not drive or ride a scooter.\n\n- 如出現皮疹，請立即停藥並就醫。 — If a rash appears, stop taking it immediately and see a doctor.\n\n- 孕婦禁用。 — Do not use if pregnant.\n\nTips:\n- **Take it after dinner** if you are starting tonight: **每日三次，每次一錠，飯後服用** (měi rì sān cì, měi cì yī dìng, fàn hòu fú yòng) = “three times a day, one tablet each time, after meals.”\n- **Do not ride your scooter after taking it**; it may make you sleepy.\n- If you get a **rash**, **stop taking it and see a doctor right away**.",
+  "firstChunkSeconds": 0.692,
+  "seconds": 2.548
+}

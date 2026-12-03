@@ -1,0 +1,373 @@
+{
+  "case": "T3",
+  "condition": "harness",
+  "run": 2,
+  "model": "gpt-5.4-mini",
+  "at": "2026-12-02T14:36:06.109Z",
+  "usage": [
+    {
+      "task": "translate",
+      "model": "gpt-5.4-mini",
+      "in": 5207,
+      "cached": 4608,
+      "out": 1694,
+      "s": 10.4
+    }
+  ],
+  "raw": "{\"title\":\"Bubble tea menu\",\"situation\":\"menu\",\"layout\":\"menu\",\"pieces\":[{\"role\":\"heading\",\"original\":\"招牌冰沙\",\"translation\":\"Signature smoothies\",\"value\":\"\",\"group\":1,\"align\":\"center\"},{\"role\":\"item\",\"original\":\"花生綠豆冰沙\",\"translation\":\"Peanut mung bean smoothie\",\"value\":\"$60 / $65\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"經典花生冰沙\",\"translation\":\"Classic peanut smoothie\",\"value\":\"$60 / $65\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"綠豆牛奶冰沙\",\"translation\":\"Mung bean milk smoothie\",\"value\":\"$60 / $65\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"經典綠豆冰沙\",\"translation\":\"Classic mung bean smoothie\",\"value\":\"$50 / $55\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"草莓牛奶冰沙\",\"translation\":\"Strawberry milk smoothie\",\"value\":\"$50 / $55\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"可可牛奶冰沙\",\"translation\":\"Cocoa milk smoothie\",\"value\":\"$50 / $55\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"芒果冰沙\",\"translation\":\"Mango smoothie\",\"value\":\"$40 / $45\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"情人果冰沙\",\"translation\":\"Green mango smoothie\",\"value\":\"$40 / $45\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"酸梅冰沙\",\"translation\":\"Sour plum smoothie\",\"value\":\"$40 / $45\",\"group\":1,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"檸檬多多冰沙\",\"translation\":\"Lemon Yakult smoothie\",\"value\":\"$40 / $45\",\"group\":1,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"飲飲特製碗冰\",\"translation\":\"Special bowl desserts\",\"value\":\"\",\"group\":2,\"align\":\"center\"},{\"role\":\"item\",\"original\":\"黑糖三寶\",\"translation\":\"Brown sugar three-topping dessert\",\"value\":\"$100\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"黑皮綠花生\",\"translation\":\"Black sesame, mung bean, peanut dessert\",\"value\":\"$120\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"巧遇花生\",\"translation\":\"Peanut dessert\",\"value\":\"$120\",\"group\":2,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"花綠奇緣\",\"translation\":\"Mung bean and grass jelly dessert\",\"value\":\"$130\",\"group\":2,\"align\":\"start\"},{\"role\":\"note\",\"original\":\"珍珠・椰果・山芋\",\"translation\":\"Tapioca pearls, coconut jelly, yam\",\"value\":\"$10\",\"group\":2,\"align\":\"start\"},{\"role\":\"note\",\"original\":\"紅豆・牛奶\",\"translation\":\"Red bean, milk\",\"value\":\"$15\",\"group\":2,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"茶飲\",\"translation\":\"Tea drinks\",\"value\":\"\",\"group\":3,\"align\":\"center\"},{\"role\":\"item\",\"original\":\"韓國紅茶\",\"translation\":\"Korean black tea\",\"value\":\"$30 / $35 / $30\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"茉莉綠茶\",\"translation\":\"Jasmine green tea\",\"value\":\"$30 / $35 / $30\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"現萃四季青茶\",\"translation\":\"Fresh brewed four seasons tea\",\"value\":\"$30 / $35 / $30\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"蜂蜜綠茶\",\"translation\":\"Honey green tea\",\"value\":\"$35 / $40\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"百香果綠茶\",\"translation\":\"Passion fruit green tea\",\"value\":\"$40 / $45\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"葡萄柚綠茶\",\"translation\":\"Grapefruit green tea\",\"value\":\"$45 / $50\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"蜜桃烏龍/紅茶\",\"translation\":\"Peach oolong / black tea\",\"value\":\"$45 / $50\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"特調奶茶\",\"translation\":\"House milk tea\",\"value\":\"$50 / $55\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"珍珠奶茶\",\"translation\":\"Pearl milk tea\",\"value\":\"$55 / $60\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"仙草凍奶茶\",\"translation\":\"Grass jelly milk tea\",\"value\":\"$60 / $65\",\"group\":3,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"仙草奶凍\",\"translation\":\"Grass jelly milk custard drink\",\"value\":\"$65 / $70\",\"group\":3,\"align\":\"start\"},{\"role\":\"warning\",\"original\":\"內用請飲品使用紙杯因這個入口很小，不能影響飲品風味及品質，謝謝心大恩！\",\"translation\":\"For dine-in, drinks are served in paper cups because the opening here is small. This helps keep the drink’s flavor and quality. Thank you for understanding.\",\"value\":\"\",\"group\":3,\"align\":\"start\"},{\"role\":\"heading\",\"original\":\"氣泡飲\",\"translation\":\"Sparkling drinks\",\"value\":\"\",\"group\":4,\"align\":\"center\"},{\"role\":\"item\",\"original\":\"百香果氣泡\",\"translation\":\"Passion fruit soda\",\"value\":\"$30 / $35\",\"group\":4,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"草莓氣泡\",\"translation\":\"Strawberry soda\",\"value\":\"$30 / $35\",\"group\":4,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"藍眼淚氣泡特調\",\"translation\":\"Blue Tears special soda\",\"value\":\"$35 / $40\",\"group\":4,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"蜜桃氣泡\",\"translation\":\"Peach soda\",\"value\":\"$35 / $40\",\"group\":4,\"align\":\"start\"},{\"role\":\"item\",\"original\":\"氣泡水\",\"translation\":\"Sparkling water\",\"value\":\"$20 / $25\",\"group\":4,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"FACEBOOK\",\"translation\":\"Facebook\",\"value\":\"\",\"group\":5,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"INSTAGRAM\",\"translation\":\"Instagram\",\"value\":\"\",\"group\":5,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"歡飲冰飲店\",\"translation\":\"Huanyin Ice Drinks Shop\",\"value\":\"\",\"group\":5,\"align\":\"start\"},{\"role\":\"label\",\"original\":\"HUANHERE\",\"translation\":\"HUANHERE\",\"value\":\"\",\"group\":5,\"align\":\"start\"},{\"role\":\"note\",\"original\":\"外送・預訂專線\",\"translation\":\"Delivery / reservation line\",\"value\":\"0836-25308 / 0963-673-395\",\"group\":5,\"align\":\"start\"},{\"role\":\"address\",\"original\":\"超正縣角亨街仁義村16號\",\"translation\":\"No. 16, Renyi Village, Jiao Heng Street, Chaozheng County\",\"value\":\"\",\"group\":5,\"align\":\"start\"}],\"whatToDo\":\"- ✅ **芒果冰沙** is a safe-looking choice. It does **not mention peanuts**.\\n- ⚠️ Check first if you want **花生** items: **花生綠豆冰沙**, **經典花生冰沙**, **黑皮綠花生**, **巧遇花生**. You are **allergic to peanuts**.\\n- **我要一杯芒果冰沙。** [wǒ yào yì bēi máng guǒ bīng shā] = I’d like one mango smoothie.\"}",
+  "parsed": {
+    "title": "Bubble tea menu",
+    "situation": "menu",
+    "layout": "menu",
+    "pieces": [
+      {
+        "role": "heading",
+        "original": "招牌冰沙",
+        "translation": "Signature smoothies",
+        "value": "",
+        "group": 1,
+        "align": "center"
+      },
+      {
+        "role": "item",
+        "original": "花生綠豆冰沙",
+        "translation": "Peanut mung bean smoothie",
+        "value": "$60 / $65",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "經典花生冰沙",
+        "translation": "Classic peanut smoothie",
+        "value": "$60 / $65",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "綠豆牛奶冰沙",
+        "translation": "Mung bean milk smoothie",
+        "value": "$60 / $65",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "經典綠豆冰沙",
+        "translation": "Classic mung bean smoothie",
+        "value": "$50 / $55",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "草莓牛奶冰沙",
+        "translation": "Strawberry milk smoothie",
+        "value": "$50 / $55",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "可可牛奶冰沙",
+        "translation": "Cocoa milk smoothie",
+        "value": "$50 / $55",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "芒果冰沙",
+        "translation": "Mango smoothie",
+        "value": "$40 / $45",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "情人果冰沙",
+        "translation": "Green mango smoothie",
+        "value": "$40 / $45",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "酸梅冰沙",
+        "translation": "Sour plum smoothie",
+        "value": "$40 / $45",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "檸檬多多冰沙",
+        "translation": "Lemon Yakult smoothie",
+        "value": "$40 / $45",
+        "group": 1,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "飲飲特製碗冰",
+        "translation": "Special bowl desserts",
+        "value": "",
+        "group": 2,
+        "align": "center"
+      },
+      {
+        "role": "item",
+        "original": "黑糖三寶",
+        "translation": "Brown sugar three-topping dessert",
+        "value": "$100",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "黑皮綠花生",
+        "translation": "Black sesame, mung bean, peanut dessert",
+        "value": "$120",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "巧遇花生",
+        "translation": "Peanut dessert",
+        "value": "$120",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "花綠奇緣",
+        "translation": "Mung bean and grass jelly dessert",
+        "value": "$130",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "note",
+        "original": "珍珠・椰果・山芋",
+        "translation": "Tapioca pearls, coconut jelly, yam",
+        "value": "$10",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "note",
+        "original": "紅豆・牛奶",
+        "translation": "Red bean, milk",
+        "value": "$15",
+        "group": 2,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "茶飲",
+        "translation": "Tea drinks",
+        "value": "",
+        "group": 3,
+        "align": "center"
+      },
+      {
+        "role": "item",
+        "original": "韓國紅茶",
+        "translation": "Korean black tea",
+        "value": "$30 / $35 / $30",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "茉莉綠茶",
+        "translation": "Jasmine green tea",
+        "value": "$30 / $35 / $30",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "現萃四季青茶",
+        "translation": "Fresh brewed four seasons tea",
+        "value": "$30 / $35 / $30",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "蜂蜜綠茶",
+        "translation": "Honey green tea",
+        "value": "$35 / $40",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "百香果綠茶",
+        "translation": "Passion fruit green tea",
+        "value": "$40 / $45",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "葡萄柚綠茶",
+        "translation": "Grapefruit green tea",
+        "value": "$45 / $50",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "蜜桃烏龍/紅茶",
+        "translation": "Peach oolong / black tea",
+        "value": "$45 / $50",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "特調奶茶",
+        "translation": "House milk tea",
+        "value": "$50 / $55",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "珍珠奶茶",
+        "translation": "Pearl milk tea",
+        "value": "$55 / $60",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "仙草凍奶茶",
+        "translation": "Grass jelly milk tea",
+        "value": "$60 / $65",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "仙草奶凍",
+        "translation": "Grass jelly milk custard drink",
+        "value": "$65 / $70",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "warning",
+        "original": "內用請飲品使用紙杯因這個入口很小，不能影響飲品風味及品質，謝謝心大恩！",
+        "translation": "For dine-in, drinks are served in paper cups because the opening here is small. This helps keep the drink’s flavor and quality. Thank you for understanding.",
+        "value": "",
+        "group": 3,
+        "align": "start"
+      },
+      {
+        "role": "heading",
+        "original": "氣泡飲",
+        "translation": "Sparkling drinks",
+        "value": "",
+        "group": 4,
+        "align": "center"
+      },
+      {
+        "role": "item",
+        "original": "百香果氣泡",
+        "translation": "Passion fruit soda",
+        "value": "$30 / $35",
+        "group": 4,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "草莓氣泡",
+        "translation": "Strawberry soda",
+        "value": "$30 / $35",
+        "group": 4,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "藍眼淚氣泡特調",
+        "translation": "Blue Tears special soda",
+        "value": "$35 / $40",
+        "group": 4,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "蜜桃氣泡",
+        "translation": "Peach soda",
+        "value": "$35 / $40",
+        "group": 4,
+        "align": "start"
+      },
+      {
+        "role": "item",
+        "original": "氣泡水",
+        "translation": "Sparkling water",
+        "value": "$20 / $25",
+        "group": 4,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "FACEBOOK",
+        "translation": "Facebook",
+        "value": "",
+        "group": 5,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "INSTAGRAM",
+        "translation": "Instagram",
+        "value": "",
+        "group": 5,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "歡飲冰飲店",
+        "translation": "Huanyin Ice Drinks Shop",
+        "value": "",
+        "group": 5,
+        "align": "start"
+      },
+      {
+        "role": "label",
+        "original": "HUANHERE",
+        "translation": "HUANHERE",
+        "value": "",
+        "group": 5,
+        "align": "start"
+      },
+      {
+        "role": "note",
+        "original": "外送・預訂專線",
+        "translation": "Delivery / reservation line",
+        "value": "0836-25308 / 0963-673-395",
+        "group": 5,
+        "align": "start"
+      },
+      {
+        "role": "address",
+        "original": "超正縣角亨街仁義村16號",
+        "translation": "No. 16, Renyi Village, Jiao Heng Street, Chaozheng County",
+        "value": "",
+        "group": 5,
+        "align": "start"
+      }
+    ],
+    "whatToDo": "- ✅ **芒果冰沙** is a safe-looking choice. It does **not mention peanuts**.\n- ⚠️ Check first if you want **花生** items: **花生綠豆冰沙**, **經典花生冰沙**, **黑皮綠花生**, **巧遇花生**. You are **allergic to peanuts**.\n- **我要一杯芒果冰沙。** [wǒ yào yì bēi máng guǒ bīng shā] = I’d like one mango smoothie."
+  },
+  "rendered": "Title: Bubble tea menu\nSituation: menu\n\nTranslation (original — translation — value):\n- 招牌冰沙 — Signature smoothies\n- 花生綠豆冰沙 — Peanut mung bean smoothie — $60 / $65\n- 經典花生冰沙 — Classic peanut smoothie — $60 / $65\n- 綠豆牛奶冰沙 — Mung bean milk smoothie — $60 / $65\n- 經典綠豆冰沙 — Classic mung bean smoothie — $50 / $55\n- 草莓牛奶冰沙 — Strawberry milk smoothie — $50 / $55\n- 可可牛奶冰沙 — Cocoa milk smoothie — $50 / $55\n- 芒果冰沙 — Mango smoothie — $40 / $45\n- 情人果冰沙 — Green mango smoothie — $40 / $45\n- 酸梅冰沙 — Sour plum smoothie — $40 / $45\n- 檸檬多多冰沙 — Lemon Yakult smoothie — $40 / $45\n\n- 飲飲特製碗冰 — Special bowl desserts\n- 黑糖三寶 — Brown sugar three-topping dessert — $100\n- 黑皮綠花生 — Black sesame, mung bean, peanut dessert — $120\n- 巧遇花生 — Peanut dessert — $120\n- 花綠奇緣 — Mung bean and grass jelly dessert — $130\n- 珍珠・椰果・山芋 — Tapioca pearls, coconut jelly, yam — $10\n- 紅豆・牛奶 — Red bean, milk — $15\n\n- 茶飲 — Tea drinks\n- 韓國紅茶 — Korean black tea — $30 / $35 / $30\n- 茉莉綠茶 — Jasmine green tea — $30 / $35 / $30\n- 現萃四季青茶 — Fresh brewed four seasons tea — $30 / $35 / $30\n- 蜂蜜綠茶 — Honey green tea — $35 / $40\n- 百香果綠茶 — Passion fruit green tea — $40 / $45\n- 葡萄柚綠茶 — Grapefruit green tea — $45 / $50\n- 蜜桃烏龍/紅茶 — Peach oolong / black tea — $45 / $50\n- 特調奶茶 — House milk tea — $50 / $55\n- 珍珠奶茶 — Pearl milk tea — $55 / $60\n- 仙草凍奶茶 — Grass jelly milk tea — $60 / $65\n- 仙草奶凍 — Grass jelly milk custard drink — $65 / $70\n- 內用請飲品使用紙杯因這個入口很小，不能影響飲品風味及品質，謝謝心大恩！ — For dine-in, drinks are served in paper cups because the opening here is small. This helps keep the drink’s flavor and quality. Thank you for understanding.\n\n- 氣泡飲 — Sparkling drinks\n- 百香果氣泡 — Passion fruit soda — $30 / $35\n- 草莓氣泡 — Strawberry soda — $30 / $35\n- 藍眼淚氣泡特調 — Blue Tears special soda — $35 / $40\n- 蜜桃氣泡 — Peach soda — $35 / $40\n- 氣泡水 — Sparkling water — $20 / $25\n\n- FACEBOOK — Facebook\n- INSTAGRAM — Instagram\n- 歡飲冰飲店 — Huanyin Ice Drinks Shop\n- HUANHERE — HUANHERE\n- 外送・預訂專線 — Delivery / reservation line — 0836-25308 / 0963-673-395\n- 超正縣角亨街仁義村16號 — No. 16, Renyi Village, Jiao Heng Street, Chaozheng County\n\nTips:\n- ✅ **芒果冰沙** is a safe-looking choice. It does **not mention peanuts**.\n- ⚠️ Check first if you want **花生** items: **花生綠豆冰沙**, **經典花生冰沙**, **黑皮綠花生**, **巧遇花生**. You are **allergic to peanuts**.\n- **我要一杯芒果冰沙。** [wǒ yào yì bēi máng guǒ bīng shā] = I’d like one mango smoothie.",
+  "firstChunkSeconds": 1.57,
+  "seconds": 10.431
+}

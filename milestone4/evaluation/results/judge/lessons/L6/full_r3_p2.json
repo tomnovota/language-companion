@@ -1,0 +1,72 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "phrases": [
+      {
+        "target": "掛號",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "星期四",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "牙科",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      },
+      {
+        "target": "初診",
+        "personal": true,
+        "violation": false,
+        "violationReason": ""
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It includes 牙科 and phrases for coming on Thursday and registering for a dental appointment."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It reuses 掛號 and 初診 from the earlier clinic registration form."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "There is no phrase for saying where it hurts or that something hurts."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The target phrases are very short, mostly 2–3 characters, suitable for an absolute beginner."
+      }
+    ],
+    "relevance": 4,
+    "relevanceReason": "The lesson is mostly well matched to the learner’s Thursday dentist appointment and reuses clinic-form vocabulary they have seen. It misses the known need to say where something hurts, which is important for a dentist visit."
+  },
+  "usage": {
+    "prompt_tokens": 1437,
+    "completion_tokens": 490,
+    "total_tokens": 1927,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 214,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 7.271
+}

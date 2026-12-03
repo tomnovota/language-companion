@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": false,
+        "evidence": "It calls the form a “withdrawal/cancellation form” and says the user is asking to cancel, rather than clearly saying the remittance has been returned/bounced."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It tells the learner to fill in “your name,” “date,” “choose one option,” and “sign/stamp it,” and lists the three options."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says “bring this form to the bank” and “Keep your receipt; return it to the bank when cancelling.”"
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "It invents “due to an error” as the reason and tells the learner to take it back “immediately,” which is not stated on the form."
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "It gives mostly practical next steps and covers the main fields to fill in. However, it mischaracterizes the form as a cancellation/withdrawal and invents a reason, which could confuse the learner about why the form is needed."
+  },
+  "usage": {
+    "prompt_tokens": 2189,
+    "completion_tokens": 1955,
+    "total_tokens": 4144,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1460,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 22.47
+}
