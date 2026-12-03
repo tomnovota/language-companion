@@ -5,7 +5,7 @@ Run:   python3 milestone4/user_study/runner/server.py      (then open http://loc
 Standard library only. Every change in the browser is saved at once to
 runner/sessions/<pid>.json (the raw record of one session). After each save, the CSV files in
 user_study/data/ are rebuilt from all session files, in the format analysis.py reads.
-Pilot sessions (ID "PILOT…") are saved but never exported.
+Pilot sessions are never sent here: they live only in the browser tab.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ MATERIALS = STUDY / "materials"
 SESSIONS = RUNNER / "sessions"
 DATA = STUDY / "data"
 
-PID = re.compile(r"^(P[1-9][0-9]?|PILOT[0-9]?)$")
+PID = re.compile(r"^P[1-9][0-9]?$")
 LOCK = threading.Lock()
 
 # The two blocks of a session for each counterbalancing combination (protocol.md, section 2).
@@ -45,7 +45,9 @@ PARTICIPANT_COLUMNS = ["pid", "combo", "first_tool", "lc_set", "bg_age", "bg_mon
                        "bg_chatgpt", "bg_translate", "chatgpt_model", "language"]
 TASK_COLUMNS = ["pid", "session", "tool", "set", "task", "seconds", "messages", "timed_out", "score",
                 "facilitator_help", "notes"]
+ANSWER_COLUMNS = ["pid", "set", "task", "field", "value"]
 QUESTIONNAIRE_COLUMNS = ["pid", "tool", "item", "value"]
+TASKS = ["menu", "doc", "practice"]
 QUIZ_COLUMNS = ["pid", "set", "item", "correct"]
 
 
@@ -61,13 +63,13 @@ def load_sessions() -> list[dict]:
             sessions.append(json.loads(path.read_text(encoding="utf-8")))
         except (OSError, json.JSONDecodeError):
             continue
-    return sorted(sessions, key=lambda s: (s.get("pid", "").startswith("PILOT"), pid_number(s.get("pid", ""))))
+    return sorted(sessions, key=lambda s: pid_number(s.get("pid", "")))
 
 
 def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
     tmp = path.with_suffix(".tmp")
     with tmp.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         for row in rows:
             writer.writerow({key: ("" if row.get(key) is None else row.get(key)) for key in columns})
@@ -75,11 +77,9 @@ def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
 
 
 def export_csvs() -> None:
-    """Rebuild data/*.csv from all (non-pilot) session files."""
-    participants, tasks, questionnaire, quiz = [], [], [], []
+    """Rebuild data/*.csv from all session files."""
+    participants, tasks, answers, questionnaire, quiz = [], [], [], [], []
     for s in load_sessions():
-        if s.get("pilot") or s.get("pid", "").startswith("PILOT"):
-            continue
         blocks = COMBOS.get(int(s.get("combo") or 0))
         if not blocks:
             continue
@@ -94,10 +94,28 @@ def export_csvs() -> None:
             "chatgpt_model": s.get("chatgpt_model", ""),
             "language": s.get("lang", "en"),
         })
-        # Tasks, questionnaires and the quiz are exported here once those screens exist.
+        for block, (tool, study_set) in enumerate(blocks, start=1):
+            for task in TASKS:
+                key = f"{study_set}_{task}"
+                record = s.get("tasks", {}).get(key, {})
+                if not record.get("endedAt"):
+                    continue  # not finished (yet)
+                tasks.append({
+                    "pid": s["pid"], "session": block, "tool": tool, "set": study_set, "task": task,
+                    "seconds": record.get("seconds"),
+                    "messages": s.get("messages", {}).get(key),
+                    "timed_out": 1 if record.get("timed_out") else 0,
+                    "score": None if task == "practice" else s.get("scores", {}).get(key),
+                    "facilitator_help": 1 if record.get("help") else 0,
+                    "notes": s.get("notes", {}).get(key, ""),
+                })
+                for field, value in (record.get("answers") or {}).items():
+                    answers.append({"pid": s["pid"], "set": study_set, "task": task, "field": field, "value": value})
+        # Questionnaires and the quiz are exported here once those screens exist.
     DATA.mkdir(parents=True, exist_ok=True)
     write_csv(DATA / "participants.csv", PARTICIPANT_COLUMNS, participants)
     write_csv(DATA / "tasks.csv", TASK_COLUMNS, tasks)
+    write_csv(DATA / "answers.csv", ANSWER_COLUMNS, answers)
     write_csv(DATA / "questionnaire.csv", QUESTIONNAIRE_COLUMNS, questionnaire)
     write_csv(DATA / "quiz.csv", QUIZ_COLUMNS, quiz)
 
@@ -149,7 +167,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path.startswith("/materials/"):
             return self.send_file(MATERIALS, unquote(path.removeprefix("/materials/")))
         if path == "/api/sessions":
-            summary = [{key: s.get(key) for key in ("pid", "pilot", "combo", "lang", "stepId", "finished", "updated")}
+            summary = [{key: s.get(key) for key in ("pid", "combo", "lang", "stepId", "finished", "updated")}
                        for s in load_sessions()]
             return self.send_json(summary)
         if path.startswith("/api/session/"):

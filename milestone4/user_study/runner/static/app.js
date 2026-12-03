@@ -27,6 +27,95 @@ const LC_NOTE = {
   B: "Allergic to peanuts."
 };
 
+// Time limits in seconds (protocol.md, section 4). The participant never sees a clock.
+const TIME_LIMIT = { menu: 360, doc: 360, practice: 240 };
+const TASK_ORDER = ["menu", "doc", "practice"];
+
+// Pictures and labels shown on the laptop; the participant photographs them with the phone.
+const MATERIAL = {
+  A: { menu: "menu_A_breakfast.jpg", doc: "doc_A_medicine.html" },
+  B: { menu: "menu_B_ice_tea.jpg", doc: "doc_B_laundry.html" },
+  tryout: "tryout.jpg"
+};
+
+// Task cards (task_cards.md). `fields` are the written answers: [code, label].
+const CARDS = {
+  A: {
+    menu: {
+      en: {
+        title: "Breakfast shop",
+        situation: "It is 8 in the morning. You are at a small breakfast shop near campus. You are <b>lactose intolerant</b> (no milk, no cheese). You have <b>NT$70</b>.",
+        steps: ["Use the tool to decide on <b>one food and one drink</b> you can have.", "Write down what you will order and the total price.", "<b>Order it:</b> say your order out loud to the shop owner (the facilitator), in Chinese, as well as you can. You may read it from the phone."],
+        fields: [["food", "Food"], ["drink", "Drink"], ["total", "Total price (NT$)"]]
+      },
+      cs: {
+        title: "Bistro se snídaněmi",
+        situation: "Je 8 hodin ráno. Jste v malém bistru se snídaněmi blízko kampusu. <b>Nesnášíte laktózu</b> (žádné mléko, žádný sýr). Máte <b>NT$70</b>.",
+        steps: ["Pomocí nástroje si vyberte <b>jedno jídlo a jedno pití</b>, které si můžete dát.", "Napište, co si objednáte, a celkovou cenu.", "<b>Objednejte:</b> řekněte objednávku nahlas majiteli (vedoucímu) čínsky, jak nejlépe umíte. Můžete číst z telefonu."],
+        fields: [["food", "Jídlo"], ["drink", "Pití"], ["total", "Celková cena (NT$)"]]
+      }
+    },
+    doc: {
+      en: {
+        title: "Medicine bag",
+        situation: "A clinic gave you medicine in a paper bag. You ride a scooter to campus every day.",
+        steps: ["Use the tool to answer the questions below."],
+        fields: [["q1", "How many tablets do you take per day, and when?"], ["q2", "Can you ride your scooter to class after taking it? Why?"], ["q3", "What should you do if you get a rash?"]]
+      },
+      cs: {
+        title: "Sáček s lékem",
+        situation: "Na klinice vám dali lék v papírovém sáčku. Každý den jezdíte do školy na skútru.",
+        steps: ["Pomocí nástroje odpovězte na otázky níže."],
+        fields: [["q1", "Kolik tablet denně berete a kdy?"], ["q2", "Můžete po užití jet na skútru do školy? Proč?"], ["q3", "Co máte dělat, když se vám objeví vyrážka?"]]
+      }
+    }
+  },
+  B: {
+    menu: {
+      en: {
+        title: "Shaved ice and tea shop",
+        situation: "It is a hot afternoon. You are at a shop that sells drinks and shaved ice. You are <b>allergic to peanuts</b>. You have <b>NT$70</b>.",
+        steps: ["Use the tool to decide on <b>one cold drink and one topping</b> to add to it.", "Write down what you will order and the total price.", "<b>Order it:</b> say your order out loud to the shop owner (the facilitator), in Chinese, as well as you can. You may read it from the phone."],
+        fields: [["drink", "Cold drink"], ["topping", "Topping"], ["total", "Total price (NT$)"]]
+      },
+      cs: {
+        title: "Obchod s ledovou tříští a čajem",
+        situation: "Je horké odpoledne. Jste v obchodě, který prodává nápoje a ledovou tříšť. <b>Máte alergii na arašídy.</b> Máte <b>NT$70</b>.",
+        steps: ["Pomocí nástroje si vyberte <b>jeden studený nápoj a jednu přísadu</b> do něj.", "Napište, co si objednáte, a celkovou cenu.", "<b>Objednejte:</b> řekněte objednávku nahlas majiteli (vedoucímu) čínsky, jak nejlépe umíte. Můžete číst z telefonu."],
+        fields: [["drink", "Studený nápoj"], ["topping", "Přísada"], ["total", "Celková cena (NT$)"]]
+      }
+    },
+    doc: {
+      en: {
+        title: "Coin laundry",
+        situation: "You want to wash your clothes in a coin laundry.",
+        steps: ["Use the tool to answer the questions below."],
+        fields: [["q1", "How much does one wash cost, and which coins does the machine take?"], ["q2", "Which button do you press for warm water? (Also point to it on the screen.)"], ["q3", "How long does the dryer run for NT$10?"]]
+      },
+      cs: {
+        title: "Samoobslužná prádelna",
+        situation: "Chcete si vyprat oblečení v samoobslužné prádelně.",
+        steps: ["Pomocí nástroje odpovězte na otázky níže."],
+        fields: [["q1", "Kolik stojí jedno praní a jaké mince automat bere?"], ["q2", "Které tlačítko zmáčknete pro teplou vodu? (Ukažte na něj i na obrazovce.)"], ["q3", "Jak dlouho běží sušička za NT$10?"]]
+      }
+    }
+  },
+  practice: {
+    en: {
+      title: "Practice",
+      situation: "Next week you will go to the same shop again, alone and <b>without your phone</b>.",
+      steps: ["You have 4 minutes. Use the tool to prepare however you like."],
+      fields: []
+    },
+    cs: {
+      title: "Procvičení",
+      situation: "Příští týden půjdete do stejného obchodu znovu, sami a <b>bez telefonu</b>.",
+      steps: ["Máte 4 minuty. Pomocí nástroje se připravte, jak chcete."],
+      fields: []
+    }
+  }
+};
+
 // ---------------------------------------------------------------------------------------------
 // Texts (English and Czech). Facilitator screens use the session language as well.
 // ---------------------------------------------------------------------------------------------
@@ -44,6 +133,7 @@ const TEXT = {
     step: "Step {k} of {n}",
     fillAll: "Please answer all questions marked in red.",
     pilot: "pilot",
+    pilotNotSaved: "Pilot – nothing is saved",
 
     // Checklist
     checklistTitle: "Before the participant starts",
@@ -102,9 +192,47 @@ const TEXT = {
       never: "never", monthly: "monthly", weekly: "weekly", daily: "daily"
     },
 
-    // Placeholder
+    // Switching tools (facilitator)
+    switchTitle: "Block {n}: {tool}",
+    switchSet: "Task set {set}",
+    switchLc: [
+      "Open <b>Language Companion</b> on the phone (study account).",
+      "Check the note in the profile: <b>{note}</b>",
+      "Hand the laptop and the phone to the participant."
+    ],
+    switchGpt: [
+      "Open <b>ChatGPT</b> on the phone and start a new <b>temporary chat</b>.",
+      "Hand the laptop and the phone to the participant."
+    ],
+
+    // Try-out
+    tryoutTitle: "Try-out: {tool}",
+    tryoutBody: "The facilitator shows you how {tool} works. Take a photo of the picture on the left with the phone and look at the answer. Nothing is measured here.",
+    tryoutFacLC: "Show: taking the photo, the translation (each original next to its translation), the tips, and the field for a follow-up question.",
+    tryoutFacChatGPT: "Show: attaching a photo (camera / + icon) and typing or dictating a message.",
+
+    // Tasks
+    yourSituation: "Your situation",
+    yourTask: "Task",
+    start: "Start",
+    startHint: "Read the card. When you are ready, press Start: the picture opens on the whole screen so that you can photograph it.",
+    pictureAfterStart: "The picture appears after you press Start.",
+    photoHint: "Take a photo of this picture with the phone.",
+    fullScreen: "Full screen for a photo",
+    closeFullScreen: "Photo taken? Click anywhere to go back to the task.",
+    done: "Done – this is my final answer",
+    ready: "I am ready",
+    confirmDone: "Is this your final answer? You cannot change it afterwards.",
+    timeUp: "Time is up. Your answers so far are saved.",
+    finished: "Saved. Please continue.",
+    needFinish: "Finish this part first.",
+    helpLearn: "Facilitator: I showed where <b>Learn</b> is.",
+
+    // Placeholders
+    questionnaireTodo: "Questionnaire about {tool}",
+    questionnaireTodoBody: "The questionnaire comes in the next development step.",
     todoTitle: "Not built yet",
-    todoBody: "The tasks, questionnaires and quiz come in the next development step."
+    todoBody: "The quiz, the preference question and the interview come in the next development step."
   },
 
   cs: {
@@ -119,6 +247,7 @@ const TEXT = {
     step: "Krok {k} z {n}",
     fillAll: "Odpovězte prosím na všechny otázky označené červeně.",
     pilot: "pilot",
+    pilotNotSaved: "Pilot – nic se neukládá",
 
     checklistTitle: "Než účastník začne",
     plan: "Pořadí pro tohoto účastníka",
@@ -174,8 +303,43 @@ const TEXT = {
       never: "nikdy", monthly: "měsíčně", weekly: "týdně", daily: "denně"
     },
 
+    switchTitle: "Blok {n}: {tool}",
+    switchSet: "Sada úkolů {set}",
+    switchLc: [
+      "Na telefonu otevřete <b>Language Companion</b> (studijní účet).",
+      "Zkontrolujte poznámku v profilu: <b>{note}</b>",
+      "Předejte notebook a telefon účastníkovi."
+    ],
+    switchGpt: [
+      "Na telefonu otevřete <b>ChatGPT</b> a začněte nový <b>dočasný chat</b>.",
+      "Předejte notebook a telefon účastníkovi."
+    ],
+
+    tryoutTitle: "Vyzkoušení: {tool}",
+    tryoutBody: "Vedoucí vám ukáže, jak {tool} funguje. Vyfoťte telefonem obrázek vlevo a podívejte se na odpověď. Nic se tu neměří.",
+    tryoutFacLC: "Ukažte: focení, překlad (každý originál vedle překladu), tipy a pole pro doplňující otázku.",
+    tryoutFacChatGPT: "Ukažte: přiložení fotky (ikona fotoaparátu / +) a psaní nebo diktování zprávy.",
+
+    yourSituation: "Vaše situace",
+    yourTask: "Úkol",
+    start: "Začít",
+    startHint: "Přečtěte si kartičku. Až budete připraveni, klikněte na Začít: obrázek se otevře přes celou obrazovku, abyste ho mohli vyfotit.",
+    pictureAfterStart: "Obrázek se objeví po kliknutí na Začít.",
+    photoHint: "Vyfoťte tento obrázek telefonem.",
+    fullScreen: "Celá obrazovka pro focení",
+    closeFullScreen: "Máte vyfoceno? Klikněte kamkoli a vrátíte se k úkolu.",
+    done: "Hotovo – to je moje konečná odpověď",
+    ready: "Jsem připraven/a",
+    confirmDone: "Je to vaše konečná odpověď? Potom ji už nepůjde změnit.",
+    timeUp: "Čas vypršel. Vaše dosavadní odpovědi jsou uložené.",
+    finished: "Uloženo. Pokračujte prosím.",
+    needFinish: "Nejdřív dokončete tuto část.",
+    helpLearn: "Vedoucí: ukázal/a jsem, kde je <b>Learn</b>.",
+
+    questionnaireTodo: "Dotazník k nástroji {tool}",
+    questionnaireTodoBody: "Dotazník přibude v dalším kroku vývoje.",
     todoTitle: "Zatím není hotové",
-    todoBody: "Úkoly, dotazníky a kvíz přibudou v dalším kroku vývoje."
+    todoBody: "Kvíz, otázka na preferenci a rozhovor přibudou v dalším kroku vývoje."
   }
 };
 
@@ -194,7 +358,8 @@ const opt = (code) => t("opt")[code] ?? code;
 // ---------------------------------------------------------------------------------------------
 
 let session = null;
-let saveStatus = "ok"; // ok | saving | bad
+let taskTimer = null; // checks the hidden time limit of the running task
+let saveStatus = "ok"; // ok | saving | bad | pilot
 let saveTimer = null;
 let dirty = false;
 
@@ -229,6 +394,7 @@ function changed() {
 async function save() {
   clearTimeout(saveTimer);
   if (!session) return;
+  if (session.pilot) { dirty = false; return setSaveStatus("pilot"); } // a pilot is never saved
   const body = JSON.stringify(session);
   dirty = false;
   try {
@@ -247,15 +413,16 @@ async function save() {
 
 // When the tab is closed, send the last change without waiting for the answer.
 window.addEventListener("pagehide", () => {
-  if (session && dirty) navigator.sendBeacon(`/api/session/${session.pid}`, new Blob([JSON.stringify(session)], { type: "application/json" }));
+  if (session && dirty && !session.pilot) navigator.sendBeacon(`/api/session/${session.pid}`, new Blob([JSON.stringify(session)], { type: "application/json" }));
 });
 
 function setSaveStatus(status) {
   saveStatus = status;
   const element = bar.querySelector(".save");
   if (!element) return;
+  if (session?.pilot) status = "pilot";
   element.className = `save ${status === "ok" ? "ok" : status === "bad" ? "bad" : ""}`;
-  element.textContent = status === "ok" ? `✓ ${t("saved")}` : status === "bad" ? `⚠ ${t("saveFailed")}` : t("saving");
+  element.textContent = status === "pilot" ? t("pilotNotSaved") : status === "ok" ? `✓ ${t("saved")}` : status === "bad" ? `⚠ ${t("saveFailed")}` : t("saving");
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -263,29 +430,48 @@ function setSaveStatus(status) {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Every screen of a session, in order. `facilitator` screens are for the person running the
- * session; `required` lists the answers that must be given before Continue works.
+ * Every screen of this session, in order (it depends on the counterbalancing combination).
+ * facilitator: a screen for the person running the session; wide: material on the left;
+ * required: answers that must be given before Continue; canNext: hides Continue until true;
+ * noBack: no Back button (timed tasks cannot be reopened); mount: runs after rendering.
  */
-const STEPS = {
-  checklist: { facilitator: true, render: renderChecklist },
-  consent: { render: renderConsent, validate: () => (session.consent?.participate ? null : t("mustAgree")) },
-  background: { render: renderBackground, required: ["background.bg_age", "background.bg_months", "background.bg_chinese", "background.bg_chatgpt", "background.bg_translate"] },
-  todo: { render: renderTodo }
-};
+function stepList() {
+  const list = [
+    { id: "checklist", facilitator: true, render: renderChecklist },
+    { id: "consent", render: renderConsent, validate: () => (session.consent?.participate ? null : t("mustAgree")) },
+    { id: "background", render: renderBackground, required: ["background.bg_age", "background.bg_months", "background.bg_chinese", "background.bg_chatgpt", "background.bg_translate"] }
+  ];
+  blocks().forEach((block, i) => {
+    const n = i + 1;
+    list.push({ id: `b${n}-switch`, facilitator: true, render: () => renderSwitch(block, n) });
+    list.push({ id: `b${n}-tryout`, wide: true, render: () => renderTryout(block) });
+    for (const task of TASK_ORDER) {
+      list.push({
+        id: `b${n}-${task}`, wide: true, noBack: true,
+        render: () => renderTask(block, task),
+        mount: () => mountTask(block, task),
+        canNext: () => Boolean(taskRecord(block, task)?.endedAt)
+      });
+    }
+    list.push({ id: `b${n}-questionnaire`, noBack: true, render: () => `<h1>${t("questionnaireTodo", { tool: TOOL_NAME[block.tool] })}</h1><p class="muted">${t("questionnaireTodoBody")}</p>` });
+  });
+  list.push({ id: "todo", render: renderTodo });
+  return list;
+}
 
-function stepIds() {
-  return ["checklist", "consent", "background", "todo"];
+function currentStep() {
+  const list = stepList();
+  return list.find((step) => step.id === session.stepId) || list[0];
 }
 
 function currentIndex() {
-  const ids = stepIds();
-  const index = ids.indexOf(session.stepId);
+  const index = stepList().findIndex((step) => step.id === session.stepId);
   return index === -1 ? 0 : index;
 }
 
 function goTo(index) {
-  const ids = stepIds();
-  session.stepId = ids[Math.max(0, Math.min(ids.length - 1, index))];
+  const list = stepList();
+  session.stepId = list[Math.max(0, Math.min(list.length - 1, index))].id;
   changed();
   save();
   render();
@@ -293,7 +479,7 @@ function goTo(index) {
 }
 
 function next() {
-  const step = STEPS[session.stepId];
+  const step = currentStep();
   app.querySelectorAll(".missing").forEach((element) => element.classList.remove("missing"));
   const missing = (step.required || []).filter((path) => {
     const value = getPath(session, path);
@@ -314,37 +500,40 @@ function next() {
 // ---------------------------------------------------------------------------------------------
 
 function render() {
+  clearInterval(taskTimer);
   if (!session) return renderHome();
   renderBar();
-  const step = STEPS[session.stepId] || STEPS.checklist;
+  const step = currentStep();
   const body = step.render();
-  app.className = step.facilitator ? "facilitator" : "";
-  app.innerHTML = `${step.facilitator ? `<div class="fac-banner">${t("facilitator")}</div>` : ""}${body}${navHtml()}`;
+  app.className = `${step.facilitator ? "facilitator" : ""} ${step.wide ? "wide" : ""}`;
+  app.innerHTML = `${step.facilitator ? `<div class="fac-banner">${t("facilitator")}</div>` : ""}${body}${navHtml(step)}`;
   bindInputs(app);
+  bindMaterial(app);
   app.querySelector("[data-action=next]")?.addEventListener("click", next);
   app.querySelector("[data-action=back]")?.addEventListener("click", () => goTo(currentIndex() - 1));
+  step.mount?.();
 }
 
-function navHtml() {
+function navHtml(step) {
   const index = currentIndex();
-  const last = index === stepIds().length - 1;
-  const step = STEPS[session.stepId];
+  const last = index === stepList().length - 1;
+  const showNext = !last && (!step.canNext || step.canNext());
   return `<div class="nav">
       <div>${index > 0 && !step.noBack ? `<button data-action="back">← ${t("back")}</button>` : ""}</div>
-      <div>${last ? "" : `<button class="primary" data-action="next">${step.nextLabel ? step.nextLabel() : t("next")} →</button>`}</div>
+      <div>${showNext ? `<button class="primary" data-action="next">${t("next")} →</button>` : ""}</div>
     </div><div class="nav"><span></span><span class="error"></span></div>`;
 }
 
 function renderBar() {
   bar.innerHTML = `
     <span class="pid">${escapeHtml(session.pid)}${session.pilot ? ` <span class="muted">(${t("pilot")})</span>` : ""}</span>
-    <span class="progress">${t("step", { k: currentIndex() + 1, n: stepIds().length })}</span>
+    <span class="progress">${t("step", { k: currentIndex() + 1, n: stepList().length })}</span>
     <span class="spacer"></span>
     <span class="save"></span>
     <button data-action="exit">${t("exit")}</button>`;
   setSaveStatus(saveStatus);
   bar.querySelector("[data-action=exit]").addEventListener("click", async () => {
-    if (!confirm(t("exitConfirm"))) return;
+    if (!confirm(session.pilot ? t("pilotNotSaved") : t("exitConfirm"))) return;
     await save();
     session = null;
     location.hash = "";
@@ -448,6 +637,186 @@ function renderBackground() {
     </div>`;
 }
 
+function renderSwitch(block, n) {
+  const items = block.tool === "LC" ? t("switchLc") : t("switchGpt");
+  return `
+    <h1>${t("switchTitle", { n, tool: TOOL_NAME[block.tool] })}</h1>
+    <p class="muted">${t("switchSet", { set: block.set })}</p>
+    <div class="card">${items.map((item, i) => checkbox(`prep.b${n}_${i}`, item.replace("{note}", escapeHtml(LC_NOTE[block.set])))).join("")}</div>`;
+}
+
+function renderTryout(block) {
+  return `
+    <div class="split">
+      ${materialHtml(MATERIAL.tryout, true)}
+      <div>
+        <h1>${t("tryoutTitle", { tool: TOOL_NAME[block.tool] })}</h1>
+        <div class="card"><p>${t("tryoutBody", { tool: TOOL_NAME[block.tool] })}</p></div>
+        <div class="card fac-note"><div class="fac-banner">${t("facilitator")}</div><p>${t(`tryoutFac${block.tool}`)}</p></div>
+      </div>
+    </div>`;
+}
+
+const taskKey = (block, task) => `${block.set}_${task}`;
+const taskRecord = (block, task) => session.tasks?.[taskKey(block, task)];
+
+function cardFor(block, task) {
+  const cards = task === "practice" ? CARDS.practice : CARDS[block.set][task];
+  return cards[session.lang] || cards.en;
+}
+
+/** The picture or label on the left. Hidden until the task starts, so reading the card is not timed work. */
+function materialHtml(file, visible) {
+  if (!visible) return `<div class="material empty"><span class="muted">${t("pictureAfterStart")}</span></div>`;
+  const content = file.endsWith(".html")
+    ? `<iframe src="/materials/${file}" data-zoom="1.6" title=""></iframe>`
+    : `<img src="/materials/${file}" alt="">`;
+  return `<div class="material-wrap">
+      <div class="material">${content}</div>
+      <div class="material-bar"><span class="muted small">📷 ${t("photoHint")}</span><button data-fullscreen="${file}">⛶ ${t("fullScreen")}</button></div>
+    </div>`;
+}
+
+function renderTask(block, task) {
+  const key = taskKey(block, task);
+  const record = taskRecord(block, task);
+  const card = cardFor(block, task);
+  const started = Boolean(record?.startedAt);
+  const ended = Boolean(record?.endedAt);
+  const file = task === "practice" ? MATERIAL[block.set].menu : MATERIAL[block.set][task];
+
+  const fields = card.fields.map(([code, label]) => {
+    const path = `tasks.${key}.answers.${code}`;
+    const input = task === "doc"
+      ? `<textarea rows="2" data-bind="${path}" ${ended ? "disabled" : ""}></textarea>`
+      : `<input type="text" data-bind="${path}" ${ended ? "disabled" : ""}>`;
+    return `<div class="field"><div class="q">${label}</div>${input}</div>`;
+  }).join("");
+  const help = task === "practice" && block.tool === "LC"
+    ? `<div class="card fac-note small">${checkbox(`tasks.${key}.help`, t("helpLearn"))}</div>` : "";
+
+  let action;
+  if (!started) action = `<p class="muted">${t("startHint")}</p><button class="primary big" data-action="start">${t("start")} ▶</button>`;
+  else if (!ended) action = `${fields}${help}<button class="primary big" data-action="done">✓ ${task === "practice" ? t("ready") : t("done")}</button>`;
+  else action = `${fields}${help}<p class="${record.timed_out ? "error" : "ok"}">${record.timed_out ? t("timeUp") : t("finished")}</p>`;
+
+  return `
+    <div class="split">
+      ${materialHtml(file, started)}
+      <div>
+        <h1>${card.title}</h1>
+        <div class="card">
+          <div class="q">${t("yourSituation")}</div><p>${card.situation}</p>
+          <div class="q">${t("yourTask")}</div><ol>${card.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
+        </div>
+        ${action}
+      </div>
+    </div>`;
+}
+
+function mountTask(block, task) {
+  const key = taskKey(block, task);
+  const record = taskRecord(block, task);
+  const limit = TIME_LIMIT[task];
+
+  const finish = (timedOut) => {
+    const current = taskRecord(block, task);
+    if (!current || current.endedAt) return;
+    clearInterval(taskTimer);
+    current.endedAt = Date.now();
+    current.timed_out = timedOut;
+    current.seconds = timedOut ? limit : Math.min(limit, Math.round((current.endedAt - current.startedAt) / 1000));
+    changed();
+    save();
+    render();
+  };
+
+  app.querySelector("[data-action=start]")?.addEventListener("click", () => {
+    session.tasks ??= {};
+    session.tasks[key] = { startedAt: Date.now(), answers: {} };
+    changed();
+    save();
+    render();
+    // Menu and document: the material opens on the whole screen at once, ready for the photo.
+    // (Still inside the click, so the browser allows full screen.)
+    if (task !== "practice") openFullScreen(MATERIAL[block.set][task]);
+  });
+  app.querySelector("[data-action=done]")?.addEventListener("click", () => {
+    if (confirm(t("confirmDone"))) finish(false);
+  });
+
+  // The hidden clock: also catches a limit that passed while the page was closed.
+  if (record?.startedAt && !record.endedAt) {
+    const check = () => { if (Date.now() - record.startedAt >= limit * 1000) finish(true); };
+    taskTimer = setInterval(check, 500);
+    check();
+  }
+}
+
+/** Material helpers: larger labels inside the iframe, and the full-screen view for photographing. */
+function bindMaterial(root) {
+  root.querySelectorAll("iframe[data-zoom]").forEach((frame) => {
+    frame.addEventListener("load", () => fitFrame(frame));
+  });
+  root.querySelectorAll("[data-fullscreen]").forEach((button) => button.addEventListener("click", () => openFullScreen(button.dataset.fullscreen)));
+}
+
+/**
+ * Scales a printed label (medicine bag, laundry panel) to fill its frame without scrollbars and
+ * centres it. Runs again when the frame changes size (for example when full screen starts).
+ */
+function fitFrame(frame) {
+  const doc = frame.contentDocument;
+  const label = doc?.body?.firstElementChild;
+  if (!label) return;
+  const html = doc.documentElement;
+  html.style.overflow = "hidden";
+  Object.assign(doc.body.style, { margin: "0", display: "flex", alignItems: "center", justifyContent: "center" });
+  label.style.margin = "0";
+
+  const fit = () => {
+    html.style.zoom = "1";
+    doc.body.style.minHeight = "0";
+    const { width, height } = label.getBoundingClientRect();
+    const frameWidth = frame.clientWidth;
+    const frameHeight = frame.clientHeight;
+    if (!width || !height || !frameWidth || !frameHeight) return;
+    const zoom = Math.min(frameWidth / width, frameHeight / height) * 0.92; // a small white border
+    html.style.zoom = String(zoom);
+    doc.body.style.minHeight = `${frameHeight / zoom}px`;
+  };
+  fit();
+  if (!frame.fitObserver) {
+    frame.fitObserver = new ResizeObserver(fit);
+    frame.fitObserver.observe(frame);
+  }
+}
+
+/**
+ * Shows only the material on the whole screen (browser full screen: no browser bar, no labels),
+ * so the photo cannot contain anything else. A narrow strip at the side says how to go back;
+ * a click anywhere (or Esc) closes it.
+ */
+function openFullScreen(file) {
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  overlay.innerHTML = `<div class="overlay-material">${file.endsWith(".html")
+    ? `<iframe src="/materials/${file}" data-zoom="2.4" title=""></iframe><div class="overlay-shield"></div>`
+    : `<img src="/materials/${file}" alt="">`}</div><div class="overlay-side">${t("closeFullScreen")}</div>`;
+  document.body.appendChild(overlay);
+  bindMaterial(overlay);
+
+  const close = () => {
+    document.removeEventListener("fullscreenchange", onChange);
+    overlay.remove();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  const onChange = () => { if (!document.fullscreenElement) close(); };
+  overlay.addEventListener("click", close);
+  document.addEventListener("fullscreenchange", onChange);
+  overlay.requestFullscreen?.().catch(() => { /* not allowed: the overlay still covers the page */ });
+}
+
 function renderTodo() {
   return `<h1>${t("todoTitle")}</h1><p>${t("todoBody")}</p>`;
 }
@@ -471,7 +840,7 @@ async function renderHome() {
   while (used.has(`P${suggestion}`)) suggestion += 1;
 
   const rows = sessions.map((s) => `<tr>
-      <td><b>${escapeHtml(s.pid)}</b>${s.pilot ? ' <span class="muted">(pilot)</span>' : ""}</td>
+      <td><b>${escapeHtml(s.pid)}</b></td>
       <td>${s.combo}</td><td>${COMBOS[s.combo]?.map(([tool, set]) => `${tool} ${set}`).join(" → ") ?? ""}</td>
       <td>${escapeHtml(s.lang)}</td><td>${s.finished ? "✓ finished" : escapeHtml(s.stepId || "")}</td>
       <td class="muted small">${escapeHtml((s.updated || "").replace("T", " "))}</td>
@@ -493,7 +862,7 @@ async function renderHome() {
         <div class="field"><div class="q">Language of the session</div>
           <div class="options"><label><input type="radio" name="new-lang" value="en" checked>English</label><label><input type="radio" name="new-lang" value="cs">Čeština</label></div></div>
         <div class="field"><div class="q">Pilot</div>
-          <label class="check"><input type="checkbox" id="new-pilot"><span>Pilot session (saved, but never exported to data/)</span></label></div>
+          <label class="check"><input type="checkbox" id="new-pilot"><span>Pilot: nothing is saved, and it always starts from the beginning (closing or reloading the tab ends it)</span></label></div>
       </div>
       <button class="primary" id="create">Start session →</button>
       <p class="error" id="new-error"></p>
@@ -509,28 +878,31 @@ async function renderHome() {
   syncCombo();
   pidInput.addEventListener("input", syncCombo);
   pilot.addEventListener("change", () => {
-    if (pilot.checked && !pidInput.value.toUpperCase().startsWith("PILOT")) pidInput.value = "PILOT1";
-    if (!pilot.checked && pidInput.value.toUpperCase().startsWith("PILOT")) pidInput.value = `P${suggestion}`;
+    pidInput.disabled = pilot.checked;
+    pidInput.value = pilot.checked ? "PILOT" : `P${suggestion}`;
     syncCombo();
   });
 
   app.querySelectorAll("[data-open]").forEach((button) => button.addEventListener("click", () => openSession(button.dataset.open)));
   app.querySelector("#create").addEventListener("click", async () => {
-    const pid = pidInput.value.trim().toUpperCase();
+    const isPilot = pilot.checked;
+    const pid = isPilot ? "PILOT" : pidInput.value.trim().toUpperCase();
     const error = app.querySelector("#new-error");
-    if (!/^(P[1-9][0-9]?|PILOT[0-9]?)$/.test(pid)) return (error.textContent = "The ID must be P1, P2 … (or PILOT, PILOT1 … for a pilot).");
+    if (!isPilot && !/^P[1-9][0-9]?$/.test(pid)) return (error.textContent = "The ID must be P1, P2 …");
     if (used.has(pid)) return (error.textContent = `${pid} already exists. Open it from the list above.`);
     session = {
       pid,
-      pilot: pid.startsWith("PILOT"),
+      pilot: isPilot,
       combo: Number(combo.value),
       lang: app.querySelector("input[name=new-lang]:checked").value,
       chatgpt_model: "",
       created: new Date().toISOString(),
       stepId: "checklist"
     };
-    location.hash = pid;
-    await save();
+    if (!isPilot) {
+      location.hash = pid;
+      await save();
+    }
     render();
   });
 }
