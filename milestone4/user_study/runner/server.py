@@ -49,6 +49,14 @@ ANSWER_COLUMNS = ["pid", "set", "task", "field", "value"]
 QUESTIONNAIRE_COLUMNS = ["pid", "tool", "item", "value"]
 TASKS = ["menu", "doc", "practice"]
 QUIZ_COLUMNS = ["pid", "set", "item", "correct"]
+INTERVIEW_COLUMNS = ["pid", "question", "notes"]
+
+# Per-tool questionnaire items (questionnaire.md) and the recognition quiz key (quiz.md).
+QUESTIONNAIRE_ITEMS = ([f"sus{k}" for k in range(1, 11)]
+                       + [f"tlx_{s}" for s in ("mental", "physical", "temporal", "performance", "effort", "frustration")]
+                       + ["c_prompt", "c_check", "c_trust", "c_control", "c_fit", "c_ready"])
+QUIZ_KEY = {1: "b", 2: "a", 3: "c", 4: "b", 5: "a", 6: "b", 7: "b", 8: "c"}  # items 1-4: set A, 5-8: set B
+INTERVIEW_QUESTIONS = ["q1", "q2", "q3", "q4", "q5", "other"]
 
 
 def pid_number(pid: str) -> int:
@@ -78,7 +86,7 @@ def write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
 
 def export_csvs() -> None:
     """Rebuild data/*.csv from all session files."""
-    participants, tasks, answers, questionnaire, quiz = [], [], [], [], []
+    participants, tasks, answers, questionnaire, quiz, interview = [], [], [], [], [], []
     for s in load_sessions():
         blocks = COMBOS.get(int(s.get("combo") or 0))
         if not blocks:
@@ -111,13 +119,31 @@ def export_csvs() -> None:
                 })
                 for field, value in (record.get("answers") or {}).items():
                     answers.append({"pid": s["pid"], "set": study_set, "task": task, "field": field, "value": value})
-        # Questionnaires and the quiz are exported here once those screens exist.
+        for tool, _ in blocks:
+            values = s.get("q", {}).get(tool, {})
+            for item in QUESTIONNAIRE_ITEMS:
+                if values.get(item) not in (None, ""):
+                    questionnaire.append({"pid": s["pid"], "tool": tool, "item": item, "value": values[item]})
+        final = s.get("final", {})
+        for item in ("pref", "pref_why"):
+            if final.get(item) not in (None, ""):
+                questionnaire.append({"pid": s["pid"], "tool": "final", "item": item, "value": final[item]})
+        choices = s.get("quiz", {}).get("answers", {})
+        for item, key in QUIZ_KEY.items():
+            choice = choices.get(str(item))
+            if choice:
+                quiz.append({"pid": s["pid"], "set": "A" if item <= 4 else "B", "item": item, "correct": 1 if choice == key else 0})
+        notes = s.get("interview", {})
+        for question in INTERVIEW_QUESTIONS:
+            if (notes.get(question) or "").strip():
+                interview.append({"pid": s["pid"], "question": question, "notes": notes[question].strip()})
     DATA.mkdir(parents=True, exist_ok=True)
     write_csv(DATA / "participants.csv", PARTICIPANT_COLUMNS, participants)
     write_csv(DATA / "tasks.csv", TASK_COLUMNS, tasks)
     write_csv(DATA / "answers.csv", ANSWER_COLUMNS, answers)
     write_csv(DATA / "questionnaire.csv", QUESTIONNAIRE_COLUMNS, questionnaire)
     write_csv(DATA / "quiz.csv", QUIZ_COLUMNS, quiz)
+    write_csv(DATA / "interview.csv", INTERVIEW_COLUMNS, interview)
 
 
 class Handler(SimpleHTTPRequestHandler):

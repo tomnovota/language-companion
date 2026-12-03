@@ -116,6 +116,74 @@ const CARDS = {
   }
 };
 
+// Questionnaire after each tool (questionnaire.md). The Czech wording is the team's translation.
+const SUS = {
+  en: [
+    "I think that I would like to use this tool frequently.",
+    "I found the tool unnecessarily complex.",
+    "I thought the tool was easy to use.",
+    "I think that I would need the support of a technical person to be able to use this tool.",
+    "I found the various functions in this tool were well integrated.",
+    "I thought there was too much inconsistency in this tool.",
+    "I would imagine that most people would learn to use this tool very quickly.",
+    "I found the tool very cumbersome to use.",
+    "I felt very confident using the tool.",
+    "I needed to learn a lot of things before I could get going with this tool."
+  ],
+  cs: [
+    "Myslím, že bych tento nástroj rád/a používal/a často.",
+    "Nástroj mi připadal zbytečně složitý.",
+    "Nástroj se mi zdál snadno použitelný.",
+    "Myslím, že bych k používání tohoto nástroje potřeboval/a pomoc technicky zdatného člověka.",
+    "Různé funkce tohoto nástroje byly dobře propojené.",
+    "Nástroj mi připadal příliš nekonzistentní.",
+    "Myslím, že většina lidí by se tento nástroj naučila používat velmi rychle.",
+    "Používání nástroje mi připadalo velmi těžkopádné.",
+    "Při používání nástroje jsem si byl/a velmi jistý/á.",
+    "Než jsem mohl/a s nástrojem začít pracovat, musel/a jsem se naučit spoustu věcí."
+  ]
+};
+
+const TLX = [
+  ["mental", { en: "<b>Mental demand:</b> how mentally demanding were the tasks?", cs: "<b>Psychická náročnost:</b> jak psychicky náročné byly úkoly?" }],
+  ["physical", { en: "<b>Physical demand:</b> how physically demanding were the tasks?", cs: "<b>Fyzická náročnost:</b> jak fyzicky náročné byly úkoly?" }],
+  ["temporal", { en: "<b>Temporal demand:</b> how hurried or rushed was the pace?", cs: "<b>Časový tlak:</b> jak uspěchané nebo hektické bylo tempo?" }],
+  ["performance", { en: "<b>Performance:</b> how successful were you in doing what you were asked?", cs: "<b>Výkon:</b> jak úspěšní jste byli v tom, co jste měli udělat?" }],
+  ["effort", { en: "<b>Effort:</b> how hard did you have to work to reach your level of performance?", cs: "<b>Úsilí:</b> jak moc jste se museli snažit, abyste dosáhli svého výkonu?" }],
+  ["frustration", { en: "<b>Frustration:</b> how insecure, discouraged, irritated or stressed were you?", cs: "<b>Frustrace:</b> jak moc jste byli nejistí, odrazení, podráždění nebo ve stresu?" }]
+];
+
+const CUSTOM = [
+  ["c_prompt", { en: "I could get the help I needed without having to think about how to ask.", cs: "Dostal/a jsem pomoc, kterou jsem potřeboval/a, aniž bych musel/a přemýšlet, jak se zeptat." }],
+  ["c_check", { en: "I could check whether the AI's translation was right.", cs: "Mohl/a jsem si ověřit, jestli je překlad od AI správný." }],
+  ["c_trust", { en: "I trusted the information the tool gave me.", cs: "Informacím, které mi nástroj dal, jsem důvěřoval/a." }],
+  ["c_control", { en: "I felt in control of how the AI helped me.", cs: "Měl/a jsem pocit, že mám pod kontrolou, jak mi AI pomáhá." }],
+  ["c_fit", { en: "The help fitted my personal situation (diet, allergy, scooter…).", cs: "Pomoc odpovídala mé osobní situaci (strava, alergie, skútr…)." }],
+  ["c_ready", { en: "After practising, I feel more ready to handle this situation without my phone.", cs: "Po procvičení se cítím lépe připraven/a zvládnout tuto situaci bez telefonu." }]
+];
+
+// Recognition quiz (quiz.md): items 1–4 belong to set A, 5–8 to set B. Option "d" is "I don't know".
+const QUIZ = [
+  { item: 1, phrase: "外帶", options: { en: ["eat here", "take away", "without ice"], cs: ["jíst na místě", "s sebou", "bez ledu"] } },
+  { item: 2, phrase: "豆漿", options: { en: ["soy milk", "milk tea", "rice milk"], cs: ["sójové mléko", "mléčný čaj", "rýžové mléko"] } },
+  { item: 3, phrase: "原味蛋餅", options: { en: ["cheese egg crêpe", "fried dough stick", "plain egg crêpe"], cs: ["vaječná palačinka se sýrem", "smažená tyčinka z těsta", "obyčejná vaječná palačinka"] } },
+  { item: 4, phrase: "飯後", options: { en: ["before meals", "after meals", "every day"], cs: ["před jídlem", "po jídle", "každý den"] } },
+  { item: 5, phrase: "花生", options: { en: ["peanut", "red bean", "mango"], cs: ["arašíd", "červená fazole", "mango"] } },
+  { item: 6, phrase: "去冰", options: { en: ["less ice", "no ice", "hot"], cs: ["méně ledu", "bez ledu", "horké"] } },
+  { item: 7, phrase: "溫水", options: { en: ["cold water", "warm water", "hot water"], cs: ["studená voda", "teplá voda", "horká voda"] } },
+  { item: 8, phrase: "停售", options: { en: ["on sale", "new", "sold out"], cs: ["ve slevě", "novinka", "vyprodáno"] } }
+];
+
+// Interview (questionnaire.md), asked by the facilitator, who writes short notes.
+const INTERVIEW = [
+  ["q1", { en: "What was the most helpful thing in each tool? The most annoying?", cs: "Co vám v každém nástroji nejvíc pomohlo? Co vás nejvíc štvalo?" }],
+  ["q2", { en: "Was there a moment when you were unsure whether the AI was right? What did you do?", cs: "Byl moment, kdy jste si nebyl/a jistý/á, jestli má AI pravdu? Co jste udělal/a?" }],
+  ["q3", { en: "How did you check the translation, if at all?", cs: "Jak jste ověřoval/a překlad, pokud vůbec?" }],
+  ["q4", { en: "In the practice part, what did you do, and would you do that in real life?", cs: "Co jste dělal/a při procvičení a dělal/a byste to tak i ve skutečnosti?" }],
+  ["q5", { en: "If you could change one thing in Language Companion, what would it be?", cs: "Kdybyste mohl/a v Language Companion změnit jednu věc, co by to bylo?" }],
+  ["other", { en: "Other observations (thinking aloud, difficulties, help given)", cs: "Další postřehy (myšlení nahlas, potíže, poskytnutá pomoc)" }]
+];
+
 // ---------------------------------------------------------------------------------------------
 // Texts (English and Czech). Facilitator screens use the session language as well.
 // ---------------------------------------------------------------------------------------------
@@ -202,6 +270,7 @@ const TEXT = {
     ],
     switchGpt: [
       "Open <b>ChatGPT</b> on the phone and start a new <b>temporary chat</b>.",
+      "Use this one temporary chat for the whole block and <b>do not close it</b> until you have counted its requests at the end of the session (keep the screen recording as a backup).",
       "Hand the laptop and the phone to the participant."
     ],
 
@@ -219,20 +288,45 @@ const TEXT = {
     pictureAfterStart: "The picture appears after you press Start.",
     photoHint: "Take a photo of this picture with the phone.",
     fullScreen: "Full screen for a photo",
-    closeFullScreen: "Photo taken? Click anywhere to go back to the task.",
+    closeFullScreen: "Click anywhere to go back to the task.",
     done: "Done – this is my final answer",
     ready: "I am ready",
     confirmDone: "Is this your final answer? You cannot change it afterwards.",
     timeUp: "Time is up. Your answers so far are saved.",
     finished: "Saved. Please continue.",
     needFinish: "Finish this part first.",
-    helpLearn: "Facilitator: I showed where <b>Learn</b> is.",
+    helpLearn: "In the Language Companion practice, I had to show where <b>Learn</b> is (the participant did not find it within 30 seconds).",
 
-    // Placeholders
-    questionnaireTodo: "Questionnaire about {tool}",
-    questionnaireTodoBody: "The questionnaire comes in the next development step.",
-    todoTitle: "Not built yet",
-    todoBody: "The quiz, the preference question and the interview come in the next development step."
+    // Questionnaire
+    questionnaireTitle: "Questionnaire: {tool}",
+    questionnaireIntro: "Please answer about <b>{tool}</b>, the tool you have just used.",
+    part: "Part {k} of 3",
+    agreeScale: "1 = strongly disagree … {max} = strongly agree",
+    tlxIntro: "Move each slider to where it fits.",
+    tlxLow: "very low",
+    tlxHigh: "very high",
+    tlxPerfLow: "perfect",
+    tlxPerfHigh: "failure",
+    notAnswered: "not answered yet",
+
+    // Quiz and preference
+    quizTitle: "Quiz",
+    quizIntro: "<b>Please put the phone away.</b> Choose the meaning of each phrase. If you do not know, choose <i>I don't know</i>.",
+    dontKnow: "I don't know",
+    prefTitle: "Your preference",
+    prefQ: "Which tool would you rather use the next time you face a text like this?",
+    prefNone: "No preference",
+    prefWhy: "Why?",
+
+    // Interview, requests, end (facilitator)
+    interviewTitle: "Interview",
+    interviewIntro: "Ask the questions and write short notes, no names. The participant's own words are the most useful.",
+    messagesTitle: "Requests to the AI",
+    messagesIntro: "Count the requests in each tool's history on the phone (or later from the screen recording). A request is every message typed or dictated to ChatGPT; in Language Companion every Translate, every follow-up question, every change of prompt mode with a new translation. Taking or choosing a photo alone is not a request. A field can stay empty and be filled in later: open the session again from the list.",
+    messagesWarnGpt: "ChatGPT: a temporary chat is deleted when it is closed. Count its requests before closing it.",
+    taskName: { menu: "Menu", doc: "Document", practice: "Practice" },
+    endTitle: "Session finished",
+    endBody: "Thank the participant. Everything is saved. Then: stop the screen recording, and once the requests are counted, clear the study account history and close the ChatGPT chat."
   },
 
   cs: {
@@ -312,6 +406,7 @@ const TEXT = {
     ],
     switchGpt: [
       "Na telefonu otevřete <b>ChatGPT</b> a začněte nový <b>dočasný chat</b>.",
+      "Tento jeden dočasný chat použijte pro celý blok a <b>nezavírejte ho</b>, dokud na konci session nespočítáte dotazy (záloha: záznam obrazovky).",
       "Předejte notebook a telefon účastníkovi."
     ],
 
@@ -327,19 +422,42 @@ const TEXT = {
     pictureAfterStart: "Obrázek se objeví po kliknutí na Začít.",
     photoHint: "Vyfoťte tento obrázek telefonem.",
     fullScreen: "Celá obrazovka pro focení",
-    closeFullScreen: "Máte vyfoceno? Klikněte kamkoli a vrátíte se k úkolu.",
+    closeFullScreen: "Kliknutím kamkoli se vrátíte k úkolu.",
     done: "Hotovo – to je moje konečná odpověď",
     ready: "Jsem připraven/a",
     confirmDone: "Je to vaše konečná odpověď? Potom ji už nepůjde změnit.",
     timeUp: "Čas vypršel. Vaše dosavadní odpovědi jsou uložené.",
     finished: "Uloženo. Pokračujte prosím.",
     needFinish: "Nejdřív dokončete tuto část.",
-    helpLearn: "Vedoucí: ukázal/a jsem, kde je <b>Learn</b>.",
+    helpLearn: "Při procvičení s Language Companion jsem musel/a ukázat, kde je <b>Learn</b> (účastník ho do 30 sekund nenašel).",
 
-    questionnaireTodo: "Dotazník k nástroji {tool}",
-    questionnaireTodoBody: "Dotazník přibude v dalším kroku vývoje.",
-    todoTitle: "Zatím není hotové",
-    todoBody: "Kvíz, otázka na preferenci a rozhovor přibudou v dalším kroku vývoje."
+    questionnaireTitle: "Dotazník: {tool}",
+    questionnaireIntro: "Odpovídejte prosím o nástroji <b>{tool}</b>, který jste právě používali.",
+    part: "Část {k} ze 3",
+    agreeScale: "1 = rozhodně nesouhlasím … {max} = rozhodně souhlasím",
+    tlxIntro: "Posuňte každý posuvník tam, kam to odpovídá.",
+    tlxLow: "velmi nízká",
+    tlxHigh: "velmi vysoká",
+    tlxPerfLow: "dokonale",
+    tlxPerfHigh: "neúspěch",
+    notAnswered: "zatím nezodpovězeno",
+
+    quizTitle: "Kvíz",
+    quizIntro: "<b>Odložte prosím telefon.</b> U každého výrazu vyberte jeho význam. Pokud nevíte, zvolte <i>Nevím</i>.",
+    dontKnow: "Nevím",
+    prefTitle: "Vaše preference",
+    prefQ: "Který nástroj byste raději použil/a, až budete příště řešit podobný text?",
+    prefNone: "Bez preference",
+    prefWhy: "Proč?",
+
+    interviewTitle: "Rozhovor",
+    interviewIntro: "Pokládejte otázky a pište krátké poznámky, bez jmen. Nejcennější jsou vlastní slova účastníka.",
+    messagesTitle: "Počet dotazů na AI",
+    messagesIntro: "Spočítejte dotazy v historii každého nástroje na telefonu (nebo později ze záznamu obrazovky). Dotaz je každá zpráva napsaná nebo nadiktovaná do ChatGPT; v Language Companion každé Přeložit, každá doplňující otázka a každá změna režimu s novým překladem. Samotné vyfocení nebo výběr fotky dotaz není. Políčko může zůstat prázdné a doplnit se později: session znovu otevřete ze seznamu.",
+    messagesWarnGpt: "ChatGPT: dočasný chat se po zavření smaže. Dotazy v něm spočítejte, než ho zavřete.",
+    taskName: { menu: "Menu", doc: "Dokument", practice: "Procvičení" },
+    endTitle: "Session dokončena",
+    endBody: "Poděkujte účastníkovi. Vše je uložené. Potom: zastavte nahrávání obrazovky, a až budou dotazy spočítané, vymažte historii studijního účtu a zavřete chat v ChatGPT."
   }
 };
 
@@ -453,9 +571,16 @@ function stepList() {
         canNext: () => Boolean(taskRecord(block, task)?.endedAt)
       });
     }
-    list.push({ id: `b${n}-questionnaire`, noBack: true, render: () => `<h1>${t("questionnaireTodo", { tool: TOOL_NAME[block.tool] })}</h1><p class="muted">${t("questionnaireTodoBody")}</p>` });
+    const q = `q.${block.tool}`;
+    list.push({ id: `b${n}-sus`, noBack: true, render: () => renderSus(block), required: SUS.en.map((_, k) => `${q}.sus${k + 1}`) });
+    list.push({ id: `b${n}-tlx`, render: () => renderTlx(block), required: TLX.map(([code]) => `${q}.tlx_${code}`) });
+    list.push({ id: `b${n}-custom`, render: () => renderCustom(block), required: CUSTOM.map(([code]) => `${q}.${code}`) });
   });
-  list.push({ id: "todo", render: renderTodo });
+  list.push({ id: "quiz", noBack: true, render: renderQuiz, required: QUIZ.map(({ item }) => `quiz.answers.${item}`) });
+  list.push({ id: "preference", render: renderPreference, required: ["final.pref", "final.pref_why"] });
+  list.push({ id: "interview", facilitator: true, render: renderInterview });
+  list.push({ id: "messages", facilitator: true, render: renderMessages });
+  list.push({ id: "end", facilitator: true, render: renderEnd });
   return list;
 }
 
@@ -546,19 +671,28 @@ function bindInputs(root) {
   root.querySelectorAll("[data-bind]").forEach((input) => {
     const path = input.dataset.bind;
     const value = getPath(session, path);
-    if (input.type === "radio") input.checked = value === input.value;
+    if (input.type === "radio") input.checked = value !== undefined && String(value) === input.value;
     else if (input.type === "checkbox") input.checked = Boolean(value);
     else if (value !== undefined) input.value = value;
 
     const update = () => {
       let newValue;
       if (input.type === "checkbox") newValue = input.checked;
-      else if (input.type === "number") newValue = input.value === "" ? "" : Number(input.value);
+      else if (input.type === "number" || input.type === "range") newValue = input.value === "" ? "" : Number(input.value);
+      else if (input.type === "radio" && "number" in input.dataset) newValue = Number(input.value);
       else newValue = input.value;
       setPath(session, path, newValue);
       input.closest(".missing")?.classList.remove("missing");
+      if (input.type === "range") {
+        // A slider counts as answered only after it has been moved (or clicked).
+        input.classList.remove("untouched");
+        const output = input.parentElement.querySelector("output");
+        if (output) output.textContent = input.value;
+      }
       changed();
     };
+    // Clicking a slider without moving it still answers it (with the value under the pointer).
+    if (input.type === "range") input.addEventListener("change", update);
     input.addEventListener(input.type === "radio" || input.type === "checkbox" ? "change" : "input", update);
   });
 }
@@ -692,13 +826,11 @@ function renderTask(block, task) {
       : `<input type="text" data-bind="${path}" ${ended ? "disabled" : ""}>`;
     return `<div class="field"><div class="q">${label}</div>${input}</div>`;
   }).join("");
-  const help = task === "practice" && block.tool === "LC"
-    ? `<div class="card fac-note small">${checkbox(`tasks.${key}.help`, t("helpLearn"))}</div>` : "";
 
   let action;
   if (!started) action = `<p class="muted">${t("startHint")}</p><button class="primary big" data-action="start">${t("start")} ▶</button>`;
-  else if (!ended) action = `${fields}${help}<button class="primary big" data-action="done">✓ ${task === "practice" ? t("ready") : t("done")}</button>`;
-  else action = `${fields}${help}<p class="${record.timed_out ? "error" : "ok"}">${record.timed_out ? t("timeUp") : t("finished")}</p>`;
+  else if (!ended) action = `${fields}<button class="primary big" data-action="done">✓ ${task === "practice" ? t("ready") : t("done")}</button>`;
+  else action = `${fields}<p class="${record.timed_out ? "error" : "ok"}">${record.timed_out ? t("timeUp") : t("finished")}</p>`;
 
   return `
     <div class="split">
@@ -817,8 +949,114 @@ function openFullScreen(file) {
   overlay.requestFullscreen?.().catch(() => { /* not allowed: the overlay still covers the page */ });
 }
 
-function renderTodo() {
-  return `<h1>${t("todoTitle")}</h1><p>${t("todoBody")}</p>`;
+// ---- Questionnaire after each tool ----
+
+const localized = (texts) => texts[session.lang] || texts.en;
+
+/** A table of statements, each answered on a 1…max scale (SUS: 5, our items: 7). */
+function agreementTable(prefix, rows, max) {
+  const header = Array.from({ length: max }, (_, i) => `<th class="num">${i + 1}</th>`).join("");
+  const body = rows.map(([code, text]) => {
+    const path = `${prefix}.${code}`;
+    const cells = Array.from({ length: max }, (_, i) => `<td class="num"><input type="radio" name="${path}" value="${i + 1}" data-bind="${path}" data-number aria-label="${i + 1}"></td>`).join("");
+    return `<tr data-field="${path}"><td>${text}</td>${cells}</tr>`;
+  }).join("");
+  return `<p class="muted small">${t("agreeScale", { max })}</p><table class="scale"><tr><th></th>${header}</tr>${body}</table>`;
+}
+
+function questionnaireHeader(block, part) {
+  const tool = TOOL_NAME[block.tool];
+  return `<h1>${t("questionnaireTitle", { tool })}</h1>
+    <p>${t("questionnaireIntro", { tool })} <span class="muted">· ${t("part", { k: part })}</span></p>`;
+}
+
+function renderSus(block) {
+  const rows = localized(SUS).map((text, k) => [`sus${k + 1}`, text]);
+  return `${questionnaireHeader(block, 1)}<div class="card">${agreementTable(`q.${block.tool}`, rows, 5)}</div>`;
+}
+
+function renderTlx(block) {
+  const sliders = TLX.map(([code, texts]) => {
+    const path = `q.${block.tool}.tlx_${code}`;
+    const value = getPath(session, path);
+    const [low, high] = code === "performance" ? [t("tlxPerfLow"), t("tlxPerfHigh")] : [t("tlxLow"), t("tlxHigh")];
+    return `<div class="field" data-field="${path}">
+        <div>${localized(texts)}</div>
+        <div class="slider">
+          <span class="muted small">0 · ${low}</span>
+          <input type="range" min="0" max="100" step="5" data-bind="${path}" class="${value === undefined ? "untouched" : ""}">
+          <span class="muted small">100 · ${high}</span>
+          <output>${value === undefined ? t("notAnswered") : value}</output>
+        </div>
+      </div>`;
+  }).join("");
+  return `${questionnaireHeader(block, 2)}<p class="muted">${t("tlxIntro")}</p><div class="card">${sliders}</div>`;
+}
+
+function renderCustom(block) {
+  const rows = CUSTOM.map(([code, texts]) => [code, localized(texts)]);
+  return `${questionnaireHeader(block, 3)}<div class="card">${agreementTable(`q.${block.tool}`, rows, 7)}</div>`;
+}
+
+// ---- Quiz, preference ----
+
+function renderQuiz() {
+  // A random item order per participant, drawn once and kept (quiz.md: shuffle for each participant).
+  session.quiz ??= {};
+  if (!session.quiz.order) {
+    const order = QUIZ.map(({ item }) => item);
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    session.quiz.order = order;
+    changed();
+  }
+  const items = session.quiz.order.map((number, index) => {
+    const { item, phrase, options } = QUIZ.find((q) => q.item === number);
+    const path = `quiz.answers.${item}`;
+    const labels = [...localized(options), t("dontKnow")];
+    return `<div class="field" data-field="${path}">
+        <div class="q">${index + 1}. <span class="phrase">${phrase}</span></div>
+        <div class="options">${labels.map((label, i) => `<label><input type="radio" name="${path}" value="${"abcd"[i]}" data-bind="${path}">${escapeHtml(label)}</label>`).join("")}</div>
+      </div>`;
+  }).join("");
+  return `<h1>${t("quizTitle")}</h1><p>${t("quizIntro")}</p><div class="card">${items}</div>`;
+}
+
+function renderPreference() {
+  const labels = { LC: TOOL_NAME.LC, ChatGPT: TOOL_NAME.ChatGPT, none: t("prefNone") };
+  return `<h1>${t("prefTitle")}</h1>
+    <div class="card">
+      ${radioField("final.pref", t("prefQ"), ["LC", "ChatGPT", "none"], (code) => labels[code])}
+      <div class="field" data-field="final.pref_why"><div class="q">${t("prefWhy")}</div><textarea rows="4" data-bind="final.pref_why"></textarea></div>
+    </div>`;
+}
+
+// ---- Facilitator: interview, requests, end ----
+
+function renderInterview() {
+  const questions = INTERVIEW.map(([code, texts]) => `<div class="field"><div class="q">${localized(texts)}</div><textarea rows="3" data-bind="interview.${code}"></textarea></div>`).join("");
+  return `<h1>${t("interviewTitle")}</h1><p class="muted">${t("interviewIntro")}</p><div class="card">${questions}</div>`;
+}
+
+function renderMessages() {
+  const rows = blocks().map((block, i) => TASK_ORDER.map((task) => `<tr>
+      <td>${t("block", { n: i + 1 })}</td><td><b>${TOOL_NAME[block.tool]}</b></td><td>${block.set}</td><td>${t("taskName")[task]}</td>
+      <td><input type="number" min="0" step="1" data-bind="messages.${block.set}_${task}"></td></tr>`).join("")).join("");
+  return `<h1>${t("messagesTitle")}</h1>
+    <p>${t("messagesIntro")}</p>
+    <p class="error">${t("messagesWarnGpt")}</p>
+    <div class="card"><table><tr><th></th><th>${t("tool")}</th><th>${t("set")}</th><th></th><th></th></tr>${rows}</table></div>
+    <div class="card">${checkbox(`tasks.${lcSet()}_practice.help`, t("helpLearn"))}</div>`;
+}
+
+function renderEnd() {
+  if (!session.finished) {
+    session.finished = true;
+    changed();
+  }
+  return `<h1>✓ ${t("endTitle")}</h1><div class="card"><p>${t("endBody")}</p></div>`;
 }
 
 // ---------------------------------------------------------------------------------------------
