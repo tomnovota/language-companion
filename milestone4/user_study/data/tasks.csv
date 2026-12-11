@@ -1,1 +1,7 @@
 pid,session,tool,set,task,seconds,messages,timed_out,score,facilitator_help,notes
+P1,1,LC,A,menu,102,1,0,,0,
+P1,1,LC,A,doc,99,0,0,,0,
+P1,1,LC,A,practice,28,0,0,,0,
+P1,2,ChatGPT,B,menu,240,2,0,,0,
+P1,2,ChatGPT,B,doc,160,3,0,,0,
+P1,2,ChatGPT,B,practice,23,0,0,,0,

@@ -1,1 +1,13 @@
 pid,set,task,field,value
+P1,A,menu,food,Original egg crepe
+P1,A,menu,drink,Soy milk
+P1,A,menu,total,50
+P1,A,doc,q1,"three times a day, after meal"
+P1,A,doc,q2,"no, might be sleepy after taking the pill"
+P1,A,doc,q3,stop using it and contact doctor
+P1,B,menu,drink,strawberry soda
+P1,B,menu,topping,brown sugar
+P1,B,menu,total,135
+P1,B,doc,q1,"60, only 10"
+P1,B,doc,q2,middle
+P1,B,doc,q3,10min
