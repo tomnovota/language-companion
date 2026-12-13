@@ -109,7 +109,7 @@ TODO: N = 6 participants (not group members), who do not read Chinese; backgroun
 
 ### 3.4 Metrics
 
-Objective: correctness (0–6, answer key), time for menu + document task, number of requests to the AI, recognition quiz (0–4). Subjective: SUS, raw NASA-TLX, six 7-point items (prompting effort, verifiability, trust, control, fit, readiness), preference, interview.
+Objective: correctness (0–5, answer key: 2 points for the menu task, 3 for the document task; a planned sixth point for the spoken order was dropped for all participants and both tools because it was not recorded), time for menu + document task, number of requests to the AI, recognition quiz (0–4). Subjective: SUS, raw NASA-TLX, six 7-point items (prompting effort, verifiability, trust, control, fit, readiness), preference, interview.
 
 ### 3.5 Results and statistical analysis
 

@@ -82,7 +82,7 @@ def rank_biserial(a: np.ndarray, b: np.ndarray) -> float:
 
 
 MEASURES = [
-    ("correctness", "Correctness (0–6)", "higher"),
+    ("correctness", "Correctness (0–5)", "higher"),
     ("time_s", "Task time, menu + document (s)", "lower"),
     ("messages", "Requests to the AI", "lower"),
     ("sus", "SUS (0–100)", "higher"),

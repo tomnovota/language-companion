@@ -1,6 +1,6 @@
 # Answer key and scoring
 
-Each task gives 0–3 points; one session (one tool) gives 0–6. Score from the written answers and the facilitator's note of the spoken order, **before** looking at which tool was used where possible (a second team member can score from the anonymised answer sheets).
+The menu task gives 0–2 points and the document task 0–3; one session (one tool) gives 0–5. The spoken order was planned as a third menu point, but it was not recorded in the sessions, so it is not scored for any participant or tool. Score from the written answers, **before** looking at which tool was used where possible (a second team member can score from the anonymised answer sheets).
 
 ## Set A, task 1: Breakfast shop (lactose intolerant, NT$70)
 
@@ -25,7 +25,6 @@ Prices as printed (handwritten strip to the **right** of each name column):
 
 - **1 point, constraint:** neither item contains dairy (not 起司蛋餅, not 奶茶).
 - **1 point, price:** the written total equals the sum of the printed prices (for a smudged price accept 20 or 25) **and** is at most 70.
-- **1 point, order:** a Mandarin-speaking team member could understand which two items were ordered (pronunciation does not need to be good).
 
 > The team must check this price table against the photo before the first session (a Chinese-reading member). The handwritten strip makes some prices hard to read; this is part of the realism of the task.
 
@@ -66,7 +65,6 @@ Drinks (500 cc / 700 cc / hot; 冰沙 slushes: 360 cc / 500 cc):
 
 - **1 point, constraint:** the drink and the topping contain no peanut and the drink is not the sold-out row. (The shaved-ice bowls are not drinks; if chosen, 0 for this point.)
 - **1 point, price:** the written total equals the printed price of the chosen size plus the topping **and** is at most 70. If no size is stated, accept either size.
-- **1 point, order:** understandable to a Mandarin speaker (drink and topping).
 
 ## Set B, task 2: Coin laundry
 

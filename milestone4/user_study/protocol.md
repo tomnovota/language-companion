@@ -57,7 +57,7 @@ Language Companion (LC) is designed to give newcomers useful help with a real-wo
 
 - **Task time:** from "you may start" until the participant says their final answer, measured by the facilitator's stopwatch. Time limit: 6 minutes per task; when reached, record the answer given so far and `timed_out = 1`.
 - **Messages:** every request to the AI the participant makes: each message typed or dictated to ChatGPT; in LC each *Translate*, each follow-up question, each change of prompt mode with a new translation. Taking or picking a photo is not a message by itself.
-- **Correctness:** scored right after the session from the written answers and the spoken order, with `answer_key.md`. The order phrase is judged by a team member who speaks Mandarin.
+- **Correctness:** scored from the written answers with `answer_key.md`. Change during the study: the spoken order was planned as one more point, but it was not recorded, so it is left out for all participants and both tools.
 - **Screen recording** of the phone (with consent) lets the team re-check time and messages. Delete recordings after the analysis; do not submit them.
 
 ## 5. Facilitator script (read aloud)
@@ -70,7 +70,7 @@ Practice step: "Next week you will go to this shop again, alone and without your
 
 ## 6. Analysis plan
 
-- Per participant and tool: correctness (0–6), total task time, total messages, SUS (0–100), NASA-TLX raw (mean of 6 subscales, 0–100), each custom item, quiz score (0–4).
+- Per participant and tool: correctness (0–5), total task time, total messages, SUS (0–100), NASA-TLX raw (mean of 6 subscales, 0–100), each custom item, quiz score (0–4).
 - **Descriptive statistics:** median, IQR, mean, SD per tool; paired dot plots (one line per participant).
 - **Tests:** paired, two-sided **Wilcoxon signed-rank test** per measure (exact p), because n = 6, the data are paired, and questionnaire scores are ordinal and may not be normal. Effect size: matched-pairs rank-biserial correlation. A paired t-test is reported alongside for task time as a sensitivity check. With n = 6 the smallest possible two-sided exact p is 0.031, so a non-significant result means "no evidence", not "no difference".
 - **Order and set effects:** compare first vs second session and set A vs set B descriptively.
