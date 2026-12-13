@@ -1,0 +1,22 @@
+<section id="eval-design" data-transition="fade">
+<p class="eyebrow">EVALUATION · THE AI</p>
+<h2>Same model, with and without our harness</h2>
+<div class="cols">
+<div class="card" style="width:400px"><h3>Same input</h3><p class="soft">one photo or text, the same facts about the user</p></div>
+<p class="arrow">→</p>
+<div style="width:560px;display:flex;flex-direction:column;gap:24px">
+<div class="green"><h3>Our harness</h3><p>rules, prompt mode, strict schema</p></div>
+<div class="card"><h3>Plain prompt</h3><p class="soft">one normal chat message</p></div>
+</div>
+<p class="arrow">→</p>
+<div class="card" style="width:420px"><h3>Scored</h3><p class="soft">by a larger model, against a checklist we wrote first</p></div>
+</div>
+<div class="cols" style="margin-top:56px">
+<div style="width:300px"><p class="big">8</p><p>test situations</p></div>
+<div style="width:300px"><p class="big">3×</p><p>each, per condition</p></div>
+<div style="width:900px"><p class="soft" style="margin-top:20px">4 menus · bank form · emergency alert · medicine label · a text that tries to trick the AI</p></div>
+</div>
+<aside>Thanks, Tomáš. Let’s start with the first question: the harness.
+We prepared eight situations, like menus, a bank form and an emergency alert. Each one went to the same model twice: once through our harness, and once as a normal chat message.
+We repeated that three times, and a larger model scored the answers against our checklist.</aside>
+</section>
