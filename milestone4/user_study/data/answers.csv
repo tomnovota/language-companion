@@ -35,3 +35,15 @@ P4,A,menu,food,plain egg crepe
 P4,A,doc,q1,"3 times a day, after meals"
 P4,A,doc,q2,No
 P4,A,doc,q3,stop taking the medicine right away and see the doctor
+P5,A,menu,food,Original egg crepe
+P5,A,menu,drink,Soy milk
+P5,A,menu,total,50
+P5,A,doc,q1,"three times a day, after meal"
+P5,A,doc,q2,"no, might be sleepy after taking the pill"
+P5,A,doc,q3,stop using it and contact doctor
+P5,B,menu,drink,strawberry soda
+P5,B,menu,topping,brown sugar
+P5,B,menu,total,135
+P5,B,doc,q1,"60, only 10"
+P5,B,doc,q2,middle
+P5,B,doc,q3,10min
