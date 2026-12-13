@@ -1,1 +1,23 @@
 pid,question,notes
+P1,q1,zobrazuje orginální název jídla nebo ukolu a zárověn překlad
+P1,q2,Veril jsem tomu a nempochyboval. Nerozumim tomu a nic jineho mi nezbyva.
+P1,q3,Neoveroval. Na to pri objednavani nemam cas.
+P1,q4,Prosel jsem si ucici cast. Procvicoval by sis to ve volne chvili.
+P1,q5,Uvital bych mit moznost si restaurace vic roztrizovat a tridit si je podle nazvu.
+P1,other,Uvital bych pripominani procicovani (upozorneni).
+P2,q1,"ChatGPT: nestvalo te nic, snadne prekladani
+Companion: uceni novych slovicek mi prislo velmi tezke, libilo se mi ze mi to navrhovalo persolizovane uceni"
+P2,q2,"nemam jak to overit, duverovala jsem AI, ten moment tam nebyl"
+P2,q3,vubec
+P2,q4,"zkutecnost: dala bych si na to vic casu a snazit se pochopit tem znakum
+procicovala: jenom jsem tipovala zatim"
+P2,q5,za tak kratky cas me nic nenapada
+P2,other,- doporucila mi moznost: nechat aplikaci mi prekladat jidla podle moji preferecni (nenasla tam tu moznost si promptu)
+P4,q1,"ChatGPT: Eventhough LC is extremely simple app, i will like that beggining with chatgpt is even more simple. I like that you just have a chat where you can do everything. Apart from that i feel like that if you have the willingness to practise in longterm it can get very inconvenient. I think that, i will hate the need to write prompt every time and repeat every time that i have a peanut allergy or something. Also the practising option in there is kind of non-existant i would say.
+
+LC: In LC, i also really liked the interactive layout in the translate screen, which seems very convinient for real life situations. The ""annoying"" part for me is that i needed to spend few minutes to get to used to it. (how to control the app / how does it work) But it just may be me being lazy, because the app app seems very natural to use."
+P4,q2,It wasnt. I dont speak chinese at all so its hard for me to judge.
+P4,q3,I didnt check that.
+P4,q4,"LC: I used the Learn part of the app, where i played some quick games to practise the real life situations. In real life, i would probably try to practise like this regularly aswell.
+ChatGPT: i tried to ask chatGPT to give me some practise phrases to me and learn something, but compared to LC it doesnt feel that interactive/motivating/fun to do. So in real life i do not see myself practising regularly like this again."
+P4,q5,Make the answers a little faster. I would maybe polish the UI a little bit. (with for example some smoother animations)

@@ -1,0 +1,188 @@
+{
+  "pid": "P4",
+  "pilot": false,
+  "combo": 4,
+  "lang": "en",
+  "chatgpt_model": "GPT-6",
+  "created": "2026-12-12T09:07:24.148Z",
+  "stepId": "end",
+  "updated": "2026-12-12T18:48:55",
+  "prep": {
+    "lcNote": true,
+    "lcProfile": true,
+    "lcMode": true,
+    "lcAccount": true,
+    "gptChat": true,
+    "phone0": true,
+    "phone1": true,
+    "b1_0": true,
+    "b1_1": true,
+    "b1_2": true,
+    "b2_0": true,
+    "b2_1": true,
+    "b2_2": true
+  },
+  "consent": {
+    "participate": true,
+    "recording": true
+  },
+  "background": {
+    "bg_age": "18-22",
+    "bg_months": 3.5,
+    "bg_chinese": "none",
+    "bg_chatgpt": "daily",
+    "bg_translate": "daily"
+  },
+  "tasks": {
+    "B_menu": {
+      "startedAt": 1797066582993,
+      "answers": {
+        "drink": "Passion Fruit Green Tea",
+        "topping": "Coconut Jelly",
+        "total": "50-55NTD"
+      },
+      "endedAt": 1797066930125,
+      "timed_out": false,
+      "seconds": 347
+    },
+    "B_doc": {
+      "startedAt": 1797066934032,
+      "answers": {
+        "q1": "60NTD, it takes 10NTD coins",
+        "q2": "middle white button 溫水",
+        "q3": "10 minutes"
+      },
+      "endedAt": 1797067059429,
+      "timed_out": false,
+      "seconds": 125
+    },
+    "B_practice": {
+      "startedAt": 1797067066616,
+      "answers": {},
+      "endedAt": 1797067297538,
+      "timed_out": false,
+      "seconds": 231
+    },
+    "A_menu": {
+      "startedAt": 1797067619731,
+      "answers": {
+        "drink": "Black Tea",
+        "total": "50",
+        "food": "plain egg crepe"
+      },
+      "endedAt": 1797067880092,
+      "timed_out": false,
+      "seconds": 260
+    },
+    "A_doc": {
+      "startedAt": 1797067882035,
+      "answers": {
+        "q1": "3 times a day, after meals",
+        "q2": "No",
+        "q3": "stop taking the medicine right away and see the doctor"
+      },
+      "endedAt": 1797068034038,
+      "timed_out": false,
+      "seconds": 152
+    },
+    "A_practice": {
+      "startedAt": 1797068041741,
+      "answers": {},
+      "endedAt": 1797068050683,
+      "timed_out": false,
+      "seconds": 9
+    }
+  },
+  "q": {
+    "ChatGPT": {
+      "sus1": 4,
+      "sus2": 1,
+      "sus3": 5,
+      "sus4": 1,
+      "sus5": 4,
+      "sus6": 1,
+      "sus7": 5,
+      "sus8": 2,
+      "sus9": 3,
+      "sus10": 2,
+      "tlx_mental": 35,
+      "tlx_physical": 0,
+      "tlx_temporal": 20,
+      "tlx_performance": 90,
+      "tlx_effort": 50,
+      "tlx_frustration": 40,
+      "c_prompt": 2,
+      "c_check": 1,
+      "c_trust": 5,
+      "c_control": 6,
+      "c_fit": 2,
+      "c_ready": 2
+    },
+    "LC": {
+      "sus1": 4,
+      "sus2": 2,
+      "sus3": 4,
+      "sus4": 2,
+      "sus5": 4,
+      "sus6": 3,
+      "sus7": 4,
+      "sus8": 1,
+      "sus9": 4,
+      "sus10": 1,
+      "tlx_mental": 20,
+      "tlx_physical": 0,
+      "tlx_temporal": 20,
+      "tlx_performance": 95,
+      "tlx_effort": 10,
+      "tlx_frustration": 5,
+      "c_prompt": 6,
+      "c_check": 1,
+      "c_trust": 7,
+      "c_control": 6,
+      "c_fit": 7,
+      "c_ready": 5
+    }
+  },
+  "quiz": {
+    "order": [
+      6,
+      7,
+      4,
+      2,
+      3,
+      1,
+      5,
+      8
+    ],
+    "answers": {
+      "1": "d",
+      "2": "a",
+      "3": "c",
+      "4": "d",
+      "5": "b",
+      "6": "a",
+      "7": "d",
+      "8": "d"
+    }
+  },
+  "final": {
+    "pref": "LC",
+    "pref_why": "I am still kind of used to traslating with ChatGPT, but in the case of getting used the new enviroment with willingness to practise for the next time, i would always choose Language Companion. I really liked the format of personalized practising, that is really based on what do you need/use in your daily life. It feels very convinient to use, espeacially on the stop in the restaurant."
+  },
+  "interview": {
+    "q1": "ChatGPT: Eventhough LC is extremely simple app, i will like that beggining with chatgpt is even more simple. I like that you just have a chat where you can do everything. Apart from that i feel like that if you have the willingness to practise in longterm it can get very inconvenient. I think that, i will hate the need to write prompt every time and repeat every time that i have a peanut allergy or something. Also the practising option in there is kind of non-existant i would say.\n\nLC: In LC, i also really liked the interactive layout in the translate screen, which seems very convinient for real life situations. The \"annoying\" part for me is that i needed to spend few minutes to get to used to it. (how to control the app / how does it work) But it just may be me being lazy, because the app app seems very natural to use.",
+    "q2": "It wasnt. I dont speak chinese at all so its hard for me to judge.",
+    "q3": "I didnt check that.",
+    "q4": "LC: I used the Learn part of the app, where i played some quick games to practise the real life situations. In real life, i would probably try to practise like this regularly aswell.\nChatGPT: i tried to ask chatGPT to give me some practise phrases to me and learn something, but compared to LC it doesnt feel that interactive/motivating/fun to do. So in real life i do not see myself practising regularly like this again.",
+    "q5": "Make the answers a little faster. I would maybe polish the UI a little bit. (with for example some smoother animations)"
+  },
+  "messages": {
+    "B_menu": 2,
+    "B_practice": 2,
+    "B_doc": 2,
+    "A_menu": 1,
+    "A_doc": 2,
+    "A_practice": 0
+  },
+  "finished": true
+}

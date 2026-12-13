@@ -1,0 +1,190 @@
+{
+  "pid": "P2",
+  "pilot": false,
+  "combo": 2,
+  "lang": "cs",
+  "chatgpt_model": "GPT-6",
+  "created": "2026-12-12T07:53:01.548Z",
+  "stepId": "end",
+  "updated": "2026-12-12T16:33:00",
+  "prep": {
+    "lcAccount": true,
+    "gptChat": true,
+    "phone0": true,
+    "phone1": true,
+    "lcProfile": true,
+    "lcNote": true,
+    "lcMode": true,
+    "b1_0": true,
+    "b1_1": true,
+    "b1_2": true,
+    "b2_2": true,
+    "b2_1": true,
+    "b2_0": true
+  },
+  "consent": {
+    "participate": true,
+    "recording": true
+  },
+  "background": {
+    "bg_age": "36+",
+    "bg_months": 0.5,
+    "bg_chinese": "none",
+    "bg_chatgpt": "weekly",
+    "bg_translate": "daily"
+  },
+  "tasks": {
+    "A_menu": {
+      "startedAt": 1797062158297,
+      "answers": {
+        "food": "palačinka s kukuřicí",
+        "drink": "rýžový nápoj",
+        "total": "70"
+      },
+      "endedAt": 1797062297294,
+      "timed_out": false,
+      "seconds": 139
+    },
+    "A_doc": {
+      "startedAt": 1797062309407,
+      "answers": {
+        "q1": "3 tablety denně po jídlle",
+        "q2": "nesmím",
+        "q3": "přestanu lék používat, vyhledám lékaře"
+      },
+      "endedAt": 1797062390647,
+      "timed_out": false,
+      "seconds": 81
+    },
+    "A_practice": {
+      "startedAt": 1797062402731,
+      "answers": {},
+      "endedAt": 1797062431490,
+      "timed_out": false,
+      "seconds": 29
+    },
+    "B_menu": {
+      "startedAt": 1797062873088,
+      "answers": {
+        "drink": "zelený čaj",
+        "topping": "s grepem",
+        "total": "50"
+      },
+      "endedAt": 1797063034399,
+      "timed_out": false,
+      "seconds": 161
+    },
+    "B_doc": {
+      "startedAt": 1797063045432,
+      "answers": {
+        "q1": "60 stojí a bere 10 dolarové mince",
+        "q2": "prostřední zelené",
+        "q3": "10 minut"
+      },
+      "endedAt": 1797063215984,
+      "timed_out": false,
+      "seconds": 171
+    },
+    "B_practice": {
+      "startedAt": 1797063224954,
+      "answers": {},
+      "endedAt": 1797063253532,
+      "timed_out": false,
+      "seconds": 29,
+      "help": true
+    }
+  },
+  "q": {
+    "ChatGPT": {
+      "sus1": 5,
+      "sus2": 2,
+      "sus3": 5,
+      "sus4": 2,
+      "sus5": 3,
+      "sus6": 3,
+      "sus7": 5,
+      "sus8": 1,
+      "sus9": 4,
+      "sus10": 1,
+      "tlx_mental": 95,
+      "tlx_physical": 0,
+      "tlx_temporal": 20,
+      "tlx_performance": 90,
+      "tlx_effort": 100,
+      "tlx_frustration": 0,
+      "c_prompt": 7,
+      "c_check": 1,
+      "c_trust": 7,
+      "c_control": 6,
+      "c_fit": 6,
+      "c_ready": 7
+    },
+    "LC": {
+      "sus1": 4,
+      "sus2": 3,
+      "sus3": 3,
+      "sus4": 2,
+      "sus5": 3,
+      "sus6": 3,
+      "sus7": 4,
+      "sus8": 2,
+      "sus9": 3,
+      "sus10": 1,
+      "tlx_mental": 5,
+      "tlx_physical": 5,
+      "tlx_temporal": 15,
+      "tlx_effort": 90,
+      "tlx_frustration": 10,
+      "tlx_performance": 30,
+      "c_prompt": 5,
+      "c_check": 1,
+      "c_trust": 7,
+      "c_control": 4,
+      "c_fit": 7,
+      "c_ready": 5
+    }
+  },
+  "quiz": {
+    "order": [
+      8,
+      3,
+      2,
+      1,
+      5,
+      4,
+      6,
+      7
+    ],
+    "answers": {
+      "1": "d",
+      "2": "a",
+      "3": "c",
+      "4": "d",
+      "5": "a",
+      "6": "d",
+      "7": "a",
+      "8": "b"
+    }
+  },
+  "final": {
+    "pref": "LC",
+    "pref_why": "snadnější ovládání,možnost učit se výrazy které uplatním při cestování"
+  },
+  "interview": {
+    "q1": "ChatGPT: nestvalo te nic, snadne prekladani\nCompanion: uceni novych slovicek mi prislo velmi tezke, libilo se mi ze mi to navrhovalo persolizovane uceni",
+    "q2": "nemam jak to overit, duverovala jsem AI, ten moment tam nebyl",
+    "q3": "vubec",
+    "q4": "zkutecnost: dala bych si na to vic casu a snazit se pochopit tem znakum\nprocicovala: jenom jsem tipovala zatim",
+    "q5": "za tak kratky cas me nic nenapada",
+    "other": "- doporucila mi moznost: nechat aplikaci mi prekladat jidla podle moji preferecni (nenasla tam tu moznost si promptu)"
+  },
+  "messages": {
+    "A_menu": 1,
+    "A_doc": 1,
+    "A_practice": 0,
+    "B_menu": 1,
+    "B_doc": 1,
+    "B_practice": 1
+  },
+  "finished": true
+}

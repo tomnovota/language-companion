@@ -1,0 +1,190 @@
+{
+  "pid": "P1",
+  "pilot": false,
+  "combo": 1,
+  "lang": "cs",
+  "chatgpt_model": "GPT-6",
+  "created": "2026-12-12T06:46:45.019Z",
+  "stepId": "interview",
+  "updated": "2026-12-12T15:51:20",
+  "prep": {
+    "lcMode": true,
+    "lcAccount": true,
+    "lcProfile": true,
+    "lcNote": true,
+    "gptChat": true,
+    "phone0": true,
+    "phone1": true,
+    "b1_0": true,
+    "b1_1": true,
+    "b1_2": true,
+    "b2_0": true,
+    "b2_1": true,
+    "b2_2": true
+  },
+  "consent": {
+    "participate": true,
+    "recording": true
+  },
+  "background": {
+    "bg_age": "36+",
+    "bg_months": 0.5,
+    "bg_chinese": "none",
+    "bg_chatgpt": "daily",
+    "bg_translate": "daily"
+  },
+  "tasks": {
+    "A_menu": {
+      "startedAt": 1797058966138,
+      "answers": {
+        "food": "klasická vajíčková placka",
+        "drink": "slané sojové mléko",
+        "total": "55"
+      },
+      "endedAt": 1797059207139,
+      "timed_out": false,
+      "seconds": 241
+    },
+    "A_doc": {
+      "startedAt": 1797059229384,
+      "answers": {
+        "q1": "třikrát denně, jedna tableta po jídle",
+        "q2": "ne",
+        "q3": "vysadit lék a vyhledat lékaře"
+      },
+      "endedAt": 1797059395527,
+      "timed_out": false,
+      "seconds": 166
+    },
+    "A_practice": {
+      "startedAt": 1797059454117,
+      "answers": {},
+      "endedAt": 1797059540750,
+      "timed_out": false,
+      "seconds": 87,
+      "help": true
+    },
+    "B_menu": {
+      "startedAt": 1797060239174,
+      "answers": {
+        "drink": "ovocný zelený čaj",
+        "total": "30",
+        "topping": "přísadu jsem nenašel"
+      },
+      "endedAt": 1797060504465,
+      "timed_out": false,
+      "seconds": 265
+    },
+    "B_doc": {
+      "startedAt": 1797060516555,
+      "answers": {
+        "q1": "praní 60  a bere pouze 10nts",
+        "q2": "溫水 prostřední",
+        "q3": "10 minut"
+      },
+      "endedAt": 1797060677733,
+      "timed_out": false,
+      "seconds": 161
+    },
+    "B_practice": {
+      "startedAt": 1797060710031,
+      "answers": {},
+      "endedAt": 1797060812222,
+      "timed_out": false,
+      "seconds": 102
+    }
+  },
+  "q": {
+    "LC": {
+      "sus1": 4,
+      "sus2": 3,
+      "sus3": 3,
+      "sus4": 1,
+      "sus5": 4,
+      "sus6": 2,
+      "sus7": 4,
+      "sus8": 3,
+      "sus9": 3,
+      "sus10": 2,
+      "tlx_mental": 5,
+      "tlx_physical": 0,
+      "tlx_temporal": 0,
+      "tlx_performance": 70,
+      "tlx_effort": 15,
+      "tlx_frustration": 15,
+      "c_prompt": 5,
+      "c_check": 1,
+      "c_trust": 6,
+      "c_control": 6,
+      "c_fit": 6,
+      "c_ready": 6
+    },
+    "ChatGPT": {
+      "sus1": 3,
+      "sus2": 2,
+      "sus3": 3,
+      "sus4": 3,
+      "sus5": 2,
+      "sus6": 3,
+      "sus7": 2,
+      "sus8": 2,
+      "sus9": 2,
+      "sus10": 3,
+      "tlx_mental": 70,
+      "tlx_physical": 0,
+      "tlx_temporal": 60,
+      "tlx_performance": 30,
+      "tlx_effort": 75,
+      "tlx_frustration": 70,
+      "c_prompt": 3,
+      "c_check": 1,
+      "c_trust": 4,
+      "c_control": 1,
+      "c_fit": 2,
+      "c_ready": 1
+    }
+  },
+  "quiz": {
+    "order": [
+      4,
+      3,
+      2,
+      8,
+      1,
+      7,
+      5,
+      6
+    ],
+    "answers": {
+      "1": "a",
+      "2": "a",
+      "3": "d",
+      "4": "d",
+      "5": "d",
+      "6": "d",
+      "7": "a",
+      "8": "d"
+    }
+  },
+  "final": {
+    "pref": "LC",
+    "pref_why": "je zaměřený přímo na překlad a muže rozvíjet mé jazykové znalosti, ChatGPT má široký rozsah použití a to při překladu a vyuce komplikuje situaci"
+  },
+  "interview": {
+    "q1": "zobrazuje orginální název jídla nebo ukolu a zárověn překlad",
+    "q2": "Veril jsem tomu a nempochyboval. Nerozumim tomu a nic jineho mi nezbyva.",
+    "q3": "Neoveroval. Na to pri objednavani nemam cas.",
+    "q4": "Prosel jsem si ucici cast. Procvicoval by sis to ve volne chvili.",
+    "other": "Uvital bych pripominani procicovani (upozorneni).",
+    "q5": "Uvital bych mit moznost si restaurace vic roztrizovat a tridit si je podle nazvu."
+  },
+  "messages": {
+    "A_menu": 1,
+    "B_menu": 2,
+    "B_doc": 1,
+    "B_practice": 1,
+    "A_practice": 0,
+    "A_doc": 1
+  },
+  "finished": true
+}

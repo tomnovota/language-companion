@@ -1,1 +1,37 @@
 pid,set,task,field,value
+P1,A,menu,food,klasická vajíčková placka
+P1,A,menu,drink,slané sojové mléko
+P1,A,menu,total,55
+P1,A,doc,q1,"třikrát denně, jedna tableta po jídle"
+P1,A,doc,q2,ne
+P1,A,doc,q3,vysadit lék a vyhledat lékaře
+P1,B,menu,drink,ovocný zelený čaj
+P1,B,menu,total,30
+P1,B,menu,topping,přísadu jsem nenašel
+P1,B,doc,q1,praní 60  a bere pouze 10nts
+P1,B,doc,q2,溫水 prostřední
+P1,B,doc,q3,10 minut
+P2,A,menu,food,palačinka s kukuřicí
+P2,A,menu,drink,rýžový nápoj
+P2,A,menu,total,70
+P2,A,doc,q1,3 tablety denně po jídlle
+P2,A,doc,q2,nesmím
+P2,A,doc,q3,"přestanu lék používat, vyhledám lékaře"
+P2,B,menu,drink,zelený čaj
+P2,B,menu,topping,s grepem
+P2,B,menu,total,50
+P2,B,doc,q1,60 stojí a bere 10 dolarové mince
+P2,B,doc,q2,prostřední zelené
+P2,B,doc,q3,10 minut
+P4,B,menu,drink,Passion Fruit Green Tea
+P4,B,menu,topping,Coconut Jelly
+P4,B,menu,total,50-55NTD
+P4,B,doc,q1,"60NTD, it takes 10NTD coins"
+P4,B,doc,q2,middle white button 溫水
+P4,B,doc,q3,10 minutes
+P4,A,menu,drink,Black Tea
+P4,A,menu,total,50
+P4,A,menu,food,plain egg crepe
+P4,A,doc,q1,"3 times a day, after meals"
+P4,A,doc,q2,No
+P4,A,doc,q3,stop taking the medicine right away and see the doctor
