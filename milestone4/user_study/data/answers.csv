@@ -23,6 +23,18 @@ P2,B,menu,total,50
 P2,B,doc,q1,60 stojí a bere 10 dolarové mince
 P2,B,doc,q2,prostřední zelené
 P2,B,doc,q3,10 minut
+P3,B,menu,drink,mango slush
+P3,B,menu,topping,pearls
+P3,B,menu,total,50
+P3,B,doc,q1,"one wash costs 60, the machine takes 10ntd coins"
+P3,B,doc,q2,middle button
+P3,B,doc,q3,10 minutes
+P3,A,menu,food,ham egg pancake
+P3,A,menu,drink,black tea
+P3,A,menu,total,50
+P3,A,doc,q1,"3, take after meals"
+P3,A,doc,q2,"No, because it may cause drowsiness"
+P3,A,doc,q3,"Stop taking medication immediately, seek medical attention"
 P4,B,menu,drink,Passion Fruit Green Tea
 P4,B,menu,topping,Coconut Jelly
 P4,B,menu,total,50-55NTD

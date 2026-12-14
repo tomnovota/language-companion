@@ -1,6 +1,7 @@
 pid,combo,first_tool,lc_set,bg_age,bg_months,bg_chinese,bg_chatgpt,bg_translate,chatgpt_model,language
 P1,1,LC,A,36+,0.5,none,daily,daily,GPT-6,cs
 P2,2,ChatGPT,B,36+,0.5,none,weekly,daily,GPT-6,cs
+P3,3,LC,B,23-27,3.5,a few characters,daily,weekly,GPT-6,en
 P4,4,ChatGPT,A,18-22,3.5,none,daily,daily,GPT-6,en
 P5,1,LC,A,23-27,4,a few characters,daily,weekly,,en
 P6,2,ChatGPT,B,28-35,17,none,monthly,daily,,en
