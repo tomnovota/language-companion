@@ -135,22 +135,32 @@ def order_effects(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True)
 
 
+REPORT_FIGURE = [("correctness", "Correct (0–5)"), ("time_s", "Time (s)"), ("sus", "SUS (0–100)"), ("tlx", "Workload (0–100)"), ("c_trust", "Trust (1–7)"), ("c_ready", "Ready (1–7)")]
+
+
 def figures(df: pd.DataFrame, out: Path):
-    shown = [m for m in MEASURES if m[0] in df]
-    cols = 4
-    rows = int(np.ceil(len(shown) / cols))
-    fig, axes = plt.subplots(rows, cols, figsize=(3 * cols, 2.8 * rows))
-    for ax, (measure, label, _) in zip(axes.flat, shown):
+    """The measures shown in the report. Drawn at its printed width (17 cm), so 12 pt here is 12 pt on the page."""
+    plt.rcParams.update({"font.size": 12, "axes.titlesize": 12})
+    colors = {"LC": ("Language Companion", "#2f6f5e"), "ChatGPT": ("ChatGPT", "#c0843a")}
+    fig, axes = plt.subplots(2, 3, figsize=(6.7, 3.6))
+    for ax, (measure, label) in zip(axes.flat, REPORT_FIGURE):
         wide = df.pivot(index="pid", columns="tool", values=measure)[TOOLS]
+        for i, tool in enumerate(TOOLS):
+            name, color = colors[tool]
+            ax.bar(i, wide[tool].mean(), color=color, alpha=0.45, width=0.7, label=name)
+            ax.scatter([i] * len(wide), wide[tool], color=color, s=18, zorder=3)
         for _, r in wide.iterrows():
-            ax.plot([0, 1], r.values, color="#999", lw=0.8, marker="o", ms=4)
-        ax.boxplot([wide["LC"].dropna(), wide["ChatGPT"].dropna()], positions=[0, 1], widths=0.35, showfliers=False)
-        ax.set_xticks([0, 1], ["Language\nCompanion", "ChatGPT"])
-        ax.set_title(label, fontsize=9)
-    for ax in list(axes.flat)[len(shown):]:
-        ax.axis("off")
-    fig.tight_layout()
-    fig.savefig(out / "fig_user_study.png", dpi=150)
+            ax.plot([0, 1], r.values, color="#999", lw=0.8)
+        ax.set_xticks([])
+        ax.set_title(label)
+        ax.spines[["top", "right"]].set_visible(False)
+    for ax in (axes[1][1], axes[1][2]):
+        ax.set_ylim(1, 7.3)
+        ax.set_yticks([1, 4, 7])
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.savefig(out / "fig_user_study.png", dpi=200)
     plt.close(fig)
 
 
@@ -161,6 +171,13 @@ def main(data: Path = DATA, out: Path = OUT):
     result = tests(df)
     result.to_csv(out / "tests.csv", index=False)
     order = order_effects(df)
+    # Sensitivity check: the performance item of the NASA-TLX runs the other way (0 = perfect) and is easy to misread.
+    items = pd.read_csv(data / "questionnaire.csv")
+    items = items[items.item.isin([f"tlx_{x}" for x in ["mental", "physical", "temporal", "effort", "frustration"]])]
+    five = items.assign(value=items.value.astype(float)).groupby(["pid", "tool"]).value.mean().unstack()
+    five_p = stats.wilcoxon(five["LC"], five["ChatGPT"]).pvalue
+    # The menu task has two points (constraint, price); the second is the total price.
+    menu = df.pivot(index="pid", columns="tool", values="menu_score")
     order.to_csv(out / "order_effects.csv", index=False)
     answers = pd.read_csv(data / "questionnaire.csv")
     pref = answers[(answers.tool == "final") & (answers.item == "pref")].value.value_counts()
@@ -171,6 +188,8 @@ def main(data: Path = DATA, out: Path = OUT):
         "# User study: generated summary", "", f"Participants: {df.pid.nunique()}", "",
         "## Paired comparison (Wilcoxon signed-rank, two-sided; effect size = matched-pairs rank-biserial, + favours LC on 'higher' measures)", "",
         result.round(3).to_string(index=False), "",
+        "## NASA-TLX without the performance item", "", f"LC {five['LC'].mean():.1f}, ChatGPT {five['ChatGPT'].mean():.1f}; LC lower for {int((five['LC'] < five['ChatGPT']).sum())}; p = {five_p:.3f}", "",
+        "## Menu task: participants with both points", "", (menu == 2).sum().to_string(), "",
         "## Preference", "", pref.to_string(), "",
         f"Exact binomial test (LC vs ChatGPT among those with a preference): p = {binom.pvalue:.3f}" if binom else "No preferences recorded.", "",
         "## Session order and task set", "", order.round(2).to_string(index=False), "",

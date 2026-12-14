@@ -19,3 +19,6 @@ li { font-size:30px; line-height:1.4; margin:0 0 14px 0; }
 table { border-collapse:collapse; }
 th { font-size:28px; font-weight:600; text-align:left; color:#56645B; background:#E9E7DF; padding:18px 24px; border:2px solid #DCD9CE; }
 td { font-size:30px; text-align:left; padding:18px 24px; border:2px solid #DCD9CE; background:#FEFDF8; color:#22352B; }
+.stat { background:#FEFDF8; border:2px solid #DCD9CE; border-radius:20px; padding:32px 36px; display:flex; align-items:center; gap:36px; }
+.stat .big { width:270px; flex-shrink:0; font-size:76px; }
+.stat h3 { margin:0 0 6px 0; }

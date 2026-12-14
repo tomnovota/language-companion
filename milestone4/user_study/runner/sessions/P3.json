@@ -186,5 +186,11 @@
     "A_doc": 1,
     "A_practice": 0
   },
-  "finished": true
+  "finished": true,
+  "scores": {
+    "B_menu": 2,
+    "B_doc": 3,
+    "A_menu": 1,
+    "A_doc": 3
+  }
 }
