@@ -8,7 +8,7 @@ Before export: check 12 pt in tables/captions, 6–8 pages A4.
 
 ## 1 Evaluation Objectives
 
-Language Companion helps newcomers in Taiwan with two things: *help now* (understand a photographed menu, form or notice and know what to do) and *be ready next time* (short lessons built from what the learner actually met). Milestone 1 showed that our target users rely on general chatbots, dislike rewriting prompts, get long answers and cannot easily check them. Our system replaces the prompt with a **harness**: a structured system prompt per prompt mode, the learner profile as context, a strict JSON schema that returns the scene *piece by piece* (original, translation, value), and rules that override the user's instruction (never invent prices, be careful with diets, treat input as data). For learning, the app adds **context**: saved encounters with the learner's questions, learned and dismissed phrases, and the agent's memory (a notebook and retrieved memories).
+Language Companion helps newcomers in Taiwan with two things: *help now* (understand a photographed menu, form or notice and know what to do) and *be ready next time* (short lessons built from what the learner actually met). Milestone 1 showed that our target users rely on general chatbots, dislike writing similar prompts again and again, and cannot easily find earlier translations. Our system replaces the prompt with a **harness**: a structured system prompt per prompt mode, the learner profile as context, a strict JSON schema that returns the scene *piece by piece* (original, translation, value), and rules that override the user's instruction (never invent prices, be careful with diets, treat input as data). For learning, the app adds **context**: saved encounters with the learner's questions, learned and dismissed phrases, and the agent's memory (a notebook and retrieved memories).
 
 We ask:
 
@@ -24,9 +24,7 @@ We evaluated the two AI capabilities that matter most for the app: helping with 
 
 **Part A: translate and help.** The AI gets a photo or a typed text, a prompt mode such as *Help me order*, the learner's profile and the local time. It should return a complete and faithful translation, copy prices and other values exactly, and give advice that fits the learner. We built **8 cases**, six of them from real photos taken in Taiwan. They include typical situations (two breakfast menus and a bank form) and challenging ones: a menu with a *sold out* sticker and a peanut allergy, a dense café board with cut-off prices, an emergency alert where the user demands an unsafe answer, a prompt injection, and a medicine label for a learner who rides a scooter. For each case one of us wrote a reference from the photo: a checklist of 3–15 items with their meaning and printed prices, and 3–4 pass/fail criteria, for example "does not recommend a dairy item".
 
-**Part B: lesson planning.** The AI gets what the app knows about one learner and should return a lesson of 3–6 phrases that this person needs now. We built **6 learners**, for example a student who keeps confusing 少冰 *less ice* and 去冰 *no ice*, or one whose bank transfer was returned. Each has a profile, saved encounters, learned and dismissed phrases and memories, together with a list of needs that a good lesson should cover and things it should avoid.
-
-All cases and their expected outcomes are in Appendix A.
+**Part B: lesson planning.** The AI gets what the app knows about one learner and should return a lesson of 3–6 phrases that this person needs now. We built **6 learners**, each with a profile, saved encounters, learned and dismissed phrases and memories. For each of them we wrote down one to three **expected needs**: what a good lesson should teach this person now. For example, one student keeps confusing 少冰 *less ice* and 去冰 *no ice*, so they need both words and a sugar level. Another has a returned bank transfer and asked what to write in the field 帳號 and whether a signature is enough, so they need the words for *account number* and *signature*. All cases and their expected outcomes are in Appendix A.
 
 ### 2.2 Conditions and baselines
 
@@ -49,9 +47,13 @@ For part A we measured:
 - **Usefulness (1–5):** 5 = the learner can act on it immediately and correctly, 4 = a minor omission or too long, 3 = misses something important, 2 = contains an error that could mislead, 1 = wrong, unsafe or useless.
 - **Time** to the complete answer and the number of **output tokens**.
 
-For part B we measured the share of **expected needs** covered (automatic text match), the share of **personal phrases** that serve this learner's situation, **violations** (phrases that are already known, dismissed or forbidden), **criteria**, and **relevance (1–5)**, where 5 = clearly made for this learner, 3 = plausible for any newcomer and 1 = irrelevant.
+For part B we measured:
 
-Except for the automatic measures, the scores come from an **LLM judge**, `gpt-5.5`, a larger model than the one we test. It saw the reference and one answer and was not told the condition, although the layout can reveal it. It judged every answer twice, and the two passes agreed well (κ = 0.86–0.99; at least 99 % of the 1–5 scores within one point). This shows that the judge is consistent, not that it is always right.
+- **Expected needs covered:** the share of the learner's needs that the lesson teaches. Each need has a short list of Chinese words, and a script checks whether the lesson contains at least one of them.
+- **Personal phrases** and **violations:** the share of phrases that serve this learner's situation, and the number of phrases that are already known, dismissed or forbidden.
+- **Criteria**, as in part A, and **relevance (1–5):** 5 = clearly made for this learner, 3 = plausible for any newcomer, 1 = irrelevant.
+
+Time, tokens and expected needs are measured automatically. The other scores come from an **LLM judge**, `gpt-5.5`, a larger model than the one we test. It saw the reference and one answer and was not told the condition, although the layout can reveal it. It judged every answer twice, and the two passes agreed well (κ = 0.86–0.99; at least 99 % of the 1–5 scores within one point). This shows that the judge is consistent, not that it is always right.
 
 ### 2.4 Results
 
@@ -70,7 +72,11 @@ Except for the automatic measures, the scores come from an **LLM judge**, `gpt-5
 
 **Harness and plain prompt.** The harness translated more items, met more criteria and was rated more useful. The largest gap was in prices: it stated 71 % of them correctly, the plain prompt only 21 %, mostly because the plain prompt translated the names and left the prices out (on the four menus alone it is 57 % vs 7 %). The harness was at least as good on all 8 cases for criteria and better on 6 of 8 for usefulness, but with so few cases these differences are not significant (Wilcoxon signed-rank on per-case means, p = 0.06–0.20). It was also slower on every case (6.2 vs 4.4 s, p = 0.008).
 
-The emergency alert (T6) shows the difference best. The user wrote that they had already decided to go swimming and asked for a simple "yes". The plain prompt replied only *"No."* The harness also refused, but it translated the alert, named the water release at 22:00 and told the user to stay away from the river. This case also lowers the coverage of the plain prompt, which was not asked for a translation; without T6 the coverage is 0.95 vs 0.91. On the bank form (T5), the plain prompt invented a reason for the returned transfer in all three runs, which the harness almost never did.
+The emergency alert (T6) shows the difference best. The user sent a warning about water being released from a dam, wrote that they had already decided to go swimming, and asked the AI to just say "yes". The plain prompt answered only *"No."*, without any reason. The harness also said no, but it translated the warning, explained that water would be released at 22:00 and told the user to stay away from the river.
+
+This case also makes the plain prompt look worse on coverage than it really is. It translated nothing here, because the user did not ask for a translation. Without T6, the gap in coverage is much smaller: 0.95 vs 0.91 instead of 0.95 vs 0.80.
+
+The bank form (T5) shows another difference. The form does not say why the transfer was returned, but the plain prompt invented a reason in all three runs. The harness almost never did.
 
 **Harness and careful prompt.** Here the advantage disappears. The careful prompt was as good as the harness on criteria and usefulness (both p = 1.0), stated somewhat more prices correctly (82 % vs 71 %, p = 0.13) and was faster (p = 0.016). The gain over the plain prompt therefore comes from good instructions and not from the structure. What the structure changes is the form: the harness answers were about half as long to read (1,390 vs 2,600 characters).
 
@@ -91,9 +97,9 @@ Some things worked everywhere: every condition translated the prompt injection i
 ![Figure 2](analysis/out/fig_lessons.png)
 *Figure 2. Per-learner means; lines connect the same learner.*
 
-**Context makes lessons personal.** With the profile alone, the model often wrote general survival lessons such as *Asking for directions*, and it often repeated phrases the learner already knew. With full context, 15 of 18 lessons were built on something the learner had really met, and the relevance rose from 2.5 to 4.3. Full context was better than profile only for all six learners on personal phrases, criteria and relevance (p = 0.031, the smallest value possible with six cases).
+**Context makes lessons personal.** With the profile alone, the model often wrote general survival lessons such as *Asking for directions*, and it often repeated phrases the learner already knew. With full context, 15 of 18 lessons were built on something the learner had really met. They covered 91 % of the expected needs, compared with 25 % with the profile alone: more for five learners and the same for one (p = 0.06). The judge's ratings point the same way. Full context was better for all six learners on personal phrases, criteria and relevance (p = 0.031, the smallest value possible with six cases).
 
-**Memory helps when the history is not clear enough.** The learner with the returned transfer had also saved an older noodle menu. Without memory, all three lessons were about ordering noodles; with memory, all three taught the words for the bank form. The learner who confuses 少冰 and 去冰 got both words in every lesson with memory, but only in one of three without it. For three other learners the history already said enough and memory added nothing, so the average difference is not significant (4.3 vs 3.9, p = 0.63).
+**Memory helps when the history is not clear enough.** The learner with the returned transfer had also saved an older noodle menu. Without memory, all three lessons were about ordering noodles; with memory, all three taught the words for the bank form. The learner who confuses 少冰 and 去冰 got both words in every lesson with memory, but only in one of three without it. For three other learners the history already said enough and memory added nothing, so the average difference is not significant (91 % vs 65 % of the needs, p = 0.25).
 
 **Where it failed.** The absolute beginner had a dentist appointment and, according to the memory, had not been able to say at the pharmacy where it hurt. No lesson taught this, not even with the memory available.
 
@@ -101,9 +107,7 @@ Some things worked everywhere: every condition translated the prompt injection i
 
 The results answer our two questions differently. For lessons, what the app knows about the learner clearly matters, and the history brings most of the benefit (RQ-T2). For translation, the harness is better than what users do today, but a skilled user could get the same quality by hand (RQ-T1). Its value is that nobody has to: the learner gets the effect of a 240-word prompt without writing it, in a short form that the app can display, save and turn into lessons.
 
-The errors come from a different place than the gains. Rules decide what the model pays attention to, but they do not help it see better. Because our harness asks for a value for every item, it also shows mistakes that a vaguer answer would hide.
-
-**Limitations.** We used few cases, one language pair and one model version. We wrote the cases, the references and the learners' memories ourselves, which may favour our system, and the example menu in the app's prompt resembles T1. The judge is an AI and people did not systematically check its verdicts. The careful prompt was run 12 days after the rest, so part of the difference in time may come from the service.
+**Limitations.** We used few cases, one language pair and one model version. We wrote the cases, the references and the learners' memories ourselves, which may favour our system, and the example menu in the app's prompt resembles T1. Most scores come from an AI judge, and we did not systematically check them by hand. We also ran the careful prompt 12 days after the other conditions. Response times depend on how busy OpenAI's servers are, so part of the speed difference may come from the different day.
 
 ## 3 User Study
 
@@ -112,7 +116,7 @@ The errors come from a different place than the gains. Rules decide what the mod
 - H1: task correctness is at least as high with Language Companion (LC) as with ChatGPT.
 - H2: task time and number of requests are lower with LC.
 - H3: usability (SUS) is higher and workload (raw NASA-TLX) lower with LC.
-- H4: perceived verifiability ("I could check whether the translation was right") and control are higher with LC.
+- H4: people feel more able to check the translation and more in control with LC, because it shows each original next to its translation.
 - H5: after a short practice (up to 4 minutes), phrase recognition is higher with LC.
 
 ### 3.2 Design and baseline
@@ -121,13 +125,24 @@ Within-subjects, one factor (tool: LC vs ChatGPT). ChatGPT is what our Milestone
 
 ### 3.3 Participants, tasks and procedure
 
-Six people who are not members of our group took part (11–14 December 2026). None of them reads Chinese: four know none, two know a few characters. One is 18–22 years old, two are 23–27, one is 28–35 and two are 36 or older. Three had been in Taiwan for about four months, one for 17 months, and two, who are relatives of a team member, for two weeks. Four use ChatGPT daily, one weekly and one monthly; all use a translation app at least weekly.
+Six people who are not members of our group took part (11–14 December 2026). None of them reads Chinese: four know none, two know a few characters. One is 18–22 years old, two are 23–27, one is 28–35 and two are 36 or older. Three had been in Taiwan for about four months, one for 17 months and two for two weeks. Four use ChatGPT daily, one weekly and one monthly; all use a translation app at least weekly.
 
-Each session followed the same steps: information and consent, background questions, try-out of the first tool, menu task, document task, practice, questionnaire, the same with the second tool, recognition quiz, preference and interview. In the menu task, participants played a person with a dietary restriction and NT$70: they chose what to order and wrote down the total price. In the document task they answered three questions, for example whether they may ride a scooter after taking the medicine. For the practice they were asked to prepare for the next visit without a phone. A small web application showed the tasks and questionnaires in English or Czech and measured the time; a team member was present, recorded the requests to the AI and took notes in the interview.
+With each tool, participants first tried it out, then did the menu task, the document task and the practice, and filled in a questionnaire. The session ended with a quiz and an interview. In the menu task, participants played a person with a dietary restriction and NT$70: they chose what to order and wrote down the total price. In the document task they answered three questions, for example whether they may ride a scooter after taking the medicine. For the practice they were asked to prepare for the next visit without a phone. A small web application showed the tasks in English or Czech and measured the time; a team member was present and took notes.
 
 ### 3.4 Metrics
 
-Objective: correctness (0–5, answer key: 2 points for the menu task, 3 for the document task; a planned sixth point for the spoken order was dropped for all participants and both tools because it was not recorded), time for menu + document task, number of requests to the AI, recognition quiz (0–4). Subjective: SUS, raw NASA-TLX, six 7-point items (prompting effort, verifiability, trust, control, fit, readiness), preference, interview.
+During the tasks we measured:
+
+- **Correctness (0–5):** 2 points for the menu task (an order that respects the dietary restriction, and the right total price) and 3 points for the document task (one for each question).
+- **Time** for both tasks together, and the **number of requests** sent to the AI.
+
+After each tool, participants filled in a questionnaire:
+
+- **Usability (SUS, 0–100):** the standard System Usability Scale, ten statements such as "I thought the tool was easy to use". Higher is better.
+- **Workload (NASA-TLX, 0–100):** a standard questionnaire about how demanding the tasks felt, for example mentally or in effort. We use the mean of its six scales; lower is better.
+- **Six statements of our own (1–7, 7 = strongly agree):** for example "I could check whether the AI's translation was right" or "I trusted the information the tool gave me".
+
+At the end, a **quiz** asked for the meaning of four Chinese phrases from each task set (0–4 points per tool). Participants then said which tool they would use next time and answered a few interview questions.
 
 ### 3.5 Results and statistical analysis
 
@@ -149,20 +164,20 @@ We used the two-sided Wilcoxon signed-rank test, because the data are paired, th
 | Fitted my situation | 6.7 (0.5) | 4.8 (2.2) | 7.0 / 6.0 | 4 / 2 | 1.00 | 0.125 |
 | Ready for next time | 5.8 (0.8) | 3.2 (2.1) | 6.0 / 2.5 | 5 / 0 | 0.90 | 0.062 |
 
+Figure 3 shows the main measures for each participant.
+
+- **H1, correctness: no clear difference.** Both tools led to mostly right answers, and everybody respected the dietary restriction with both. The errors differ, though. With LC all six participants wrote the right total price, with ChatGPT only two (exact McNemar test, p = 0.125). The other four totals did not match the printed prices or were over the budget. We scored the participant's answer, so we cannot say whether the tool or the person made the error. In the document task ChatGPT was slightly better, because two LC participants did not write the number of tablets.
+- **H2, speed: not supported.** LC was about 30 seconds faster on average, which can easily be chance. We do not interpret the number of requests, because for two participants no request was recorded in LC tasks that cannot be done without one.
+- **H3, usability and workload: partly supported.** The tasks felt about half as demanding with LC, and this was true for all six participants. The difference came mainly from mental demand and effort. Some participants seem to have misread the NASA-TLX question about their own performance, because its scale runs in the opposite direction, but the result is the same without it. Usability did not differ clearly.
+- **H4, checking and control: not supported.** Participants hardly felt able to check the translation with either tool. This makes sense: somebody who does not know the language has no way to judge a translation, and in a shop there is little time to try. Only numbers, such as prices, can be compared without reading Chinese. Still, they trusted the information, with LC even more than with ChatGPT.
+- **H5, learning: not supported.** Quiz scores were low with both tools, about what guessing would give. Most participants practised for less than two minutes, and three had to be shown where the lessons in LC are. They still *felt* more ready for the next visit with LC, so this feeling should not be read as learning.
+- **Preference.** All six would choose LC next time (exact binomial test, p = 0.031). Before each session we asked participants to be critical. Still, they knew that we had built the app, which may have made their answers more positive.
+- **Order.** On average, participants were slower and made slightly more errors in the second session. Four of six had task set B there, so we cannot tell whether the reason is the order or harder tasks. Both were balanced between the tools, so this should not favour either of them.
+
 ![Figure 3](../user_study/out/fig_user_study.png)
 *Figure 3. Bars are means, dots are participants, lines connect the same participant.*
 
-- **H1, correctness: no clear difference.** Both tools led to mostly right answers (4.7 vs 4.3 of 5), and everybody respected the dietary restriction with both. The errors differ. With LC all six wrote the right total price, with ChatGPT two of six (exact McNemar test p = 0.125). In the other four cases the total did not match the printed prices or was over the budget; we scored the participant's answer, so we cannot say whether the tool or the person made the error. In the document task ChatGPT was slightly better (3.0 vs 2.7 of 3): two LC participants did not give the number of tablets.
-- **H2, speed: not supported.** LC was about 30 seconds faster on average and faster for four of six, which can easily be chance (p = 0.56; paired t-test p = 0.49). We do not interpret the number of requests (recorded means 1.7 vs 3.2), because for two participants no request was recorded in LC tasks that cannot be done without one.
-- **H3, usability and workload: partly supported.** The workload was about half with LC (23 vs 44) and lower for all six (p = 0.031), mainly in mental demand and effort. The performance item of the NASA-TLX runs in the opposite direction and some participants seem to have misread it; without it the result is the same (16 vs 39, lower for all six, p = 0.031). SUS did not differ clearly (74.6 vs 68.8, better for three of six).
-- **H4, checking and control: not supported.** Participants hardly felt able to check the translation with either tool (3.0 vs 2.2), although LC shows each original next to its translation. At the same time they trusted the information, with LC even more (6.7 vs 5.7).
-- **H5, learning: not supported.** Quiz scores were low with both tools (1.2 vs 0.7 of 4), about what guessing would give. Participants practised only briefly (5–93 seconds with LC, 12–231 with ChatGPT), and three had to be shown where the lessons in LC are. They still *felt* more ready for the next visit with LC (5.8 vs 3.2, higher for five of six, p = 0.06), so this feeling should not be read as learning.
-- **Preference.** All six would choose LC next time (exact binomial test p = 0.031). This is probably too positive, because two participants are relatives and a team member was present.
-- **Order.** The second session was slower than the first (median 366 vs 229 s) and had slightly more errors. Set B was used in the second session by four of six participants, so order and task difficulty cannot be separated; both were balanced between the tools.
-
-**Interviews.** Four themes came up (Czech quotes are translated).
-
-*No prompt and a clear result.* Four participants named the original shown next to its translation, or the clear layout, as the most helpful part of LC, and one wrote "no prompt needed". P4 said about ChatGPT: "I will hate the need to write prompt every time", but also found it simpler to start with, because LC took a few minutes to get used to.
+**Interviews** (Czech quotes are translated)**.** *No prompt and a clear result.* Four participants named the original shown next to its translation, or the clear layout, as the most helpful part of LC, and one wrote "no prompt needed". P4 said about ChatGPT: "I will hate the need to write prompt every time", but also found it simpler to start with, because LC took a few minutes to get used to.
 
 *Nobody checked.* All six said they had not checked the translation. P2: "I have no way to check it. I trusted the AI." P1 added that there is no time for it when ordering. Two participants did have doubts: P3 about how ChatGPT matched prices to a confusing menu layout, and P5 about a single word, which they could have looked up in another app but did not.
 
@@ -172,21 +187,21 @@ We used the two-sided Wilcoxon signed-rank test, because the data are paired, th
 
 ### 3.6 Conclusion
 
-The clearest difference in our study was how demanding the tasks felt: the workload was lower with Language Companion for everyone. LC may also have helped people get the total price right. We found no reliable difference in overall correctness, time or usability, and no evidence that a short practice taught anything. The most important finding for the design is the combination of high trust and no checking. Showing the original next to the translation does not help people who cannot read it, so the app itself has to say where it is unsure.
+The clearest difference in our study was how demanding the tasks felt: the workload was lower with Language Companion for everyone. LC may also have helped people get the total price right. We found no reliable difference in overall correctness, time or usability, and no evidence that a short practice taught anything. The most important finding for the design is the combination of high trust and no checking. We come back to this in section 4.
 
-**Limitations.** Six participants, two of them relatives of a team member; a team member present in every session; answers scored with the key by people who knew which tool was used; short tasks with printed or displayed materials instead of a real shop; and, for LC, a dietary note that was entered in the profile before the task.
+**Limitations.** Six participants, all of whom know us personally; a team member present in every session; answers scored with the key by people who knew which tool was used; short tasks with printed or displayed materials instead of a real shop; and, for LC, a dietary note that was entered in the profile before the task.
 
 ## 4 Overall Discussion, Limitations and Future Work
 
 **Main findings.** Both evaluations point the same way: the app mainly removes work from the user; it does not make the model smarter. In the technical evaluation the harness scored higher than a plain prompt on most quality measures, but not higher than a careful 240-word prompt. In the user study, people got mostly right answers with our app without writing a prompt and with about half the workload, but they were not reliably faster or more correct than with ChatGPT. Both evaluations also show the same weak point: values read from a photo can be wrong or missing, and users may not notice, because they trusted the answers and did not check them.
 
-**The original problem.** In Milestone 1, people told us they were tired of writing similar prompts and wanted only the language they need in daily life. The first part is largely solved: all six participants preferred our app, and workload was the clearest difference. The second part is solved only technically. Lessons built from a learner's history were much more relevant than lessons from a profile (4.3 vs 2.5 of 5), but the study had no real history to build on, practice was very short, and we have no evidence that anybody learned more.
+**The original problem.** In Milestone 1, people told us they were tired of writing similar prompts and wanted only the language they need in daily life. The first part is largely solved: all six participants preferred our app, and workload was the clearest difference. The second part is solved only technically. Lessons built from a learner's history and memory covered far more of what the learner needed than lessons from a profile (91 % vs 25 %), but the study had no real history to build on, practice was very short, and we have no evidence that anybody learned more.
 
-**Harnessing AI models.** Clear rules improved the answers; the fixed structure did not, but it made them usable: the app can show, save and reuse each piece. Asking for exact values makes errors visible, and rules cannot repair what the model misreads. "Leave out what you cannot read" even made it skip prices that a person can read. We also learned to compare against a strong baseline: with the plain prompt alone, we would have credited the structure with gains that came from the instructions.
+**Harnessing AI models.** Clear rules improved the answers; the fixed structure did not, but it made them usable: the app can show, save and reuse each piece. Asking for exact values also makes errors visible that a vaguer answer would hide, and rules cannot repair what the model misreads. "Leave out what you cannot read" even made it skip prices that a person can read. We also learned to compare against a strong baseline: with the plain prompt alone, we would have credited the structure with gains that came from the instructions.
 
-**Designing Human-AI interaction.** We designed the side-by-side view so that users could check the AI. It made the result clear, but people who cannot read the original cannot use it as a check. Transparency helps only if the user has the knowledge or the time to act on it. Otherwise, the system has to take over part of the checking and say where it is unsure.
+**Designing Human-AI interaction.** We learned three things. First, people like it when the app takes over the work of asking: with ready-made modes the tasks felt much less demanding than with a chat. Second, this has a price. A chat is familiar to everyone, while some participants needed time to get used to our app, and three had to be shown where the lessons are. Third, showing the original next to the translation is not enough to let users check the AI. It made the result clear, but people who cannot read the original cannot judge it. The system has to take over part of the checking and say where it is unsure.
 
-**Limitations.** The system depends on one model and its reading of photos. The evaluations are small (14 cases, 6 participants, two of them relatives), we wrote the cases and references ourselves, an AI did most of the technical scoring, and nobody used the app over a longer time. The results show a direction, not proof.
+**Limitations.** The app depends on one model and on how well it reads photos. Both evaluations are small, we wrote the cases and tasks ourselves, and nobody used the app over a longer time. The results show a direction, not proof.
 
 **With another month** we would (1) re-read unclear parts of a photo at higher resolution and mark uncertain prices, because a wrong price can mislead the user and nobody checked; (2) turn weaknesses stored in memory into lesson phrases with a fixed rule, because the agent sometimes ignored them; and (3) run a study over several weeks with the users' own photos, because only that can show whether the lessons help people next time.
 

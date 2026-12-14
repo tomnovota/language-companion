@@ -236,7 +236,7 @@ def markdown_table(df: pd.DataFrame, digits=2) -> str:
 
 def figure(df: pd.DataFrame, path: Path, conditions: dict, metrics: list):
     """One panel per metric: bars are means over cases, dots are cases, lines connect the same case."""
-    fig, axes = plt.subplots(1, len(metrics), figsize=(6.7, 2.2))
+    fig, axes = plt.subplots(1, len(metrics), figsize=(6.7, 2.05))
     for ax, (metric, label, top) in zip(axes, metrics):
         data = df.groupby(["case", "condition"])[metric].mean().unstack()[list(conditions)]
         for i, (condition, (name, color)) in enumerate(conditions.items()):
