@@ -3,3 +3,4 @@ P1,1,LC,A,36+,0.5,none,daily,daily,GPT-6,cs
 P2,2,ChatGPT,B,36+,0.5,none,weekly,daily,GPT-6,cs
 P4,4,ChatGPT,A,18-22,3.5,none,daily,daily,GPT-6,en
 P5,1,LC,A,23-27,4,a few characters,daily,weekly,,en
+P6,2,ChatGPT,B,28-35,17,none,monthly,daily,,en

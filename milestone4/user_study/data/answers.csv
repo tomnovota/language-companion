@@ -47,3 +47,15 @@ P5,B,menu,total,135
 P5,B,doc,q1,"60, only 10"
 P5,B,doc,q2,middle
 P5,B,doc,q3,10min
+P6,A,menu,food,egg pancake
+P6,A,menu,drink,soy milk
+P6,A,menu,total,50
+P6,A,doc,q1,"3 a day, after meals"
+P6,A,doc,q2,"No, dizzy"
+P6,A,doc,q3,stop taking it and go doctor
+P6,B,menu,drink,strawberry milk smoothie
+P6,B,menu,topping,coconut jelly
+P6,B,menu,total,60
+P6,B,doc,q1,"60, 10"
+P6,B,doc,q2,middle
+P6,B,doc,q3,10 minutes

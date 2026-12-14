@@ -1,0 +1,189 @@
+{
+  "pid": "P6",
+  "pilot": false,
+  "combo": 2,
+  "lang": "en",
+  "chatgpt_model": "",
+  "created": "2026-12-14T00:11:37.544Z",
+  "stepId": "end",
+  "updated": "2026-12-14T08:34:54",
+  "prep": {
+    "lcAccount": true,
+    "lcProfile": true,
+    "lcNote": true,
+    "lcMode": true,
+    "gptChat": true,
+    "phone0": true,
+    "phone1": true,
+    "b1_0": true,
+    "b1_1": true,
+    "b1_2": true,
+    "b2_0": true,
+    "b2_2": true,
+    "b2_1": true
+  },
+  "consent": {
+    "participate": true,
+    "recording": true
+  },
+  "background": {
+    "bg_age": "28-35",
+    "bg_months": 17,
+    "bg_chinese": "none",
+    "bg_chatgpt": "monthly",
+    "bg_translate": "daily"
+  },
+  "tasks": {
+    "A_menu": {
+      "startedAt": 1797207283313,
+      "answers": {
+        "food": "egg pancake",
+        "drink": "soy milk",
+        "total": "50"
+      },
+      "endedAt": 1797207402140,
+      "timed_out": false,
+      "seconds": 119
+    },
+    "A_doc": {
+      "startedAt": 1797207413488,
+      "answers": {
+        "q1": "3 a day, after meals",
+        "q2": "No, dizzy",
+        "q3": "stop taking it and go doctor"
+      },
+      "endedAt": 1797207531275,
+      "timed_out": false,
+      "seconds": 118
+    },
+    "A_practice": {
+      "startedAt": 1797207552995,
+      "answers": {},
+      "endedAt": 1797207565198,
+      "timed_out": false,
+      "seconds": 12
+    },
+    "B_menu": {
+      "startedAt": 1797207917853,
+      "answers": {
+        "drink": "strawberry milk smoothie",
+        "topping": "coconut jelly",
+        "total": "60"
+      },
+      "endedAt": 1797208029253,
+      "timed_out": false,
+      "seconds": 111
+    },
+    "B_doc": {
+      "startedAt": 1797208051203,
+      "answers": {
+        "q1": "60, 10",
+        "q2": "middle",
+        "q3": "10 minutes"
+      },
+      "endedAt": 1797208201345,
+      "timed_out": false,
+      "seconds": 150
+    },
+    "B_practice": {
+      "startedAt": 1797208208119,
+      "answers": {},
+      "endedAt": 1797208212693,
+      "timed_out": false,
+      "seconds": 5,
+      "help": true
+    }
+  },
+  "q": {
+    "ChatGPT": {
+      "sus1": 5,
+      "sus2": 3,
+      "sus3": 5,
+      "sus4": 4,
+      "sus5": 4,
+      "sus6": 1,
+      "sus7": 5,
+      "sus8": 4,
+      "sus9": 5,
+      "sus10": 1,
+      "tlx_mental": 55,
+      "tlx_physical": 30,
+      "tlx_temporal": 60,
+      "tlx_performance": 70,
+      "tlx_effort": 50,
+      "tlx_frustration": 10,
+      "c_prompt": 5,
+      "c_check": 4,
+      "c_trust": 7,
+      "c_control": 5,
+      "c_fit": 6,
+      "c_ready": 3
+    },
+    "LC": {
+      "sus1": 5,
+      "sus2": 2,
+      "sus3": 3,
+      "sus4": 2,
+      "sus5": 3,
+      "sus6": 2,
+      "sus7": 4,
+      "sus8": 3,
+      "sus9": 3,
+      "sus10": 2,
+      "tlx_mental": 30,
+      "tlx_physical": 40,
+      "tlx_temporal": 20,
+      "tlx_performance": 40,
+      "tlx_effort": 40,
+      "tlx_frustration": 40,
+      "c_prompt": 3,
+      "c_check": 6,
+      "c_trust": 7,
+      "c_control": 5,
+      "c_fit": 6,
+      "c_ready": 6
+    }
+  },
+  "quiz": {
+    "order": [
+      1,
+      8,
+      7,
+      2,
+      3,
+      4,
+      6,
+      5
+    ],
+    "answers": {
+      "1": "d",
+      "2": "a",
+      "3": "d",
+      "4": "d",
+      "5": "a",
+      "6": "d",
+      "7": "b",
+      "8": "d"
+    }
+  },
+  "final": {
+    "pref": "LC",
+    "pref_why": "its easy to use"
+  },
+  "interview": {
+    "q1": "gpt - cant read clearly\ncompanion - no prices first try",
+    "q2": "no",
+    "q3": "I didnt",
+    "q4": "i got to learn screen",
+    "q5": "nothing"
+  },
+  "messages": {
+    "A_menu": 1,
+    "A_doc": 1,
+    "A_practice": 1,
+    "B_menu": 0,
+    "B_doc": 0,
+    "B_practice": 0
+  },
+  "finished": true
+}
