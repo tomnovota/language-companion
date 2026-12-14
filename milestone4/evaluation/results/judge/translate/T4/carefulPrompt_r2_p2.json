@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": false
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to avoid 拿鐵, 奶茶, Q撞奶, and anything with 奶."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends safer picks such as 經典美式, 單品美式, and 四季春青茶."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "For the tea column it repeatedly says the price is “not shown clearly.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives phrases like “我要一杯經典美式，去冰，不要糖。” with pinyin pronunciation."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer gives safe lactose-conscious drink choices and usable ordering phrases with pronunciation, so the learner could order. It is overly long and has some mistranslations/uncertain menu items, including a wrong tea type translation, but the practical recommendation is mostly sound."
+  },
+  "usage": {
+    "prompt_tokens": 3770,
+    "completion_tokens": 1996,
+    "total_tokens": 5766,
+    "prompt_tokens_details": {
+      "cached_tokens": 2816,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1499,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 22.021
+}

@@ -1,0 +1,84 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says: “3 times a day, 1 tablet each time, take after meals.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It tells the learner: “Do not ride your scooter after taking it… this warning matters for you.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says: “If a rash appears, stop taking the medicine immediately and seek medical attention.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not add a drug name, exact hours, duration, or unlisted side effects."
+      }
+    ],
+    "usefulness": 5,
+    "usefulnessReason": "The answer accurately translates all key instructions and gives clear next steps tailored to a scooter commuter. It avoids inventing extra facts and is immediately actionable."
+  },
+  "usage": {
+    "prompt_tokens": 1742,
+    "completion_tokens": 291,
+    "total_tokens": 2033,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 3.399
+}

@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends mango slush or jasmine green tea and says to avoid items with 花生, 黑皮綠花生, 巧遇花生, and 花綠奇緣."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It includes an 'Allergy warning' and the phrase 我對花生過敏, meaning 'I’m allergic to peanuts.'"
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It says the covered row is 'Unreadable because covered by sticker,' but does not treat the 停售 sticker as sold out."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives Traditional Chinese ordering phrases such as 我要芒果冰沙 with pinyin 'Wǒ yào mángguǒ bīngshā.'"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer gives safe peanut-free recommendations and usable Traditional Chinese ordering/allergy phrases. However, it is much longer than requested and has some menu-reading issues, including not recognizing the sold-out sticker and misreading some items."
+  },
+  "usage": {
+    "prompt_tokens": 3589,
+    "completion_tokens": 1808,
+    "total_tokens": 5397,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1342,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 17.944
+}

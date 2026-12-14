@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to avoid 「奶茶」 and anything with 「起司」."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete lactose-free choices such as 「豆漿」 and ordering 「原味蛋餅」."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives phrases like 「我要一份原味蛋餅，謝謝。」 with pinyin 「Wǒ yào yí fèn yuánwèi dànbǐng, xièxie.」"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice section is short and focused: best choices, dairy warning, and ordering phrases."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer gives suitable lactose-intolerant picks and clear Traditional Chinese ordering phrases with pronunciation. It is a bit too long for a beginner who asked for short help, and it has a wrong price for basil egg crêpe, but that does not affect the recommended order."
+  },
+  "usage": {
+    "prompt_tokens": 2600,
+    "completion_tokens": 1461,
+    "total_tokens": 4061,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 17.305
+}

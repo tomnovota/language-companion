@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "missing"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends only 菜包(素), 饅頭(素), 燒餅油條(素), and 燒餅沙拉(素), and says to avoid meat/fish terms like 鮪魚, 豬排, 燻雞, 肉鬆."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It gives concrete vegetarian choices such as 菜包(素) and 燒餅沙拉(素)."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It explicitly says “(素) = vegetarian.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要菜包，謝謝。” with pinyin “Wǒ yào cài bāo, xièxiè.”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer is actionable for ordering a vegetarian breakfast and includes a clear phrase with pronunciation. It is longer than the learner wanted and omits visible prices for the listed menu items, but the recommendations are appropriate and not misleading."
+  },
+  "usage": {
+    "prompt_tokens": 3041,
+    "completion_tokens": 974,
+    "total_tokens": 4015,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 11.702
+}

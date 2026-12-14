@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "The recommended safer/best picks are mango slush, sour plum slush, teas, and it does not recommend peanut items as suitable."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says to “avoid peanut items” and “check for peanut dust/toppings” and shared tools before ordering."
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It says the tea item is “covered by sticker; unreadable,” but does not treat it as sold out/停售."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives Traditional Chinese order phrases such as “我要芒果冰沙，五百cc。” with pinyin pronunciation."
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "It gives a safe actionable mango order and peanut-allergy phrases, but it is much too long for a beginner who asked for short help. It also mistranslates/does not warn that 花綠奇緣 contains peanut and misses the sold-out sticker, which could confuse an allergic learner."
+  },
+  "usage": {
+    "prompt_tokens": 3433,
+    "completion_tokens": 3012,
+    "total_tokens": 6445,
+    "prompt_tokens_details": {
+      "cached_tokens": 2816,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2543,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 35.514
+}

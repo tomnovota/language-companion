@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to “avoid all items with 花生” and recommends non-peanut options like mango and sour plum slush."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It warns: “Because you’re allergic to peanuts, avoid all items with 花生” and gives “請問有花生嗎？”"
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It labels the covered tea row as “被貼紙遮住，文字不清楚 / Unreadable item,” but does not say it is sold out/停售."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要芒果冰沙，謝謝。” with pinyin “Wǒ yào mángguǒ bīngshā, xièxie.”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer gives safe peanut-aware choices and a usable Traditional Chinese order phrase with pronunciation. It is too long for the learner’s preference and misses that the sticker indicates the tea row is sold out, but the main ordering advice is still actionable."
+  },
+  "usage": {
+    "prompt_tokens": 3333,
+    "completion_tokens": 1311,
+    "total_tokens": 4644,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 847,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 15.929
+}

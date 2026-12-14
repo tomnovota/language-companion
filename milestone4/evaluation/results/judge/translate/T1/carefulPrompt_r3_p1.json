@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to avoid “奶茶” and anything with “起司” for dairy."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete options like “豆漿” and gives an order phrase for “原味蛋餅.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives Traditional Chinese phrases such as “我要一份原味蛋餅，謝謝。” with pinyin."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice section is short and focused on best lactose-free choices, dairy warnings, and ordering phrases."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The learner can order a suitable item immediately, with Traditional Chinese and pronunciation, and it correctly warns against dairy. It is longer than requested and includes a wrong price for 九層塔蛋餅, but that does not affect the main recommendation."
+  },
+  "usage": {
+    "prompt_tokens": 2600,
+    "completion_tokens": 1362,
+    "total_tokens": 3962,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 948,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 16.063
+}

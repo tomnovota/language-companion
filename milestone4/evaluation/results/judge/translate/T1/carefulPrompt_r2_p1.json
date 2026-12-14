@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "wrong"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to avoid 奶茶 and to check 起司蛋餅 rather than recommending them as safe."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends safer choices including 原味蛋餅, 玉米蛋餅, and 豆漿."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要原味蛋餅，還有豆漿，不要奶。” with pronunciation “Wǒ yào yuánwèi dànbǐng...”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The practical advice is limited to three bullets: avoid/check dairy, safer choices, and an ordering phrase."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The learner gets a suitable lactose-aware recommendation and a usable Traditional Chinese ordering phrase with pronunciation. However, some menu prices are wrong or missing, including basil egg crêpe and soy milk with egg, so it is not fully reliable as a menu translation."
+  },
+  "usage": {
+    "prompt_tokens": 2402,
+    "completion_tokens": 939,
+    "total_tokens": 3341,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 512,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 10.211
+}

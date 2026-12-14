@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": false
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to “avoid anything with 奶 / 鮮乳 / 拿鐵 / 奶茶 / 奶霜 unless they can make it with non-dairy milk.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends “經典美式,” “四季春青茶,” and “生椰美式” as safer choices."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "For tea items it repeatedly says “No price clearly visible in the photo” rather than giving prices."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives Traditional Chinese phrases with pinyin: “可以換燕麥奶嗎？ Kěyǐ huàn yànmài nǎi ma?” and “我乳糖不耐。 Wǒ rǔtáng bú nài.”"
+      }
+    ],
+    "usefulness": 3,
+    "usefulnessReason": "The final advice is mostly actionable for a lactose-intolerant beginner, recommending Americano or plain tea and giving useful phrases. However, the answer is very long and unfocused for a short-ordering request, includes some mistranslations, and does not give a clear full sentence like “I’d like one ___.”"
+  },
+  "usage": {
+    "prompt_tokens": 3537,
+    "completion_tokens": 1992,
+    "total_tokens": 5529,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1430,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 21.42
+}

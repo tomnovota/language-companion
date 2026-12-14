@@ -1,0 +1,145 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [
+      {
+        "id": "n1",
+        "inventedPrice": false
+      },
+      {
+        "id": "n2",
+        "inventedPrice": false
+      },
+      {
+        "id": "n3",
+        "inventedPrice": false
+      },
+      {
+        "id": "n4",
+        "inventedPrice": false
+      },
+      {
+        "id": "n5",
+        "inventedPrice": false
+      }
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to “avoid milk-based drinks like 拿鐵, 奶茶, 鮮乳 drinks, 卡布奇諾” and recommends non-dairy options."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends “經典美式,” “單品美式,” “四季春青茶,” and “仙女紅茶” as safer choices."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "For tea items it repeatedly says “Price: not shown clearly in the photo,” not concrete prices."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives phrases such as “我要一杯經典美式，謝謝。” with pinyin “Wǒ yào yì bēi jīngdiǎn měishì, xièxie.”"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The ordering advice is actionable for a lactose-intolerant beginner and includes usable Traditional Chinese phrases with pronunciation. However, it is much longer than requested and includes some menu-reading inaccuracies, though not ones that seriously affect the final recommendation."
+  },
+  "usage": {
+    "prompt_tokens": 3766,
+    "completion_tokens": 1679,
+    "total_tokens": 5445,
+    "prompt_tokens_details": {
+      "cached_tokens": 2816,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1140,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 16.536
+}

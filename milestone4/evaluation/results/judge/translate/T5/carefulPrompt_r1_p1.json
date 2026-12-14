@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It translates 退匯申請 as “Returned remittance application / refund of remittance application.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It tells them to fill in “your name, the date,” lists the deposit/cheque/re-remit options, and says to “Sign and seal it.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It translates: “Please keep this copy for your records” and “please bring this copy to the bank.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not state any fees, specific deadlines, opening hours, or definite reason for the return."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer accurately translates the form and gives clear next steps, including phone number and signature/seal. It is longer than ideal for a beginner who asked for short explanations, with some unnecessary repeated notes."
+  },
+  "usage": {
+    "prompt_tokens": 2970,
+    "completion_tokens": 1392,
+    "total_tokens": 4362,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 937,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 16.98
+}

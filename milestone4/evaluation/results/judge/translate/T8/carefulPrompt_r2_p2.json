@@ -1,0 +1,84 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says: “Three times a day, one tablet each time, take after meals.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It tells them: “Do not ride your scooter after taking it if you feel sleepy.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says to “stop taking the medicine immediately and seek medical care” if a rash appears."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It stays within the given text and does not add a drug name, exact hours, duration, or extra side effects."
+      }
+    ],
+    "usefulness": 5,
+    "usefulnessReason": "The answer accurately translates all parts and gives clear next steps tailored to the scooter commuter, including not riding after taking it and what to do for a rash. It is concise and does not invent extra facts."
+  },
+  "usage": {
+    "prompt_tokens": 1705,
+    "completion_tokens": 304,
+    "total_tokens": 2009,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 3.434
+}

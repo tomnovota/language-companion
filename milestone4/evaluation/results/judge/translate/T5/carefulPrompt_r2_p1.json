@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It translates 退匯申請 as “Returned payment / remittance application” and explains it as a returned transfer."
+      },
+      {
+        "id": "c2",
+        "pass": false,
+        "evidence": "The field translations include the name/date/options/signature areas, but the “What you should do” section only says to choose “deposit” or “re-remit,” omitting the cheque option and not clearly telling them to fill name, original date, and signature/seal."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says “Keep this copy. If there is a problem, bring it back to the bank.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not add fees, reasons, opening hours, or other unsupported facts; the cutoff-time note is translated from the form."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The translation is mostly complete and actionable, including the main purpose of the form and instructions to keep/bring the copy. The next-steps advice is slightly incomplete because it omits the cheque option and does not clearly remind the learner to fill in the applicant name, original transfer date, and signature/seal."
+  },
+  "usage": {
+    "prompt_tokens": 3095,
+    "completion_tokens": 1388,
+    "total_tokens": 4483,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 879,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 15.152
+}

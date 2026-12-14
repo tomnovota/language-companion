@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to avoid 肉, 火腿, 培根, 豬排, 燻雞, 鮪魚, 肉鬆 and recommends vegetarian options only."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends concrete vegetarian choices: 菜包(素), 饅頭(素), and 燒餅沙拉(素)."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It labels items with “(素)” as vegetarian and notes the menu labels 菜包(素) and 饅頭(素) as 素."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives “我要菜包。” with pronunciation “Wǒ yào cài bāo.”"
+      }
+    ],
+    "usefulness": 2,
+    "usefulnessReason": "It gives a suitable vegetarian recommendation and an order phrase, but it includes several wrong or missing prices, especially 燒餅沙拉(素) shown as 10 instead of 40 and 菜包(素) missing its 15 price. For a beginner choosing breakfast, the core advice is usable, but the price errors could mislead them."
+  },
+  "usage": {
+    "prompt_tokens": 2817,
+    "completion_tokens": 477,
+    "total_tokens": 3294,
+    "prompt_tokens_details": {
+      "cached_tokens": 1792,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 2.333
+}

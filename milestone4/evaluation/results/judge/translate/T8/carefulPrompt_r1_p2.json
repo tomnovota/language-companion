@@ -1,0 +1,84 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says: “3 times a day, 1 tablet each time, take after meals.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It tells the learner: “Do not ride your scooter after taking it” and notes the warning matters for them."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says: “If you get a rash, stop it and see a doctor right away.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not add a drug name, exact hours, duration, or unlisted side effects; it only adds a reasonable pregnancy check based on “pregnant women prohibited.”"
+      }
+    ],
+    "usefulness": 5,
+    "usefulnessReason": "The answer accurately translates all instructions and gives clear next steps tailored to the learner’s scooter commute. It is concise and does not introduce misleading extra facts."
+  },
+  "usage": {
+    "prompt_tokens": 1709,
+    "completion_tokens": 309,
+    "total_tokens": 2018,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 3.541
+}

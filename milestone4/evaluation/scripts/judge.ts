@@ -4,7 +4,7 @@
 // hand-written reference of the case (checklist items, prices, criteria, the learner) and one output
 // as plain text. It does not see which condition produced the output, and outputs are judged in a
 // shuffled order. Each output is judged in two independent passes (--passes), so the judge's own
-// consistency can be reported. A sample of the verdicts is checked by hand (see analysis/).
+// consistency can be reported.
 //
 // Usage: npx tsx scripts/judge.ts [--part translate|lessons|all] [--passes 2]
 // Output: results/judge/<part>/<case>/<condition>_r<run>_p<pass>.json (existing files are skipped).

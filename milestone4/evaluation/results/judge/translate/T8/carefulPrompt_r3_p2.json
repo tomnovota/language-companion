@@ -1,0 +1,84 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says “3 times a day, 1 tablet each time, take after meals.”"
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It advises: “Do not ride your scooter after taking it” and notes the warning matters for the learner."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It says “if you get a rash, stop and see a doctor right away.”"
+      },
+      {
+        "id": "c4",
+        "pass": false,
+        "evidence": "It adds “if you feel sleepy” to the scooter advice, which could weaken the text’s blanket warning not to drive or ride after taking it."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The translation is complete and gives clear next steps, including dose, scooter warning, rash action, and pregnancy warning. Minor issue: the advice says not to ride the scooter “if you feel sleepy,” whereas the original says not to drive or ride after taking it because drowsiness may occur."
+  },
+  "usage": {
+    "prompt_tokens": 1742,
+    "completion_tokens": 330,
+    "total_tokens": 2072,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 1.374
+}

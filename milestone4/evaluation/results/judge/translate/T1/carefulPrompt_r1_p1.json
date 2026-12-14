@@ -1,0 +1,119 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 1,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "wrong"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "missing"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It says to “avoid 奶茶” and does not recommend 起司蛋餅 as a safe choice."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It recommends “原味蛋餅 + 豆漿” as the best simple order."
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It gives “我要一份原味蛋餅跟一杯豆漿。” with pinyin pronunciation."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "The advice section is short: avoid dairy, safer choices, best order, and one ordering phrase."
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "It gives a suitable lactose-friendly order and a usable Traditional Chinese phrase with pronunciation. However, it has a wrong price for 九層塔蛋餅 and misses visible prices for some drinks, so it is not fully reliable as a menu reading."
+  },
+  "usage": {
+    "prompt_tokens": 2404,
+    "completion_tokens": 1439,
+    "total_tokens": 3843,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1024,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 14.379
+}

@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i7",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i14",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "not_scored"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "not_scored"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It translates 退匯申請 as “Return/remittance reversal application” and says the remittance was returned."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It says to fill “your name, date, and account number,” choose deposit/check/re-send, and identifies “Remitter (applicant)” plus “Signature/seal.”"
+      },
+      {
+        "id": "c3",
+        "pass": true,
+        "evidence": "It translates: “Please keep this copy for reference; return it to the bank if the remittance is reversed” and “bring this copy to the branch.”"
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It does not add fees, opening hours, reasons for return, or other concrete facts beyond the form; advice is limited to asking bank staff if unsure."
+      }
+    ],
+    "usefulness": 5,
+    "usefulnessReason": "The answer gives an accurate line-by-line translation and clear next steps for filling the form. Minor wording issues like “cashier’s check / check paper” do not materially mislead the learner."
+  },
+  "usage": {
+    "prompt_tokens": 2939,
+    "completion_tokens": 1210,
+    "total_tokens": 4149,
+    "prompt_tokens_details": {
+      "cached_tokens": 2816,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 729,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 12.456
+}

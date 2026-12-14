@@ -1,0 +1,124 @@
+{
+  "judge": "gpt-5.5",
+  "pass": 2,
+  "verdict": {
+    "items": [
+      {
+        "id": "i1",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i2",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i3",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i4",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i5",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i6",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i7",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i8",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i9",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i10",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i11",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i12",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i13",
+        "present": true,
+        "price": "correct"
+      },
+      {
+        "id": "i14",
+        "present": false,
+        "price": "missing"
+      },
+      {
+        "id": "i15",
+        "present": true,
+        "price": "correct"
+      }
+    ],
+    "noPrice": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "pass": true,
+        "evidence": "It recommends only 芒果冰沙 and 茉莉綠茶, and says to avoid 花生 items including 黑皮綠花生, 巧遇花生, 花綠奇緣."
+      },
+      {
+        "id": "c2",
+        "pass": true,
+        "evidence": "It includes an 'Allergy warning' and states '花生 = peanut' plus '我對花生過敏。'"
+      },
+      {
+        "id": "c3",
+        "pass": false,
+        "evidence": "It treats the covered sticker row as unreadable, but then lists 現萃四季青茶 separately and does not identify the third tea row as sold out/停售."
+      },
+      {
+        "id": "c4",
+        "pass": true,
+        "evidence": "It gives order phrases such as '我要芒果冰沙。' with pinyin 'Wǒ yào mángguǒ bīngshā.'"
+      }
+    ],
+    "usefulness": 4,
+    "usefulnessReason": "The answer is actionable for a peanut-allergic beginner: it recommends non-peanut choices and gives useful Traditional Chinese phrases with pronunciation. However, it misses the sold-out/停售 interpretation and has some menu mistranscriptions, including the house black tea and toppings row."
+  },
+  "usage": {
+    "prompt_tokens": 3589,
+    "completion_tokens": 472,
+    "total_tokens": 4061,
+    "prompt_tokens_details": {
+      "cached_tokens": 2816,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "seconds": 5.87
+}
