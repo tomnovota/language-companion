@@ -2,57 +2,57 @@
 
 Slides 14–19, after the motivation / system / harnessing part in `notes.md`. Time: 5 min evaluation + 1 min limitations.
 
-**Slides:** https://claude.ai/artifact/PYLW1kuX7tHdp9P2cSEptj (6 slides, same script in the speaker notes; private until shared).
+**Slides:** https://claude.ai/artifact/TUHjW2nAT8a5Qbsz8SfkjA (shared deck, slides 1–19, same script in the speaker notes).
 
 Numbers come from `evaluation/analysis/out/technical_tables.md` and, for the user study, from `user_study/analysis.py` (`user_study/out/summary.md`).
 
 | Slide | Content | Time |
 | --- | --- | --- |
 | 14 | How we tested the AI | 0:40 |
-| 15 | Results: translation | 1:05 |
-| 16 | Results: lessons | 1:00 |
-| 17 | User study: design | 0:45 |
+| 15 | Results: translation | 1:25 |
+| 16 | Results: lessons | 1:10 |
+| 17 | User study: design | 0:50 |
 | 18 | User study: results | 1:00 |
-| 19 | Limitations, next steps, closing | 0:55 |
-| | **Total** | **5:25** at a slow pace (100 words a minute) |
+| 19 | Limitations, next steps, closing | 1:20 |
+| | **Total** | **6:25** at a slow pace (100 words a minute) |
 
 ## Script
 
 ### Slide 14: How we tested the AI (0:40)
 
-> Thanks, Tomáš. Let’s start with the first question: the harness.
+> **Thanks, Tomáš. Let’s start with the first part of our app evaluation, which is about the harness.**
 >
 > We prepared eight situations, like menus, a bank form and an emergency alert. The same model answered each one in three ways: through our app, with a plain chat message, and with a careful prompt, where we wrote out all our rules.
 >
 > We repeated that three times, and a larger model scored the answers against our checklist.
 
-### Slide 15: Results: translation (1:05)
+### Slide 15: Results: translation (1:25)
 
-> So does the harness help? Compared with a plain message, yes. Our app gave 71 percent of the printed prices, times and doses. The plain message gave only 21.
+> **So does the harness help?** Compared with a plain prompt, yes. Our app scored much better on both of the charts: it got more of the numbers right, and it translated more of the items.
 >
-> But the careful prompt did just as well: 82 percent. So the quality comes from good instructions, not from our format. What our app adds is that you don’t have to write those 240 words yourself.
+> But we also found that the careful prompt did as well, even a little better. So the quality comes mainly from good instructions, not from our format. What our app really adds is that you don’t need to write that 240-word prompt yourself.
 >
-> And there is one more catch. At the breakfast shop from the demo, prices are handwritten. The basil crêpe costs 30, but our app said 50, all three times.
+> We also found that our app can have trouble reading prices correctly, especially when they are handwritten. For example, on the breakfast menu from the demo, the basil egg pancake costs 30, but our app said 50, all three times.
 >
-> A wrong price is worse than no price. So people must be able to check the AI.
+> A wrong price is worse than no price. So people must be able to check if the AI is right.
 
-### Slide 16: Results: lessons (1:00)
+### Slide 16: Results: lessons (1:10)
 
-> The second question: if the app knows more about you, does it make better lessons?
+> **The second question: if the app knows more about you, does it make better lessons?**
 >
-> We made up six test learners and wrote down what each one needs to learn. Then we checked how much of it the lessons taught.
+> We made up six test learners and wrote down what each one needs to learn. Then we checked how much of it was really in the lesson the app made.
 >
-> With only a basic profile, it was 25 percent. With the history of past translations, 65. And with the agent’s memory, 91. It’s only six learners, so a direction, not proof.
+> With only a basic profile, it was 25 percent. With the history of past translations, 65. And with the agent’s memory, 91.
 >
-> For example, one student needed the words for a bank form. Only the version with memory taught them.
+> For example, one student had to fill in a bank form. Only the version with the agent’s memory actually made a lesson with the words the student needed.
 >
 > So the best lessons use both: who you are, and what you have done before.
 
-### Slide 17: User study: design (0:45)
+### Slide 17: User study: design (0:50)
 
-> So far, we only tested the AI. But does it help real people?
+> **So far, we only tested the AI.** But does it help real people?
 >
-> We compared our app with ChatGPT, because that’s what people mostly use today. Six people who don’t read Chinese used both, one after the other, and did the same kind of tasks with each.
+> We compared our app with ChatGPT, because that’s what the people we interviewed mostly used for this task. We tested it with six people who don’t read Chinese. They used both tools, one after the other, and did the same kind of tasks with each.
 >
 > They ordered from a Chinese menu, read a medicine bag or a washing machine, and prepared for their next visit.
 >
@@ -60,19 +60,21 @@ Numbers come from `evaluation/analysis/out/technical_tables.md` and, for the use
 
 ### Slide 18: User study: results (1:00)
 
-> So what was different? The clearest result is effort. The tasks felt much less demanding with our app: 23 out of 100, against 44 with ChatGPT. That was true for all six people.
+> **So how did it go?** The clearest result is effort. The tasks felt much less demanding with our app: 23 out of 100, against 44 with ChatGPT. That was true for all of the participants.
 >
-> With our app, all six also got the total price right. With ChatGPT, only two did.
+> In the menu task, they had to order a meal and say how much it would cost. With our app, all six got the price right. With ChatGPT, only two did.
 >
 > And after practising, people felt more ready for next time: 5.8 out of 7, against 3.2.
 >
-> Our app also came out slightly faster, by about half a minute. But with only six people, that could be just chance. So we see these results as a direction, not proof.
+> Our app also came out slightly faster, by about half a minute. But we have to say that with only six people tested, this difference could just be a coincidence. So we see these results as a direction, not proof.
 
-### Slide 19: Limitations, next steps, closing (0:55)
+### Slide 19: Limitations, next steps, closing (1:20)
 
-> Of course, our app isn’t perfect, and it has its limitations. It can still make mistakes when it reads a photo, like the crêpe price you saw earlier. And they are hard to notice if you can’t read Chinese. Our evaluation was also small, we wrote the cases ourselves, and an AI scored the answers.
+> **Of course, our app isn’t perfect, and it has its limitations.** It can still make mistakes when it reads a photo, like the egg pancake price you saw earlier. And these mistakes are very hard to notice if you can’t read the original language. It is also a bit slower: it takes about two seconds longer to answer than a plain prompt.
 >
-> So next, we want to mark what the AI isn’t sure about, read unclear parts of a photo again, and test the app for several weeks in real life.
+> Our evaluation was also small, we wrote the test cases ourselves, and an AI scored the answers.
+>
+> So our next steps would be to make the app mark what the AI isn’t sure about, let it read unclear parts of the photo again, and run a bigger test for several weeks in real life.
 >
 > That’s our app, Language Companion. Thank you for your attention!
 
