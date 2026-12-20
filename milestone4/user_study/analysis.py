@@ -1,7 +1,7 @@
 """User study analysis: Language Companion (LC) vs ChatGPT, within-subjects.
 
 Reads   data/participants.csv, data/tasks.csv, data/questionnaire.csv, data/quiz.csv
-Writes  out/per_participant.csv, out/tests.csv, out/order_effects.csv, out/summary.md, out/fig_*.png
+Writes  out/per_participant.csv, out/tests.csv, out/tlx_subscales.csv, out/order_effects.csv, out/summary.md, out/fig_*.png
 
 Run (from milestone4/):  evaluation/analysis/.venv/bin/python user_study/analysis.py
 """
@@ -164,6 +164,55 @@ def figures(df: pd.DataFrame, out: Path):
     plt.close(fig)
 
 
+TLX_SCALES = ["mental", "physical", "temporal", "performance", "effort", "frustration"]
+
+
+def tlx_subscales(data: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The six NASA-TLX ratings per participant and tool, and a Wilcoxon test for each scale (lower is better)."""
+    items = pd.read_csv(data / "questionnaire.csv")
+    items = items[items.item.isin([f"tlx_{x}" for x in TLX_SCALES])]
+    ratings = items.assign(scale=items.item.str.removeprefix("tlx_"), value=items.value.astype(float))
+    rows = []
+    for scale in TLX_SCALES:
+        wide = ratings[ratings.scale == scale].pivot(index="pid", columns="tool", values="value")
+        lc, gpt = wide["LC"].to_numpy(), wide["ChatGPT"].to_numpy()
+        w = stats.wilcoxon(lc, gpt)
+        rows.append({
+            "scale": scale, "n": len(wide), "LC_median": np.median(lc), "LC_mean": lc.mean(), "ChatGPT_median": np.median(gpt), "ChatGPT_mean": gpt.mean(),
+            "LC_lower_n": int((lc < gpt).sum()), "ties": int((lc == gpt).sum()), "rank_biserial": rank_biserial(lc, gpt), "W": w.statistic, "p_wilcoxon": w.pvalue,
+        })
+    return ratings, pd.DataFrame(rows)
+
+
+def tlx_figure(ratings: pd.DataFrame, result: pd.DataFrame, out: Path):
+    """Boxplots of the six NASA-TLX scales. Whiskers reach 1.5 IQR, crosses are outliers, * marks p < 0.05."""
+    plt.rcParams.update({"font.size": 12})
+    colors = {"LC": ("Language Companion", "#2f6f5e"), "ChatGPT": ("ChatGPT", "#c0843a")}
+    fig, ax = plt.subplots(figsize=(6.7, 3.5))
+    handles = []
+    for tool, shift in [("LC", -0.18), ("ChatGPT", 0.18)]:
+        name, color = colors[tool]
+        values = [ratings[(ratings.scale == s) & (ratings.tool == tool)].value.to_numpy() for s in TLX_SCALES]
+        box = ax.boxplot(values, positions=[i + shift for i in range(len(TLX_SCALES))], widths=0.28, patch_artist=True,
+                         boxprops={"facecolor": color, "edgecolor": "black", "alpha": 0.75}, medianprops={"color": "black", "linewidth": 1.6},
+                         whiskerprops={"linestyle": "--"}, flierprops={"marker": "+", "markeredgecolor": "red", "markersize": 8})
+        handles.append((box["boxes"][0], name))
+    for i, p in enumerate(result.p_wilcoxon):
+        if p < 0.05:
+            ax.text(i, 103, "*", ha="center", va="center", fontsize=16)
+    ax.set_xticks(range(len(TLX_SCALES)), ["Mental", "Physical", "Temporal", "Perform.", "Effort", "Frustration"])
+    ax.set_ylim(-3, 110)
+    ax.set_yticks(range(0, 101, 20))
+    ax.set_ylabel("NASA-TLX score")
+    ax.grid(axis="y", color="#ddd", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.legend(*zip(*handles), loc="lower center", ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.savefig(out / "fig_tlx.png", dpi=200)
+    plt.close(fig)
+
+
 def main(data: Path = DATA, out: Path = OUT):
     out.mkdir(exist_ok=True)
     df = per_participant(data)
@@ -184,11 +233,15 @@ def main(data: Path = DATA, out: Path = OUT):
     decided = int(pref.get("LC", 0) + pref.get("ChatGPT", 0))
     binom = stats.binomtest(int(pref.get("LC", 0)), decided, 0.5) if decided else None
     figures(df, out)
+    ratings, scales = tlx_subscales(data)
+    scales.to_csv(out / "tlx_subscales.csv", index=False)
+    tlx_figure(ratings, scales, out)
     lines = [
         "# User study: generated summary", "", f"Participants: {df.pid.nunique()}", "",
         "## Paired comparison (Wilcoxon signed-rank, two-sided; effect size = matched-pairs rank-biserial, + favours LC on 'higher' measures)", "",
         result.round(3).to_string(index=False), "",
         "## NASA-TLX without the performance item", "", f"LC {five['LC'].mean():.1f}, ChatGPT {five['ChatGPT'].mean():.1f}; LC lower for {int((five['LC'] < five['ChatGPT']).sum())}; p = {five_p:.3f}", "",
+        "## NASA-TLX per scale (Wilcoxon signed-rank, two-sided, uncorrected; lower is better)", "", scales.round(3).to_string(index=False), "",
         "## Menu task: participants with both points", "", (menu == 2).sum().to_string(), "",
         "## Preference", "", pref.to_string(), "",
         f"Exact binomial test (LC vs ChatGPT among those with a preference): p = {binom.pvalue:.3f}" if binom else "No preferences recorded.", "",

@@ -13,7 +13,7 @@ evaluation/                      technical evaluation
   results/translate|lessons/     every model output with tokens and timing (one JSON per run)
   results/judge/                 every judge verdict
   analysis/technical.py          tables, tests, judge agreement, figures -> analysis/out/
-  report.md                      draft of the report
+  report.md                      the report
 user_study/                      user study
   protocol.md                    design, counterbalancing, procedure, facilitator script, analysis plan
   consent.md, task_cards.md, answer_key.md, quiz.md, questionnaire.md
@@ -53,4 +53,4 @@ Model outputs vary between runs, so a re-run gives similar but not identical num
 
 ## Use of AI
 
-Test cases and reference checklists were written by the team from the photos (AI helped draft them; prices and meanings were checked against the photos). Outputs were scored by an LLM judge (`gpt-5.5`, rubric in `scripts/judge.ts`). Each output was judged in two independent passes to measure the judge's consistency. No AI output was used in place of a participant in the user study.
+Outputs were scored by an LLM judge (`gpt-5.5`, rubric in `scripts/judge.ts`). Each output was judged in two independent passes to measure the judge's consistency. No AI output was used in place of a participant in the user study.
